@@ -1,0 +1,288 @@
+<!--
+Category - 업적분류
+
+MainAchievement
+	Id : 고유번호. 중복 금지
+	Category : 카테고리의 ID
+	Title : 칭호
+	Desc : 업적 설명
+	TC : Target Count. 목표 수치
+	AcPt : Achievement Point. 업적 완료 시 지급 하는 업적 포인트
+	Visible : 업적 리스트에 보여줄 지 여부. 0 : 미 표시, 1 : 표시
+	EffectID : 칭호 사용 시 적용할 효과 ID
+	Type : 타입 번호. Achievement_Type_List.xlsx 참고
+	Terms1, Terms2 : Type 에 따른 업적 진행 조건. 조건이 없을 시에는 None 입력. 그 외에는 숫자만 입력 가능
+	CheckList : 해당 업적이 완료되기 위해 선행되어야 하는 업적 ID 리스트. ';' 기호로 ID 구별
+		MainIDList : MainAchievement 리스트에 있는 ID
+		SubIDList : SubAchievement 리스트에 있는 ID
+
+SubAchievement
+	각 값의 의미는 MainAchievement 와 동일
+
+EffectInfo
+	칭호 사용 시 적용되는 효과 리스트.
+	효과 리스트가 나오면 개발자간 상의 통해 추가.
+
+주의할 점.
+	업적 추가시에는 개발자와 논의
+	각 그룹의 Id값은 1부터 시작. 0 사용 불가.
+	MainAchievement와 SubAchievement의 Type 값은 추가 시 서버개발자와 상의
+		
+-->
+
+<Category>
+	<Info Id="1" Name="일반"/>
+	<Info Id="2" Name="전투"/>
+	<Info Id="3" Name="도전"/>
+	<Info Id="4" Name="제작"/>
+	<Info Id="5" Name="기타"/>
+	<Info Id="6" Name="비밀"/>
+</Category>
+
+<MainAchievement>
+	<Info Index="600" Id="1" Category="6" Title="Lucky guy" Desc="기본 공격력 스텟 77, 거리공격력 77, 특수 공격력 77, 잡기 공격력 77" TC="1" AcPt="50" Visible="1" EffectID="21" OnlySame="0" Type="1" Terms1="None" Terms2="None">
+		<CheckList MainIDList="" SubIDList="1;2;3;4;"/>
+	</Info>
+	<Info Index="601" Id="2" Category="6" Title="Legendary refiner" Desc="전설 등급 6개 보유" TC="6" AcPt="50" Visible="1" EffectID="23" OnlySame="0" Type="4" Terms1="5" Terms2="None"/>
+	<Info Index="602" Id="3" Category="6" Title="Philanthropy" Desc="우편 보내기 업적 모두 완료" TC="1" AcPt="50" Visible="1" EffectID="24" OnlySame="0" Type="5" Terms1="None" Terms2="None">
+		<CheckList MainIDList="130;131;132;133;134;135;" SubIDList=""/>
+	</Info>
+	<Info Index="603" Id="4" Category="6" Title="The champ" Desc="현재 있는 스테이지 S 등급(캐릭터별) 전체개수필요" TC="68" AcPt="50" Visible="1" EffectID="29" OnlySame="0" Type="7" Terms1="5" Terms2="None"/>
+	<Info Index="604" Id="5" Category="6" Title="King of Brawl" Desc="배틀 모드 방 50회 만들기" TC="50" AcPt="50" Visible="1" EffectID="28" OnlySame="0" Type="8" Terms1="None" Terms2="None"/>
+	<Info Index="605" Id="6" Category="6" Title="Perfect match" Desc="물약 중첩 개수 444개 보유하기" TC="1" AcPt="50" Visible="1" EffectID="22" OnlySame="1" Type="9" Terms1="None" Terms2="None"/>
+	<Info Index="606" Id="7" Category="6" Title="Ransacker" Desc="랜덤 포인트 주머니 77회 이용하기" TC="77" AcPt="50" Visible="1" EffectID="24" OnlySame="0" Type="10" Terms1="None" Terms2="None"/>
+	<Info Index="607" Id="8" Category="6" Title="Invincible" Desc="레벨 무시, 자동인첸트, 스텟 확장 동시 사용하기(일자가 겹쳐져야 함) 캐릭터 단위" TC="1" AcPt="50" Visible="1" EffectID="29" OnlySame="0" Type="11" Terms1="None" Terms2="None">
+		<CheckList MainIDList="" SubIDList="15;16;17;"/>
+	</Info>
+	<Info Index="608" Id="9" Category="6" Title="Legendary Collector" Desc="모든 등급아이템 10개씩 보유하기" TC="1" AcPt="50" Visible="1" EffectID="28" OnlySame="0" Type="3" Terms1="None" Terms2="None">
+		<CheckList MainIDList="" SubIDList="18;19;20;21;"/>
+	</Info>	
+	<Info Index="609" Id="136" Category="6" Title="Salvage master" Desc="업적 포인트 1000 획득하기" TC="1000" AcPt="10" Visible="1" EffectID="28"OnlySame="0" Type="52" Terms1="None"Terms2="None"/>
+	<Info Index="610" Id="137" Category="6" Title="Ringleader" Desc="테마파크 S랭크 222회 받기" TC="222" AcPt="100" Visible="1" EffectID="28"OnlySame="0" Type="51" Terms1="71"Terms2="5"/>
+
+	<Info Index="100" Id="10" Category="1" Title="Multi-tasker" Desc="Create all characters" TC="5" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="13" Terms1="None"Terms2="None"/>
+	<Info Index="101" Id="11" Category="1" Title="Got tired" Desc="Delete one of your characters" TC="1" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="14" Terms1="None"Terms2="None"/>
+	<Info Index="102" Id="13" Category="1" Title="Checking it out" Desc="Get log in gauge reward 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="15" Terms1="None"Terms2="None"/>
+	<Info Index="103" Id="14" Category="1" Title="Keeping in touch" Desc="Get log in gauge reward 30 times" TC="30" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="15" Terms1="None"Terms2="None"/>
+	<Info Index="104" Id="15" Category="1" Title="For keeps" Desc="Get log in gauge reward 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="15" Terms1="None"Terms2="None"/>
+	<Info Index="105" Id="16" Category="1" Title="Fashionista" Desc="Wear all the armor/weapon items that are dyed with the same color" TC="1" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="16" Terms1="None"Terms2="None"/>
+	<Info Index="106" Id="17" Category="1" Title="Not a freeloader" Desc="Wear all cash armor/weapon items" TC="1" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="17" Terms1="None"Terms2="None"/>
+	<Info Index="107" Id="18" Category="1" Title="Godfather" Desc="Create clan" TC="1" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="18" Terms1="None"Terms2="None"/>
+	<Info Index="108" Id="19" Category="1" Title="Novice bounty  hunter" Desc="Possess 5,000 event points" TC="5000" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="19" Terms1="None"Terms2="None"/>
+	<Info Index="109" Id="20" Category="1" Title="Adept bounty hunter" Desc="Possess 50,000 event points" TC="50000" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="19" Terms1="None"Terms2="None"/>
+	<Info Index="110" Id="21" Category="1" Title="Advanced bounty hunter" Desc="Possess 100,000 event points" TC="100000" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="19" Terms1="None"Terms2="None"/>
+	<Info Index="111" Id="22" Category="1" Title="Master bounty hunter" Desc="Possess 500,000 event points" TC="500000" AcPt="20" Visible="1" EffectID="0"OnlySame="0" Type="19" Terms1="None"Terms2="None"/>
+	<Info Index="112" Id="23" Category="1" Title="Too many items" Desc="Add inventory" TC="2" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="20" Terms1="None"Terms2="None"/>
+	<Info Index="113" Id="24" Category="1" Title="Item collector" Desc="Add 3 inventories" TC="4" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="20" Terms1="None"Terms2="None"/>
+	<Info Index="114" Id="25" Category="1" Title="Hoarder" Desc="Add 5 inventories" TC="5" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="20" Terms1="None"Terms2="None"/>
+	<Info Index="115" Id="26" Category="1" Title="Curious" Desc="Purchase 1 costume item" TC="1" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="22" Terms1="None"Terms2="None"/>
+	<Info Index="116" Id="27" Category="1" Title="Dressed to impress" Desc="Purchase 3 costume items" TC="3" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="22" Terms1="None"Terms2="None"/>
+	<Info Index="117" Id="28" Category="1" Title="Master of disquise" Desc="Purchase 5 costume items" TC="5" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="22" Terms1="None"Terms2="None"/>
+	<Info Index="118" Id="29" Category="1" Title="Advanced collector" Desc="Possess 5 creatures" TC="5" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="21" Terms1="None"Terms2="None"/>
+	<Info Index="119" Id="30" Category="1" Title="Master collector" Desc="Possess 35 creatures" TC="35" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="21" Terms1="None"Terms2="None"/>
+	<Info Index="120" Id="31" Category="1" Title="Obsessed collector " Desc="Possess 75 creatures" TC="75" AcPt="20" Visible="1" EffectID="0"OnlySame="0" Type="21" Terms1="None"Terms2="None"/>
+	<Info Index="121" Id="32" Category="1" Title="Enthusiastic buyer" Desc="Purchase armor/weapon items 30 times" TC="30" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="23" Terms1="None"Terms2="None"/>
+	<Info Index="122" Id="33" Category="1" Title="Impulsive buyer" Desc="Purchase armor/weapon items 50 times" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="23" Terms1="None"Terms2="None"/>
+	<Info Index="123" Id="34" Category="1" Title="Obsessive-Compulsive " Desc="Purchase armor/weapon items 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="23" Terms1="None"Terms2="None"/>
+	<Info Index="124" Id="35" Category="1" Title="Merchant" Desc="Sell armor/weapon items 30 times" TC="30" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="24" Terms1="None"Terms2="None"/>
+	<Info Index="125" Id="36" Category="1" Title="Salvager" Desc="Sell armor/weapon items 50 times" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="24" Terms1="None"Terms2="None"/>
+	<Info Index="126" Id="37" Category="1" Title="Tradesman" Desc="Sell armor/weapon items 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="24" Terms1="None"Terms2="None"/>
+	<Info Index="127" Id="38" Category="1" Title="Caretaker" Desc="Raise 10 level creature" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="25" Terms1="None"Terms2="None"/>
+	<Info Index="128" Id="39" Category="1" Title="Guardian" Desc="Raise 50 level creature" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="25" Terms1="None"Terms2="None"/>
+	<Info Index="129" Id="40" Category="1" Title="Creature Overseer" Desc="Raise 99 level creature" TC="99" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="25" Terms1="None"Terms2="None"/>
+	<Info Index="130" Id="41" Category="1" Title="Whats my name again?" Desc="Change name of the character" TC="1" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="26" Terms1="None"Terms2="None"/>
+	
+	<Info Index="200" Id="42" Category="2" Title="Butcher" Desc="Attain 150 kills by killing clan opponents in the clan war" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="27" Terms1="None"Terms2="None"/>
+	<Info Index="201" Id="43" Category="2" Title="Assassin" Desc="Attain 500 kills by killing clan opponents in the clan war" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="27" Terms1="None"Terms2="None"/>
+	<Info Index="202" Id="44" Category="2" Title="Murderer" Desc="Attain 5000 kills by killing clan opponents in the clan war" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="27" Terms1="None"Terms2="None"/>
+	<Info Index="203" Id="45" Category="2" Title="Massacred" Desc="Attain 10,000 kills by killing clan opponents in the clan war" TC="10000" AcPt="20" Visible="1" EffectID="13"OnlySame="0" Type="27" Terms1="None"Terms2="None"/>
+	<Info Index="204" Id="46" Category="2" Title="Swordsman slayer" Desc="Attain 150 kills by killing swordsman" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="28" Terms1="None"Terms2="None"/>
+	<Info Index="205" Id="47" Category="2" Title="Swordsman race overkill" Desc="Attain 500 kills by killing swordsman" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="28" Terms1="None"Terms2="None"/>
+	<Info Index="206" Id="48" Category="2" Title="Swordsmans bloodbath" Desc="Attain 5000 kills by killing swordsman" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="28" Terms1="None"Terms2="None"/>
+	<Info Index="207" Id="49" Category="2" Title="Master of all swordsman" Desc="Attain 10000 kills by killing swordsman" TC="10000" AcPt="20" Visible="1" EffectID="1"OnlySame="0" Type="28" Terms1="None"Terms2="None"/>
+	<Info Index="208" Id="50" Category="2" Title="Blacksmith slayer" Desc="Attain 150 kills by killing blacksmith" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="30" Terms1="None"Terms2="None"/>
+	<Info Index="209" Id="51" Category="2" Title="Blacksmith race overkill" Desc="Attain 500 kills by killing blacksmith" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="30" Terms1="None"Terms2="None"/>
+	<Info Index="210" Id="52" Category="2" Title="Blacksmith bloodbath" Desc="Attain 5000 kills by killing blacksmith" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="30" Terms1="None"Terms2="None"/>
+	<Info Index="211" Id="53" Category="2" Title="Master of all blacksmiths" Desc="Attain 10000 kills by killing blacksmith" TC="10000" AcPt="20" Visible="1" EffectID="7"OnlySame="0" Type="30" Terms1="None"Terms2="None"/>
+	<Info Index="212" Id="54" Category="2" Title="Mage slayer" Desc="Attain 150 kills by killing mage" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="31" Terms1="None"Terms2="None"/>
+	<Info Index="213" Id="55" Category="2" Title="Mage race overkill" Desc="Attain 500 kills by killing mage" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="31" Terms1="None"Terms2="None"/>
+	<Info Index="214" Id="56" Category="2" Title="Mage bloodbath" Desc="Attain 5000 kills by killing mage" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="31" Terms1="None"Terms2="None"/>
+	<Info Index="215" Id="57" Category="2" Title="Master of all mages" Desc="Attain 10000 kills by killing mage" TC="10000" AcPt="20" Visible="1" EffectID="3"OnlySame="0" Type="31" Terms1="None"Terms2="None"/>
+	<Info Index="216" Id="58" Category="2" Title="Archer slayer" Desc="Attain 150 kills by killing archer" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="29" Terms1="None"Terms2="None"/>
+	<Info Index="217" Id="59" Category="2" Title="Archer race overkill" Desc="Attain 500 kills by killing archer" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="29" Terms1="None"Terms2="None"/>
+	<Info Index="218" Id="60" Category="2" Title="Archers bloodbath" Desc="Attain 5000 kills by killing archer" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="29" Terms1="None"Terms2="None"/>
+	<Info Index="219" Id="61" Category="2" Title="Master of all archers" Desc="Attain 10000 kills by killing archer" TC="10000" AcPt="20" Visible="1" EffectID="2"OnlySame="0" Type="29" Terms1="None"Terms2="None"/>
+	<Info Index="220" Id="62" Category="2" Title="Ninja slayer" Desc="Attain 150 kills by killing ninja" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="32" Terms1="None"Terms2="None"/>
+	<Info Index="221" Id="63" Category="2" Title="Ninja race overkill" Desc="Attain 500 kills by killing ninja" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="32" Terms1="None"Terms2="None"/>
+	<Info Index="222" Id="64" Category="2" Title="Ninja bloodbath" Desc="Attain 5000 kills by killing ninja" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="32" Terms1="None"Terms2="None"/>
+	<Info Index="223" Id="65" Category="2" Title="Master of all ninjas" Desc="Attain 10000 kills by killing ninja" TC="10000" AcPt="20" Visible="1" EffectID="3"OnlySame="0" Type="32" Terms1="None"Terms2="None"/>
+	<Info Index="224" Id="144" Category="2" Title="Dualist slayer" Desc="Attain 150 kills by killing Dualist" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="53" Terms1="None"Terms2="None"/>
+	<Info Index="225" Id="145" Category="2" Title="Dualist race overkill" Desc="Attain 500 kills by killing Dualist" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="53" Terms1="None"Terms2="None"/>
+	<Info Index="226" Id="146" Category="2" Title="Dualist bloodbath" Desc="Attain 5000 kills by killing Dualist" TC="5000" AcPt="15" Visible="1" EffectID="7"OnlySame="0" Type="53" Terms1="None"Terms2="None"/>
+	<Info Index="227" Id="147" Category="2" Title="Master of all Dualists" Desc="Attain 10000 kills by killing Dualist" TC="10000" AcPt="20" Visible="1" EffectID="1"OnlySame="0" Type="53" Terms1="None"Terms2="None"/>
+	<Info Index="228" Id="66" Category="2" Title="Bloodthirsty for swordsman" Desc="Attain 150 kills by killing advanced swordsman" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="33" Terms1="None"Terms2="None"/>
+	<Info Index="229" Id="67" Category="2" Title="Swordsman ethnic cleanser" Desc="Attain 500 kills by killing advanced swordsman" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="33" Terms1="None"Terms2="None"/>
+	<Info Index="230" Id="68" Category="2" Title="Swordsman bloodshed galore" Desc="Attain 5000 kills by killing advanced swordsman" TC="5000" AcPt="15" Visible="1" EffectID="17"OnlySame="0" Type="33" Terms1="None"Terms2="None"/>
+	<Info Index="231" Id="69" Category="2" Title="Swordsman bloody carnage" Desc="Attain 10000 kills by killing advanced swordsman" TC="10000" AcPt="20" Visible="1" EffectID="18"OnlySame="0" Type="33" Terms1="None"Terms2="None"/>
+	<Info Index="232" Id="70" Category="2" Title="Bloodthirsty for blacksmith" Desc="Attain 150 kills by killing advanced blacksmith" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="35" Terms1="None"Terms2="None"/>
+	<Info Index="233" Id="71" Category="2" Title="Blacksmith ethnic cleanser" Desc="Attain 500 kills by killing advanced blacksmith" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="35" Terms1="None"Terms2="None"/>
+	<Info Index="234" Id="72" Category="2" Title="Blacksmith bloodshed galore" Desc="Attain 5000 kills by killing advanced blacksmith" TC="5000" AcPt="15" Visible="1" EffectID="17"OnlySame="0" Type="35" Terms1="None"Terms2="None"/>
+	<Info Index="235" Id="73" Category="2" Title="Blacksmith bloody carnage" Desc="Attain 10000 kills by killing advanced blacksmith" TC="10000" AcPt="20" Visible="1" EffectID="18"OnlySame="0" Type="35" Terms1="None"Terms2="None"/>
+	<Info Index="236" Id="74" Category="2" Title="Bloodthirsty for mage" Desc="Attain 150 kills by killing advanced mage" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="36" Terms1="None"Terms2="None"/>
+	<Info Index="237" Id="75" Category="2" Title="Mage ethnic cleanser" Desc="Attain 500 kills by killing advanced mage" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="36" Terms1="None"Terms2="None"/>
+	<Info Index="238" Id="76" Category="2" Title="Mage bloodshed galore" Desc="Attain 5000 kills by killing advanced mage" TC="5000" AcPt="15" Visible="1" EffectID="17"OnlySame="0" Type="36" Terms1="None"Terms2="None"/>
+	<Info Index="239" Id="77" Category="2" Title="Mage bloody carnage" Desc="Attain 10000 kills by killing advanced mage" TC="10000" AcPt="20" Visible="1" EffectID="18"OnlySame="0" Type="36" Terms1="None"Terms2="None"/>
+	<Info Index="240" Id="78" Category="2" Title="Bloodthirsty for archer" Desc="Attain 150 kills by killing advanced archer" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="34" Terms1="None"Terms2="None"/>
+	<Info Index="241" Id="79" Category="2" Title="Archer ethnic cleanser" Desc="Attain 500 kills by killing advanced archer" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="34" Terms1="None"Terms2="None"/>
+	<Info Index="242" Id="80" Category="2" Title="Archer bloodshed galore" Desc="Attain 5000 kills by killing advanced archer" TC="5000" AcPt="15" Visible="1" EffectID="17"OnlySame="0" Type="34" Terms1="None"Terms2="None"/>
+	<Info Index="243" Id="81" Category="2" Title="Archer bloody carnage" Desc="Attain 10000 kills by killing advanced archer" TC="10000" AcPt="20" Visible="1" EffectID="12"OnlySame="0" Type="34" Terms1="None"Terms2="None"/>
+	<Info Index="244" Id="82" Category="2" Title="Bloodthirsty for ninja" Desc="Attain 150 kills by killing advanced ninja" TC="150" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="37" Terms1="None"Terms2="None"/>
+	<Info Index="245" Id="83" Category="2" Title="Ninja ethnic cleanser" Desc="Attain 500 kills by killing advanced ninja" TC="500" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="37" Terms1="None"Terms2="None"/>
+	<Info Index="246" Id="84" Category="2" Title="Ninja bloodshed galore" Desc="Attain 5000 kills by killing advanced ninja" TC="5000" AcPt="15" Visible="1" EffectID="17"OnlySame="0" Type="37" Terms1="None"Terms2="None"/>
+	<Info Index="247" Id="85" Category="2" Title="Ninja bloody carnage" Desc="Attain 10000 kills by killing advanced ninja" TC="10000" AcPt="20" Visible="1" EffectID="18"OnlySame="0" Type="37" Terms1="None"Terms2="None"/>
+	<Info Index="248" Id="86" Category="2" Title="Holocaust" Desc="Attain 100000 kills regardless of characters" TC="100000" AcPt="25" Visible="1" EffectID="0"OnlySame="0" Type="38" Terms1="None"Terms2="None"/>
+
+	<Info Index="300" Id="87" Category="3" Title="Novice" Desc="Make 10 level character" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="39" Terms1="None"Terms2="None"/>
+	<Info Index="301" Id="88" Category="3" Title="Beginner" Desc="Make 50 level character" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="39" Terms1="None"Terms2="None"/>
+	<Info Index="302" Id="89" Category="3" Title="Apprentice" Desc="Make 99 level character" TC="99" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="39" Terms1="None"Terms2="None"/>
+	<Info Index="303" Id="90" Category="3" Title="Proficient" Desc="Make 10 level advanced character" TC="10" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="40" Terms1="None"Terms2="None"/>
+	<Info Index="304" Id="91" Category="3" Title="Expert" Desc="Make 50 level advanced character" TC="50" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="40" Terms1="None"Terms2="None"/>
+	<Info Index="305" Id="92" Category="3" Title="Master" Desc="Make 99 level advanced character" TC="99" AcPt="20" Visible="1" EffectID="0"OnlySame="0" Type="40" Terms1="None"Terms2="None"/>
+	<Info Index="306" Id="93" Category="3" Title="Thrifty" Desc="Acquire 20000 Gold" TC="20000" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="41" Terms1="None"Terms2="None"/>
+	<Info Index="307" Id="94" Category="3" Title="Hardworker" Desc="Acquire 100000 Gold" TC="100000" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="41" Terms1="None"Terms2="None"/>
+	<Info Index="308" Id="95" Category="3" Title="Golden touch" Desc="Acquire 1000000 Gold" TC="1000000" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="41" Terms1="None"Terms2="None"/>
+	<Info Index="309" Id="96" Category="3" Title="Midas" Desc="Acquire 5000000 Gold" TC="5000000" AcPt="20" Visible="1" EffectID="0"OnlySame="0" Type="41" Terms1="None"Terms2="None"/>
+	<Info Index="310" Id="97" Category="3" Title="S rank fame seeker" Desc="Get 10 S Ranks in stage" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="5"Terms2="None"/>
+	<Info Index="311" Id="98" Category="3" Title="S rank legend" Desc="Get 50 S Ranks in stage" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="5"Terms2="None"/>
+	<Info Index="312" Id="99" Category="3" Title="S rank Champion" Desc="Get 100 S Ranks in stage" TC="100" AcPt="15" Visible="1" EffectID="11"OnlySame="0" Type="44" Terms1="5"Terms2="None"/>
+	<Info Index="313" Id="100" Category="3" Title="A rank fame seeker" Desc="Get 10 A Ranks in stage" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="4"Terms2="None"/>
+	<Info Index="314" Id="101" Category="3" Title="A rank legend" Desc="Get 50 A Ranks in stage" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="4"Terms2="None"/>
+	<Info Index="315" Id="102" Category="3" Title="A rank Champion" Desc="Get 100 A Ranks in stage" TC="100" AcPt="15" Visible="1" EffectID="1"OnlySame="0" Type="44" Terms1="4"Terms2="None"/>
+	<Info Index="316" Id="103" Category="3" Title="B rank fame seeker" Desc="Get 10 B Ranks in stage" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="3"Terms2="None"/>
+	<Info Index="317" Id="104" Category="3" Title="B rank legend" Desc="Get 50 B Ranks in stage" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="3"Terms2="None"/>
+	<Info Index="318" Id="105" Category="3" Title="B rank Champion" Desc="Get 100 B Ranks in stage" TC="100" AcPt="15" Visible="1" EffectID="12"OnlySame="0" Type="44" Terms1="3"Terms2="None"/>
+	<Info Index="319" Id="106" Category="3" Title="C rank fame seeker" Desc="Get 10 C Ranks in stage" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="2"Terms2="None"/>
+	<Info Index="320" Id="107" Category="3" Title="C rank legend" Desc="Get 50 C Ranks in stage" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="2"Terms2="None"/>
+	<Info Index="321" Id="108" Category="3" Title="C rank Champion" Desc="Get 100 C Ranks in stage" TC="100" AcPt="15" Visible="1" EffectID="2"OnlySame="0" Type="44" Terms1="2"Terms2="None"/>
+	<Info Index="322" Id="109" Category="3" Title="D rank fame seeker" Desc="Get 10 D Ranks in stage" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="1"Terms2="None"/>
+	<Info Index="323" Id="110" Category="3" Title="D rank legend" Desc="Get 50 D Ranks in stage" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="44" Terms1="1"Terms2="None"/>
+	<Info Index="324" Id="111" Category="3" Title="D rank Champion" Desc="Get 100 D Ranks in stage" TC="100" AcPt="15" Visible="1" EffectID="9"OnlySame="0" Type="44" Terms1="1"Terms2="None"/>
+	<Info Index="325" Id="112" Category="3" Title="Mercenary" Desc="Complete 10 kill quests" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="46" Terms1="None"Terms2="None"/>
+	<Info Index="326" Id="113" Category="3" Title="Corrupt soul" Desc="Complete 50 kill quests" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="46" Terms1="None"Terms2="None"/>
+	<Info Index="327" Id="114" Category="3" Title="Hired assassin" Desc="Complete 100 kill quests" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="46" Terms1="None"Terms2="None"/>
+	<Info Index="328" Id="115" Category="3" Title="My hero" Desc="Complete 10 win quests" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="45" Terms1="None"Terms2="None"/>
+	<Info Index="329" Id="116" Category="3" Title="Captain" Desc="Complete 50 win quests" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="45" Terms1="None"Terms2="None"/>
+	<Info Index="330" Id="117" Category="3" Title="General" Desc="Complete 100 win quests" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="45" Terms1="None"Terms2="None"/>
+	<Info Index="331" Id="118" Category="3" Title="Adventurer" Desc="Complete 300 quests" TC="300" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="47" Terms1="None"Terms2="None"/>
+	<Info Index="332" Id="119" Category="3" Title="The seeker" Desc="Complete 500 quests" TC="500" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="47" Terms1="None"Terms2="None"/>
+	<Info Index="333" Id="120" Category="3" Title="The conqueror" Desc="Complete 1000 quests" TC="1000" AcPt="20" Visible="1" EffectID="14"OnlySame="0" Type="47" Terms1="None"Terms2="None"/>
+	<Info Index="334" Id="138" Category="3" Title="Theme park zealot" Desc="Get 20 S Ranks at the Theme Park" TC="20" AcPt="100" Visible="1" EffectID="0"OnlySame="0" Type="51" Terms1="71"Terms2="5"/>
+	<Info Index="335" Id="139" Category="3" Title="Theme park expert" Desc="Get 50 S Ranks at the Theme Park" TC="50" AcPt="100" Visible="1" EffectID="8"OnlySame="0" Type="51" Terms1="71"Terms2="5"/>
+	<Info Index="336" Id="140" Category="3" Title="Theme park Champion" Desc="Get 100 S Ranks at the Theme Park" TC="100" AcPt="100" Visible="1" EffectID="18"OnlySame="0" Type="51" Terms1="71"Terms2="5"/>
+	<Info Index="337" Id="141" Category="3" Title="Theme Park compere." Desc="Get 20 S Ranks at the Theme Park2" TC="20" AcPt="100" Visible="1" EffectID="0"OnlySame="0" Type="51" Terms1="72"Terms2="5"/>
+	<Info Index="338" Id="142" Category="3" Title="Theme Park marshall." Desc="Get 50 S Ranks at the Theme Park2" TC="50" AcPt="100" Visible="1" EffectID="8"OnlySame="0" Type="51" Terms1="72"Terms2="5"/>
+	<Info Index="339" Id="143" Category="3" Title="Theme Park ringmaster." Desc="Get 100 S Ranks at the Theme Park2" TC="100" AcPt="100" Visible="1" EffectID="18"OnlySame="0" Type="51" Terms1="72"Terms2="5"/>
+
+	<Info Index="400" Id="121" Category="4" Title="Craftsman" Desc="Dye items 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="48" Terms1="None"Terms2="None"/>
+	<Info Index="401" Id="122" Category="4" Title="Artisan" Desc="Dye items 50 times" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="48" Terms1="None"Terms2="None"/>
+	<Info Index="402" Id="123" Category="4" Title="Master crafter" Desc="Dye items 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="48" Terms1="None"Terms2="None"/>
+	<Info Index="403" Id="124" Category="4" Title="Blacksmith" Desc="Enchant items 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="49" Terms1="None"Terms2="None"/>
+	<Info Index="404" Id="125" Category="4" Title="Ironsmith" Desc="Enchant items 50 times" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="49" Terms1="None"Terms2="None"/>
+	<Info Index="405" Id="126" Category="4" Title="Whitesmith" Desc="Enchant items 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="49" Terms1="None"Terms2="None"/>
+	<Info Index="406" Id="127" Category="4" Title="Dismantler" Desc="Dissolve items 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="50" Terms1="None"Terms2="None"/>
+	<Info Index="407" Id="128" Category="4" Title="Advanced dismantler" Desc="Dissolve items 50 times" TC="50" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="50" Terms1="None"Terms2="None"/>
+	<Info Index="408" Id="129" Category="4" Title="Master  dismantler" Desc="Dissolve items 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="50" Terms1="None"Terms2="None"/>
+
+	<Info Index="500" Id="130" Category="5" Title="Friendly" Desc="Send your friends gold item 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10026"Terms2="None"/>
+	<Info Index="501" Id="131" Category="5" Title="Thoughtful" Desc="Send your friends gold item 30 times" TC="30" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10026"Terms2="None"/>
+	<Info Index="502" Id="132" Category="5" Title="Kindhearted" Desc="Send your friends gold item 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10026"Terms2="None"/>
+	<Info Index="503" Id="133" Category="5" Title="Generous" Desc="Send your friends cash item 10 times" TC="10" AcPt="5" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10027"Terms2="None"/>
+	<Info Index="504" Id="134" Category="5" Title="Charity" Desc="Send your friends cash item 30 times" TC="30" AcPt="10" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10027"Terms2="None"/>
+	<Info Index="505" Id="135" Category="5" Title="Santa claus" Desc="Send your friends cash item 100 times" TC="100" AcPt="15" Visible="1" EffectID="0"OnlySame="0" Type="6" Terms1="10027"Terms2="None"/>
+
+
+<!--	
+<Info Id="" Category="" Title="" Desc="" TC="" AcPt="" Secret="" Visible="" EffectID="" OnlySame="" Type="" Terms1="None" Terms2="None"/>
+-->
+
+</MainAchievement>
+
+<SubAchievement>
+	<!--행운의 사나이-->
+	<Info Id="1" Desc="기본공격력 77" TC="77" OnlySame="1" Type="2" Terms1="0" Terms2="None"/>
+	<Info Id="2" Desc="거리공격력 77" TC="77" OnlySame="1" Type="2" Terms1="1" Terms2="None"/>
+	<Info Id="3" Desc="특수공격력 77" TC="77" OnlySame="1" Type="2" Terms1="2" Terms2="None"/>
+	<Info Id="4" Desc="잡기공격력 77" TC="77" OnlySame="1" Type="2" Terms1="3" Terms2="None"/>
+
+<!--스텟왕
+	<Info Id="5" Desc="기본공격력" TC="100" OnlySame="0" Type="2" Terms1="0" Terms2="None"/>
+	<Info Id="6" Desc="거리공격력" TC="100" OnlySame="0" Type="2" Terms1="1" Terms2="None"/>
+	<Info Id="7" Desc="특수공격력" TC="100" OnlySame="0" Type="2" Terms1="2" Terms2="None"/>
+	<Info Id="8" Desc="잡기공격력" TC="100" OnlySame="0" Type="2" Terms1="3" Terms2="None"/>
+	<Info Id="9" Desc="크리쳐파괴력" TC="100" OnlySame="0" Type="2" Terms1="4" Terms2="None"/>
+	<Info Id="10" Desc="체력" TC="100" OnlySame="0" Type="2" Terms1="5" Terms2="None"/>
+	<Info Id="11" Desc="방어력" TC="100" OnlySame="0" Type="2" Terms1="6" Terms2="None"/>
+	<Info Id="12" Desc="공격속도" TC="100" OnlySame="0" Type="2" Terms1="7" Terms2="None"/>
+	<Info Id="13" Desc="이동속도" TC="100" OnlySame="0" Type="2" Terms1="8" Terms2="None"/>
+	<Info Id="14" Desc="최대셀포인트" TC="100" OnlySame="0" Type="2" Terms1="9" Terms2="None"/>
+-->
+
+	<!--효과만점-->
+	<Info Id="15" Desc="레벨무시" TC="1" OnlySame="0" Type="12" Terms1="10104" Terms2="None"/>
+	<Info Id="16" Desc="자동인챈트" TC="1" OnlySame="0" Type="12" Terms1="10103" Terms2="None"/>	
+	<Info Id="17" Desc="스탯 확장" TC="1" OnlySame="0" Type="12" Terms1="10105" Terms2="None"/>
+
+	<!--최고등급-->
+	<Info Id="18" Desc="마법" TC="10" OnlySame="0" Type="4" Terms1="2" Terms2="None"/>	
+	<Info Id="19" Desc="환상" TC="10" OnlySame="0" Type="4" Terms1="3" Terms2="None"/>
+	<Info Id="20" Desc="영웅" TC="10" OnlySame="0" Type="4" Terms1="4" Terms2="None"/>
+	<Info Id="21" Desc="전설" TC="10" OnlySame="0" Type="4" Terms1="5" Terms2="None"/>	
+			
+<!--
+	<Info Id="" Desc="" TC="" OnlySame="" Type="" Terms1="None" Terms2="None"/>
+-->
+</SubAchievement>
+
+<EffectInfo>
+
+	<Effect Id="1"  Desc="Basic attack+2" Hit1="2" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="2"  Desc="Range attack+2" Hit1="0" Hit2="2" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="3"  Desc="Special attack+2" Hit1="0" Hit2="0" Hit3="2" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="4"  Desc="Grip attack+2" Hit1="0" Hit2="0" Hit3="0" Hit4="2" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="5"  Desc="Cell destruction+2" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="2" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="6"  Desc="Max energy+5" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="5" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="7"  Desc="Max armor+5" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="5" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="8"  Desc="Attack speed +0.3" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0.3" Speed="0" MaxCP="0"/>
+	<Effect Id="9"  Desc="Move speed+0.03" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0.03" MaxCP="0"/>
+	<Effect Id="10"  Desc="Max cell point+300" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="300"/>
+
+	<Effect Id="11"  Desc="Basic attack+4" Hit1="4" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="12"  Desc="Range attack+4" Hit1="0" Hit2="4" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="13"  Desc="Special attack+4" Hit1="0" Hit2="0" Hit3="4" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="14"  Desc="Grip attack+4" Hit1="0" Hit2="0" Hit3="0" Hit4="4" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="15"  Desc="Cell destruction+4" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="4" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="16"  Desc="Max energy+10" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="10" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="17"  Desc="Max armor+10" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="10" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="18"  Desc="Attack speed +0.6" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0.6" Speed="0" MaxCP="0"/>
+	<Effect Id="19"  Desc="Move speed+0.06" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0.06" MaxCP="0"/>
+	<Effect Id="20"  Desc="Max cell point+600" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="600"/>
+
+	<Effect Id="21"  Desc="Basic attack+6" Hit1="6" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="22"  Desc="Range attack+6" Hit1="0" Hit2="6" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="23"  Desc="Special attack+6" Hit1="0" Hit2="0" Hit3="6" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="24"  Desc="Grip attack+6" Hit1="0" Hit2="0" Hit3="0" Hit4="6" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="25"  Desc="Cell destruction+6" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="6" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="26"  Desc="Max energy+15" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="15" AP="0" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="27"  Desc="Max armor+15" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="15" AttackSpeed="0" Speed="0" MaxCP="0"/>
+	<Effect Id="28"  Desc="Attack speed +0.9" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0.9" Speed="0" MaxCP="0"/>
+	<Effect Id="29"  Desc="Move speed+0.09" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0.09" MaxCP="0"/>
+	<Effect Id="30"  Desc="Max cell point+900" Hit1="0" Hit2="0" Hit3="0" Hit4="0" CHit="0" HP="0" AP="0" AttackSpeed="0" Speed="0" MaxCP="900"/>
+
+
+</EffectInfo>
+
+<ApplyPresent>
+<!--	<Present AchieveID='26' ItemID='10151' ItemLevel='0' LimitTime='3' Repost='F'/>-->
+</ApplyPresent>
+
+<!-- Repost : T - 재전송 가능, F - 재전송 불가 , LimitTime : 일 단위-->

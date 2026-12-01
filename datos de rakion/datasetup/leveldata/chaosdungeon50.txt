@@ -1,0 +1,2415 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [80]
+	chaosDungeon = [20]  
+	name = [Chaos Dungeon - Normal]
+	comment = [혼돈의 서막 - 알콘의 조각으로 강해진 자들이여! 혼돈의 세계에 도전하라!]
+	objective = []
+  	map = [LevelsSV\StageI\StageI.wld] 
+	minimap = [LevelsSV\StageI\StageI_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageI\StageI_Thumnail.tex] //(_str_tbn )
+	time_limit = [400]
+	
+	goal = [time attack]
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.	
+	// 	goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	//난이도 상
+        rankvar = [ class = S | value = 230 | gold = 0  | exp = 0  | multi = 4.0]
+        rankvar = [ class = A | value = 270 | gold = 0  | exp = 0  | multi = 2.5]
+        rankvar = [ class = B | value = 310 | gold = 0  | exp = 0  | multi = 2.0]
+        rankvar = [ class = C | value = 350 | gold = 0  | exp = 0  | multi = 1.5]
+        rankvar = [ class = D | value = 400 | gold = 0  | exp = 0  | multi = 1.0]
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-100, -100] // 왼쪽위
+	minimapcoordBR = [100, 100] // 오른쪽아래
+	minimapscale = [ 25 ]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Welcome to the stage Sacrifice of Zadro.|Defeat the destroyer.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [Evils that destroyer summons can be captured.|Once captured, it becomes the creature of your side.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Destroyer summoned evils.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [Destroyer became invincible.|You'd better run away for a while.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [Destroyer's invincibility lifted.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [You've failed to capture the evil.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = [It's not allowed to summon cells in this stage.|Capturing evils helps defeat the boss.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+		
+{		
+	popupmessage : name = [Msg_Succes1]	
+		message = [Penzer is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes2]	
+		message = [SoulCannon is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes3]	
+		message = [Blazer is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes4]	
+		message = [Golem is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes5]	
+		message = [Longbow is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes6]	
+		message = [Taurus is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes7]	
+		message = [Icewind is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes8]	
+		message = [Musketeer is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes9]	
+		message = [OldMusketeer is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes10]	
+		message = [Samurai is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes11]	
+		message = [OldSamurai is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes12]	
+		message = [NecroMan is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes13]	
+		message = [OldNecroMan is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes14]	
+		message = [NecroHorse is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes15]	
+		message = [OldNecroHorse is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes16]	
+		message = [WestSoul is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes17]	
+		message = [Leopard is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes18]	
+		message = [EastSoul is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes19]	
+		message = [Haunt is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes20]	
+		message = [NorthSoul is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes21]	
+		message = [Basilisk is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes22]	
+		message = [AngelKnight is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes23]	
+		message = [SouthSoul is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes24]	
+		message = [Thunder is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes25]	
+		message = [Medusa is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes26]	
+		message = [Pirate captain is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes27]	
+		message = [Yeti is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes28]	
+		message = [Goblin is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes29]	
+		message = [WhiteDemolition is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+{		
+	popupmessage : name = [Msg_Succes30]	
+		message = [Grim Reaper is successfully captured and it's summoned|as your creature.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}		
+	
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [Boss is defeated. Good job.]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [player3]
+}
+
+{
+	Marker : name = [Player2]
+	position = [-5.25,0.00,6.25]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player1]
+	position = [-0.25,0.01,6.50]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player3]
+	position = [5.00,0.01,6.50]
+	angle = [0.00,0.00,0.00]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+///게임 시작///////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [Game_Start] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [4]
+                 condition = [start]
+                 target = []
+                 linkswitch = [room2-enter]
+                 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+{ 
+Switch : name = [room2-enter]
+ 	 condition = [entered] 
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [door2_close]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [door0_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door0]
+}
+{
+Trigger : name = [door0_close]
+ 	delaytime = [0]
+ 	execution = [close door] 
+	target = [door0]	
+}
+{
+Trigger : name = [door1_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door1]
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [0]
+ 	execution = [close door] 
+	target = [door1]	
+}
+{
+Trigger : name = [door2_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door2]
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [0]
+ 	execution = [close door] 
+	target = [door2]	
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Pass trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+
+{	
+	Trigger : name = [Pass_1]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_6]
+}	
+{	
+	Trigger : name = [Pass_2]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_6]
+}	
+{	
+	Trigger : name = [Pass_3]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_6]
+}	
+{	
+	Trigger : name = [Pass_4]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_6]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//보스 소환 /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{	
+	Trigger : name = [Boss_Spawn]
+                  delaytime = [7]	
+                  execution = [spawn npc]	
+                  target = [Boss_Spawn_up]	
+                  linkswitch = [Boss_HP_check90] 	
+                  linktrigger = []	
+}	
+{	
+	NpcSpawn : name = [Boss_Spawn_up]      // 보스  
+                   class = [Destroyer]	
+                   level = [99]	
+                   npcname = [Bs]	
+                   destination = [Boss]
+		   varset = [marked as boss,dropitem]  
+}
+{ 	
+	Switch : name = [Boss_HP_check90]
+ 	condition = [hp check]  
+ 	target = [Bs]
+	number = [90]
+	linkswitch = [Boss_HP_check70] 
+ 	linktrigger = [1Stab,2Stab,3Stab,4Stab,5Stab,6Stab,7Stab,8Stab,9Stab,10Stab]  
+}
+{ 	
+	Switch : name = [Boss_HP_check70]
+ 	condition = [hp check]  
+ 	target = [Bs]
+	number = [70]
+	linkswitch = [Boss_HP_check50] 
+ 	linktrigger = [1stab2,2stab2,3stab2,4stab2,5stab2,6stab2,7stab2,8stab2,9stab2,10stab2]  
+}	
+{ 	
+	Switch : name = [Boss_HP_check50]
+ 	condition = [hp check]  
+ 	target = [Bs]
+	number = [50]
+	linkswitch = [] 
+ 	linktrigger = [Boss_immortality]  
+}	
+{ 	
+	Switch : name = [Boss_HP_check30]
+ 	condition = [hp check]  
+ 	target = [Bs]
+	number = [30]
+	linkswitch = [Boss_die] 
+ 	linktrigger = [1stab3,2stab3,3stab3,4stab3,5stab3,6stab3,7stab3,8stab3,9stab3,10stab3]  
+}	
+{ 	
+	Switch : name = [Boss_die]
+ 	condition = [death]  
+ 	target = [bs]
+	linkswitch = [] 
+ 	linktrigger = [Msg_win,all_Kill]
+}
+{	
+	Trigger : name = [all_Kill]
+ 	execution = [kill]
+ 	target = [Mop1,Mop2,Mop3,Mop4,Mop5,Mop6,Mop7,Mop8,Mop9,Mop10,
+                  M_1,M_2,M_3,M_4,M_5,M_6,M_7,M_8,M_9,M_10,
+                  Mp_1,Mp_2,Mp_3,Mp_4,Mp_5,Mp_6,Mp_7,Mp_8,Mp_9,Mp_10]
+ 	linkswitch = [] 
+ 	linktrigger = []
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//HP 90% 몹 소환 //////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{	
+	Trigger : name = [1Stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1Stab_up]
+	linkswitch = [1Stab_die] 
+	linktrigger = [Msg_3]
+}	
+{	
+	NpcSpawn : name = [1Stab_up] 
+	class = [panzer]
+	level = [40]
+	npcname = [Mop1]
+	destination = [Mop_1]
+}	
+{ 	
+	Switch : name = [1Stab_die]
+ 	condition = [death]  
+ 	target = [Mop1]
+	linkswitch = [1Stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [1Stab_catch]
+	delaytime = [0.1]
+	condition = [random] 
+	target = [1Stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [1Stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1Stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes1]
+}	
+{	
+	NpcSpawn : name = [1Stab_catch_Spawn] 
+	class = [panzer]
+	level = [40]
+	npcname = [1Stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+	
+{	
+	Trigger : name = [2stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab_up]
+	linkswitch = [2stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [2stab_up] 
+	class = [soulcannon]
+	level = [40]
+	npcname = [Mop2]
+	destination = [Mop_2]
+}	
+{ 	
+	Switch : name = [2stab_die]
+ 	condition = [death]  
+ 	target = [Mop2]
+	linkswitch = [2stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [2stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [2stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [2stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes2]
+}	
+{	
+	NpcSpawn : name = [2stab_catch_Spawn] 
+	class = [soulcannon]
+	level = [40]
+	npcname = [2stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+{	
+	Trigger : name = [3stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab_up]
+	linkswitch = [3stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [3stab_up] 
+	class = [blazer]
+	level = [40]
+	npcname = [Mop3]
+	destination = [Mop_3]
+}	
+{ 	
+	Switch : name = [3stab_die]
+ 	condition = [death]  
+ 	target = [Mop3]
+	linkswitch = [3stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [3stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [3stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [3stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes3]
+}	
+{	
+	NpcSpawn : name = [3stab_catch_Spawn] 
+	class = [blazer]
+	level = [40]
+	npcname = [3stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+{	
+	Trigger : name = [4stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab_up]
+	linkswitch = [4stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [4stab_up] 
+	class = [golem]
+	level = [40]
+	npcname = [Mop4]
+	destination = [Mop_4]
+}	
+{ 	
+	Switch : name = [4stab_die]
+ 	condition = [death]  
+ 	target = [Mop4]
+	linkswitch = [4stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [4stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [4stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [4stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes4]
+}	
+{	
+	NpcSpawn : name = [4stab_catch_Spawn] 
+	class = [golem]
+	level = [40]
+	npcname = [4stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [5stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab_up]
+	linkswitch = [5stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab_up] 
+	class = [longbow]
+	level = [40]
+	npcname = [Mop5]
+	destination = [Mop_5]
+}	
+{ 	
+	Switch : name = [5stab_die]
+ 	condition = [death]  
+ 	target = [Mop5]
+	linkswitch = [5stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [5stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [5stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [5stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes5]
+}	
+{	
+	NpcSpawn : name = [5stab_catch_Spawn] 
+	class = [longbow]
+	level = [40]
+	npcname = [5stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [6stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab_up]
+	linkswitch = [6stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [6stab_up] 
+	class = [taurus]
+	level = [40]
+	npcname = [Mop6]
+	destination = [Mop_6]
+}	
+{ 	
+	Switch : name = [6stab_die]
+ 	condition = [death]  
+ 	target = [Mop6]
+	linkswitch = [6stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [6stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [6stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [6stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes6]
+}	
+{	
+	NpcSpawn : name = [6stab_catch_Spawn] 
+	class = [taurus]
+	level = [40]
+	npcname = [6stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [7stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab_up]
+	linkswitch = [7stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [7stab_up] 
+	class = [icewind]
+	level = [40]
+	npcname = [Mop7]
+	destination = [Mop_7]
+}	
+{ 	
+	Switch : name = [7stab_die]
+ 	condition = [death]  
+ 	target = [Mop7]
+	linkswitch = [7stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [7stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [7stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [7stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes7]
+}	
+{	
+	NpcSpawn : name = [7stab_catch_Spawn] 
+	class = [icewind]
+	level = [40]
+	npcname = [7stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [8stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab_up]
+	linkswitch = [8stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [8stab_up] 
+	class = [SkeletonMusketeer]
+	level = [40]
+	npcname = [Mop8]
+	destination = [Mop_8]
+}	
+{ 	
+	Switch : name = [8stab_die]
+ 	condition = [death]  
+ 	target = [Mop8]
+	linkswitch = [8stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [8stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [8stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [8stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [MMsg_Succes8]
+}	
+{	
+	NpcSpawn : name = [8stab_catch_Spawn] 
+	class = [SkeletonMusketeer]
+	level = [40]
+	npcname = [8stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [9stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab_up]
+	linkswitch = [9stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [9stab_up] 
+	class = [SkeletonMusketeer3]
+	level = [40]
+	npcname = [Mop9]
+	destination = [Mop_9]
+}	
+{ 	
+	Switch : name = [9stab_die]
+ 	condition = [death]  
+ 	target = [Mop9]
+	linkswitch = [9stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [9stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [9stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [9stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes9]
+}	
+{	
+	NpcSpawn : name = [9stab_catch_Spawn] 
+	class = [SkeletonMusketeer3]
+	level = [40]
+	npcname = [9stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [10stab]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab_up]
+	linkswitch = [10stab_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [10stab_up] 
+	class = [SkeletonSamuraiRed]
+	level = [40]
+	npcname = [Mop10]
+	destination = [Mop_10]
+}	
+{ 	
+	Switch : name = [10stab_die]
+ 	condition = [death]  
+ 	target = [Mop10]
+	linkswitch = [10stab_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [10stab_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [10stab_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [10stab_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes10]
+}	
+{	
+	NpcSpawn : name = [10stab_catch_Spawn] 
+	class = [SkeletonSamuraiRed]
+	level = [40]
+	npcname = [10stab_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//HP 70% 몹 소환 //////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+	
+{	
+	Trigger : name = [1stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1stab2_up]
+	linkswitch = [1stab2_die] 
+	linktrigger = [Msg_3]
+}	
+{	
+	NpcSpawn : name = [1stab2_up] 
+	class = [SkeletonSamuraiYellow]
+	level = [40]
+	npcname = [M_1]
+	destination = [Mop_1]
+}	
+{ 	
+	Switch : name = [1stab2_die]
+ 	condition = [death]  
+ 	target = [M_1]
+	linkswitch = [1stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [1stab2_catch]
+	delaytime = [0.1]
+	condition = [random] 
+	target = [1stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [1stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes11]
+}	
+{	
+	NpcSpawn : name = [1stab2_catch_Spawn] 
+	class = [SkeletonSamuraiYellow]
+	level = [40]
+	npcname = [1stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [2stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab2_up]
+	linkswitch = [2stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [2stab2_up] 
+	class = [StoneSoldier]
+	level = [40]
+	npcname = [M_2]
+	destination = [Mop_2]
+}	
+{ 	
+	Switch : name = [2stab2_die]
+ 	condition = [death]  
+ 	target = [M_2]
+	linkswitch = [2stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [2stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [2stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [2stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes12]
+}	
+{	
+	NpcSpawn : name = [2stab2_catch_Spawn] 
+	class = [StoneSoldier]
+	level = [40]
+	npcname = [2stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [3stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab2_up]
+	linkswitch = [3stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [3stab2_up] 
+	class = [OldStoneSoldier]
+	level = [40]
+	npcname = [M_3]
+	destination = [Mop_3]
+}	
+{ 	
+	Switch : name = [3stab2_die]
+ 	condition = [death]  
+ 	target = [M_3]
+	linkswitch = [3stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [3stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [3stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [3stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes13]
+}	
+{	
+	NpcSpawn : name = [3stab2_catch_Spawn] 
+	class = [OldStoneSoldier]
+	level = [40]
+	npcname = [3stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [4stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab2_up]
+	linkswitch = [4stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [4stab2_up] 
+	class = [StoneHorse]
+	level = [40]
+	npcname = [M_4]
+	destination = [Mop_4]
+}	
+{ 	
+	Switch : name = [4stab2_die]
+ 	condition = [death]  
+ 	target = [M_4]
+	linkswitch = [4stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [4stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [4stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [4stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes14]
+}	
+{	
+	NpcSpawn : name = [4stab2_catch_Spawn] 
+	class = [StoneHorse]
+	level = [40]
+	npcname = [4stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [5stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab2_up]
+	linkswitch = [5stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab2_up] 
+	class = [StoneHorse3]
+	level = [40]
+	npcname = [M_5]
+	destination = [Mop_5]
+}	
+{ 	
+	Switch : name = [5stab2_die]
+ 	condition = [death]  
+ 	target = [M_5]
+	linkswitch = [5stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [5stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [5stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [5stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes15]
+}	
+{	
+	NpcSpawn : name = [5stab2_catch_Spawn] 
+	class = [StoneHorse3]
+	level = [40]
+	npcname = [5stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [6stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab2_up]
+	linkswitch = [6stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [6stab2_up] 
+	class = [westsoulhuman]
+	level = [40]
+	npcname = [M_6]
+	destination = [Mop_6]
+}	
+{ 	
+	Switch : name = [6stab2_die]
+ 	condition = [death]  
+ 	target = [M_6]
+	linkswitch = [6stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [6stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [6stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [6stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes16]
+}	
+{	
+	NpcSpawn : name = [6stab2_catch_Spawn] 
+	class = [westsoulhuman]
+	level = [40]
+	npcname = [6stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [7stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab2_up]
+	linkswitch = [7stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [7stab2_up] 
+	class = [westsoulhuman2]
+	level = [40]
+	npcname = [M_7]
+	destination = [Mop_7]
+}	
+{ 	
+	Switch : name = [7stab2_die]
+ 	condition = [death]  
+ 	target = [M_7]
+	linkswitch = [7stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [7stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [7stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [7stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes17]
+}	
+{	
+	NpcSpawn : name = [7stab2_catch_Spawn] 
+	class = [westsoulhuman2]
+	level = [40]
+	npcname = [7stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [8stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab2_up]
+	linkswitch = [8stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [8stab2_up] 
+	class = [eastsoulhuman]
+	level = [40]
+	npcname = [M_8]
+	destination = [Mop_8]
+}	
+{ 	
+	Switch : name = [8stab2_die]
+ 	condition = [death]  
+ 	target = [M_8]
+	linkswitch = [8stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [8stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [8stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [8stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes18]
+}	
+{	
+	NpcSpawn : name = [8stab2_catch_Spawn] 
+	class = [eastsoulhuman]
+	level = [40]
+	npcname = [8stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [9stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab2_up]
+	linkswitch = [9stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [9stab2_up] 
+	class = [eastsoulhuman2]
+	level = [40]
+	npcname = [M_9]
+	destination = [Mop_9]
+}	
+{ 	
+	Switch : name = [9stab2_die]
+ 	condition = [death]  
+ 	target = [M_9]
+	linkswitch = [9stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [9stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [9stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [9stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes19]
+}	
+{	
+	NpcSpawn : name = [9stab2_catch_Spawn] 
+	class = [eastsoulhuman2]
+	level = [40]
+	npcname = [9stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [10stab2]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab2_up]
+	linkswitch = [10stab2_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [10stab2_up] 
+	class = [northsoulhuman]
+	level = [40]
+	npcname = [M_10]
+	destination = [Mop_10]
+}	
+{ 	
+	Switch : name = [10stab2_die]
+ 	condition = [death]  
+ 	target = [M_10]
+	linkswitch = [10stab2_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [10stab2_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [10stab2_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [10stab2_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab2_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes20]
+}	
+{	
+	NpcSpawn : name = [10stab2_catch_Spawn] 
+	class = [northsoulhuman]
+	level = [40]
+	npcname = [10stab2_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//HP 50% 잠시 무적 //////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [Boss_immortality]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Bs = no damage ] 
+	 linkswitch = [] 
+	 linktrigger = [Boss_Play,Msg_4] 
+}
+
+{
+Trigger : name = [Boss_Play]	
+ 	 delaytime = [20]
+ 	 execution = [set npcstate]
+ 	 target = [ Bs =  normal | damage | move ] 
+	 linkswitch = [Boss_HP_check30] 
+	 linktrigger = [Msg_5] 
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//HP 30% 몹 소환 //////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+	
+{	
+	Trigger : name = [1stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1stab3_up]
+	linkswitch = [1stab3_die] 
+	linktrigger = [Msg_3]
+}	
+{	
+	NpcSpawn : name = [1stab3_up] 
+	class = [northsoulhuman2  ]
+	level = [40]
+	npcname = [Mp_1]
+	destination = [Mop_1]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [1stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_1]
+	linkswitch = [1stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [1stab3_catch]
+	delaytime = [0.1]
+	condition = [random] 
+	target = [1stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [1stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [1stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes21]
+}	
+{	
+	NpcSpawn : name = [1stab3_catch_Spawn] 
+	class = [northsoulhuman2 ]
+	level = [40]
+	npcname = [1stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [2stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab3_up]
+	linkswitch = [2stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [2stab3_up] 
+	class = [AngelKnight1]
+	level = [40]
+	npcname = [Mp_2]
+	destination = [Mop_2]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [2stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_2]
+	linkswitch = [2stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [2stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [2stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [2stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [2stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes22]
+}	
+{	
+	NpcSpawn : name = [2stab3_catch_Spawn] 
+	class = [AngelKnight1]
+	level = [40]
+	npcname = [2stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+{	
+	Trigger : name = [3stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab3_up]
+	linkswitch = [3stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [3stab3_up] 
+	class = [southsoulhuman]
+	level = [40]
+	npcname = [Mp_3]
+	destination = [Mop_3]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [3stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_3]
+	linkswitch = [3stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [3stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [3stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [3stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [3stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes23]
+}	
+{	
+	NpcSpawn : name = [3stab3_catch_Spawn] 
+	class = [southsoulhuman]
+	level = [40]
+	npcname = [3stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [4stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab3_up]
+	linkswitch = [4stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [4stab3_up] 
+	class = [southsoulhuman2  ]
+	level = [40]
+	npcname = [Mp_4]
+	destination = [Mop_4]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [4stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_4]
+	linkswitch = [4stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [4stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [4stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [4stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [4stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes24]
+}	
+{	
+	NpcSpawn : name = [4stab3_catch_Spawn] 
+	class = [southsoulhuman2  ]
+	level = [40]
+	npcname = [4stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [5stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab3_up]
+	linkswitch = [5stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab3_up] 
+	class = [Medusa]
+	level = [40]
+	npcname = [Mp_5]
+	destination = [Mop_5]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [5stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_5]
+	linkswitch = [5stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [5stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [5stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [5stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [5stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes25]
+}	
+{	
+	NpcSpawn : name = [5stab3_catch_Spawn] 
+	class = [Medusa]
+	level = [40]
+	npcname = [5stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [6stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab3_up]
+	linkswitch = [6stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [6stab3_up] 
+	class = [PirateCaptain]
+	level = [40]
+	npcname = [Mp_6]
+	destination = [Mop_6]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [6stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_6]
+	linkswitch = [6stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [6stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [6stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [6stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [6stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes26]
+}	
+{	
+	NpcSpawn : name = [6stab3_catch_Spawn] 
+	class = [PirateCaptain]
+	level = [40]
+	npcname = [6stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [7stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab3_up]
+	linkswitch = [7stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [7stab3_up] 
+	class = [Yeti]
+	level = [40]
+	npcname = [Mp_7]
+	destination = [Mop_7]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [7stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_7]
+	linkswitch = [7stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [7stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [7stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [7stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [7stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes27]
+}	
+{	
+	NpcSpawn : name = [7stab3_catch_Spawn] 
+	class = [Yeti]
+	level = [40]
+	npcname = [7stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+{	
+	Trigger : name = [8stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab3_up]
+	linkswitch = [8stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [8stab3_up] 
+	class = [Goblin]
+	level = [40]
+	npcname = [Mp_8]
+	destination = [Mop_8]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [8stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_8]
+	linkswitch = [8stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [8stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [8stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [8stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [8stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes28]
+}	
+{	
+	NpcSpawn : name = [8stab3_catch_Spawn] 
+	class = [Goblin]
+	level = [40]
+	npcname = [8stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [9stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab3_up]
+	linkswitch = [9stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [9stab3_up] 
+	class = [White_Demolistion]
+	level = [40]
+	npcname = [Mp_9]
+	destination = [Mop_9]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [9stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_9]
+	linkswitch = [9stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [9stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [9stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [9stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [9stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes29]
+}	
+{	
+	NpcSpawn : name = [9stab3_catch_Spawn] 
+	class = [White_Demolistion]
+	level = [40]
+	npcname = [9stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+{	
+	Trigger : name = [10stab3]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab3_up]
+	linkswitch = [10stab3_die] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [10stab3_up] 
+	class = [GrimReaper]
+	level = [40]
+	npcname = [Mp_10]
+	destination = [Mop_10]
+	varset = [dropitem]
+}	
+{ 	
+	Switch : name = [10stab3_die]
+ 	condition = [death]  
+ 	target = [Mp_10]
+	linkswitch = [10stab3_catch] 
+ 	linktrigger = []
+}	
+{  	
+	Switch : name = [10stab3_catch]
+	delaytime = [3]
+	condition = [random] 
+	target = [10stab3_catch_up, Pass_1,Pass_2,Pass_3,Pass_4]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [10stab3_catch_up]
+	delaytime = [0.1]
+	execution = [spawn npc]
+	target = [10stab3_catch_Spawn]
+	linkswitch = [] 
+	linktrigger = [Msg_Succes30]
+}	
+{	
+	NpcSpawn : name = [10stab3_catch_Spawn] 
+	class = [GrimReaper]
+	level = [40]
+	npcname = [10stab3_team]
+	destination = [team]
+	varset = [ friendly, marked as friend ]
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [Boss]
+position = [0.00,0.00,-80.00]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_2]
+position = [-13.75,0.01,-56.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_3]
+position = [-9.25,0.01,-56.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_5]
+position = [-1.50,0.01,-56.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_4]
+position = [-5.50,0.01,-56.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_7]
+position = [5.75,0.01,-56.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_6]
+position = [2.00,0.01,-56.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_9]
+position = [16.25,0.01,-56.75]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_8]
+position = [10.00,0.01,-56.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_1]
+position = [-20.25,0.01,-55.75]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mop_10]
+position = [21.50,0.01,-56.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Team]
+position = [1.75,0.01,-62.75]
+angle = [0.00,0.00,0.00]
+}
+
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win  Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+{
+	Trigger : name = [Msg_lose]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_lose]
+                  linktrigger = [lose_process]
+}
+{
+	Trigger : name = [win_process]
+                  delaytime = [6]
+                  execution = [win]
+}
+
+{
+	Trigger : name = [lose_process]
+                  delaytime = [0.1]
+                  execution = [lose]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = [Msg_7]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = [] 
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = [door0_open,door1_open,door2_open,Boss_Spawn]
+                  linkswitch = []
+}
+
+	
+{	
+	Trigger : name = [Msg_Succes1]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes1]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes2]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes2]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes3]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes3]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes4]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes4]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes5]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes5]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes6]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes6]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes7]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes7]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes8]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes8]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes9]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes9]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes10]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes10]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes11]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes11]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes12]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes12]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes13]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes13]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes14]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes14]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes15]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes15]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes16]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes16]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes17]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes17]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes18]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes18]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes19]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes19]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes20]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes20]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes21]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes21]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes22]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes22]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes23]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes23]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes24]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes24]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes25]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes25]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes26]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes26]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes27]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes27]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes28]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes28]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes29]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes29]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+{	
+	Trigger : name = [Msg_Succes30]
+                  delaytime = [0.1]	
+                  execution = [show popupmsg]	
+                  target = [Msg_Succes30]	
+                  linktrigger = []	
+                  linkswitch = []	
+}	
+	
+	
+	
+	
+	
+	
+	

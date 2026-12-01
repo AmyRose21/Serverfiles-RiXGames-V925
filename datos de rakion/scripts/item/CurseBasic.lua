@@ -1,0 +1,8 @@
+
+-- ¿˙¡÷ ±‚∫ª∞©ø 
+Config = 
+{ 
+	Name = "CurseBasic",
+	Type = "Basic",
+	FearPercent = 10,
+}

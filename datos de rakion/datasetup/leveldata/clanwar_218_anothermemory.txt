@@ -1,0 +1,26 @@
+{
+Stage : type = [Clanwar]   //( _en_gametype )
+	name = [Another Memory]  //( _str_name )
+	mapid = [218]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+        usablemode = [TEAMDEATH,BOSS]
+
+  comment = [과거 신성 의식을 치루던 장소로 가운데|제단을 두고 많은 대치상황이 발생하는|작은 규모의 맵이다.] //( _str_comment )
+	objective = [] //( _str_objective )
+        map = [LevelsSV\AnotherMemory\AnotherMemory.wld]  //( _str_map )
+	minimap = [LevelsSV\AnotherMemory\AnotherMemory_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\AnotherMemory\AnotherMemory_thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+}

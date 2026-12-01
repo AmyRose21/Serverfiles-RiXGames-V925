@@ -1,0 +1,1022 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [2]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage2-Discovery of Temple(Level1)] 
+  comment = [This ancient temple was only discovered|recently, and has been rumoured to be the|location of certain magical items mentioned|in Rooman's records.]	
+  objective = [신전까지 진행해서 신전 내부의 적을 모두 파괴하라.]
+  map = [LevelsSV\StageA\StageA.wld] 
+	minimap = [LevelsSV\StageA\StageA_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageA\StageA_Thumnail.tex] //(_str_tbn )
+	time_limit = [432]
+	
+	goal = [time attack]
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+	//난이도 초보
+     rankvar = [ class = S | value = 144 | gold = 100  | exp = 36 | multi = 4.0]
+     rankvar = [ class = A | value = 192 | gold = 63  | exp = 27 | multi = 3.0]
+     rankvar = [ class = B | value = 240 | gold = 50  | exp = 18 | multi = 2.0]
+     rankvar = [ class = C | value = 336 | gold = 38  | exp = 14  | multi = 1.5]
+     rankvar = [ class = D | value = 432 | gold = 25  | exp = 9  | multi = 1.0]
+
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [1]
+	player_high_level = [10]
+
+	minimapcoordUL = [-152.0, -176.0] // 왼쪽위
+	minimapcoordBR = [248.0, 224.0] // 오른쪽아래
+
+	EndureEXP = [20]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Msg_1]
+		messagestyle = [stage clear]
+		message = [You have defeated all of the enemies in the temple!]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_2]
+		messagestyle = [notice]
+		message = [The gate has opened. Enter the next area.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_3]
+		messagestyle = [notice]
+		message = [The entrance of the temple has opened.|Proceed into the temple.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_4]
+		messagestyle = [notice]
+		message = [The Door of Secrets has opened. Enter. ]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_5]
+		messagestyle = [warning]
+		message = [An enemy has appeared from another door!]
+		duration = [4.2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 A용 기본
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+{
+Marker : name = [room1_player1]
+position = [206, 0.01, -102.5]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [202.44,-0.00,-101.93]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [208, 0,-104.5]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [204, -0.13, -105.31]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [200, -0.03, -104]
+angle = [180, 0, 0]
+}
+
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room1////////////////////////////////////////////////////////////////////////////
+{  
+Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = []
+ 	 linktrigger = [room1_t1]
+}
+
+{
+Trigger : name = [room1_t1]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+	target = [room1_ns1,room1_ns2] // 여러개의 타겟을 지정할수 있음.
+ 	linkswitch = [room1_s2] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [room1_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room1_npc1,room1_npc7]  //npc의 이름.
+ 	destination = [room1_m1,room1_m7]
+}
+{
+NpcSpawn : name = [room1_ns2]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room1_npc10,room1_npc12]  //npc의 이름.
+ 	destination = [room1_m10,room1_m12]
+}
+
+{ 
+Switch : name = [room1_s2] // 첫번째 지역의 NPC가 모두 죽었는지 확인
+ 	 condition = [eliminate] 
+
+ 	 target = [room1]
+ 	 linkswitch = [way1-enter] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door1_open,msg_2] // 이 스위치가 작동시킬 트리거.
+}
+
+
+//room1-room2//////////////////////////////////////////////////////////////////////
+{ 
+Switch : name = [way1-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [way1]
+ 	 linkswitch = [way1-exit] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door1_close,door2_open,msg_2] // 이 스위치가 작동시킬 트리거.
+}
+
+{
+Switch : name = [way1-exit] // 플레이어가 다 나갔는지
+ 	 condition = [entered] 
+
+ 	 target = [room2]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door2_close,room2_t1] // 이 스위치가 작동시킬 트리거.
+}
+///////////////////////////////////////////////////////////////////////////////////
+//room2////////////////////////////////////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room2_ns1] //절벽위에 올리기
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room2_npc4,room2_npc6]
+ 	destination = [room2_m4,room2_m6]
+}
+
+{
+NpcSpawn : name = [room2_ns2] //절벽밑에 등장
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room2_npc12,room2_npc15]
+ 	destination = [room2_m12,room2_m15]
+}
+
+
+// 적 만들기
+{
+Trigger : name = [room2_t1]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [room2_ns1,room2_ns2] // 여러개의 타겟을 지정할수 있음.
+ 	linkswitch = [room2_s1]
+ 	linktrigger = []
+}
+{ 
+Switch : name = [room2_s1] // 첫번째 지역의 NPC가 모두 죽었는지 확인
+ 	 delaytime = [2]
+ 	 condition = [eliminate]
+
+ 	 target = [room2]
+ 	 linkswitch = [way2-enter] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door3_open,msg_2] // 이 스위치가 작동시킬 트리거.
+}
+//room2-room3//////////////////////////////////////////////////////////////////////
+{ 
+Switch : name = [way2-enter] // 플레이어가 다 들어왔는지 확인
+ 	 delaytime = [1]
+ 	 condition = [entered] 
+
+ 	 target = [way2]
+ 	 linkswitch = [way2-exit] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door3_close,door4_open,msg_2] // 이 스위치가 작동시킬 트리거.
+}
+
+{
+Switch : name = [way2-exit] // 플레이어가 다 나갔는지
+ 	 delaytime = [1]
+ 	 condition = [entered] 
+
+ 	 target = [room3]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door4_close,room3_t1] // 이 스위치가 작동시킬 트리거.
+}
+///////////////////////////////////////////////////////////////////////////////////
+//room3////////////////////////////////////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room3_ns2] //지상 뒤쪽
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room3_npc6,room3_npc8,room3_npc10,room3_npc13]
+ 	destination = [room3_m6,room3_m8,room3_m10,room3_m13]
+}
+{
+NpcSpawn : name = [room3_ns4] //지상 앞쪽
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room3_npc16,room3_npc18,room3_npc20,room3_npc22]
+ 	destination = [room3_m16,room3_m18,room3_m20,room3_m22]
+}
+
+
+
+// 적 만들기
+{
+Trigger : name = [room3_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room3_ns4]
+ 	linkswitch = []
+ 	linktrigger = [room3_t11]
+}
+{
+Trigger : name = [room3_t11]
+ 	delaytime = [8]
+ 	execution = [spawn npc]
+ 	target = [room3_ns2]
+ 	linkswitch = [room3_s1]
+ 	linktrigger = []
+}
+{ 
+Switch : name = [room3_s1] // 첫번째 지역의 NPC가 모두 죽었는지 확인
+ 	 delaytime = [2]
+ 	 condition = [eliminate] 
+
+ 	 target = [room3]
+ 	 linkswitch = [way3-enter] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door5_open,msg_2] // 이 스위치가 작동시킬 트리거.
+}
+//room3-room4//////////////////////////////////////////////////////////////////////
+{ 
+Switch : name = [way3-enter] // 플레이어가 다 들어왔는지 확인
+ 	 delaytime = [1]
+ 	 condition = [entered] 
+
+ 	 target = [way3]
+ 	 linkswitch = [way3-exit] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door5_close,door6_open,msg_3] // 이 스위치가 작동시킬 트리거.
+}
+
+{
+Switch : name = [way3-exit] // 플레이어가 다 나갔는지
+ 	 delaytime = [1]
+ 	 condition = [entered] 
+
+ 	 target = [room4]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door6_close,room4_t1] // 이 스위치가 작동시킬 트리거.
+}
+///////////////////////////////////////////////////////////////////////////////////
+//room4////////////////////////////////////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room4_ns1]
+ 	class = [golem]
+ 	level = [3]
+ 	npcname = [room4_npc1]
+ 	destination = [room4_m1]
+}
+{
+NpcSpawn : name = [room4_ns2]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [room4_npc4,room4_npc7]
+ 	destination = [room4_m4,room4_m7]
+}
+
+// 적 만들기
+{
+Trigger : name = [room4_t1] 
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [room4_ns2]
+ 	linkswitch = [room4_s1] 
+ 	linktrigger = []
+}
+{ 
+Switch : name = [room4_s1]
+ 	 delaytime = [2]
+ 	 condition = [eliminate] 
+
+ 	 target = [room4]
+ 	 linktrigger = [room4_t2] // 이 스위치가 작동시킬 트리거.
+}
+{
+Trigger : name = [room4_t2]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [room4_ns1]
+ 	linkswitch = [room4_s2] 
+ 	linktrigger = []
+}
+{ 
+Switch : name = [room4_s2] //NPC가 모두 죽었는지 확인
+ 	delaytime = [2]
+ 	condition = [eliminate]
+ 	target = [room4]
+ 	linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	linktrigger = [win, msg_1] // 이 스위치가 작동시킬 트리거.
+
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [door1_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door1]
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door1]	
+}
+
+{
+Trigger : name = [door2_open]
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door2]
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door2]
+}
+
+{
+Trigger : name = [door3_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door3]
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door3]
+}
+
+{
+Trigger : name = [door4_open]
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door4]
+}
+{
+Trigger : name = [door4_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door4]
+}
+
+{
+Trigger : name = [door5_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door5]
+}
+{
+Trigger : name = [door5_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door5]
+}
+
+{
+Trigger : name = [door6_open]   //신전입구
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door6]
+}
+{
+Trigger : name = [door6_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door6]
+}
+
+{
+Trigger : name = [door7_open]   //신전 출구
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door7]
+}
+{
+Trigger : name = [door7_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door7]
+}
+
+{
+Trigger : name = [door8_open]   // 보스공간 4개의 문
+  delaytime = [1]
+ 	execution = [open door]
+ 	target = [door8]
+}
+{
+Trigger : name = [door8_close]  
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door8]
+}
+{
+Trigger : name = [door9_open]
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door9]
+}
+{
+Trigger : name = [door9_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door9]
+}
+
+{
+Trigger : name = [door10_open]  
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door10]
+}
+{
+Trigger : name = [door10_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door10]
+}
+
+{
+Trigger : name = [door11_open]
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door11]
+}
+{
+Trigger : name = [door11_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door11]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{ 
+Marker : name = [room1_m1]
+ 	position = [206,-0.09,-67.75]
+ 	angle = [0.0,0.0,0.0]	
+}
+{
+Marker : name = [room1_m2]
+        position = [202,0.08,-67.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m3]
+        position = [208,-0.42,-63.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m4]
+        position = [204,-0.23,-64]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m5]
+        position = [200,-0.06,-63.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m6]
+        position = [208,-0.40,-57.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m7]
+        position = [205,-0.59,-59]
+        angle = [0.0,0.0,357.5]
+}
+{
+Marker : name = [room1_m8]
+        position = [200,-0.31,-59.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m9]
+        position = [206,-0.20,-39.25]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m10]
+        position = [202.5,-0.30,-40.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m11]
+        position = [197,-0.06,-39.75]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m12]
+        position = [204,-0.13,-36]
+        angle = [0.0,0.0,0.0]
+}
+{
+Marker : name = [room1_m13]
+        position = [200,-0.13,-36]
+        angle = [0.0,0.0,0.0]
+}
+////////////////////////////////////////////////////////////////
+{ 
+Marker : name = [room2_m1] //절벽위 맨 앞열
+ 	position = [155.5,-0.36,-1.75]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m2] //절벽위 맨 앞열
+        position = [155.5,-0.17,-4]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m3] //절벽위 맨 앞열
+        position = [155.5,-0.01,-6]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m4] //절벽위 중간 열
+ 	position = [132,-0.32,-1.96]
+ 	angle = [27 0,0.0,0.0]	
+}
+{
+Marker : name = [room2_m5] //절벽위 중간 열
+        position = [132,-0.17,-4.21]
+        angle = [0,0.0,0.0]
+}
+{
+Marker : name = [room2_m6] //절벽위 중간 열
+        position = [132,-0.02,-6.21]
+        angle = [270,0.0,0.0]
+}
+{ 
+Marker : name = [room2_m7] //절벽위 끝 열
+ 	position = [104,-0.04,-1.75]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m8] //절벽위 끝 열
+        position = [104,0.05,-4]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m9] //절벽위 끝 열
+        position = [104,0.05,-6]
+        angle = [270,0.0,0.0]
+}
+
+{ 
+Marker : name = [room2_m10] //절벽밑 앞
+ 	position = [151,-25.61,-1.5]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m11] //절벽밑 앞
+        position = [152,-25.19,-6.75]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m12] //절벽밑 앞
+        position = [146,-25.69,0.5]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m13] //절벽밑 앞
+ 	position = [147.75,-25.35,-4.75]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m14] //절벽밑 앞
+        position = [147.75,-25.01,-8.75]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m15] //절벽밑 앞
+        position = [141.5,-25.56,-1.5]
+        angle = [270,0.0,0.0]
+}
+{ 
+Marker : name = [room2_m16] //절벽밑 앞
+ 	position = [142.5,-25.20,-8]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m17] //절벽밑 뒤
+        position = [113.21,-26.01,1.84]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m18] //절벽밑 뒤
+        position = [113.21,-26.01,-2.15]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m19] //절벽밑 뒤
+ 	position = [113,-26.12,-6.43]
+ 	angle = [270,0.0,0.0]	
+}
+{
+Marker : name = [room2_m20] //절벽밑 뒤
+        position = [113.09,-25.80,-10.62]
+        angle = [270,0.0,0.0]
+}
+{
+Marker : name = [room2_m21] //절벽밑 뒤
+        position = [108,-25.87,-2]
+        angle = [270,0.0,0.0]
+}
+{ 
+Marker : name = [room2_m22] //절벽밑 뒤
+ 	position = [108,-25.98,-6]
+ 	angle = [270,0.0,0.0]	
+}
+///////////////////////////////////////////////////////////////////
+{ 
+Marker : name = [room3_m1] //공중
+ 	position = [72,20,82]
+ 	angle = [0,0,0]	
+}
+{ 
+Marker : name = [room3_m2] //공중
+ 	position = [72,20,84]
+ 	angle = [0,0,0]	
+}
+{ 
+Marker : name = [room3_m3] //공중
+ 	position = [68,20,86]
+ 	angle = [0,0,0]	
+}
+{ 
+Marker : name = [room3_m4] //공중
+ 	position = [66,20,84]
+ 	angle = [0,0,0]	
+}
+{ 
+Marker : name = [room3_m5] //공중
+ 	position = [64,20,82]
+ 	angle = [0,0,0]	
+}
+
+{ 
+Marker : name = [room3_m6] //지상 뒤쪽
+ 	position = [73.90,0.09,83.37]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m7]
+ 	position = [67.21,-0.39,84.21]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m8]
+ 	position = [72.12,-0.06,87.25]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m9]
+ 	position = [63.31,-0.10,87.40]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m10]
+ 	position = [63.37,1.12,87.37]
+ 	angle = [2.5,0,0]
+}
+{ 
+Marker : name = [room3_m11]
+ 	position = [74.25,0.12,91.84]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m12]
+ 	position = [67.21,-0.16,93.21]
+ 	angle = [2.5,0,0]	
+}
+{ 
+Marker : name = [room3_m13]
+ 	position = [60.18,0.11,92]
+ 	angle = [2.5,0,0]	
+}
+
+{ 
+Marker : name = [room3_m14] //바위 뒤 숨기
+ 	position = [75.93,0.16,66.12]
+ 	angle = [92.5,0,0]	
+}
+{ 
+Marker : name = [room3_m15]
+ 	position = [75.81,0.75,67.71]
+ 	angle = [77.5,0,0]	
+}
+
+
+{ 
+Marker : name = [room3_m16]
+ 	position = [68.43,-0.48,44.62]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m17]
+ 	position = [64.68,-0.50,45.12]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m18]
+ 	position = [71.43,-0.46,49.37]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m19]
+ 	position = [67.18,-0.56.49.62]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m20]
+ 	position = [62.43,-0.56,49.87]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m21]
+ 	position = [69.68,-0.3,55.87]
+ 	angle = [347.5,0,0]	
+}
+{ 
+Marker : name = [room3_m22]
+ 	position = [64.93,-0.64,57.62]
+ 	angle = [347.5,0,0]	
+}
+
+////////////////////////////////////////////////////////////////////////
+
+{ 
+Marker : name = [room4_m1] //끝 중앙
+ 	position = [-51.5,0.01,127.75]
+ 	angle = [270,0.0,0.0]	
+}
+{ 
+Marker : name = [room4_m8] //끝 좌측
+ 	position = [-51,0.01,119.65]
+ 	angle = [270,0.0,0.0]	
+}
+{ 
+Marker : name = [room4_m9] //끝 우측
+ 	position = [-50.93,0.01,136.87]
+ 	angle = [270,0.0,0.0]	
+}
+
+
+
+
+{
+Marker : name = [room4_m2] //좌측 단위
+        position = [6.87,6.01,108.87]
+        angle = [180,0.0,0.0]
+}
+{
+Marker : name = [room4_m3] //좌측 단위
+        position = [-28,6,109]
+        angle = [180,0.0,0.0]
+}
+{
+Marker : name = [room4_m4] //좌측 단위
+        position = [-63.06,6.01,108.87]
+        angle = [180,0.0,0.0]
+}
+{
+Marker : name = [room4_m5] //우측 단위
+        position = [7.06,6.01,147.25]
+        angle = [0,0.0,0.0]
+}
+{
+Marker : name = [room4_m6] //우측 단위
+        position = [-28.18,6.01,147.31]
+        angle = [0,0.0,0.0]
+}
+{
+Marker : name = [room4_m7] //우측 단위
+        position = [-63.06,6.01,147.43]
+        angle = [0,0.0,0.0]
+}
+////////////////////////////////////////////////////////////////////////////////////
+{ 
+Marker : name = [room5_m1] //팬져
+ 	position = [-108.37,0.01,-44]
+ 	angle = [262.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m2] //팬져
+ 	position = [-108.5,0.01,-41.28]
+ 	angle = [262.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m3] //팬져
+ 	position = [-110.59,0.01,-38.84]
+ 	angle = [262.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m4] //팬져
+ 	position = [-108.43,0.01,-35.96]
+ 	angle = [262.5,0.0,0.0]	
+}
+
+{ 
+Marker : name = [room5_m5] //팬져
+ 	position = [-88.28,0.01,-20.59]
+ 	angle = [352.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m6] //팬져
+ 	position = [-90.56,0.01,-19.40]
+ 	angle = [352.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m7] //팬져
+ 	position = [-85.40,0.01,-18.5]
+ 	angle = [352.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m8] //팬져
+ 	position = [-88.03,0.01,-16.90]
+ 	angle = [352.5,0.0,0.0]	
+}
+
+{ 
+Marker : name = [room5_m9] //팬져
+ 	position = [-69.37,0.01,-20.59]
+ 	angle = [84,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m10] //팬져
+ 	position = [-70.5,0,-38.93]
+ 	angle = [85,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m11] //팬져
+ 	position = [-70.5,0.01,-41.37]
+ 	angle = [84,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m12] //팬져
+ 	position = [-69.12,0.01,-43.71]
+ 	angle = [85,0.0,0.0]	
+}
+
+{ 
+Marker : name = [room5_m13] //팬져
+ 	position = [-83.34,0.01,-59.25]
+ 	angle = [172.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m14] //팬져
+ 	position = [-85.87,0.01,-61]
+ 	angle = [172.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m15] //팬져
+ 	position = [-89.25,0.01,-58.37]
+ 	angle = [172.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m16] //팬져
+ 	position = [-91.75,0.01,-60.5]
+ 	angle = [172.5,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m17] //문뒤의 타우러스
+ 	position = [-88,0.01,-84]
+ 	angle = [180,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m18] //문뒤의 타우러스
+ 	position = [-134,0.01,-42]
+ 	angle = [270,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m19] //문뒤의 타우러스
+ 	position = [-88.125,0,5.875]
+ 	angle = [0,0.0,0.0]	
+}
+{ 
+Marker : name = [room5_m20] //문뒤의 타우러스
+ 	position = [-42,0.01,-38.25]
+ 	angle = [90,0.0,0.0]	
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [1]
+ 	   execution = [win]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_4]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_5]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_5]
+ 	linktrigger = []
+}

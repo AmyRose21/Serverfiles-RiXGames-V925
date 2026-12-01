@@ -1,0 +1,2008 @@
+{
+Stage : type = [tutorial]   //( _en_gametype )
+	mapid = [249]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [쌍검사 튜토리얼] 
+  comment = [게임 중에 기본적으로 알아야할 조작방법을 배우는 초보자용 스테이지입니다.]
+	objective = [라키온에서 반드시 알아야할 내용]
+  map = [LevelsSV\StageE\StageE.wld] 
+	minimap = [LevelsSV\StageE\StageE_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageE\StageE_Thumnail.tex] //(_str_tbn )
+	time_limit = [900]
+	
+	goal = [tutorial]
+	// tutorial - 튜토리얼.
+	
+	goalvar = []
+
+	//난이도 하
+	rankvar = [ class = S | value = 3    | gold = 0     | exp = 00  | multi = 0.0] // value는 정수형만
+	rankvar = [ class = A | value = 9996 | gold = 1000  | exp = 10  | multi = 1.0] // multi는 표현만 하고 실제로 연산하지는 않음
+	rankvar = [ class = B | value = 9997 | gold = 0     | exp = 00  | multi = 0.0]
+	rankvar = [ class = C | value = 9998 | gold = 0     | exp = 00  | multi = 0.0]
+	rankvar = [ class = D | value = 9999 | gold = 0     | exp = 00  | multi = 0.0]
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-32, -32] // 왼쪽위
+	minimapcoordBR = [96, 96] // 오른쪽아래
+        minimapscale = [ 30 ]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 E용 기본
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+
+{
+Marker : name = [room1_player1]
+position = [-12, 14.5, 0]
+angle = [270,0,0]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//안내 맨트
+///////////////////////////////////////////////////////////////////////////////////
+// 쌍검사용 튜토리얼
+
+{  
+Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+ 	 delaytime = [1]
+ 	 condition = [start]
+
+ 	 target = []
+ 	 linkswitch = []
+ 	 linktrigger = [Tut_Msg_1, Cell1_Clear, Cell2_Clear, Cell3_Clear]
+// 	 linktrigger = [Cell1_Clear, Cell2_Clear, Cell3_Clear, Tut_Msg_t10]
+//   linktrigger = [Tut_Msg_540]
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+
+
+{
+Trigger : name = [Tut_Msg_1]
+ 	delaytime = [2]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_1]
+ 	linktrigger = [Tut_Msg_2]
+}
+{
+popupmessage : 	name = [Tut_Msg_1]
+		messagestyle = [notice]
+		message = [Welcome. |This is a tutorial mode of the dualist.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_2]
+ 	delaytime = [3] 
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_2]
+ 	linktrigger = [Tut_Msg_4]
+}
+{
+popupmessage : 	name = [Tut_Msg_2]
+		messagestyle = [notice]
+		message = [You will learn the basic operations of the dualist |one by one.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_4]
+ 	delaytime = [4] 
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_4]
+ 	linktrigger = [Tut_Msg_5]
+}
+{
+popupmessage : 	name = [Tut_Msg_4]
+		messagestyle = [notice]
+		message = [If you want to quit|Press <ESC> key on the upper left corner of the keyboard.|Tutorial will take about 10 minutes.]
+		duration = [4.2]
+}
+
+{
+Trigger : name = [Tut_Msg_5]
+ 	delaytime = [4] 
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_5]
+ 	linktrigger = [Tut_Msg_6]
+}
+{
+popupmessage : 	name = [Tut_Msg_5]
+		messagestyle = [notice]
+		message = [Now~ Let's begin!]
+		duration = [4.2]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//카메라 움직이기
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [Tut_Msg_6]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_6]
+ 	linktrigger = [Tut_Msg_7]
+}
+{
+popupmessage : 	name = [Tut_Msg_6]
+		messagestyle = [notice]
+		message = [First, we'll learn how to move <screen> and <character>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_7]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_7]
+ 	linktrigger = [Tut_Msg_8]
+}
+{
+popupmessage : 	name = [Tut_Msg_7]
+		messagestyle = [notice]
+		message = [To look around, move the camera by using your <mouse>.]
+		duration = [4.2]
+}
+////////////////////////////////////////////////////////////////////////////////////
+// 1단계 카메라 상하좌우 움직이기
+////////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [Tut_Msg_8]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_8]
+ 	linkswitch = [Tut_S1]
+ 	linktrigger = []
+}
+{
+popupmessage : 	name = [Tut_Msg_8]
+		messagestyle = [notice]
+		message = [Look around by moving your mouse up down left right side.]
+		duration = [4.2]
+}
+{
+Switch : name = [Tut_S1]
+	delaytime  = [1]
+	condition = [control check]
+	target = [ turn left = 10 , turn right = 10, turn up = 0.5, turn down = 0.5]
+	linkswitch = []
+	linktrigger = [Tut_Msg_9]
+
+  messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+  property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 	
+		
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+  waitmessage = [Look around by moving your mouse up down left right side.]
+}
+{
+Trigger : name = [Tut_Msg_9]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_9]
+ 	linktrigger = [Tut_Msg_10]
+}
+{
+popupmessage : 	name = [Tut_Msg_9]
+		messagestyle = [notice]
+		message = [Good Job! You should keep moving the camera|to look out for enemies while playing.]
+		duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//캐릭터 움직이기
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+popupmessage : 	name = [Tut_Msg_10]
+		messagestyle = [notice]
+		message = [We'll learn how to move the character.|The character moves by the keyboard.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_10]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_10]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_11]
+}
+{
+popupmessage : 	name = [Tut_Msg_11]
+		messagestyle = [notice]
+		message = [Press keyboard <W>, <S>, <A>, <D>|to move the character <↑>,<↓>,<←>,<→>.|Now, move!]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_11]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_11]
+ 	linkswitch = [Tut_S2]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S2]
+	delaytime  = [0.1]
+	condition = [control check]
+	target = [ move left = 3, move right = 3,move forward = 3, move backward = 3]
+	linktrigger = [Tut_Msg_12]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+  property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+  waitmessage = [Press keyboard <W>, <S>, <A>, <D>|to move the character]
+}
+///////////////////////////////////////////////////////////////////////////
+// 어느 지역까지 이동하라고 미션을 준다.
+///////////////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Tut_Msg_12]
+		messagestyle = [notice]
+		message = [Good Job!|Now move the character to where the arrow points.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_12]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_12]
+ 	linkswitch = [Tut_S3]
+ 	linktrigger = [Tut_show_ind1] //화살표 만든다.
+}
+
+{
+Switch : name = [Tut_S3]
+	delaytime  = [0.1]
+	condition = [locate]
+	target = [room1_m1]
+	linktrigger = [Tut_Msg_13]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+  property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+  waitmessage = [Now move the character to where the arrow points.]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_13]
+		messagestyle = [notice]
+		message = [Good Job!|Quick movement is an important weapon in action games.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_13]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_13]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_14,Tut_hide_ind1] //화살표 없앤다.
+}
+
+{
+popupmessage : 	name = [Tut_Msg_14]
+		messagestyle = [notice]
+		message = [Now, we'll learn how to jump.|Press the keyboard <Space bar>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_14]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_14]
+ 	linkswitch = [Tut_S4]
+ 	linktrigger = []
+}
+
+{
+Switch : name = [Tut_S4]
+	delaytime = [0.1]
+	condition = [control check]
+	target = [ Jump = 1]
+	linktrigger = [Tut_Msg_15]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+  property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+  
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+  waitmessage = [Press the keyboard <Space bar>.]
+}
+{
+popupmessage : 	name = [Tut_Msg_15]
+		messagestyle = [notice]
+		message = [Good! Jumping is essential on avoiding enemies attacks|attacking opponents or jumping over obstacles.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_15]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_15]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_16]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//전투 기술
+///////////////////////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Tut_Msg_16]
+		messagestyle = [notice]
+		message = [Now we'll finally learn about <fighting skills>.|In Rakion you don't attack enemies by clicking them.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_16]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_16]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_17]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_17]
+		messagestyle = [notice]
+		message = [You'd need an enemy to really feel it.|We'll create an enemy for you to practice with.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_17]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_17]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_18, Tut_MakeEnemy_1]
+}
+
+//적 1마리 만들기
+{
+Trigger : name = [Tut_MakeEnemy_1]
+ 	delaytime = [0.1]
+ 	execution = [spawn npc]
+ 	target = [Tut_Npc_1]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Tut_Npc_1]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No1]  //npc의 이름.
+ 	    destination = [room1_m2]
+ 	    varset = [dummy, no damage] // npc를 더미로 세팅(공격하거나 시야에 적이 들어와도 반응하지 않음)
+}
+{
+popupmessage : 	name = [Tut_Msg_18]
+		messagestyle = [notice]
+		message = [Approach the enemy|and click the <left mouse button once>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_18]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_18]
+ 	linkswitch = [Tut_S5]
+ 	linktrigger = []
+}
+
+{
+Switch : name = [Tut_S5]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_1 ]
+ 	linktrigger = [Tut_Msg_19]
+	linkswitch = []
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+ 	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+   	waitmessage = [Approach the enemy|and click the <left mouse button once>.]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_19]
+		messagestyle = [notice]
+		message = [Good Job! Now we'll attack with more|powerful consecutive attacks.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_19]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_19]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_20]
+}
+{
+popupmessage : 	name = [Tut_Msg_20]
+		messagestyle = [notice]
+		message = [Approach the enemy|and click the <left mouse button twice>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_20]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_20]
+ 	linkswitch = [Tut_S6]
+ 	linktrigger = []
+}
+
+{
+Switch : name = [Tut_S6]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_2]
+	linktrigger = [Tut_Msg_21]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+ 	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+ 	waitmessage = [Approach the enemy|and click the <left mouse button twice>.]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_21]
+		messagestyle = [notice]
+		message = [Great! Now let's attack with even more|powerful successive strikes.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_21]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_21]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_22]
+}
+{
+popupmessage : 	name = [Tut_Msg_22]
+		messagestyle = [notice]
+		message = [Approach toward the enemy and |click the mouse left button four times in a row.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_22]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_22]
+ 	linkswitch = [Tut_S7]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S7]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_4 ]
+	linktrigger = [Tut_Msg_23]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Approach toward the enemy and |click the mouse left button four times in a row.]
+}
+{
+popupmessage : 	name = [Tut_Msg_23]
+		messagestyle = [notice]
+		message = [Good job! Now let's attack with more special successive strikes.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_23]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_23]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_24]
+}
+{
+popupmessage : 	name = [Tut_Msg_24]
+		messagestyle = [notice]
+		message = [Approach the enemy closely and|click the <left mouse button once and right button once>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_24]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_24]
+ 	linkswitch = [Tut_S8]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S8]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_2_R ]
+	linktrigger = [Tut_Msg_25]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+ 	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+ 	waitmessage = [Approach the enemy closely and|click the <left mouse button once and right button once>.]
+}
+{
+popupmessage : 	name = [Tut_Msg_25]
+		messagestyle = [notice]
+		message = [Great! Now let's learn more powerful successive strikes.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_25]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_25]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_241]
+}
+{
+popupmessage : 	name = [Tut_Msg_241]
+		messagestyle = [notice]
+		message = [Approach the enemy and|click the <left mouse button twice and right button once>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_241]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_241]
+ 	linkswitch = [Tut_S9]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S9]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_3_R ]
+	linktrigger = [Tut_Msg_26]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+ 	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+ 	waitmessage = [Approach the enemy and|click the <left mouse button twice and right button once>.]
+}
+{
+popupmessage : 	name = [Tut_Msg_26]
+		messagestyle = [notice]
+		message = [Good job!|You've just learned <how to make in place attack>!|Now you'll learn about dashing attack.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_26]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_26]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_27]
+}
+{
+popupmessage : 	name = [Tut_Msg_27]
+		messagestyle = [notice]
+		message = [Face the enemy and press <W> key twice|and click right mouse button once.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_27]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_27]
+ 	linkswitch = [Tut_S10]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S10]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Stab_R]
+	linktrigger = [Tut_Msg_28]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+ 	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+ 	waitmessage = [Face the enemy and press <W> key twice|and click right mouse button once.]
+}
+{
+popupmessage : 	name = [Tut_Msg_28]
+		messagestyle = [notice]
+		message = [Good job!|Using the dash attack, you can knock down the emeny.|Now let's learn how to make more powerful|and unavoidable <special attack>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_28]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_28]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_31]
+}
+{
+popupmessage : 	name = [Tut_Msg_31]
+		messagestyle = [notice]
+		message = [Approach the enemy closely and|click the <right mouse button for 2 seconds> and let go.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_31]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_31]
+ 	linkswitch = [Tut_S12]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S12]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No1 = DoubleSword_Swing_Shoot ]
+	linktrigger = [Tut_Msg_32]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Approach the enemy closely|and click the <right mouse button for 2 seconds> and let go.]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_32]
+		messagestyle = [notice]
+		message = [Good Job!|This attack is very powerful|but a warm-up action is needed.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_32]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_32]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_33]
+}
+
+////////////////////////////////////////////////////////////////////////
+// 막기 배우기
+////////////////////////////////////////////////////////////////////////
+
+{
+popupmessage : 	name = [Tut_Msg_33]
+		messagestyle = [notice]
+		message = [Since we've learned how to attack|now we'll learn about how to guard.|In Rakion defense is as important as offense.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_33]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_33]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_34]
+}
+{
+popupmessage : 	name = [Tut_Msg_34]
+		messagestyle = [notice]
+		message = [First we'll command the enemy to attack.|Guard the enemy's attack.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_34]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_34]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_35]
+}
+{
+popupmessage : 	name = [Tut_Msg_35]
+		messagestyle = [notice]
+		message = [ace the attacking enemy|and press the keyboard <Shift>key.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_35]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_36]
+ 	linkswitch = [Tut_S13]
+ 	linktrigger = [Tut_Msg_36]
+}
+{
+Trigger : name = [Tut_Msg_36]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No1 = normal | no damage ] // normal , dummy  / damage / no damage
+}
+
+{
+Switch : name = [Tut_S13]
+	delaytime  = [0.1]
+	condition = [ player check ] // 현재 플레이어 동작 체크
+	
+	target = [ DoubleSword_Struck_Guard ] // Swing_1
+	linktrigger = [Tut_Msg_37]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Face the attacking enemy|and press the keyboard <Shift>key.]
+}
+{
+popupmessage : 	name = [Tut_Msg_37]
+		messagestyle = [notice]
+		message = [Good Job!|Guarding is a very important skill.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_37]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_37]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_38, Tut_Msg_39]
+}
+{
+popupmessage : 	name = [Tut_Msg_38]
+		messagestyle = [notice]
+		message = [Now let us teach you how to use the <invincible attack>.|Invincible attack lets you attack |multiple enemiesand give you invulnerability during attack.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_38]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_38]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_40]
+}
+{
+Trigger : name = [Tut_Msg_39]
+ 	delaytime = [0.1]
+	execution = [set npcstate]
+	target = [Tut_Dummy_No1 = dummy | no damage ] // normal , dummy  / damage / no damage
+}
+{
+popupmessage : 	name = [Tut_Msg_40]
+		messagestyle = [notice]
+		message = [Several enemies have appeared in front of you.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_40]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_40]
+ 	linkswitch = []
+ 	linktrigger = [Tut_MakeEnemy_2, Tut_MakeEnemy_3, Tut_MakeEnemy_4]
+}
+{
+Trigger : name = [Tut_MakeEnemy_2]
+ 	delaytime = [0.1]
+ 	execution = [spawn npc]
+ 	target = [Tut_Npc_2]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Tut_Npc_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No2]  
+ 	    destination = [room1_m3]
+	    varset = [dummy, no damage]
+}
+{
+Trigger : name = [Tut_MakeEnemy_3]
+ 	delaytime = [0.1]
+ 	execution = [spawn npc]
+ 	target = [Tut_Npc_3]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Tut_Npc_3]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No3]  
+ 	    destination = [room1_m4]
+            varset = [dummy, no damage]
+}
+{
+Trigger : name = [Tut_MakeEnemy_4]
+ 	delaytime = [0.1]
+ 	execution = [spawn npc]
+ 	target = [Tut_Npc_4]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_42]
+}
+{
+NpcSpawn : name = [Tut_Npc_4]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No4]  .
+ 	    destination = [room1_m7]
+            varset = [dummy, no damage]
+}
+{
+popupmessage : 	name = [Tut_Msg_42]
+		messagestyle = [notice]
+		message = [Get in the enemy crowds|and click the <left + right mouse button together>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_42]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_42]
+ 	linkswitch = [Tut_S14]
+ 	linktrigger = [Tut_Msg_43,Tut_Msg_44,Tut_Msg_45,Tut_Msg_46]
+}
+{
+Trigger : name = [Tut_Msg_43]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No1 = normal | no damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_44]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No2 = normal | no damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_45]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No3 = normal | no damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_46]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No4 = normal | no damage ] // normal , dummy  / damage / no damage
+}
+{
+Switch : name = [Tut_S14]
+	delaytime  = [0.1]
+	condition = [damage check]
+	
+	target = [ Tut_Dummy_No2 = DoubleSword_Swing_Invincible]
+ 	linkswitch = []
+	linktrigger = [Tut_Msg_47]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+ 	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+   	waitmessage = [Get in the enemy crowds|and click the <left + right mouse button together>.]
+}
+{
+popupmessage : 	name = [Tut_Msg_47]
+		messagestyle = [notice]
+		message = [Good job!|Now defeat the enemy using the skills you've learned.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_47]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_47]
+ 	linkswitch = [Tut_S15]
+ 	linktrigger = [Tut_Msg_48, Tut_Msg_49, Tut_Msg_50, Tut_Msg_51]
+}
+{
+Trigger : name = [Tut_Msg_48]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No1 = normal | damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_49]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No2 = normal | damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_50]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No3 = normal | damage ] // normal , dummy  / damage / no damage
+}
+{
+Trigger : name = [Tut_Msg_51]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [Tut_Dummy_No4 = normal | damage ] // normal , dummy  / damage / no damage
+}
+{ 
+Switch : name = [Tut_S15] // 팬져를 죽였는지 확인
+ 	 condition = [eliminate]
+ 	 	 
+   messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+   greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+   property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 	
+ 	 
+ 	 target = [room1]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_52] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_52]
+		messagestyle = [notice]
+		message = [Good Job!|Now we'll move over and learn more.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_52]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_52]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_53, door1_open, Tut_show_ind2, Tut_show_ind3, door2_open, door3_open]
+}
+{
+popupmessage : 	name = [Tut_Msg_53]
+		messagestyle = [notice]
+		message = [Cross the bridge and enter the building the arrow points to.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_53]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_53]
+ 	linkswitch = [Tut_S16, room4-enter]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S16]
+	delaytime  = [0.1]
+	condition = [locate]
+	target = [room1_m6]
+	linktrigger = [Tut_Msg_54]
+}
+{
+popupmessage : 	name = [Tut_Msg_54]
+		messagestyle = [notice]
+		message = [Enter the warp gate shining in the center of the building.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_54]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_54]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+////////////////////////////////////////////////////////////////////////////////////////////////
+// 내부 공간 진입
+
+{ 
+Switch : name = [room4-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room4]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_55] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_55]
+		messagestyle = [notice]
+		message = [Through warp gates, you can enter buildings.|Warp gates are used often during games.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_55]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_55]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_56]
+}
+{
+popupmessage : 	name = [Tut_Msg_56]
+		messagestyle = [notice]
+		message = [Taking a breather, we will give you a tip.|It's about fall technique.]
+		duration = [4.7]
+}
+{
+Trigger : name = [Tut_Msg_56]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_56]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_57]
+}
+{
+popupmessage : 	name = [Tut_Msg_57]
+		messagestyle = [notice]
+		message = [he moment you hit the ground press  the <space bar>.|With correct timing, it will cushion the impact.]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_57]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_57]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_58]
+}
+{
+popupmessage : 	name = [Tut_Msg_58]
+		messagestyle = [notice]
+		message = [Do remember this fall technique when falling.]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_58]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_58]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_59]
+}
+{
+popupmessage : 	name = [Tut_Msg_59]
+		messagestyle = [notice]
+		message = [What should we learn now?]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_59]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_59]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_561]
+}
+{
+popupmessage : 	name = [Tut_Msg_561]
+		messagestyle = [notice]
+		message = [Aaahh! An enemy have appeared over there.|Shall we learn how to hit the enemy in the distance?]
+		duration = [4.7]
+}
+{
+Trigger : name = [Tut_Msg_561]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_561]
+ 	linkswitch = []
+ 	linktrigger = [room4_1]
+}
+{
+Trigger : name = [room4_1]
+ 	delaytime = [0.1]
+ 	execution = [spawn npc]
+ 	target = [room4_1, room4_2]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_60]
+}
+{
+NpcSpawn : name = [room4_1]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No1]  //npc의 이름.
+ 	    destination = [room4_m1]
+ 	    varset = [dummy, damage]
+}
+{
+NpcSpawn : name = [room4_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [Tut_Dummy_No1]  //npc의 이름.
+ 	    destination = [room4_m2]
+ 	    varset = [dummy, damage]
+}
+{
+popupmessage : 	name = [Tut_Msg_60]
+		messagestyle = [notice]
+		message = [Every character has an ability to make <long-range attack>.]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_60]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_60]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_61]
+}
+{
+popupmessage : 	name = [Tut_Msg_61]
+		messagestyle = [notice]
+		message = [Dualist has a bomb as range weaponry and |she can attack the enemy in the distance or in the air.]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_61]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_61]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_62]
+}
+{
+popupmessage : 	name = [Tut_Msg_62]
+		messagestyle = [notice]
+		message = [Let's learn how to use a bumb, range weaponry.|Press <Q> button on the keyboard and switch |to the range weaporny.]
+		duration = [5.7]
+}
+{
+Trigger : name = [Tut_Msg_62]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_62]
+ 	linkswitch = [Tut_S17]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S17]
+	delaytime  = [0.1]
+	condition = [ player check ]
+	
+	target = [ DoubleSword_ChangeTo_Bomb ]
+	linktrigger = [Tut_Msg_63]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+  	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [ress keyboard <Q>key and change|to long-range weapon.]
+}
+{
+popupmessage : 	name = [Tut_Msg_63]
+		messagestyle = [notice]
+		message = [Good Job.| The weapon has been changed to a bomb.|Now attack the enemy.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_63]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_63]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_65]
+}
+{
+popupmessage : 	name = [Tut_Msg_65]
+		messagestyle = [notice]
+		message = [Keep pressing the left mouse button and aim the enemy|then let go and it's thrown.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_65]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_65]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_66]
+}
+{
+popupmessage : 	name = [Tut_Msg_66]
+		messagestyle = [notice]
+		message = [Destroy the two enemies with the bombs.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_66]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_66]
+ 	linkswitch = [Tut_S18]
+ 	linktrigger = []
+}
+{ 
+Switch : name = [Tut_S18] // 팬져를 죽였는지 확인
+ 	 condition = [eliminate]
+
+ 	 target = [room4]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_67] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_67]
+		messagestyle = [notice]
+		message = [Good Job! Jump to get into the inner door.|If you fall, you can return through warp gate.]
+		duration = [6.7]
+}
+{
+Trigger : name = [Tut_Msg_67]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_67]
+ 	linkswitch = [room5-enter]
+ 	linktrigger = [door4_open, door5_open, door6_open]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+// 내부 공간 진입2
+
+{ 
+Switch : name = [room5-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room5]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_68, door5_close, door6_close] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_68]
+		messagestyle = [notice]
+		message = [ou are doing alright!|Now you'll learn a powerful <Chaos Mode>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_68]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_68]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_69]
+}
+{
+popupmessage : 	name = [Tut_Msg_69]
+		messagestyle = [notice]
+		message = [What's Chaos mode?|When the chaos gauge is full, you can transform into|a very powerful character for a certain period of time.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_69]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_69]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_70]
+}
+{
+popupmessage : 	name = [Tut_Msg_70]
+		messagestyle = [notice]
+		message = [Chaos gauge can be filled up by killing enemies|and once full, chaos gauge will light up and blink.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_70]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_70]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_71]
+}
+{
+popupmessage : 	name = [Tut_Msg_71]
+		messagestyle = [notice]
+		message = [Using all the techniques you've learned so far|defeat the enemies and collect the <Chaos gauge>.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_71]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_71]
+ 	linkswitch = []
+ 	linktrigger = [room5_1]
+}
+{
+Trigger : name = [room5_1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room5_1]
+ 	linkswitch = []
+ 	linktrigger = [room5_2]
+}
+{
+NpcSpawn : name = [room5_1]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_1]  //npc의 이름.
+ 	    destination = [room5_m1]
+	    chaos = [2]
+}
+{
+Trigger : name = [room5_2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room5_2]
+ 	linkswitch = []
+ 	linktrigger = [room5_3]
+}
+{
+NpcSpawn : name = [room5_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_2]  //npc의 이름.
+ 	    destination = [room5_m1]
+	    chaos = [2]
+}
+
+{
+Trigger : name = [room5_3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room5_3]
+ 	linkswitch = [Tut_S19]
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [room5_3]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_3]  //npc의 이름.
+ 	    destination = [room5_m1]
+	    chaos = [2]
+}
+
+{ 
+Switch : name = [Tut_S19] // 
+ 	 condition = [eliminate]
+
+ 	 target = [room5]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_72] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_72]
+		messagestyle = [notice]
+		message = [Good job! Chaos gauge on the right bottom side is full.|Click <C> to transform into chaos mode.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_72]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_72]
+ 	linkswitch = [Tut_S20]
+ 	linktrigger = []
+}
+{
+Switch : name = [Tut_S20]
+	delaytime  = [0.1]
+	condition = [ control check ]
+	
+	target = [ chaos = 1 ]
+	linktrigger = [Tut_Msg_721]
+	
+	messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+	greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+  	
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Click <C> to transform into chaos mode.]
+}
+{
+popupmessage : 	name = [Tut_Msg_721]
+		messagestyle = [notice]
+		message = [Chaos mode remains only for a certain period of time.|Bear this in mind and defeat all the enemies.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_721]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_721]
+ 	linkswitch = []
+ 	linktrigger = [room41_1]
+}
+{
+Trigger : name = [room41_1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room41_1]
+ 	linkswitch = []
+ 	linktrigger = [room41_2]
+}
+{
+NpcSpawn : name = [room41_1]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room41_1]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+{
+Trigger : name = [room41_2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room41_2]
+ 	linkswitch = []
+ 	linktrigger = [room41_3]
+}
+{
+NpcSpawn : name = [room41_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room41_2]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+
+{
+Trigger : name = [room41_3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room41_3]
+ 	linkswitch = []
+ 	linktrigger = [room41_4]
+}
+{
+NpcSpawn : name = [room41_3]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room41_3]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+{
+Trigger : name = [room41_4]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room41_4]
+ 	linkswitch = []
+ 	linktrigger = [room41_5]
+}
+{
+NpcSpawn : name = [room41_4]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room41_4]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+{
+Trigger : name = [room41_5]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room41_5]
+ 	linkswitch = [Tut_S21]
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [room41_5]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room4_5]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+{ 
+Switch : name = [Tut_S21] 
+ 	 condition = [eliminate]
+
+ 	 target = [room5]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_73] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_73]
+		messagestyle = [notice]
+		message = [Great! You just witnessed how powerful you can be| in chaos mode. Now, last but not least,|let's learn about creature.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_73]
+ 	delaytime = [2]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_73]
+ 	linktrigger = [Tut_Msg_t10]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// 크리쳐 소환 배우기
+
+{
+popupmessage : 	name = [Tut_Msg_t10]
+		messagestyle = [notice]
+		message = [A Cell Creature is an ally that you can summon during a|game. When summoned, it will attack the enemy for you.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t10]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t10]
+ 	linktrigger = [Tut_Msg_t20]
+}
+{
+popupmessage : 	name = [Tut_Msg_t20]
+		messagestyle = [notice]
+		message = [You can buy Cells at the item shop.|A cell creature’s experience points grow as you level up|and use it in battle.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t20]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t20]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_t23]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_t23]
+		messagestyle = [notice]
+		message = [You can only summon creatures if you have collected|the required cell points. Cell points are clearly shown|on the upper left hand corner of your screen.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t23]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t23]
+ 	linktrigger = [Tut_Msg_t25]
+}
+
+{
+popupmessage : 	name = [Tut_Msg_t25]
+		messagestyle = [notice]
+		message = [Right now you don't have a creature.|We'll give you a creature and fill up your cell point.|Look at the upper left corner of the monitor.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t25]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t25]
+ 	linktrigger = [Tut_Msg_t30,  Cell1_taurus]  // 미리 소환 체크용 스위치를 온
+}
+{
+Trigger : name = [Cell1_taurus]
+	delaytime = [4]
+	execution = [set cell]
+	target = [slot = 0, class = taurus, level = 50 ]
+	linkswitch = []
+}
+{
+popupmessage : 	name = [Tut_Msg_t30]
+		messagestyle = [notice]
+		message = [Soon at the game interface at the upper left|you'll see that a creature that resembles a bull has been|created.]
+		duration = [2.5]
+}
+{
+Trigger : name = [Tut_Msg_t30]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t30]
+ 	linktrigger = [Tut_Msg_t50,Tut_Msg_t80, room5_1_2]
+}
+{
+popupmessage : 	name = [Tut_Msg_t50]
+		messagestyle = [notice]
+		message = [To summon a Cell, press Ctrl + <1>, <2>, or <3>,|depending on which slot your cell is placed.|Press Ctrl + 1 to summon a cell creature]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t50]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t50]
+ 	linkswitch = [Cell1_use_check]
+}
+{
+Switch : name = [Cell1_use_check]
+	delaytime  = [0.1]
+	condition = [player npccheck]
+	target = [ create = < slot = 0, class = NpcTaurus > ] 
+  
+  messagesound = [ SoundsSV|UI||Message_ok.wav ] // condition을 만족시켰을때 나오는 사운드
+  greetingsound = [ SoundsSV|UI||Message_good.wav ] // 활성화 되었을때 보내는 사운드
+  property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 	
+	
+		waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Press Ctrl + 1 to summon a cell creature.]
+
+
+	linktrigger = [Tut_Msg_t70]
+}
+{
+popupmessage : 	name = [Tut_Msg_t70]
+		messagestyle = [notice]
+		message = [Good Job!|You've summoned one of the most powerful creature|Taurus.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t70]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t70]
+ 	linktrigger = [Tut_Msg_t80, room5_1_2]
+}
+{
+popupmessage : 	name = [Tut_Msg_t80]
+		messagestyle = [notice]
+		message = [When enemies are around my creature becomes my team|and destroys my enemies.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_t80]
+ 	delaytime = [5]  	
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_t80]
+ 	linktrigger = []
+}
+{
+Trigger : name = [room5_1_2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+ 	target = [room5_1_2]
+ 	linkswitch = []
+ 	linktrigger = [room5_2_2]
+}
+{
+NpcSpawn : name = [room5_1_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_1_2]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+
+{
+Trigger : name = [room5_2_2]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [room5_2_2]
+ 	linkswitch = []
+ 	linktrigger = [room5_3_2]
+}
+{
+NpcSpawn : name = [room5_2_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_2_2]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+
+{
+Trigger : name = [room5_3_2]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [room5_3_2]
+ 	linkswitch = []
+ 	linktrigger = [room5_4_2]
+}
+{
+NpcSpawn : name = [room5_3_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_3_2]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+
+{
+Trigger : name = [room5_4_2]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [room5_4_2]
+ 	linkswitch = [Tut_S710_2]
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [room5_4_2]
+ 	    class = [panzer]
+ 	    level = [1]
+ 	    npcname = [room5_4]  //npc의 이름.
+ 	    destination = [room5_m1]
+}
+
+{ 
+Switch : name = [Tut_S710_2] // 팬져를 죽였는지 확인
+ 	 condition = [eliminate]
+
+ 	 target = [room5]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Tut_Msg_725] // 이 스위치가 작동시킬 트리거.
+}
+{
+popupmessage : 	name = [Tut_Msg_725]
+		messagestyle = [notice]
+		message = [Your cell will disappear if there are no enemies in the|vicinity. A part of the used cell points will be refunded|to you.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_725]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_725]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_726]
+}
+{
+popupmessage : 	name = [Tut_Msg_726]
+		messagestyle = [notice]
+		message = [This concludes the dualist's tutorial. |Thank you.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_726]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_726]
+ 	linkswitch = []
+ 	linktrigger = [Tut_Msg_730]
+}
+{
+popupmessage : 	name = [Tut_Msg_730]
+		messagestyle = [notice]
+		message = [Dualist has to fight spearhead with swordsman and |blacksmith and force to the enemy |with the strong connected skills. Don't forget it.]
+		duration = [4.2]
+}
+{
+Trigger : name = [Tut_Msg_730]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Tut_Msg_730]
+ 	linkswitch = []
+ 	linktrigger = [win]
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+// 마커
+{ 
+Marker : name = [room1_m1] //이동하라고 가리키는 화살표
+ 	position = [0, 16, 0.125]
+ 	angle = [90, 270, 0]
+ 	range = [2]
+}
+
+{ 
+Marker : name = [room1_m2]
+ 	position = [13.97,14.51,-2.13]
+ 	angle = [90, 0, 0]
+}
+{ 
+Marker : name = [room1_m3]
+ 	position = [13.97,14.51,-6.06]
+ 	angle = [90, 0, 0]
+}
+{ 
+Marker : name = [room1_m4]
+ 	position = [13.97,14.51, 1.94]
+ 	angle = [90, 0, 0]
+}
+{ 
+Marker : name = [room1_m7]
+ 	position = [14.03,14.51, 5.94]
+ 	angle = [90, 0, 0]
+}
+
+{ 
+Marker : name = [room1_m5]     //워프포인트를 가르킴
+ 	position = [70, 20, 0.125]
+ 	angle = [90, 220, 0]
+}
+
+{ 
+Marker : name = [room1_m6]     //워프포인트 바로 앞
+ 	position = [66, 14.51, 0]
+ 	angle = [0, 0, 0]
+ 	range = [4]
+}
+{ 
+Marker : name = [room1_m9]    
+ 	position = [18, 20, 0.12]
+ 	angle = [90, 220, 0] 	
+}
+
+{ 
+Marker : name = [room4_m0]
+ 	position = [-19.06, 8.01, 68.06]
+ 	angle = [135, 0, 0]
+ 	range = [4]
+}
+{ 
+Marker : name = [room4_m1]
+ 	position = [-3, 8.12, 77]
+ 	angle = [45, 0, 0]
+}
+{ 
+Marker : name = [room4_m2]
+ 	position = [-3.06, 8.07, 59.06]
+ 	angle = [135, 0, 0]
+}
+
+{ 
+Marker : name = [room5_m1]
+ 	position = [59, 8.64, 68]
+ 	angle = [90, 0, 0]
+ 	range = [2]
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+// 화살표 만들기
+{
+Trigger : name = [Tut_show_ind1]
+ 	delaytime = [0.1] 
+ 	execution = [show indicator]
+ 	target = [Tut_Ind_1]
+	linkswitch = []
+}
+{
+Trigger : name = [Tut_hide_ind1]
+ 	delaytime = [0.1]
+ 	execution = [hide indicator]
+ 	target = [Tut_Ind_1]
+	linkswitch = []
+}
+{
+Trigger : name = [Tut_show_ind2]
+ 	delaytime = [0.1]
+ 	execution = [show indicator]
+ 	target = [Tut_Ind_2]
+	linkswitch = []
+}
+{
+Trigger : name = [Tut_hide_ind2]
+ 	delaytime = [0.1]
+ 	execution = [hide indicator]
+ 	target = [Tut_Ind_2]
+	linkswitch = []
+}
+{
+Trigger : name = [Tut_show_ind3]
+ 	delaytime = [0.1]
+ 	execution = [show indicator]
+ 	target = [Tut_Ind_3]
+	linkswitch = []
+}
+{
+Trigger : name = [Tut_hide_ind3]
+ 	delaytime = [0.1]
+ 	execution = [hide indicator]
+ 	target = [Tut_Ind_3]
+	linkswitch = []
+}
+{
+Indicator : name = [Tut_Ind_1]
+	 indicatortype = [ direction ] // direction (특정 위치에서 정지해 있는 표시기)  
+	 destination = [room1_m1] // direction 일때는 위치를 나타내는 marker 이름.
+}
+{
+Indicator : name = [Tut_Ind_2]
+	 indicatortype = [ direction ] // direction (특정 위치에서 정지해 있는 표시기)  
+	 destination = [room1_m5] // direction 일때는 위치를 나타내는 marker 이름.
+}
+{
+Indicator : name = [Tut_Ind_3]
+	 indicatortype = [ direction ] // direction (특정 위치에서 정지해 있는 표시기)  
+	 destination = [room1_m9] // direction 일때는 위치를 나타내는 marker 이름.
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [door1_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door1]
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door1]	
+}
+
+{
+Trigger : name = [door2_open]
+  delaytime = [0.1]
+ 	execution = [open door]
+ 	target = [door2]
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [0.1] 
+ 	execution = [close door] 
+ 	target = [door2]
+}
+
+{
+Trigger : name = [door3_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door3]
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door3]
+}
+
+{
+Trigger : name = [door4_open]
+  	delaytime = [0.1]
+ 	execution = [open door]
+ 	target = [door4]
+}
+{
+Trigger : name = [door4_close]
+ 	delaytime = [0.1] 
+ 	execution = [close door] 
+ 	target = [door4]
+}
+
+{
+Trigger : name = [door5_open]
+  	delaytime = [0.1]
+ 	execution = [open door]
+ 	target = [door5]
+}
+{
+Trigger : name = [door5_close]
+ 	delaytime = [0.1] 
+ 	execution = [close door] 
+ 	target = [door5]
+}
+{
+Trigger : name = [door6_open]
+  	delaytime = [0.1]
+ 	execution = [open door]
+ 	target = [door6]
+}
+{
+Trigger : name = [door6_close]
+ 	delaytime = [0.1] 
+ 	execution = [close door] 
+ 	target = [door6]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [3]
+ 	   execution = [win]
+}

@@ -1,0 +1,26 @@
+{
+Stage : type = [Pk]   //( _en_gametype )
+	name = [BattleStation]  //( _str_name )
+	mapid = [172]  // map id ? ?? ?? ??. ???? 200~255
+	usablemode = [CASTLE]
+  
+  comment = [·¹´õÀü¿ë ¸Ê] //( _str_comment )
+	objective = [·¹´õÀü¿ë ¸Ê] //( _str_objective )
+  map = [LevelsSV\BattleStation\BattleStation.wld]  //( _str_map )
+	minimap = [LevelsSV\BattleStation\BattleStation_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\BattleStation\BattleStation_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100, -100]
+	minimapcoordBR = [100, 100] 
+        minimapscale = [ 25 ]
+}

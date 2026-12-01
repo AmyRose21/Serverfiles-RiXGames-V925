@@ -1,0 +1,1749 @@
+{  //지훈 제작
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [29]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage29-The Forbidden Area(Level5)] 
+        comment = [Deadly lava surrounds this northern area that|Cane has dominated.]
+	objective = [적을 파괴하고 케인의 흔적을 추적하라.]
+        map = [LevelsSV\StageC\StageC.wld] 
+	minimap = [LevelsSV\StageC\StageC_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageC\StageC_Thumnail.tex] //(_str_tbn )
+	time_limit = [420]
+	
+	goal = [guard]
+	goalvar = [our_golem1, our_golem2, our_golem3]
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+	
+	//1분 = 60
+	//3분 = 180
+	
+	//난이도 상
+     rankvar = [ class = S | value = 80 | gold = 260  | exp = 540 | multi = 4.0]
+     rankvar = [ class = A | value = 60 | gold = 163  | exp = 405 | multi = 3.0]
+     rankvar = [ class = B | value = 50 | gold = 130  | exp = 270 | multi = 2.0]
+     rankvar = [ class = C | value = 40 | gold = 98  | exp = 203  | multi = 1.5]
+     rankvar = [ class = D | value = 0 | gold = 65  | exp = 135  | multi = 1.0]
+
+	
+	player_min_number = [1]
+	player_max_number = [3]
+	
+	player_low_level = [15]
+	player_high_level = [26]
+	
+	minimapcoordUL = [-128, -128] // 왼쪽위
+	minimapcoordBR = [128, 128] // 오른쪽아래
+  minimapscale = [ 42 ]
+
+	EndureEXP = [20]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Msg_1]
+		messagestyle = [notice]
+		message = [Protect the 3 Golems from enemy attack for 7 minutes.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_2]
+		messagestyle = [notice]
+		message = [The 3 Golems are located far away from each other.|We will warn you if one of them has been attacked.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_3]
+		messagestyle = [notice]
+		message = [Remember: Protect the 3 Golems for 7 minutes.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_31]
+		messagestyle = [warning]
+		message = [Enemies have appeared around the first Golem's area.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_32]
+		messagestyle = [warning]
+		message = [Enemies have appeared around the second Golem's area.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_33]
+		messagestyle = [warning]
+		message = [Enemies have appeared around the third Golem's area.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_12]
+		messagestyle = [warning]
+		message = [Enemies have appeared around the first and second|Golems' areas.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_23]
+		messagestyle = [warning]
+		message = [Enemies have appeared around the second and third|Golems' areas.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_123]
+		messagestyle = [warning]
+		message = [Enemies have appeared in all of the Golems' areas.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_123_2]
+		messagestyle = [warning]
+		message = [The strongest enemies have appeared.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_4]
+		messagestyle = [stage clear]
+		message = [All of the enemies have been defeated, and all 3 Golems|have survived.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_fail1]
+		messagestyle = [stage fail]
+		message = [The first Golem has died. You have failed this stage.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_fail2]
+		messagestyle = [stage fail]
+		message = [The second Golem has died. You have failed this stage.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_fail3]
+		messagestyle = [stage fail]
+		message = [The third Golem has died. You have failed this stage.]
+		duration = [4.2]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 C용 기본
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+
+{
+Marker : name = [room1_player1]
+position = [13.5, 16.01, -41]
+angle = [90,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [13, 16.01, -46]
+angle = [90,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [12.75, 16.01, -51]
+angle = [90, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [16, 16.01, -43.38]
+angle = [90, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [15.25, 16.01, -49]
+angle = [90, 0, 0]
+}
+
+
+
+
+
+// 모든 다리를 내리고 돌을 올려서 자유롭게 이동할 수 있게 한다.
+
+{  
+Switch : name = [gamestart] //게임 시작하고 약간의 딜레이를 만듬
+ 	 condition = [start]
+ 	 message = []
+ 	 target = []
+ 	 linkswitch = []
+	 linktrigger = [door1_open, door2_open, door3_open, room1_t0, Msg_1, Msg_2, Msg_3, warp_t1]
+}
+
+{
+Trigger : name = [room1_t0] //지켜야 될 아군 고램 3기를 배치한다.
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room1_ns0]
+ 	linkswitch = [our_golem1_die, our_golem2_die, our_golem3_die] 
+ 	linktrigger = [room1_t1]
+}
+
+{
+NpcSpawn : name = [room1_ns0]
+ 	class = [IronGolem]
+ 	level = [33]
+ 	npcname = [our_golem1, our_golem2, our_golem3]
+ 	destination = [room1_golem, room2_golem, room3_golem]
+ 	varset = [friendly, marked as friend, no move]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////
+//용암에 빠진 경우 탈출로 만들기
+{
+Trigger : name = [warp_t1]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_01]
+}
+{
+WarpSpawn : name = [warp_01]
+ 	delaytime = [1]
+ 	source = [warp01]
+ 	destination = [room1_player2]
+}
+{
+Marker : name = [warp01]
+position = [17.75, 1.01, 34.00]
+angle = [195,0,0]
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+// 하나의 고램이라도 죽으면 어느 고램이 죽었는지 알려주고 게임끝
+{  
+Switch : name = [our_golem1_die]
+ 	 condition = [DEATH]
+ 	 message = []
+ 	 target = [our_golem1]
+ 	 linkswitch = []
+	 linktrigger = [msg_fail1, gameover]
+}
+{  
+Switch : name = [our_golem2_die]
+ 	 condition = [DEATH]
+ 	 message = []
+ 	 target = [our_golem2]
+ 	 linkswitch = []
+	 linktrigger = [msg_fail2, gameover]
+}
+{  
+Switch : name = [our_golem3_die]
+ 	 condition = [DEATH]
+ 	 message = []
+ 	 target = [our_golem3]
+ 	 linkswitch = []
+	 linktrigger = [msg_fail3, gameover]
+}
+{
+Trigger : name = [gameover] //게임 종료
+ 	delaytime = [5]
+ 	execution = [lose]
+	target = []
+ 	linkswitch = [] 
+ 	linktrigger = []
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room1 1차 공격
+
+{
+Trigger : name = [room1_t1]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room1_ns1, room1_ns10]
+ 	linkswitch = [] 
+ 	linktrigger = [room1_t2, Msg_31]
+}
+
+{
+Trigger : name = [room1_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns2, room1_ns20]
+ 	linkswitch = [] 
+ 	linktrigger = [room1_t3]
+}
+
+{
+Trigger : name = [room1_t3]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+	target = [room1_ns3, room1_ns30]
+ 	linkswitch = [] 
+ 	linktrigger = [room1_t4]
+}
+
+{
+Trigger : name = [room1_t4]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room1_ns4, room1_ns40]
+ 	linkswitch = [] 
+ 	linktrigger = [room1_t5]
+}
+
+{
+Trigger : name = [room1_t5]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room1_ns5, room1_ns50]
+ 	linkswitch = [] 
+ 	linktrigger = [room2_t1]
+}
+
+
+
+{
+NpcSpawn : name = [room1_ns1]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_1]
+ 	destination = [room1_enemy3]
+}
+{
+NpcSpawn : name = [room1_ns10]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_1, room1_enemy5_1]
+ 	destination = [room1_enemy1,   room1_enemy5]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns2]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy4_2, room1_enemy9_2]
+ 	destination = [room1_enemy4,   room1_enemy9]
+}
+{
+NpcSpawn : name = [room1_ns20]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_2, room1_enemy6_2]
+ 	destination = [room1_enemy2,   room1_enemy6]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns3]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_3, room1_enemy5_3]
+ 	destination = [room1_enemy3,   room1_enemy5]
+}
+{
+NpcSpawn : name = [room1_ns30]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy7_3, room1_enemy8_3, room1_enemy10_3]
+ 	destination = [room1_enemy7,   room1_enemy8,   room1_enemy10]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns4]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_4, room1_enemy5_4, room1_enemy6_4, room1_enemy9_4]
+ 	destination = [room1_enemy1,   room1_enemy5,   room1_enemy6,   room1_enemy9]
+}
+{
+NpcSpawn : name = [room1_ns40]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_4, room1_enemy5_4, room1_enemy9_4]
+ 	destination = [room1_enemy2,   room1_enemy5,   room1_enemy9]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns5]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_5, room1_enemy10_5]
+ 	destination = [room1_enemy2,   room1_enemy10]
+}
+{
+NpcSpawn : name = [room1_ns50]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_5, room1_enemy7_5]
+ 	destination = [room1_enemy1,   room1_enemy7]
+ 	target = [our_golem1]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room2 1차 공격
+
+{
+Trigger : name = [room2_t1]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room2_ns1, room2_ns10]
+ 	linkswitch = [] 
+ 	linktrigger = [room2_t2, Msg_32]
+}
+
+{
+Trigger : name = [room2_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room2_ns2, room2_ns20]
+ 	linkswitch = [] 
+ 	linktrigger = [room2_t3]
+}
+
+{
+Trigger : name = [room2_t3]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+	target = [room2_ns3, room2_ns30]
+ 	linkswitch = [] 
+ 	linktrigger = [room2_t4]
+}
+
+{
+Trigger : name = [room2_t4]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room2_ns4, room2_ns40]
+ 	linkswitch = [] 
+ 	linktrigger = [room2_t5]
+}
+
+{
+Trigger : name = [room2_t5]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room2_ns5, room2_ns50]
+ 	linkswitch = [] 
+ 	linktrigger = [room3_t1]
+}
+
+
+
+{
+NpcSpawn : name = [room2_ns1]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_1]
+ 	destination = [room2_enemy3]
+}
+{
+NpcSpawn : name = [room2_ns10]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_1, room2_enemy5_1]
+ 	destination = [room2_enemy1,   room2_enemy5]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns2]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy4_2, room2_enemy9_2]
+ 	destination = [room2_enemy4,   room2_enemy9]
+}
+{
+NpcSpawn : name = [room2_ns20]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_2, room2_enemy6_2]
+ 	destination = [room2_enemy2,   room2_enemy6]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns3]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_3, room2_enemy5_3]
+ 	destination = [room2_enemy3,   room2_enemy5]
+}
+{
+NpcSpawn : name = [room2_ns30]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy7_3, room2_enemy8_3, room2_enemy10_3]
+ 	destination = [room2_enemy7,   room2_enemy8,   room2_enemy10]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns4]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_4, room2_enemy5_4, room2_enemy6_4, room2_enemy9_4]
+ 	destination = [room2_enemy1,   room2_enemy5,   room2_enemy6,   room2_enemy9]
+}
+{
+NpcSpawn : name = [room2_ns40]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_4,room2_enemy7_4,room2_enemy8_4, room2_enemy10_4]
+ 	destination = [room2_enemy2,  room2_enemy7,  room2_enemy8,   room2_enemy10]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns5]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_5, room2_enemy6_5, room2_enemy10_5]
+ 	destination = [room2_enemy2,   room2_enemy6],  room2_enemy10]
+}
+{
+NpcSpawn : name = [room2_ns50]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_5, room2_enemy7_5, room2_enemy9_5]
+ 	destination = [room2_enemy1,   room2_enemy7,   room2_enemy9]
+ 	target = [our_golem2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room3 1차 공격
+
+{
+Trigger : name = [room3_t1]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room3_ns1, room3_ns10]
+ 	linkswitch = [] 
+ 	linktrigger = [room3_t2, Msg_33]
+}
+
+{
+Trigger : name = [room3_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room3_ns2, room3_ns20]
+ 	linkswitch = [] 
+ 	linktrigger = [room3_t3]
+}
+
+{
+Trigger : name = [room3_t3]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+	target = [room3_ns3, room3_ns30]
+ 	linkswitch = [] 
+ 	linktrigger = [room3_t4]
+}
+
+{
+Trigger : name = [room3_t4]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room3_ns4, room3_ns40]
+ 	linkswitch = [] 
+ 	linktrigger = [room3_t5]
+}
+
+{
+Trigger : name = [room3_t5]
+ 	delaytime = [15]
+ 	execution = [spawn npc]
+	target = [room3_ns5, room3_ns50]
+ 	linkswitch = [] 
+ 	linktrigger = [room12_t1]
+}
+
+
+
+{
+NpcSpawn : name = [room3_ns1]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_1]
+ 	destination = [room3_enemy3]
+}
+{
+NpcSpawn : name = [room3_ns10]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_1, room3_enemy5_1]
+ 	destination = [room3_enemy1,   room3_enemy5]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns2]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy4_2, room3_enemy9_2]
+ 	destination = [room3_enemy4,   room3_enemy9]
+}
+{
+NpcSpawn : name = [room3_ns20]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_2, room3_enemy6_2]
+ 	destination = [room3_enemy2,   room3_enemy6]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns3]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_3, room3_enemy5_3]
+ 	destination = [room3_enemy3,   room3_enemy5]
+}
+{
+NpcSpawn : name = [room3_ns30]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy7_3, room3_enemy8_3, room3_enemy10_3]
+ 	destination = [room3_enemy7,   room3_enemy8,   room3_enemy10]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns4]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_4, room3_enemy5_4, room3_enemy6_4, room3_enemy9_4]
+ 	destination = [room3_enemy1,   room3_enemy5,   room3_enemy6,   room3_enemy9]
+}
+{
+NpcSpawn : name = [room3_ns40]
+ 	class = [Nak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_4,room3_enemy7_4,room3_enemy8_4, room3_enemy10_4]
+ 	destination = [room3_enemy2,  room3_enemy7,  room3_enemy8,   room3_enemy10]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns5]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_5, room3_enemy6_5, room3_enemy10_5]
+ 	destination = [room3_enemy2,   room3_enemy6],  room3_enemy10]
+}
+{
+NpcSpawn : name = [room3_ns50]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_5, room3_enemy7_5, room3_enemy9_5]
+ 	destination = [room3_enemy1,   room3_enemy7,   room3_enemy9]
+ 	target = [our_golem3]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room1-2 동시 공격
+
+{
+Trigger : name = [room12_t1]
+ 	delaytime = [35]             // 20 -> 40 약간 쉴 타임을 준다.
+ 	execution = [spawn npc]
+	target = [room1_ns1_2, room1_ns10_2, room2_ns1_2, room2_ns10_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room12_t2, Msg_12]
+}
+
+{
+Trigger : name = [room12_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns2_2, room1_ns20_2, room2_ns2_2, room2_ns10_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room12_t3]
+}
+
+{
+Trigger : name = [room12_t3]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns3_2, room1_ns30_2, room2_ns3_2, room2_ns30_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room12_t4]
+}
+
+{
+Trigger : name = [room12_t4]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns4_2, room1_ns40_2, room2_ns4_2, room2_ns40_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room12_t5]
+}
+
+{
+Trigger : name = [room12_t5]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns5_2, room1_ns50_2, room2_ns5_2, room2_ns50_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room23_t1]
+}
+
+////        
+{
+NpcSpawn : name = [room1_ns1_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_1_2]
+ 	destination = [room1_enemy3]
+}
+{
+NpcSpawn : name = [room1_ns10_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_1_2,room1_enemy5_1_2]
+ 	destination = [room1_enemy1,    room1_enemy5]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns2_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy4_2_2,room1_enemy9_2_2]
+ 	destination = [room1_enemy4,    room1_enemy9]
+}
+{
+NpcSpawn : name = [room1_ns20_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_2_2,room1_enemy6_2_2]
+ 	destination = [room1_enemy2,    room1_enemy6]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns3_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_3_2, room1_enemy5_3_2]
+ 	destination = [room1_enemy3,     room1_enemy5]
+}
+{
+NpcSpawn : name = [room1_ns30_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy7_3_2, room1_enemy8_3_2]
+ 	destination = [room1_enemy7,     room1_enemy8]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns4_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_4_2, room1_enemy5_4_2, room1_enemy6_4_2]
+ 	destination = [room1_enemy1,     room1_enemy5,     room1_enemy6]
+}
+{
+NpcSpawn : name = [room1_ns40_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_4_2,room1_enemy7_4_2]
+ 	destination = [room1_enemy2,    room1_enemy7]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns5_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_5_2, room1_enemy6_5_2]
+ 	destination = [room1_enemy2,     room1_enemy6]
+}
+{
+NpcSpawn : name = [room1_ns50_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_5_2, room1_enemy7_5_2, room1_enemy9_5_2]
+ 	destination = [room1_enemy1,     room1_enemy7,     room1_enemy9]
+ 	target = [our_golem1]
+}
+
+////
+
+{
+NpcSpawn : name = [room2_ns1_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_1_2]
+ 	destination = [room2_enemy3]
+}
+{
+NpcSpawn : name = [room2_ns10_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_1_2,room2_enemy5_1_2]
+ 	destination = [room2_enemy1,    room2_enemy5]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns2_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy4_2_2,room2_enemy9_2_2]
+ 	destination = [room2_enemy4,    room2_enemy9]
+}
+{
+NpcSpawn : name = [room2_ns20_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_2_2,room2_enemy6_2_2]
+ 	destination = [room2_enemy2,    room2_enemy6]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns3_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_3_2, room2_enemy5_3_2]
+ 	destination = [room2_enemy3,     room2_enemy5]
+}
+{
+NpcSpawn : name = [room2_ns30_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy7_3_2, room2_enemy8_3_2, room2_enemy10_3_2]
+ 	destination = [room2_enemy7,     room2_enemy8,     room2_enemy10]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns4_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_4_2, room2_enemy5_4_2, room2_enemy6_4_2]
+ 	destination = [room2_enemy1,     room2_enemy5,     room2_enemy6]
+}
+{
+NpcSpawn : name = [room2_ns40_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_4_2,room2_enemy7_4_2,room2_enemy8_4_2]
+ 	destination = [room2_enemy2,    room2_enemy7,    room2_enemy8]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns5_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_5_2, room2_enemy6_5_2, room2_enemy10_5_2]
+ 	destination = [room2_enemy2,     room2_enemy6,     room2_enemy10]
+}
+{
+NpcSpawn : name = [room2_ns50_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_5_2, room2_enemy7_5_2, room2_enemy9_5_2]
+ 	destination = [room2_enemy1,     room2_enemy7,     room2_enemy9]
+ 	target = [our_golem2]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room2-3 동시 공격
+
+{
+Trigger : name = [room23_t1]
+ 	delaytime = [40]             // 20 -> 40 약간 쉴 타임을 준다.
+ 	execution = [spawn npc]
+	target = [room3_ns1_2, room3_ns10_2, room2_ns1_2, room2_ns10_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room23_t2, Msg_23]
+}
+
+{
+Trigger : name = [room23_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room3_ns2_2, room3_ns20_2, room2_ns2_2, room2_ns10_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room23_t3]
+}
+
+{
+Trigger : name = [room23_t3]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room3_ns3_2, room3_ns30_2, room2_ns3_2, room2_ns30_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room23_t4]
+}
+
+{
+Trigger : name = [room23_t4]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room3_ns4_2, room3_ns40_2, room2_ns4_2, room2_ns40_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room23_t5]
+}
+
+{
+Trigger : name = [room23_t5]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room3_ns5_2, room3_ns50_2, room2_ns5_2, room2_ns50_2]
+ 	linkswitch = [] 
+ 	linktrigger = [room123_t1]
+}
+
+////        
+{
+NpcSpawn : name = [room3_ns1_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_1_2]
+ 	destination = [room3_enemy3]
+}
+{
+NpcSpawn : name = [room3_ns10_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_1_2,room3_enemy5_1_2]
+ 	destination = [room3_enemy1,    room3_enemy5]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns2_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy4_2_2,room3_enemy9_2_2]
+ 	destination = [room3_enemy4,    room3_enemy9]
+}
+{
+NpcSpawn : name = [room3_ns20_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_2_2,room3_enemy6_2_2]
+ 	destination = [room3_enemy2,    room3_enemy6]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns3_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_3_2, room3_enemy5_3_2]
+ 	destination = [room3_enemy3,     room3_enemy5]
+}
+{
+NpcSpawn : name = [room3_ns30_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy7_3_2, room3_enemy8_3_2, room3_enemy10_3_2]
+ 	destination = [room3_enemy7,     room3_enemy8,     room3_enemy10]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns4_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_4_2, room3_enemy5_4_2, room3_enemy6_4_2]
+ 	destination = [room3_enemy1,     room3_enemy5,     room3_enemy6]
+}
+{
+NpcSpawn : name = [room3_ns40_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_4_2,room3_enemy7_4_2]
+ 	destination = [room3_enemy2,    room3_enemy7]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns5_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_5_2, room3_enemy6_5_2, room3_enemy10_5_2]
+ 	destination = [room3_enemy2,     room3_enemy6,     room3_enemy10]
+}
+{
+NpcSpawn : name = [room3_ns50_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_5_2, room3_enemy7_5_2]
+ 	destination = [room3_enemy1,     room3_enemy7]
+ 	target = [our_golem3]
+}
+
+////
+
+{
+NpcSpawn : name = [room2_ns1_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_1_2]
+ 	destination = [room2_enemy3]
+}
+{
+NpcSpawn : name = [room2_ns10_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_1_2,room2_enemy5_1_2]
+ 	destination = [room2_enemy1,    room2_enemy5]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns2_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy4_2_2,room2_enemy9_2_2]
+ 	destination = [room2_enemy4,    room2_enemy9]
+}
+{
+NpcSpawn : name = [room2_ns20_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_2_2,room2_enemy6_2_2]
+ 	destination = [room2_enemy2,    room2_enemy6]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns3_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_3_2, room2_enemy5_3_2]
+ 	destination = [room2_enemy3,     room2_enemy5]
+}
+{
+NpcSpawn : name = [room2_ns30_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy7_3_2, room2_enemy8_3_2, room2_enemy10_3_2]
+ 	destination = [room2_enemy7,     room2_enemy8,     room2_enemy10]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns4_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_4_2, room2_enemy5_4_2, room2_enemy6_4_2]
+ 	destination = [room2_enemy1,     room2_enemy5,     room2_enemy6]
+}
+{
+NpcSpawn : name = [room2_ns40_2]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_4_2,room2_enemy7_4_2]
+ 	destination = [room2_enemy2,    room2_enemy7]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns5_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_5_2, room2_enemy6_5_2]
+ 	destination = [room2_enemy2,     room2_enemy6]
+}
+{
+NpcSpawn : name = [room2_ns50_2]
+ 	class = [Blazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_5_2]
+ 	destination = [room2_enemy1]
+ 	target = [our_golem2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room1-2-3 모두 동시 공격
+
+{
+Trigger : name = [room123_t1]
+ 	delaytime = [45]             // 20 -> 50 약간 쉴 타임을 준다.
+ 	execution = [spawn npc]
+	target = [room1_ns1_3, room1_ns10_3, room2_ns1_3, room2_ns10_3, room3_ns1_3, room3_ns10_3]
+ 	linkswitch = [] 
+ 	linktrigger = [room123_t2, Msg_123]
+}
+
+{
+Trigger : name = [room123_t2]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns2_3, room1_ns20_3, room2_ns2_3, room2_ns20_3, room3_ns2_3, room3_ns20_3]
+ 	linkswitch = []
+ 	linktrigger = [room123_t3]
+}
+
+{
+Trigger : name = [room123_t3]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns3_3, room1_ns30_3, room2_ns3_3, room2_ns30_3, room3_ns3_3, room3_ns30_3]
+ 	linkswitch = [] 
+ 	linktrigger = [room123_t4]
+}
+
+{
+Trigger : name = [room123_t4]
+ 	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [room1_ns4_3, room1_ns40_3, room2_ns4_3, room2_ns40_3, room3_ns4_3, room3_ns40_3]
+ 	linkswitch = [] 
+ 	linktrigger = [room123_t5]
+}
+
+{
+Trigger : name = [room123_t5]   
+ 	delaytime = [25]                // 보스전
+ 	execution = [spawn npc]
+	target = [room1_ns5_3, room1_ns50_3, room2_ns5_3, room2_ns50_3, room3_ns5_3, room3_ns50_3]
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_123_2]
+}
+
+//////////////////
+
+{
+NpcSpawn : name = [room1_ns1_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_1_3]
+ 	destination = [room1_enemy3]
+}
+{
+NpcSpawn : name = [room1_ns10_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_1_3,room1_enemy5_1_3]
+ 	destination = [room1_enemy1,    room1_enemy5]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns2_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy4_2_3,room1_enemy9_2_3]
+ 	destination = [room1_enemy4,    room1_enemy9]
+}
+{
+NpcSpawn : name = [room1_ns20_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_2_3,room1_enemy6_2_3]
+ 	destination = [room1_enemy2,    room1_enemy6]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns3_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy3_3_3, room1_enemy5_3_3]
+ 	destination = [room1_enemy3,     room1_enemy5]
+}
+{
+NpcSpawn : name = [room1_ns30_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room1_enemy7_3_3]
+ 	destination = [room1_enemy7]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns4_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_4_3, room1_enemy5_4_3]
+ 	destination = [room1_enemy1,     room1_enemy5]
+}
+{
+NpcSpawn : name = [room1_ns40_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room1_enemy2_4_3,room1_enemy7_4_3]
+ 	destination = [room1_enemy2,    room1_enemy7]
+ 	target = [our_golem1]
+}
+
+{
+NpcSpawn : name = [room1_ns5_3]
+ 	class = [Taurus]
+ 	level = [5]
+ 	npcname =     [room1_enemy6_5_3]
+ 	destination = [room1_enemy6]
+ 	varset = [ marked as boss ]
+}
+{
+NpcSpawn : name = [room1_ns50_3]
+ 	class = [Taurus]
+ 	level = [5]
+ 	npcname =     [room1_enemy1_5_3]
+ 	destination = [room1_enemy1]
+ 	target = [our_golem1]
+ 	varset = [ marked as boss ]
+}
+
+////
+
+{
+NpcSpawn : name = [room2_ns1_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_1_3]
+ 	destination = [room2_enemy3]
+}
+{
+NpcSpawn : name = [room2_ns10_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_1_3,room2_enemy5_1_3]
+ 	destination = [room2_enemy1,    room2_enemy5]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns2_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy4_2_3,room2_enemy9_2_3]
+ 	destination = [room2_enemy4,    room2_enemy9]
+}
+{
+NpcSpawn : name = [room2_ns20_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_2_3]
+ 	destination = [room2_enemy2]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns3_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy3_3_3, room2_enemy5_3_3]
+ 	destination = [room2_enemy3,     room2_enemy5]
+}
+{
+NpcSpawn : name = [room2_ns30_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room2_enemy7_3_3]
+ 	destination = [room2_enemy7]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns4_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy1_4_3, room2_enemy5_4_3, room2_enemy6_4_3]
+ 	destination = [room2_enemy1,     room2_enemy5,     room2_enemy6]
+}
+{
+NpcSpawn : name = [room2_ns40_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room2_enemy2_4_3,room2_enemy7_4_3]
+ 	destination = [room2_enemy2,    room2_enemy7]
+ 	target = [our_golem2]
+}
+
+{
+NpcSpawn : name = [room2_ns5_3]
+ 	class = [longbow]
+ 	level = [10]
+ 	npcname =     [room2_enemy2_5_3, room2_enemy10_5_3]
+ 	destination = [room2_enemy2,     room2_enemy10]
+ 	varset = [ marked as boss ]
+}
+{
+NpcSpawn : name = [room2_ns50_3]
+ 	class = [longbow]
+ 	level = [10]
+ 	npcname =     [room2_enemy1_5_3]
+ 	destination = [room2_enemy1]
+ 	target = [our_golem2]
+ 	varset = [ marked as boss ]
+}
+
+//////////////////
+
+{
+NpcSpawn : name = [room3_ns1_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_1_3]
+ 	destination = [room3_enemy3]
+}
+{
+NpcSpawn : name = [room3_ns10_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_1_3,room3_enemy5_1_3]
+ 	destination = [room3_enemy1,    room3_enemy5]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns2_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy4_2_3,room3_enemy9_2_3]
+ 	destination = [room3_enemy4,    room3_enemy9]
+}
+{
+NpcSpawn : name = [room3_ns20_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_2_3,room3_enemy6_2_3]
+ 	destination = [room3_enemy2,    room3_enemy6]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns3_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy3_3_3, room3_enemy5_3_3]
+ 	destination = [room3_enemy3,     room3_enemy5]
+}
+{
+NpcSpawn : name = [room3_ns30_3]
+ 	class = [skyblazer]
+ 	level = [5]
+ 	npcname =     [room3_enemy8_3_3]
+ 	destination = [room3_enemy8]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns4_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy1_4_3, room3_enemy5_4_3]
+ 	destination = [room3_enemy1,     room3_enemy5]
+}
+{
+NpcSpawn : name = [room3_ns40_3]
+ 	class = [BloodNak]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_4_3,room3_enemy7_4_3]
+ 	destination = [room3_enemy2,    room3_enemy7]
+ 	target = [our_golem3]
+}
+
+{
+NpcSpawn : name = [room3_ns5_3]
+ 	class = [dragon]
+ 	level = [5]
+ 	npcname =     [room3_enemy2_5_3]
+ 	destination = [room3_enemy2]
+ 	varset = [ marked as boss ]
+}
+{
+NpcSpawn : name = [room3_ns50_3]
+ 	class = [dragon]
+ 	level = [5]
+ 	npcname =     [room3_enemy7_5_3]
+ 	destination = [room3_enemy7]
+ 	target = [our_golem3]
+ 	varset = [ marked as boss ]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Marker : name = [room1_golem]
+position = [-19.78,16.01,-46.33]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_golem]
+position = [61.97,16.01,59.14]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_golem]
+position = [-60.78,16.01,51.39]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy1]
+position = [-7.63,16.01,-72.63]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy2]
+position = [-0.22,16.01,-68.08]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy3]
+position = [1.72,16.01,-77.23]
+angle = [-210.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy4]
+position = [13.72,16.01,-77.73]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy5]
+position = [-55.53,16.01,-67.61]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy6]
+position = [-64.28,16.01,-69.86]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy8]
+position = [-47.53,16.01,-80.98]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy7]
+position = [-40.91,16.01,-82.30]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy9]
+position = [-27.84,16.01,-82.77]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_enemy10]
+position = [-42.16,16.01,-74.89]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy1]
+position = [82.25,16.01,41.13]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy2]
+position = [84.13,16.01,44.13]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy3]
+position = [69.22,16.01,77.89]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy4]
+position = [77.97,16.01,72.89]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy5]
+position = [81.41,16.01,62.52]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy6]
+position = [64.53,16.01,28.33]
+angle = [165.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy7]
+position = [67.38,16.01,28.25]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy8]
+position = [76.22,16.38,34.77]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy9]
+position = [75.97,16.01,18.39]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_enemy10]
+position = [48.72,16.01,66.89]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy1]
+position = [-45.03,16.01,85.14]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy2]
+position = [-39.53,16.01,88.14]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy3]
+position = [-37.50,16.01,83.63]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy4]
+position = [-62.03,15.99,71.64]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy5]
+position = [-80.03,16.01,59.14]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy6]
+position = [-87.28,16.01,35.39]
+angle = [-105.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy7]
+position = [-74.03,16.01,14.64]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy8]
+position = [-36.88,16.01,47.63]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy9]
+position = [-28.16,16.01,54.39]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_enemy10]
+position = [-25.75,16.01,81.63]
+angle = [60.00,0.00,0.00]
+}
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [door1_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door1]
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door1]
+}
+
+{
+Trigger : name = [door2_open]
+  	delaytime = [1]
+ 	execution = [open door]
+ 	target = [door2]
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [1] 
+ 	execution = [close door] 
+ 	target = [door2]
+}
+
+{                                 //용암사이의 돌
+Trigger : name = [door3_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door3]
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door3]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [1]
+ 	   execution = [win]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_fail1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_fail1]
+}
+{
+Trigger : name = [Msg_fail2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_fail2]
+}
+{
+Trigger : name = [Msg_fail3]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_fail3]
+}
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [6]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [11]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+}
+{
+Trigger : name = [Msg_31]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_31]
+}
+{
+Trigger : name = [Msg_32]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_32]
+}
+{
+Trigger : name = [Msg_33]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_33]
+}
+{
+Trigger : name = [Msg_12]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_12]
+}
+{
+Trigger : name = [Msg_23]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_23]
+}
+{
+Trigger : name = [Msg_123]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_123]
+}
+{
+Trigger : name = [Msg_123_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_123_2]
+}
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_4]
+}
+{
+Trigger : name = [msg_5]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[msg_4]
+}
+{
+Trigger : name = [msg_6]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[msg_4]
+}

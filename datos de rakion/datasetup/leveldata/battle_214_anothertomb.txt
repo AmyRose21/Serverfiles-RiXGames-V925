@@ -1,0 +1,26 @@
+{
+Stage : type = [Battle]   //( _en_gametype )
+	name = [Anothertomb]  //( _str_name )
+	mapid = [214]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+  usablemode = [GOLEM]
+  
+  comment = [Take utmost caution, deadly lava flows|through the cracks and crevices of this map.|Dominate the game early and take over the|enemy's Master Golem!] //( _str_comment )
+	objective = [] //( _str_objective )
+  map = [LevelsSV\anothertomb\anothertomb.wld]  //( _str_map )
+	minimap = [LevelsSV\anothertomb\anothertomb_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\anothertomb\anothertomb_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [1] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-41,-47] // 왼쪽위
+	minimapcoordBR = [41,35] // 오른쪽아래
+        minimapscale = [ 40 ]
+}

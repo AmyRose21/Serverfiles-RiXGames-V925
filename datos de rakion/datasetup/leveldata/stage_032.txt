@@ -1,0 +1,993 @@
+{ // 지훈 제작
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [32]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage32-Cozy Tower(Level4)]  
+  comment = [This ancient tower holds all of the land's|historic records and is protected by ancient|magic.]
+	objective = [탑에 설치된 함정을 피해 탑을 수색하라!]
+  map = [LevelsSV\StageD\StageD.wld] 
+	minimap = [LevelsSV\StageD\StageD_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageD\StageD_Thumnail.tex] //(_str_tbn )
+	time_limit = [400]
+	
+	goal = [time attack]
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+	//난이도 상
+     rankvar = [ class = S | value = 160 | gold = 272  | exp = 512 | multi = 4.0]
+     rankvar = [ class = A | value = 200 | gold = 170  | exp = 320 | multi = 2.5]
+     rankvar = [ class = B | value = 240 | gold = 136  | exp = 256 | multi = 2.0]
+     rankvar = [ class = C | value = 280 | gold = 102  | exp = 192  | multi = 1.5]
+     rankvar = [ class = D | value = 400 | gold = 68  | exp = 128  | multi = 1.0]
+
+	
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [16]
+	player_high_level = [27]
+
+	minimapcoordUL = [-48, -48] // 왼쪽위
+	minimapcoordBR = [48, 48] // 오른쪽아래
+        minimapscale = [ 30 ]
+
+	EndureEXP = [20]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+popupmessage : 	name = [Msg_1]
+		messagestyle = [notice]
+		message = [Go to the top of the tower and defeat all of the enemies|along the way.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_2]
+		messagestyle = [warning]
+		message = [Be careful! A Longbow has appeared on the next step.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [win_message]
+    messagestyle = [stage clear]
+		message = [Stage clear! You have defeated all of the enemies.]
+		duration = [4.2]
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 D용 기본
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+
+{
+Marker : name = [room1_player1]
+position = [1.25, 0.01, -1]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [0, 0.01, -1]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [-1.19, 0.01, -0.56]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [0.75, 0.01, -2.75]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [-0.5, 0.01, -2.75]
+angle = [180, 0, 0]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room9////////////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [gamestart]
+ 	 delaytime = [3]
+ 	 condition = [start]	 
+ 	 target = []
+ 	 linkswitch = []
+ 	 linktrigger = [stair1, Msg_1]
+}
+
+{
+Trigger : name = [stair1]
+ 	delaytime = [3] 
+ 	execution = [spawn npc]
+ 	target = [stair1]
+ 	linkswitch = [stair1_die]
+ 	linktrigger = []
+}
+{  
+Switch : name = [stair1_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair1]
+ 	 linkswitch = []
+ 	 linktrigger = [stair2]
+}
+{
+Trigger : name = [stair2]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair2]
+ 	linkswitch = [stair2_die]
+ 	linktrigger = []
+}
+{  
+Switch : name = [stair2_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair2]
+ 	 linkswitch = []
+ 	 linktrigger = [stair3]
+}
+{
+Trigger : name = [stair3]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair3]
+ 	linkswitch = [stair3_die]
+ 	linktrigger = []
+}
+{  
+Switch : name = [stair3_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair3]
+ 	 linkswitch = []
+ 	 linktrigger = [stair4]
+}
+{
+Trigger : name = [stair4]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair4]
+ 	linkswitch = [stair4_die]
+ 	linktrigger = []
+}
+{
+Switch : name = [stair4_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair4]
+ 	 linkswitch = []
+ 	 linktrigger = [stair5]
+}
+{
+Trigger : name = [stair5]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair5]
+ 	linkswitch = [stair5_die]
+ 	linktrigger = []
+}
+{
+Switch : name = [stair5_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair5]
+ 	 linkswitch = []
+ 	 linktrigger = [stair6]
+}                                           
+//////////////////////////////////////////// 이제 순서대로 파바박~ 생겨나기
+{
+Trigger : name = [stair6]
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+ 	target = [stair6]
+ 	linkswitch = [stair6-10_die]
+ 	linktrigger = [stair7]
+}
+{
+Trigger : name = [stair7]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair7]
+ 	linkswitch = []
+ 	linktrigger = [stair8]
+}
+{
+Trigger : name = [stair8]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair8]
+ 	linkswitch = []
+ 	linktrigger = [stair9]
+}
+{
+Trigger : name = [stair9]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair9]
+ 	linkswitch = []
+ 	linktrigger = [stair10]
+}
+{
+Trigger : name = [stair10]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair10]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Switch : name = [stair6-10_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair6, stair7, stair8, stair9, stair10]
+ 	 linkswitch = []
+ 	 linktrigger = [stair11]
+}
+
+//////////////////////////////////////////// 이제 순서대로 파바박~ 생겨나기
+{
+Trigger : name = [stair11]
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+ 	target = [stair11]
+ 	linkswitch = [stair11-15_die]
+ 	linktrigger = [stair12, stair11_nomove]
+}
+{
+Trigger : name = [stair12]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair12]
+ 	linkswitch = []
+ 	linktrigger = [stair13, stair12_nomove]
+}
+{
+Trigger : name = [stair13]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair13]
+ 	linkswitch = []
+ 	linktrigger = [stair14, stair13_nomove]
+}
+{
+Trigger : name = [stair14]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair14]
+ 	linkswitch = []
+ 	linktrigger = [stair15, stair14_nomove]
+}
+{
+Trigger : name = [stair15]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair15]
+ 	linkswitch = []
+ 	linktrigger = [stair15_nomove]
+}
+{
+Switch : name = [stair11-15_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair11, stair12, stair13, stair14, stair15]
+ 	 linkswitch = []
+ 	 linktrigger = [stair16]
+}
+
+
+//////////////////////////////////////////// 이제 순서대로 파바박~ 생겨나기
+{
+Trigger : name = [stair16]
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+ 	target = [stair16]
+ 	linkswitch = [stair16-20_die]
+ 	linktrigger = [stair17, stair16_nomove]
+}
+{
+Trigger : name = [stair17]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair17]
+ 	linkswitch = []
+ 	linktrigger = [stair18, stair17_nomove]
+}
+{
+Trigger : name = [stair18]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair18]
+ 	linkswitch = []
+ 	linktrigger = [stair19, stair18_nomove]
+}
+{
+Trigger : name = [stair19]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair19]
+ 	linkswitch = []
+ 	linktrigger = [stair20, stair19_nomove]
+}
+{
+Trigger : name = [stair20]
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+ 	target = [stair20]
+ 	linkswitch = []
+ 	linktrigger = [stair20_nomove]
+}
+{
+Switch : name = [stair16-20_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [stair16, stair17, stair18, stair19, stair20]
+ 	 linkswitch = []
+ 	 linktrigger = [boss1, boss2, boss3, msg_2]
+}
+
+{
+Trigger : name = [boss1]
+ 	delaytime = [3] 
+ 	execution = [spawn npc]
+ 	target = [boss1]
+ 	linkswitch = [boss1-3_die]
+ 	linktrigger = [boss1_nomove]
+}
+{
+Trigger : name = [boss2]
+ 	delaytime = [4] 
+ 	execution = [spawn npc]
+ 	target = [boss2]
+ 	linkswitch = []
+ 	linktrigger = [boss2_nomove]
+}
+{
+Trigger : name = [boss3]
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+ 	target = [boss3]
+ 	linkswitch = []
+ 	linktrigger = [boss3_nomove]
+}
+
+{
+Switch : name = [boss1-3_die]
+ 	 delaytime = [1]
+ 	 condition = [death]	 
+ 	 target = [boss1, boss2, boss3]
+ 	 linkswitch = []
+ 	 linktrigger = [win]
+}
+////
+{
+NpcSpawn : name = [stair1]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair1]
+ 	destination = [stair1]
+}
+
+{
+NpcSpawn : name = [stair2]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair2]
+ 	destination = [stair2]
+}
+
+{
+NpcSpawn : name = [stair3]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair3]
+ 	destination = [stair3]
+}
+
+{
+NpcSpawn : name = [stair4]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair4]
+ 	destination = [stair4]
+}
+
+{
+NpcSpawn : name = [stair5]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair5]
+ 	destination = [stair5]
+}
+
+{
+NpcSpawn : name = [stair6]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair6]
+ 	destination = [stair6]
+}
+
+{
+NpcSpawn : name = [stair7]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair7]
+ 	destination = [stair7]
+}
+
+{
+NpcSpawn : name = [stair8]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair8]
+ 	destination = [stair8]
+}
+
+{
+NpcSpawn : name = [stair9]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair9]
+ 	destination = [stair9]
+}
+
+{
+NpcSpawn : name = [stair10]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [stair10]
+ 	destination = [stair10]
+}
+{
+NpcSpawn : name = [stair11]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair11]
+ 	destination = [stair11]
+ 	
+}
+
+{
+NpcSpawn : name = [stair12]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair12]
+ 	destination = [stair12]
+ 	
+}
+
+{
+NpcSpawn : name = [stair13]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair13]
+ 	destination = [stair13]
+ 	
+}
+
+{
+NpcSpawn : name = [stair14]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair14]
+ 	destination = [stair14]
+ 	
+}
+
+{
+NpcSpawn : name = [stair15]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair15]
+ 	destination = [stair15]
+ 	
+}
+
+{
+NpcSpawn : name = [stair16]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair16]
+ 	destination = [stair16]
+ 	
+}
+
+{
+NpcSpawn : name = [stair17]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair17]
+ 	destination = [stair17]
+ 	
+}
+
+{
+NpcSpawn : name = [stair18]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair18]
+ 	destination = [stair18]
+ 	
+}
+
+{
+NpcSpawn : name = [stair19]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair19]
+ 	destination = [stair19]
+ 	
+}
+
+{
+NpcSpawn : name = [stair20]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [stair20]
+ 	destination = [stair20]
+ 	
+}
+
+{
+NpcSpawn : name = [boss1]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [boss1]
+ 	destination = [boss1]
+ 	varset = [ marked as boss ]
+}
+{
+NpcSpawn : name = [boss2]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [boss2]
+ 	destination = [boss2]
+ 	varset = [ marked as boss ]
+}
+{
+NpcSpawn : name = [boss3]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [boss3]
+ 	destination = [boss3]
+ 	varset = [ marked as boss ]
+}
+
+
+/// No Move 시키기
+{
+Trigger : name = [stair11_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair11 = no move ]
+}
+{
+Trigger : name = [stair12_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair12 = no move ]
+}
+{
+Trigger : name = [stair13_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair13 = no move ]
+}
+{
+Trigger : name = [stair14_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair14 = no move ]
+}
+{
+Trigger : name = [stair15_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair15 = no move ]
+}
+{
+Trigger : name = [stair16_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair16 = no move ]
+}
+{
+Trigger : name = [stair17_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair17 = no move ]
+}
+{
+Trigger : name = [stair18_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair18 = no move ]
+}
+{
+Trigger : name = [stair19_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair19 = no move ]
+}
+{
+Trigger : name = [stair20_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [stair20 = no move ]
+}
+{
+Trigger : name = [boss1_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [boss1 = no move ]
+}
+{
+Trigger : name = [boss2_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [boss2 = no move ]
+}
+{
+Trigger : name = [boss3_nomove]
+ 	delaytime = [0]
+ 	execution = [set npcstate]
+ 	target = [boss3 = no move ]
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Marker : name = [stair1]
+position = [-7.28,1.51,-7.11]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair2]
+position = [-10.28,3.01,-0.11]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair3]
+position = [-7.28,4.51,7.14]
+angle = [-315.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair4]
+position = [-0.28,6.01,9.89]
+angle = [-285.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair5]
+position = [6.75,7.51,7.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair6]
+position = [-7.53,10.49,-7.11]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair7]
+position = [-0.28,12.01,-10.11]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair8]
+position = [7.00,13.51,-7.00]
+angle = [-210.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair9]
+position = [9.75,15.01,0.00]
+angle = [-285.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair10]
+position = [6.75,16.51,7.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair11]
+position = [-7.28,19.51,-6.36]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair12]
+position = [-10.03,21.01,0.14]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair13]
+position = [-7.50,22.51,7.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair14]
+position = [-0.28,24.01,10.39]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair15]
+position = [6.47,25.51,7.14]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair16]
+position = [-7.28,28.51,-6.61]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair17]
+position = [-0.03,30.01,-9.36]
+angle = [165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair18]
+position = [6.97,31.51,-6.86]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair19]
+position = [10.00,33.01,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stair20]
+position = [6.97,34.51,7.64]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [boss2]
+position = [-1.28,36.01,-10.11]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [boss3]
+position = [1.25,36.01,-10.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [boss1]
+position = [0.00,36.01,-8.75]
+angle = [-180.00,0.00,0.00]
+}
+
+
+ 
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [door3_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door31, door32]
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door31, door32]
+}
+{
+Trigger : name = [door4_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door41, door42]
+}
+{
+Trigger : name = [door4_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door41, door42]
+}
+
+{
+Trigger : name = [door5_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door51, door52]
+}
+{
+Trigger : name = [door5_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door51, door52]
+}
+{
+Trigger : name = [door6_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door61, door62]
+}
+{
+Trigger : name = [door6_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door61, door62]
+}
+
+{
+Trigger : name = [door7_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door71, door72]
+}
+{
+Trigger : name = [door7_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door71, door72]
+}
+{
+Trigger : name = [door8_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door81, door82]
+}
+{
+Trigger : name = [door8_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door81, door82]
+}
+
+{
+Trigger : name = [door11_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door111, door112]
+}
+{
+Trigger : name = [door11_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door111, door112]
+}
+{
+Trigger : name = [door12_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door121, door122]
+}
+{
+Trigger : name = [door12_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door121, door122]
+}
+
+{
+Trigger : name = [door15_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door151, door152]
+}
+{
+Trigger : name = [door15_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door151, door152]
+}
+{
+Trigger : name = [door16_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door161, door162]
+}
+{
+Trigger : name = [door16_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door161, door162]
+}
+
+
+
+ 
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [win]
+ 	delaytime = [0.1]
+ 	execution = [show popupmsg]
+ 	target =[win_message]
+ 	linktrigger = [win_process]
+}
+
+{
+ Trigger : name = [win_process]
+ 	   delaytime = [4.4]
+ 	   execution = [win]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = []
+}
+

@@ -1,0 +1,1919 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [45]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage45 - Sacrifice of Zadro (Level 4)] 
+  comment = [This huge building is said to have been built|to commemorate the ancient hero Zadro and|can change form using machines.]
+  objective = [maze]
+  map = [LevelsSV\StageI\StageI.wld] 
+	minimap = [LevelsSV\StageI\StageI_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageI\StageI_Thumnail.tex] //(_str_tbn )
+	time_limit = [460]
+
+	goal = [time attack]
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+	
+	//난이도 상
+     rankvar = [ class = S | value = 240 | gold = 340  | exp = 736 | multi = 4.0]
+     rankvar = [ class = A | value = 280 | gold = 213  | exp = 460 | multi = 2.5]
+     rankvar = [ class = B | value = 340 | gold = 170  | exp = 368 | multi = 2.0]
+     rankvar = [ class = C | value = 400 | gold = 128  | exp = 276  | multi = 1.5]
+     rankvar = [ class = D | value = 460 | gold = 85  | exp = 184  | multi = 1.0]
+
+		
+	player_min_number = [1]
+	player_max_number = [2]
+	 
+	player_low_level = [23]
+	player_high_level = [34]
+	
+	minimapcoordUL = [-100, -100] // 왼쪽위
+	minimapcoordBR = [100, 100] // 오른쪽아래
+  minimapscale = [ 25 ]
+
+	EndureEXP = [20]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+popupmessage : 	name = [Msg_1]
+		messagestyle = [notice]
+		message = [The Mages inside the temple have begun the forbidden|magical ceremony.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_2]
+		messagestyle = [notice]
+		message = [Open the door to the central passage and kill the Mage|Boss.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_3]
+		messagestyle = [notice]
+		message = [Player locations:|Left and Right rooms.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_4]
+  messagestyle = [notice]
+	message = [Defeat the Golem Doorkeeper to open the door to the|central passage.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_5]
+  messagestyle = [notice]
+	message = [Get Chaos Points by killing the Doorkeeper and its|minions.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_6]
+  messagestyle = [notice]
+	message = [You have killed the Doorkeeper of the Right Room.|The first door to the central passage has opened and a|Warp Point has been created.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_7]
+  messagestyle = [notice]
+	message = [You have killed the Doorkeeper of the Left Room. | The second door of middle passage has opened|and a Walfgate has been created.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_8]
+		messagestyle = [notice]
+		message = [Use the Left Warp Point to enter the Left Room.|You will encounter the next Doorkeeper through the Left|Warp Point. ]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_9]
+  messagestyle = [notice]
+	message = [Use the Right Warp Point to enter the Right Warp Point.|You will encounter the next Doorkeeper through the|Right Warp Point.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_10]
+  messagestyle = [notice]
+	message = [The Doorkeepers of the central passage door have|appeared. Defeat them!]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_11]
+  messagestyle = [notice]
+	message = [You have defeated the Doorkeepers and the last door has opened. Enter.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_12]
+  messagestyle = [warning]
+	message = [Caution! The Mage Boss has appeared!]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_13]
+  messagestyle = [stage clear]
+	message = [Stage clear!|You have killed the Boss of the enemy Mages.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_14]
+  messagestyle = [notice]
+	message = [Use the Left Warp Point to enter the Left Room.|You will encounter the next Doorkeeper through the Left|Warp Point. ]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_15]
+  messagestyle = [notice]
+	message = [All players must gather for the Doorkeepers of the|central passage door to appear.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_16]
+  messagestyle = [warning]
+	message = [Caution!|Minions of the Mage Boss have suddenly attacked!]
+	duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Message2///////////////////////////////////////////////////////////////////
+
+{
+popupmessage : 	name = [Nmsg_1]
+		messagestyle = [notice]
+		message = [The enemy mages in the temple are|beginning the forbidden magical ceremony.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_2]
+		messagestyle = [notice]
+		message = [Open the middle passage door|and kill the Boss of the mages.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_3]
+  messagestyle = [notice]
+	message = [If you kill the Golem in the entered room|then one of the doors to the middle passage will be opened.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_4]
+  messagestyle = [notice]
+	message = [You can get Chaos points if you kill|the Doorkeeper and his underlings.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_5]
+  messagestyle = [notice]
+	message = [You have killed the Right Room Doorkeeper.|The first door of middle passage has opened and|a Walfgate has been created.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_6]
+  messagestyle = [notice]
+	message = [You have killed the Left Room Doorkeeper.|The second door of middle passage has opened and|a Walfgate has been created.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_7]
+		messagestyle = [notice]
+		message = [Move to next location.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_8]
+  messagestyle = [notice]
+	message = [You will enter the Right Room through the Left Walfgate.|You will encounter the next Doorkeeper through the Right Walfgate.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_9]
+  messagestyle = [notice]
+	message = [The Doorkeepers of the door to the last|middle passage have appeared.|Destroy them.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_10]
+  messagestyle = [notice]
+	message = [The Doorkeepers have been destroyed,|and the last middle passage door has opened.| Enter.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_11]
+  messagestyle = [warning]
+	message = [Caution!|The Mage Boss has appeared.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_12]
+  messagestyle = [stage clear]
+	message = [Stage clear!|You have killed Boss of the enemy mages.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_13]
+  messagestyle = [notice]
+	message = [You will enter the Left Room through the Left Walfgate.|You will encounter the next Doorkeeper through the Right Walfgate.]
+	duration = [4.2]
+}
+{
+popupmessage : 	name = [Nmsg_14]
+  messagestyle = [notice]
+	message = [You will enter the Right Room through the Left Walfgate.|You will encounter the next doorkeeper through the Right Walfgate.]
+	duration = [4.2]
+}
+// ================================================================================
+//	플레이어 스타트 위치 지정
+// ================================================================================
+
+{
+playerlocation : name = [player_1]
+		destination = [Sroom1_player01]
+}
+{
+playerlocation : name = [player_2]
+		destination = [Sroom3_player02]
+}
+
+// ================================================================================
+//	Room1
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+{  
+Switch : name = [room1_s1] 
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room1]
+ 	 linkswitch = [room2_enter]
+ 	 linktrigger = [door0_open,Msg_11]
+}
+ 
+{  
+Switch : name = [room1_enter] 
+ 	 condition = [entered]
+ 	 message = []
+ 	 target = [room1]
+ 	 linkswitch = []
+ 	 linktrigger = [room1_t1,Msg_10]
+}
+{  
+Switch : name = [room1_enter2] 
+ 	 condition = [entered]
+ 	 number = [1]
+ 	 target = [room1]
+ 	 linkswitch = []
+ 	 linktrigger = [Msg_15]
+}
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+
+{
+Trigger : name = [room1_t1]//시작 멘트 후 문 염
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room1_ns1,room1_ns2]
+	linkswitch = [room1_s1]
+	linktrigger = []
+}
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room1_ns1]
+ 	class = [golem]
+ 	level = [50]
+ 	npcname = [room1_npc1,room1_npc2]
+ 	destination = [room1_player01,room1_player02]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [room1_ns2]
+ 	class = [longbow]
+ 	level = [8]
+ 	npcname = [room1_npc3,room1_npc4,room1_npc5,room1_npc6]
+ 	destination = [room1_m1,room1_m2,room1_m3,room1_m4]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+// ================================================================================
+//	room2
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+
+
+{  
+Switch : name = [room2_enter] 
+ 	 condition = [entered]
+ 	 message = []
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [door0_close,door1_close,door2_close,room2_t1]
+}
+{  
+Switch : name = [room2_s2] 
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [room2_t5]
+}
+{  
+Switch : name = [room2_s1] 
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [room2_npc17]
+ 	 linkswitch = []
+ 	 linktrigger = [room2_t4]
+}
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+
+{
+Trigger : name = [room2_t1]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [room2_ns4]
+	linkswitch = []
+	linktrigger = [room2_t2]
+}
+{
+Trigger : name = [room2_t2]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2]
+	linkswitch = [room2_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [room2_t3]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3]
+	linkswitch = [room2_s1] 
+	linktrigger = [Msg_12]
+}
+{
+Trigger : name = [room2_t4]
+ 	delaytime = [1]
+ 	execution = [destroy]
+ 	target = [room2]
+	linkswitch = []
+	linktrigger = [win]
+}
+
+{
+Trigger : name = [room2_t5]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1]
+	linkswitch = []
+	linktrigger = [room2_t6,msg_16]
+}
+{
+Trigger : name = [room2_t6]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+ 	target = [room2_ns5,room2_ns6]
+	linkswitch = []
+	linktrigger = [room2_t3]
+}
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room2_ns4]
+ 	class = [bloodnak]
+ 	level = [15]
+ 	npcname = [room2_npc18,room2_npc19,room2_npc20,room2_npc21,room2_npc22,room2_npc23,room2_npc24,room2_npc25]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+}
+{
+NpcSpawn : name = [room2_ns5]
+ 	class = [panzer]
+ 	level = [10]
+ 	npcname = [room2_npc26,room2_npc28,room2_npc30,room2_npc32]
+ 	destination = [room2_m1,room2_m3,room2_m5,room2_m7]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [room2_ns6]
+ 	class = [taurus]
+ 	level = [15]
+ 	npcname = [room2_npc27,room2_npc29,room2_npc31,room2_npc33]
+ 	destination = [room2_m2,room2_m4,room2_m6,room2_m8]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+{
+NpcSpawn : name = [room2_ns1]
+ 	class = [skyblazer]
+ 	level = [10]
+ 	npcname = [room2_npc1,room2_npc2,room2_npc3,room2_npc4,room2_npc5,room2_npc6,room2_npc7,room2_npc8]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [room2_ns2]
+ 	class = [panzer]
+ 	level = [10]
+ 	npcname = [room2_npc9,room2_npc10,room2_npc11,room2_npc12,room2_npc13,room2_npc14,room2_npc15,room2_npc16]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [room2_ns3]
+ 	class = [skyblazer]
+ 	level = [99]
+ 	npcname = [room2_npc17]
+ 	destination = [room2_m9]
+ 	chaos = [3]
+ 	varset = [marked as boss]
+}
+// ================================================================================
+//	SRoom1
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+{  
+Switch : name = [Sroom1_ss1]
+ 	 condition = [start]
+ 	 message = []
+ 	 target = []
+ 	 linkswitch = [Sroom1_ss2,Sroom1_ss3]
+ 	 linktrigger = []
+}
+
+{  
+Switch : name = [Sroom1_ss2]
+ 	 condition = [liveplayer]
+ 	 target = [1]
+ 	 linkswitch = []
+ 	 linktrigger = [NMsg_1]
+}
+{  
+Switch : name = [Sroom1_ss3]
+ 	 condition = [liveplayer]
+ 	 target = [2]
+ 	 linkswitch = []
+ 	 linktrigger = [Msg_1]
+}
+
+{  
+Switch : name = [Sroom1_s1]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [Sroom1_npc1,Sroom1_npc2,Sroom1_npc3]
+ 	 linkswitch = []
+ 	 linktrigger = [Sroom1_t2]
+}
+{  
+Switch : name = [Sroom1_s2]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [Sroom1_npc4,Sroom1_npc5,Sroom1_npc6]
+ 	 linkswitch = []
+ 	 linktrigger = [Sroom1_t3]
+}
+{  
+Switch : name = [Sroom1_s3]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [Sroom1]
+ 	 linkswitch = [room1_enter,room1_enter2]
+ 	 linktrigger = [Msg_6,warp_t9,warp_t10,door1_open]
+}
+
+
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+{
+Trigger : name = [Sroom1_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom1_ns1,Sroom1_ns2]
+	linkswitch = [Sroom1_s1,Sroom1_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [Sroom1_t2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom1_ns3]
+	linkswitch = []
+	linktrigger = [Msg_5]
+}
+{
+Trigger : name = [Sroom1_t3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom1_ns4]
+	linkswitch = [Sroom1_s3]
+	linktrigger = []
+}
+
+
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [Sroom1_ns1]
+ 	class = [panzer]
+ 	level = [7]
+ 	npcname = [Sroom1_npc1,Sroom1_npc2,Sroom1_npc3]
+ 	destination = [Sroom1_m1,Sroom1_m2,Sroom1_m3]
+}
+{
+NpcSpawn : name = [Sroom1_ns2]
+ 	class = [crossbow]
+ 	level = [10]
+ 	npcname = [Sroom1_npc4,Sroom1_npc5,Sroom1_npc6]
+ 	destination = [Sroom1_m4,Sroom1_m5,Sroom1_m6]
+ 	varset = [no move]
+}
+{
+NpcSpawn : name = [Sroom1_ns3]
+ 	class = [blazer]
+ 	level = [5]
+ 	npcname = [Sroom1_npc9,Sroom1_npc10,Sroom1_npc11]
+ 	destination = [Sroom1_m9,Sroom1_m10,Sroom1_m11]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Sroom1_ns4]
+ 	class = [golem]
+ 	level = [20]
+ 	npcname = [Sroom1_npc12]
+ 	destination = [Sroom1_m12]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+// ================================================================================
+//	Sroom3
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+
+
+{  
+Switch : name = [Sroom3_s1]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [Sroom3_npc1,Sroom3_npc2,Sroom3_npc3]
+ 	 linkswitch = []
+ 	 linktrigger = [Sroom3_t2]
+}
+{  
+Switch : name = [Sroom3_s2]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [Sroom3_npc4,Sroom3_npc5,Sroom3_npc6]
+ 	 linkswitch = []
+ 	 linktrigger = [Sroom3_t3]
+}
+{  
+Switch : name = [Sroom3_s3]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [Sroom3]
+ 	 linkswitch = [room1_enter,room1_enter2]
+ 	 linktrigger = [Msg_7,warp_t11,warp_t12,door2_open]
+}
+
+
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+{
+Trigger : name = [Sroom3_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom3_ns1,Sroom3_ns2]
+	linkswitch = [Sroom3_s1,Sroom3_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [Sroom3_t2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom3_ns3]
+	linkswitch = []
+	linktrigger = [Msg_5]
+}
+{
+Trigger : name = [Sroom3_t3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Sroom3_ns4]
+	linkswitch = [Sroom3_s3]
+	linktrigger = []
+}
+
+
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [Sroom3_ns1]
+ 	class = [panzer]
+ 	level = [7]
+ 	npcname = [Sroom3_npc1,Sroom3_npc2,Sroom3_npc3]
+ 	destination = [Sroom3_m1,Sroom3_m2,Sroom3_m3]
+}
+{
+NpcSpawn : name = [Sroom3_ns2]
+ 	class = [crossbow]
+ 	level = [10]
+ 	npcname = [Sroom3_npc4,Sroom3_npc5,Sroom3_npc6]
+ 	destination = [Sroom3_m4,Sroom3_m5,Sroom3_m6]
+ 	varset = [no move]
+}
+{
+NpcSpawn : name = [Sroom3_ns3]
+ 	class = [blazer]
+ 	level = [5]
+ 	npcname = [Sroom3_npc9,Sroom3_npc10,Sroom3_npc11]
+ 	destination = [Sroom3_m9,Sroom3_m10,Sroom3_m11]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Sroom3_ns4]
+ 	class = [golem]
+ 	level = [20]
+ 	npcname = [Sroom3_npc12]
+ 	destination = [Sroom3_m12]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+
+// Room2 모양 만들기 //////////////////////////////////////////////////////////////////////////////////////////////////////
+// 긴 룸 만들기 room2_s1_open, room2_s2_open
+// 마름모 만들기 room2_s3_open, room2_s4_open, room2_s5_open, room2_s6_open
+// 큰 공간으로 원위치 시키기 room2_s1_close, room2_s2_close, room2_s3_close, room2_s4_close, room2_s5_close, room2_s6_close
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+
+{
+Marker : name = [room1_warp3]
+position = [-22.00,1.01,-5.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_warp1]
+position = [64.00,2.01,-55.13]
+angle = [180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom2_warp1]
+position = [64.06,2.01,2.53]
+angle = [180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom3_warp1]
+position = [-64.25,1.01,-55.38]
+angle = [180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom3_player02]
+position = [-63.50,0.01,-9.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom4_warp1]
+position = [-64.09,1.01,2.72]
+angle = [180.00,1,0.00]
+}
+
+{
+Marker : name = [room1_m1]
+position = [-12.00,0.01,-12.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_player01]
+position = [63.97,0.01,-10.36]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_m4]
+position = [-12.00,0.01,12.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_warp1]
+position = [21.75,0.01,-5.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_warp2]
+position = [22.00,0.01,5.00]
+angle = [90.00,1,0.00]
+}
+
+{
+Marker : name = [room1_warp4]
+position = [-22.00,0.01,5.00]
+angle = [-90.00,1,0.00]
+}
+
+{
+Marker : name = [sroom1_m1]
+position = [68.50,0.01,-26.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m2]
+position = [64.00,0.01,-26.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m3]
+position = [60.00,0.01,-26.50]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m12]
+position = [64.50,0.01,-45.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m9]
+position = [68.50,0.01,-42.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m10]
+position = [64.00,0.01,-42.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m11]
+position = [60.00,0.01,-42.50]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m4]
+position = [64.00,0.01,-30.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m5]
+position = [66.50,0.01,-32.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m6]
+position = [62.00,0.01,-32.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m7]
+position = [69.00,0.01,-34.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom1_m8]
+position = [60.00,0.01,-35.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m2]
+position = [-64.00,0.01,-26.50]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m1]
+position = [-59.50,0.01,-26.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m3]
+position = [-68.00,0.01,-26.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m4]
+position = [-64.00,0.01,-30.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m5]
+position = [-61.50,0.01,-32.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m6]
+position = [-66.00,0.01,-32.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m7]
+position = [-59.50,0.01,-34.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m8]
+position = [-68.00,0.01,-34.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m9]
+position = [-60.00,0.01,-38.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m10]
+position = [-64.00,0.01,-38.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m11]
+position = [-67.50,0.01,-38.50]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [sroom3_m12]
+position = [-64.00,0.01,-42.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m6]
+position = [17.50,0.01,-45.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m7]
+position = [25.00,0.01,-62.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m8]
+position = [17.50,0.00,-79.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m1]
+position = [0.00,0.01,-86.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m2]
+position = [-17.50,0.00,-79.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m3]
+position = [-25.50,0.01,-62.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m4]
+position = [-17.50,0.01,-45.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m5]
+position = [0.00,0.01,-38.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m9]
+position = [0.00,0.01,-62.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_player01]
+position = [-4.00,0.01,1.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_player02]
+position = [5.00,0.01,1.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_m2]
+position = [11.50,0.01,-11.50]
+angle = [-240.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_m3]
+position = [12.00,0.01,11.50]
+angle = [45.00,0.00,0.00]
+}
+
+
+{
+Marker : name = [sroom1_warpL]
+position = [60.00,1.01,-48.50]
+angle = [-180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom1_warpR]
+position = [68.50,1.00,-48.50]
+angle = [-180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom3_warpL]
+position = [-68.00,1.01,-48.50]
+angle = [-180.00,1,0.00]
+}
+
+{
+Marker : name = [sroom3_warpR]
+position = [-59.50,1.01,-48.50]
+angle = [-195.00,1,0.00]
+}
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [2]
+ 	   execution = [win]
+ 	   linktrigger = [Msg_13]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = [Msg_2]
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [4]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = [Msg_3]
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = [Msg_4]
+}
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Msg_4]
+ 	linktrigger = [Sroom1_t1,Sroom3_t1]
+}
+{
+Trigger : name = [Msg_5]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Msg_5]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_6]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_6]
+ 	linktrigger = [Msg_8]
+}
+{
+Trigger : name = [Msg_7]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_7]
+ 	linktrigger = [Msg_9]
+}
+{
+Trigger : name = [Msg_8]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Msg_8]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_9]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_9]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_10]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_10]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_11]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_11]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_12]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_12]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_13]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_13]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_14]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Msg_14]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_15]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_15]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_16]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Msg_16]
+ 	linktrigger = []
+}
+// ================================================================================
+//	Door Trigger
+// ================================================================================
+{
+Trigger : name = [door0_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door0]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door0_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door0]	
+}
+
+{
+Trigger : name = [door1_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door1]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door1]	
+}
+
+{
+Trigger : name = [door2_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door2]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door2]	
+}
+
+{
+Trigger : name = [door3_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door3]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door3]	
+}
+
+{
+Trigger : name = [door4_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door4]
+	linkswitch = [Sroom2_enter] 
+ 	linktrigger = [Msg_4]
+}
+{
+Trigger : name = [door4_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door4]	
+}
+
+{
+Trigger : name = [door5_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door5]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door5_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door5]	
+}
+
+{
+Trigger : name = [door6_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door6]
+	linkswitch = [Sroom4_enter] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [door6_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door6]	
+}
+
+
+{
+Trigger : name = [doorsr1_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_sr1]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [doorsr1_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door_sr1]	
+}
+
+{
+Trigger : name = [doorsr2_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_sr2]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [doorsr2_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door_sr2]	
+}
+
+{
+Trigger : name = [doorsr3_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_sr3]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [doorsr3_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door_sr3]	
+}
+
+{
+Trigger : name = [doorsr4_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_sr4]
+	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+Trigger : name = [doorsr4_close]
+ 	delaytime = [1]
+ 	execution = [close door] 
+	target = [door_sr4]	
+}
+// ================================================================================
+//	Warp Trigger
+// ================================================================================
+
+{
+Trigger : name = [warp_t1]//시작 멘트 후 워프 생성
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_01]
+}
+{
+WarpSpawn : name = [warp_01]
+ 	delaytime = [1]
+ 	source = [room1_warp1]
+ 	destination = [Sroom1_start]
+}
+{
+Trigger : name = [warp_t2]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_02]
+}
+{
+WarpSpawn : name = [warp_02]
+ 	delaytime = [1]
+ 	source = [room1_warp2]
+ 	destination = [Sroom2_start]
+}
+{
+Trigger : name = [warp_t3]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_03]
+}
+{
+WarpSpawn : name = [warp_03]
+ 	delaytime = [1]
+ 	source = [room1_warp3]
+ 	destination = [Sroom3_start]
+}
+{
+Trigger : name = [warp_t4]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_04]
+}
+{
+WarpSpawn : name = [warp_04]
+ 	delaytime = [1]
+ 	source = [room1_warp4]
+ 	destination = [Sroom4_start]
+}
+
+{
+Trigger : name = [warp_t5]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_05]
+}
+{
+WarpSpawn : name = [warp_05]
+ 	delaytime = [1]
+ 	source = [sroom1_warp1]
+ 	destination = [Sroom3_player02]
+}
+{
+Trigger : name = [warp_t6]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_06]
+}
+{
+WarpSpawn : name = [warp_06]
+ 	delaytime = [1]
+ 	source = [sroom2_warp1]
+ 	destination = [room1_player02]
+}
+{
+Trigger : name = [warp_t7]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_07]
+}
+{
+WarpSpawn : name = [warp_07]
+ 	delaytime = [1]
+ 	source = [sroom3_warp1]
+ 	destination = [room1_player01]
+}
+{
+Trigger : name = [warp_t8]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_08]
+}
+{
+WarpSpawn : name = [warp_08]
+ 	delaytime = [1]
+ 	source = [sroom4_warp1]
+ 	destination = [room1_player02]
+}
+
+{
+Trigger : name = [warp_t9]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_09]
+}
+{
+WarpSpawn : name = [warp_09]
+ 	delaytime = [1]
+ 	source = [sroom1_warpL]
+ 	destination = [sroom3_player02]
+}
+{
+Trigger : name = [warp_t10]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_10]
+}
+{
+WarpSpawn : name = [warp_10]
+ 	delaytime = [1]
+ 	source = [sroom1_warpR]
+ 	destination = [room1_player01]
+}
+{
+Trigger : name = [warp_t11]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_11]
+}
+{
+WarpSpawn : name = [warp_11]
+ 	delaytime = [1]
+ 	source = [sroom3_warpL]
+ 	destination = [sroom1_player01]
+}
+{
+Trigger : name = [warp_t12]
+ 	delaytime = [1]
+ 	execution = [warp]
+	target = [warp_12]
+}
+{
+WarpSpawn : name = [warp_12]
+ 	delaytime = [1]
+ 	source = [sroom3_warpR]
+ 	destination = [room1_player02]
+}
+
+// ================================================================================
+//	Nroom1
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+{  
+Switch : name = [Nroom1_s1] 
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room1]
+ 	 linkswitch = [Nroom2_enter]
+ 	 linktrigger = [NMsg_10,door0_open]
+}
+
+{  
+Switch : name = [Nroom1_enter] 
+ 	 condition = [entered]
+ 	 message = []
+ 	 target = [room1]
+ 	 linkswitch = []
+ 	 linktrigger = [Nroom1_t1,Msg_9]
+}
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+
+{
+Trigger : name = [Nroom1_t1]//시작 멘트 후 문 염
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [Nroom1_ns1,Nroom1_ns2]
+	linkswitch = [Nroom1_s1]
+	linktrigger = []
+}
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [Nroom1_ns1]
+ 	class = [golem]
+ 	level = [20]
+ 	npcname = [Nroom1_npc1,Nroom1_npc2]
+ 	destination = [room1_player01,room1_player02]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Nroom1_ns2]
+ 	class = [longbow]
+ 	level = [3]
+ 	npcname = [Nroom1_npc3,Nroom1_npc4,Nroom1_npc5,Nroom1_npc6]
+ 	destination = [room1_m1,room1_m2,room1_m3,room1_m4]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+// ================================================================================
+//	Nroom2
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+
+
+{  
+Switch : name = [Nroom2_enter] 
+ 	 condition = [entered]
+ 	 message = []
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [door0_close,door1_close,door2_close,Nroom2_t1]
+}
+{  
+Switch : name = [Nroom2_s2] 
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [Nroom2_t5]
+}
+{  
+Switch : name = [Nroom2_s1] 
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [Nroom2_npc17]
+ 	 linkswitch = []
+ 	 linktrigger = [Nroom2_t4]
+}
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+
+{
+Trigger : name = [Nroom2_t1]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [Nroom2_ns4]
+	linkswitch = []
+	linktrigger = [Nroom2_t2]
+}
+{
+Trigger : name = [Nroom2_t2]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+ 	target = [Nroom2_ns2]
+	linkswitch = [Nroom2_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [Nroom2_t3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [Nroom2_ns3]
+	linkswitch = [Nroom2_s1]
+	linktrigger = [Msg_12]
+}
+{
+Trigger : name = [Nroom2_t4]
+ 	delaytime = [1]
+ 	execution = [destroy]
+ 	target = [room2]
+	linkswitch = []
+	linktrigger = [win]
+}
+
+{
+Trigger : name = [Nroom2_t5]
+ 	delaytime = [3]
+ 	execution = [spawn npc]
+ 	target = [Nroom2_ns1]
+	linkswitch = []
+	linktrigger = [Nroom2_t6,msg_16]
+}
+{
+Trigger : name = [Nroom2_t6]
+ 	delaytime = [10]
+ 	execution = [spawn npc]
+ 	target = [Nroom2_ns5,Nroom2_ns6]
+	linkswitch = []
+	linktrigger = [Nroom2_t3]
+}
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [Nroom2_ns4]
+ 	class = [bloodnak]
+ 	level = [15]
+ 	npcname = [Nroom2_npc18,Nroom2_npc19,Nroom2_npc20,Nroom2_npc21,Nroom2_npc22,Nroom2_npc23,Nroom2_npc24,Nroom2_npc25]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+}
+{
+NpcSpawn : name = [Nroom2_ns5]
+ 	class = [panzer]
+ 	level = [10]
+ 	npcname = [Nroom2_npc26,Nroom2_npc28,Nroom2_npc30,Nroom2_npc32]
+ 	destination = [room2_m1,room2_m3,room2_m5,room2_m7]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Nroom2_ns6]
+ 	class = [taurus]
+ 	level = [15]
+ 	npcname = [Nroom2_npc27,Nroom2_npc29,Nroom2_npc31,Nroom2_npc33]
+ 	destination = [room2_m2,room2_m4,room2_m6,room2_m8]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+
+{
+NpcSpawn : name = [Nroom2_ns1]
+ 	class = [skyblazer]
+ 	level = [10]
+ 	npcname = [Nroom2_npc1,Nroom2_npc2,Nroom2_npc3,Nroom2_npc4,Nroom2_npc5,Nroom2_npc6,Nroom2_npc7,Nroom2_npc8]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Nroom2_ns2]
+ 	class = [panzer]
+ 	level = [10]
+ 	npcname = [Nroom2_npc9,Nroom2_npc10,Nroom2_npc11,Nroom2_npc12,Nroom2_npc13,Nroom2_npc14,Nroom2_npc15,Nroom2_npc16]
+ 	destination = [room2_m1,room2_m2,room2_m3,room2_m4,room2_m5,room2_m6,room2_m7,room2_m8]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [Nroom2_ns3]
+ 	class = [skyblazer]
+ 	level = [99]
+ 	npcname = [Nroom2_npc17]
+ 	destination = [room2_m9]
+ 	chaos = [3]
+ 	varset = [marked as boss]
+}
+// ================================================================================
+//	SNroom1
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+
+{  
+Switch : name = [SNroom1_s1]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [SNroom1_npc1,SNroom1_npc2,SNroom1_npc3]
+ 	 linkswitch = []
+ 	 linktrigger = [SNroom1_t2]
+}
+{  
+Switch : name = [SNroom1_s2]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [SNroom1_npc4,SNroom1_npc5,SNroom1_npc6]
+ 	 linkswitch = []
+ 	 linktrigger = [SNroom1_t3]
+}
+{  
+Switch : name = [SNroom1_s3]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [Sroom1]
+ 	 linkswitch = [SNroom3_enter]
+ 	 linktrigger = [NMsg_5,warp_t5,doorsr1_open,door1_open]
+}
+
+
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+{
+Trigger : name = [SNroom1_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom1_ns1,SNroom1_ns2]
+	linkswitch = [SNroom1_s1,SNroom1_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [SNroom1_t2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom1_ns3]
+	linkswitch = []
+	linktrigger = []
+}
+{
+Trigger : name = [SNroom1_t3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom1_ns4]
+	linkswitch = [SNroom1_s3]
+	linktrigger = []
+}
+
+
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [SNroom1_ns1]
+ 	class = [panzer]
+ 	level = [7]
+ 	npcname = [SNroom1_npc1,SNroom1_npc2,SNroom1_npc3]
+ 	destination = [Sroom1_m1,Sroom1_m2,Sroom1_m3]
+}
+{
+NpcSpawn : name = [SNroom1_ns2]
+ 	class = [crossbow]
+ 	level = [10]
+ 	npcname = [SNroom1_npc4,SNroom1_npc5,SNroom1_npc6]
+ 	destination = [Sroom1_m4,Sroom1_m5,Sroom1_m6]
+ 	varset = [no move]
+}
+{
+NpcSpawn : name = [SNroom1_ns3]
+ 	class = [blazer]
+ 	level = [5]
+ 	npcname = [SNroom1_npc9,SNroom1_npc10,SNroom1_npc11]
+ 	destination = [Sroom1_m9,Sroom1_m10,Sroom1_m11]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [SNroom1_ns4]
+ 	class = [golem]
+ 	level = [20]
+ 	npcname = [SNroom1_npc12]
+ 	destination = [Sroom1_m12]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+// ================================================================================
+//	SNroom3
+// ================================================================================
+
+/////////////////////////////////////////// Swich //////////////////////////////////////////////
+
+
+{  
+Switch : name = [SNroom3_s1]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [SNroom3_npc1,SNroom3_npc2,SNroom3_npc3]
+ 	 linkswitch = []
+ 	 linktrigger = [SNroom3_t2]
+}
+{  
+Switch : name = [SNroom3_s2]
+ 	 condition = [death]
+ 	 message = []
+ 	 target = [SNroom3_npc4,SNroom3_npc5,SNroom3_npc6]
+ 	 linkswitch = []
+ 	 linktrigger = [SNroom3_t3]
+}
+{  
+Switch : name = [SNroom3_s3]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [Sroom3]
+ 	 linkswitch = [Nroom1_enter]
+ 	 linktrigger = [NMsg_6,warp_t7,doorsr3_open,door2_open]
+}
+{  
+Switch : name = [SNroom3_enter]
+ 	 condition = [entered]
+ 	 message = []
+ 	 target = [Sroom3]
+ 	 linkswitch = []
+ 	 linktrigger = [SNroom3_t1]
+}
+
+/////////////////////////////////////////// Triger //////////////////////////////////////////////
+{
+Trigger : name = [SNroom3_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom3_ns1,SNroom3_ns2]
+	linkswitch = [SNroom3_s1,SNroom3_s2]
+	linktrigger = []
+}
+{
+Trigger : name = [SNroom3_t2]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom3_ns3]
+	linkswitch = []
+	linktrigger = [Msg_5]
+}
+{
+Trigger : name = [SNroom3_t3]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+ 	target = [SNroom3_ns4]
+	linkswitch = [SNroom3_s3]
+	linktrigger = []
+}
+
+
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [SNroom3_ns1]
+ 	class = [panzer]
+ 	level = [7]
+ 	npcname = [SNroom3_npc1,SNroom3_npc2,SNroom3_npc3]
+ 	destination = [Sroom3_m1,Sroom3_m2,Sroom3_m3]
+}
+{
+NpcSpawn : name = [SNroom3_ns2]
+ 	class = [crossbow]
+ 	level = [10]
+ 	npcname = [SNroom3_npc4,SNroom3_npc5,SNroom3_npc6]
+ 	destination = [Sroom3_m4,Sroom3_m5,Sroom3_m6]
+ 	varset = [no move]
+}
+{
+NpcSpawn : name = [SNroom3_ns3]
+ 	class = [blazer]
+ 	level = [5]
+ 	npcname = [SNroom3_npc9,SNroom3_npc10,SNroom3_npc11]
+ 	destination = [Sroom3_m9,Sroom3_m10,Sroom3_m11]
+ 	chaos = [1]
+ 	varset = [marked]
+}
+{
+NpcSpawn : name = [SNroom3_ns4]
+ 	class = [golem]
+ 	level = [20]
+ 	npcname = [SNroom3_npc12]
+ 	destination = [Sroom3_m12]
+ 	chaos = [3]
+ 	varset = [marked]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process2////////////////////////////////////////////////////
+{
+Trigger : name = [Nmsg_1]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_1]
+ 	linktrigger = [Nmsg_2]
+}
+{
+Trigger : name = [Nmsg_2]
+ 	delaytime = [4]  	
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_2]
+ 	linktrigger = [Nmsg_3]
+}
+{
+Trigger : name = [Nmsg_3]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_3]
+ 	linktrigger = [Nmsg_4]
+}
+{
+Trigger : name = [Nmsg_4]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_4]
+ 	linktrigger = [SNroom1_t1]
+}
+{
+Trigger : name = [Nmsg_5]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_5]
+ 	linktrigger = [Nmsg_7]
+}
+{
+Trigger : name = [Nmsg_6]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_6]
+ 	linktrigger = [Nmsg_7]
+}
+{
+Trigger : name = [Nmsg_7]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_7]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_8]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_8]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_9]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_9]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_10]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_10]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_11]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_11]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_12]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_12]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Nmsg_13]
+ 	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[Nmsg_13]
+ 	linktrigger = []
+}

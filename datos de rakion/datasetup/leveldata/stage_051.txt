@@ -1,0 +1,2626 @@
+{
+Stage : type = [Stage]
+	mapid = [51]
+	name = [Stage 51 Dungeon of Hell (level 1)]
+        comment = [The evil creatures of Alcon are multiplying!|Defeat them all and become the Knight of|the Kingdom!]
+	objective = [Finish the first stage and become a Knight.]
+        map = [LevelsSV\alcon\alcon.wld]
+//	minimap = [LevelsSV\StageB\StageB_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\alcon\alcon_Thumnail.tex] //(_str_tbn )
+	time_limit = [602]
+	goal = [time attack]
+
+	rankvar = [ class = S | value = 170 | gold = 4000 | exp = 2000 | multi = 4.0] //216
+	rankvar = [ class = A | value = 242 | gold = 2500 | exp = 1250 | multi = 2.5] //288
+	rankvar = [ class = B | value = 314 | gold = 2000 | exp = 1000 | multi = 2.0] //360
+	rankvar = [ class = C | value = 458 | gold = 1500 | exp = 750 | multi = 1.5] //504
+	rankvar = [ class = D | value = 602 | gold = 1000 | exp = 500 | multi = 1.0] //648
+
+	player_min_number = [1]
+	player_max_number = [3]
+
+	player_low_level = [35]
+	player_high_level = [99]
+	basicmode = [1]
+
+//	minimapcoordUL = [-224, -224] // 왼쪽위
+//	minimapcoordBR = [0, 0] // 오른쪽아래
+}
+
+
+//sector1
+{
+popupmessage : name = [Popup_Msg1]
+	       messagestyle = [notice]
+	       message = [Finish the first stage and become a Knight.]
+	       duration = [3.0]
+}
+
+{
+popupmessage : name = [Popup_Msg2]
+		messagestyle = [notice]
+		message = [Defeat all of the enemies on the castle turret to become|a Knight. You will fail the mission if your companion dies.]
+		duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg3]
+			   messagestyle = [notice]
+			   message = [Proceed to the next area.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg4]
+			   messagestyle = [warning]
+			   message = [Get ready for battle!]
+			   duration = [2.0]
+}
+
+
+//sector2
+{
+popupmessage : name = [Popup_Msg5]
+			   messagestyle = [notice]
+			   message = [Defeat all of the enemies!]
+			   duration = [4.0]
+}
+
+{
+popupmessage : name = [Popup_Msg6]
+			   messagestyle = [notice]
+			   message = [Move forward.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg7]
+			   messagestyle = [warning]
+			   message = [A Golem has appeared to help the enemies.]
+			   duration = [2.0]
+}
+
+//sector3,5
+{
+popupmessage : name = [Popup_Msg8]
+			   messagestyle = [notice]
+			   message = [Hurry!]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg9]
+			   messagestyle = [warning]
+			   message = [Time over. All doors are locked.|Defeat all of the enemies to open the doors.]
+			   duration = [2.0]
+}
+
+//sector4
+{
+popupmessage : name = [Popup_Msg10]
+			   messagestyle = [warning]
+			   message = [Caution! The first Boss has appeared.]
+			   duration = [2.0]
+}
+
+
+
+
+//sector6
+{
+popupmessage : name = [Popup_Msg11]
+			   messagestyle = [warning]
+			   message = [Caution! The second Boss has appeared.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg12]
+			   messagestyle = [notice]
+			   message = [Proceed to the Warp Point.]
+			   duration = [2.0]
+}
+
+//sector7
+{
+popupmessage : name = [Popup_Msg13]
+			   messagestyle = [waring]
+			   message = [Caution! The last Boss has appeared.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg14]
+			   messagestyle = [notice]
+			   message = [You have defeate the last Boss.|You are now a Knight of the Kingdom!]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Popup_Msg15]
+			   messagestyle = [notice]
+			   message = [You have failed the mission.]
+			   duration = [3.0]
+}
+
+
+
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+{
+Marker : name = [room1_player1]
+position = [-66,-5,-22.5]
+angle = [270,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [-66,-5,-25.5]
+angle = [270,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [-66,-5,-20]
+angle = [270, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [-68,-5,-22.5]
+angle = [270, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [-66,-5,-22.5]
+angle = [270, 0, 0]
+}
+
+
+//블랙타우러 - 첫번째(npc1) - 5마리
+{
+Marker : name = [event1_npc1_pos1]
+	 position = [-42.625, -6, -20.625]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc1_pos2] 
+	 position = [-42.75, -6, -24.375]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc1_pos3]
+	 position = [-45,-6,-19.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name =  [event1_npc1_pos4]
+	 position = [-44,-6,-26.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc1_pos5]
+	 position = [-46.5,-6,-23]
+	 angle = [0,0,0]
+}
+ 
+//아이스윈드 - 첫번째(npc2) - 5마리
+{
+Marker : name = [event1_npc2_pos1]
+	position = [-20.25, 0, -23.5]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc2_pos2] 
+	 position = [-20.75, 0, -22.25]
+	angle = [0,0,0]
+}
+ 
+{
+Marker : name = [event1_npc2_pos3] 
+	 position = [-21.5, 0, -21]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc2_pos4] 
+	 position = [-22.5, 0, -19.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc2_pos5] 
+	 position = [-23, 0, -17.25]
+	angle = [0,0,0]
+}
+
+//롱보우 - 첫번째(npc3)
+{
+Marker : name = [event1_npc3_pos1]
+	 position =[-16.75, 0, -21] 
+	 angle = [0,0,0]
+}
+
+{  
+Marker : name = [event1_npc3_pos2]
+	 position = [-17.25, 0, -19.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc3_pos3]
+	 position = [-17.75, 0, -18.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc3_pos4]
+	 position = [-19.25, 0, -17.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event1_npc3_pos5]
+	 position = [-20.75, 0, -15.5]
+	 angle = [0,0,0] 
+}
+
+//팬저(npc4)
+{ 
+Marker : name = [event1_npc4_pos1]
+	position = [-23.875, 0, -25.25]
+	angle = [0,0,0] 
+}
+
+{
+Marker : name = [event1_npc4_pos2]
+	position = [-24.375, 0, -23.75]
+	angle = [0,0,0] 
+}
+
+{
+Marker : name = [event1_npc4_pos3]
+	position = [-25, 0, -22.25]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos4]
+	position = [-25.25, 0, -20.25]
+	angle = [0,0,0] 
+} 
+
+{
+Marker : name = [event1_npc4_pos5] 
+	position = [-25.125, 0, -18.5]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos6]
+	position = [-26.125, 0, -21.75]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos7]
+	position = [-23.125, 0, -24.875]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos8]
+	position = [-22.781, 0, -22.859]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos9]
+	position = [-22.781, 0, -20.10]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos10]
+	position = [-24.781, 0, -19.10]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos11]
+	position = [-23.281, 0, -18.10]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos12]
+	position = [-21.031, 0, -21.859]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos13]
+	position = [-22.031, 0, -18.609]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos14]
+	position = [-26.531, 0, -23.359]
+	angle = [0,0,0]
+} 
+
+{
+Marker : name = [event1_npc4_pos15]
+	position = [-27.531, 0, -21.109]
+	angle = [0,0,0]
+} 
+
+//고렘(npc5)
+{
+Marker : name = [event2_npc1_pos1]
+	position = [-10.25, 0.5, -7 ]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos2]
+	position = [-12, 0.5, -7.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos3] 
+	position = [-13.25, 0.5, -5.75]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos4] 
+	position = [-15.25, 0.5, -6.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos5] 
+	position = [-16.25, 0.5, -4.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos6] 
+	position = [-15.5, 0.5, -1.5]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos7] 
+	position = [-14.25, 0.5, -3.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos8] 
+	position = [-12.25, 0.5, -3 ]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos9] 
+	position = [-11.25, 0.5, -4.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc1_pos10] 
+	position = [-9.5, 0.5, -3.5 ]
+	angle = [0,0,0]
+}
+//touch_field_1 구간 지날때 생성되는 고렘 (npc6)
+{
+Marker : name = [event2_npc2_pos1]
+	 position = [6.125, 3.25, 6.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc2_pos2]
+	 position = [6.75, 3.25, 8.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc2_pos3]
+	 position = [9, 3.25, 9.25]
+	 angle = [0,0,0]
+} 
+
+{
+Marker : name = [event2_npc2_pos4]
+	 position = [11.25, 3.25,9.25]
+	 angle = [0,0,0]
+} 
+
+{
+Marker : name = [event2_npc2_pos5]
+	 position = [13.75, 3.25, 8.5]
+	 angle = [0,0,0]
+} 
+ 
+//npc7 - iron golem 
+{
+Marker : name = [event2_npc3_pos1]
+	 position = [-20.75, 0, -15.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc3_pos2]
+	 position = [-19.25, 0, -17.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc3_pos3]
+	 position = [-17.75, 0, -18.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc3_pos4]
+	 position = [-17.25, 0, -19.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc3_pos5]
+	 position = [-16.75, 0, -21]
+	 angle = [0,0,0]
+}
+
+//npc8
+{
+Marker : name = [event2_npc4_pos1]
+		 position = [-4.5, 1.125, 14.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos2]
+		 position = [-3.75, 1.25, 13.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos3]
+		 position = [-3, 1.25, 12]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos4]
+		 position = [-2.5, 1.25, 10.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos5]
+		 position = [-2.281, 1.25, 9.140]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos6]
+		 position = [-1.28, 1.25, 15.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos7]
+		 position = [-0.781, 1.5, 14.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos8]
+		 position = [-0.53, 1.5, 13.14]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos9]
+		 position = [-0.25, 1.5, 11.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event2_npc4_pos10]
+		 position = [-0.031, 1.5, 9.39]
+		 angle = [0,0,0]
+}
+//npc9
+{
+Marker : name = [event3_npc1_pos1]
+	 position = [-7.875, 0.375, 3.5]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc1_pos2]
+	 position = [-9.5, 0.375, 4.375]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc1_pos3]
+	 position = [-10.75, 0.375, 5.125]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc1_pos4]
+	 position = [-12.5, 0.375, 5.75]
+	 angle = [0,0,0]
+} 
+
+{
+Marker : name = [event3_npc1_pos5]
+	 position = [-13.75, 0.375, 6.875]
+	 angle = [0,0,0]
+}
+
+//npc10
+{
+Marker : name = [event3_npc2_pos1]
+	 position = [8, 3.75, 3.75]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc2_pos2]
+	 position = [11.75, 4.25, 2.625]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc2_pos3]
+	 position = [15.75, 4.125, 3.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc2_pos4]
+	 position = [9.5, 3.375, 6.25]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event3_npc2_pos5]
+	 position = [ 13.125, 3.75, 5.875 ]
+	 angle = [0,0,0]
+}
+
+//npc11 - iron golem 최초 보스
+{
+Marker : name = [event4_boss_pos1]
+	 position = [4.5, 8.5, -11.5]
+	 angle = [0,0,0]
+}
+
+//npc12
+{
+Marker : name = [event4_npc1_pos1]
+	 position = [ 6.71, 7.75, -11.60]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos2]
+	 position = [-3.53, 10.25, -8.60] //OK
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos3]
+	 position = [1.71, 8.75, -12.85]//OK
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos4]
+	 position = [3.71,8,-8.35] //OK
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos5]
+	 position = [10.96, 6.75, -10.60] //OK
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos6]
+	 position = [-3.37, 9.87, -12.37] 
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos7]
+	 position = [ 5.21, 7.75, -8.60] 
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos8]
+	 position = [ 10.71, 6.62, -7.98] 
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc1_pos9]
+	 position = [ 0,9,-12.5 ] 
+	 angle = [0,0,0]
+}
+
+//npc13
+{
+Marker : name = [event4_npc2_pos1]
+	position = [2, 8.87, -15.125] //OK
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos2]
+	position = [ 8.46, 7.5, -12.85] //ok
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos3]
+	position = [7.25, 7.125, -7]//OK
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos4]
+	position = [12.21, 6.5, -9.35]//OK
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos5]
+	position = [-1.37, 9.5, -9.62]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos6]
+	position = [-1.75, 9.5, -15.25]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos7]
+	position = [12.21, 6.5, -9.35]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos8]
+	position = [1.5, 8.75, -9.37]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [event4_npc2_pos9]
+	position = [ -5.03, 10, -14.35]
+	angle = [0,0,0] 
+}
+
+
+//npc14
+{
+Marker : name = [event5_npc1_pos1]
+		 position = [-26.53, 15, 0.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos2]
+		 position = [-23.28, 14.75, 2.14]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos3]
+		 position = [-20.78, 14.75, 3.64]
+		 angle = [0,0,0] 
+}
+
+{
+Marker : name = [event5_npc1_pos4]
+		 position = [-18.53,14.25,2.39]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos5]
+		 position = [-20.53, 14, -0.85]
+		 angle = [0,0,0]
+}
+
+
+
+
+{
+Marker : name = [event5_npc1_pos6]
+		 position = [-23.28,14.25,-0.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos7]
+		 position = [-21.03, 13.5, -3.10]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos8]
+		 position = [-17.53, 14, 0.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos9]
+		 position = [-15, 13.5, 0.25]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos10]
+		 position = [-15.28, 13, -2.35]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos11]
+		 position = [-17.03, 12.75, -5.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos12]
+		 position = [-15.53, 12.25, -7.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos13]
+		 position = [-14.78, 12.5, -5.10]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos14]
+		 position = [-12.78, 12.5, -3.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos15]
+		 position = [-10.03, 12, -5.10]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos16]
+		 position = [-11.78, 11.5, -9.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos17]
+		 position = [-9.25, 11, -9]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos18]
+		 position = [-10.5, 11.25, -11.75]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos19]
+		 position = [-9.25, 11.5, -9]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event5_npc1_pos20]
+		 position = [-6.28, 11, -7.35]
+		 angle = [0,0,0]
+}
+
+
+
+
+
+
+
+
+//npc15-dragon 2번째 boss
+{
+Marker : name = [event6_npc1_pos1]
+		 position = [-31, 16, 18.5]
+		 angle = [0,0,0]
+}
+
+//npc16 - icewind 10마리
+{
+Marker : name = [event6_npc2_pos1]
+		 position = [-42, 16, 11.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos2]
+		 position = [-36.5, 16, 9.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos3]
+		 position = [-30.25, 16, 10.25 ]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos4]
+		 position = [-26.28, 16, 16.39 ]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos5]
+		 position = [-25.5, 16, 21.75]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos6]
+		 position = [-28, 16, 26]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos7]
+		 position = [-34.28, 16, 26.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos8]
+		 position = [-40.78, 16, 26.39]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos9]
+		 position = [ -44.53, 16, 21.89 ]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc2_pos10]
+		 position = [ -45.53, 16, 16.64]
+		 angle = [0,0,0]
+}
+
+//npc17 
+{
+Marker : name = [event6_npc3_pos1]
+		 position = [-33.28, 16, 22.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos2]
+		 position = [-41.28, 16, 15.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos3]
+		 position = [-42.28, 16, 20.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos4]
+		 position = [-38, 16, 12.75]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos5]
+		 position = [-37.28, 16, 24.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos6]
+		 position = [-29.53, 16, 17.64] 
+		 angle = [0,0,0] 
+}
+
+{
+Marker : name = [event6_npc3_pos7]
+		 position = [-34.03, 16, 13.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos8]
+		 position = [-29.28, 16, 22.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc3_pos9]
+		 position = [-36.03, 16, 16.39]
+		 angle = [0,0,0]
+}
+
+//npc18
+{
+Marker : name = [event6_npc4_pos1]
+		 position = [-29.53, 16, 17.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos2]
+		 position = [-36.03, 16, 16.39]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos3]
+		 position = [-37.28, 16, 24.64]]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos4]
+		 position = [-38, 16, 12.75]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos5]
+		 position = [-33.28, 16, 22.64]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos6]
+		 position = [-29.28, 16, 22.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos7]
+		 position = [-41.28, 16, 15.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos8]
+		 position = [-42.28, 16, 20.89]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event6_npc4_pos9]
+		 position = [-34.03, 16, 13.64]
+		 angle = [0,0,0]
+}
+
+
+//npc19
+{
+Marker : name = [event7_npc1_pos1]
+		 position = [-33.625, 32, -22]
+		 angle = [0,0,0]
+}
+
+//npc20
+{
+Marker : name = [event7_npc2_pos1]
+		 position = [-29.78, 32, -15.10]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos2]
+		 position = [-26.28, 32, -18.10]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos3]
+		 position = [-23.53, 32, -21.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos4]
+		 position = [-27, 32, -29.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos5]
+		 position = [-33.53, 32, -32.35]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos6]
+		 position = [-38.53, 32, -31.85]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos7]
+		 position = [-42.78, 32, -29.35]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos8]
+		 position = [-44.03, 32, -23.60]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos9]
+		 position = [-42.78, 32, -17.60]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [event7_npc2_pos10]
+		 position = [-37.53, 32, -14.60]
+		 angle = [0,0,0]
+}
+
+
+
+
+
+
+
+
+
+
+//event 발생 위치
+{
+Marker : name = [gate1] //첫번째 철문
+//	 position = [-36.5 , 0.21 , -23]
+	position = [-29, 2.375,-22.75]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate2]
+	 position = [12.25,7.25,-0.75]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate3]
+	 position = [-6.25, 13, -10.75]
+	 range = [2]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate4]
+		 position = [-27.125,18.25,6.25]
+		 range = [2]
+		 angle = [0,0,0]
+}
+
+{ 
+Marker : name = [touch_field_1] //첫번째 철문 바로 다음 touchfield
+	position = [-13.75, 2.5, -10.5]
+	range = [2]
+	angle = [0,0,0]
+}  
+
+{
+Marker : name = [touch_field_2]
+	 position = [-10, 2.75, 6.5]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+
+{
+Marker : name = [touch_field_3]
+	position = [11.75, 8.25, -6.5]
+	range = [2]
+	angle = [0, 0, 0]
+}
+
+{
+Marker : name = [touch_field_4]
+		 position = [13.5, 6.75, 0]
+		 range = [2]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [touch_field_6]
+		 position = [-30.75, 16.25, 9]
+		 range = [3]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [touch_field_7]
+		 position = [-6.25, 13, -10.75]
+		 range = [3]
+		 angle = [0,0,0]
+}
+
+
+{
+Marker : name =[Teleport_1]
+		 position = [-35.5, 17,28.5]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [Teleport_2]
+		 position = [-36.75,32,-10.625]
+		  angle = [0,0,0]
+}
+
+{
+NpcSpawn : name = [npc1]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event1_npc1_1, event1_npc1_2, event1_npc1_3, event1_npc1_4, event1_npc1_5]
+       destination = [event1_npc1_pos1, event1_npc1_pos2, event1_npc1_pos3, event1_npc1_pos4, event1_npc1_pos5]
+}
+
+{
+NpcSpawn : name = [npc2]
+	   class = [icewind]
+	   level = [1]
+	   npcname = [event1_npc2_1, event1_npc2_2, event1_npc2_3, event1_npc2_4,event1_npc2_5]
+       destination = [event1_npc2_pos1, event1_npc2_pos2, event1_npc2_pos3, event1_npc2_pos4, event1_npc2_pos5]
+}
+
+{
+NpcSpawn : name = [npc3]
+	class = [longbow]
+	level = [1]
+	npcname = [event1_npc3_1,event1_npc3_2,event1_npc3_3, event1_npc3_4, event1_npc3_5]
+    destination = [event1_npc3_pos1, event1_npc3_pos2, event1_npc3_pos3, event1_npc3_pos4, event1_npc3_pos5 ]
+}
+
+//npc4 15마리 한번에 등장하는게 너무 많다 - 5초 간격으로 3번에 나눠서 등장.
+{
+NpcSpawn : name = [npc4]
+	class = [panzer]
+	level = [1]
+	npcname = [event1_npc4_1,event1_npc4_2,event1_npc4_3,event1_npc4_4,event1_npc4_5]
+	destination = [event1_npc4_pos1,event1_npc4_pos2,event1_npc4_pos3,event1_npc4_pos4,event1_npc4_pos5]
+}
+
+{
+NpcSpawn : name = [npc4_1]
+		   class = [panzer]
+		   level = [1]
+		   npcname =[event1_npc4_6,event1_npc4_7,event1_npc4_8,event1_npc4_9,event1_npc4_10]
+		   destination = [event1_npc4_pos6,event1_npc4_pos7,event1_npc4_pos8,event1_npc4_pos9,event1_npc4_pos10]
+}
+
+{
+NpcSpawn : name = [npc4_2]
+		   class = [panzer]
+		   level = [1]
+		   npcname = [event1_npc4_11,event1_npc4_12,event1_npc4_13,event1_npc4_14,event1_npc4_15]
+		   destination = [event1_npc4_pos11,event1_npc4_pos12,event1_npc4_pos13,event1_npc4_pos14,event1_npc4_pos15]
+}
+
+{
+NpcSpawn : name = [npc5]
+	   class = [golem]
+	   level = [1]
+	   npcname = [event2_npc1_1,event2_npc1_2,event2_npc1_3,event2_npc1_4, event2_npc1_5,
+				  event2_npc1_6,event2_npc1_7,event2_npc1_8,event2_npc1_9, event2_npc1_10]
+	   destination = [event2_npc1_pos1,event2_npc1_pos2,event2_npc1_pos3, event2_npc1_pos4,event2_npc1_pos5,
+					  event2_npc1_pos6,event2_npc1_pos7,event2_npc1_pos8, event2_npc1_pos9,event2_npc1_pos10]
+}
+
+{
+NpcSpawn : name = [npc6]
+	   class = [golem]
+	   level = [1]
+	   npcname =     [event2_npc2_1,   event2_npc2_2,   event2_npc2_3,   event2_npc2_4,   event2_npc2_5]
+	   destination = [event2_npc2_pos1,event2_npc2_pos2,event2_npc2_pos3,event2_npc2_pos4,event2_npc2_pos5]
+}
+
+{
+NpcSpawn : name = [npc7]
+	   class = [irongolem]
+	   level = [1]
+	   npcname =     [event2_npc3_1,   event2_npc3_2,   event2_npc3_3,   event2_npc3_4,   event2_npc3_5]
+	   destination = [event2_npc3_pos1,event2_npc3_pos2,event2_npc3_pos3,event2_npc3_pos4,event2_npc3_pos5]
+}
+
+{
+NpcSpawn : name = [npc8]
+		   class = [golem]
+		   level = [1]
+		   npcname = [event2_npc4_1]//, event2_npc4_2, event2_npc4_3, event2_npc4_4, event2_npc4_5,
+					  event2_npc4_6, event2_npc4_7, event2_npc4_8, event2_npc4_9, event2_npc4_10]
+		   destination = [event2_npc4_pos1]//, event2_npc4_pos2, event2_npc4_pos3, event2_npc4_pos4, event2_npc4_pos5,
+						  event2_npc4_pos6, event2_npc4_pos7, event2_npc4_pos8, event2_npc4_pos9, event2_npc4_pos10]
+}
+
+
+{
+NpcSpawn : name = [npc9]
+	   class = [taurus]
+	   level = [1]
+	   npcname =     [event3_npc1_1,    event3_npc1_2,    event3_npc1_3,   event3_npc1_4,   event3_npc1_5]
+	   destination = [event3_npc1_pos1, event3_npc1_pos2, event3_npc1_pos3,event3_npc1_pos4,event3_npc1_pos5]
+}
+
+{
+NpcSpawn : name = [npc10]
+	   class = [longbow]
+	   level = [1]
+	   npcname =     [event3_npc2_1,    event3_npc2_2,    event3_npc2_3,   event3_npc2_4,   event3_npc2_5]
+	   destination = [event3_npc2_pos1, event3_npc2_pos2, event3_npc2_pos3,event3_npc2_pos4,event3_npc2_pos5]
+}
+
+{
+NpcSpawn : name = [npc11]
+	   class = [irongolem]
+	   level = [99]
+	   npcname = [event4_boss]
+	   destination = [event4_boss_pos1]
+	   varset = [item, marked as boss]
+}
+
+{
+NpcSpawn : name = [npc12_1]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_1]
+	   destination = [event4_npc1_pos1]
+}
+
+{
+NpcSpawn : name = [npc12_2]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_2]
+	   destination = [event4_npc1_pos2]
+}
+
+{
+NpcSpawn : name = [npc12_3]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_3]
+	   destination = [event4_npc1_pos3]
+}
+
+{
+NpcSpawn : name = [npc12_4]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_4]
+	   destination = [event4_npc1_pos4]
+}
+
+{
+NpcSpawn : name = [npc12_5]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_5]
+	   destination = [event4_npc1_pos5]
+}
+
+{
+NpcSpawn : name = [npc12_6]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_6]
+	   destination = [event4_npc1_pos6]
+}
+
+{
+NpcSpawn : name = [npc12_7]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_7]
+	   destination = [event4_npc1_pos7]
+}
+
+{
+NpcSpawn : name = [npc12_8]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_8]
+	   destination = [event4_npc1_pos8]
+}
+
+{
+NpcSpawn : name = [npc12_9]
+	   class = [taurus]
+	   level = [1]
+	   npcname = [event4_npc1_9]
+	   destination = [event4_npc1_pos9]
+}
+
+
+{
+NpcSpawn : name = [npc13_1]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_1]
+	   destination = [event4_npc2_pos1]
+}
+
+{
+NpcSpawn : name = [npc13_2]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_2]
+	   destination = [event4_npc2_pos2]
+}
+
+{
+NpcSpawn : name = [npc13_3]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_3]
+	   destination = [event4_npc2_pos3]
+}
+
+{
+NpcSpawn : name = [npc13_4]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_4]
+	   destination = [event4_npc2_pos4]
+}
+
+{
+NpcSpawn : name = [npc13_5]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_5]
+	   destination = [event4_npc2_pos5]
+}
+
+{
+NpcSpawn : name = [npc13_6]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_6]
+	   destination = [event4_npc2_pos6]
+}
+
+{
+NpcSpawn : name = [npc13_7]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_7]
+	   destination = [event4_npc2_pos7]
+}
+
+{
+NpcSpawn : name = [npc13_8]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_8]
+	   destination = [event4_npc2_pos8]
+}
+
+{
+NpcSpawn : name = [npc13_9]
+	   class = [blacktaurus]
+	   level = [1]
+	   npcname = [event4_npc2_9]
+	   destination = [event4_npc2_pos9]
+}
+
+
+{
+NpcSpawn : name = [npc14]
+	class = [panzer] 
+	level = [10]
+	npcname = [event5_npc1_1, event5_npc1_2, event5_npc1_3, event5_npc1_4, event5_npc1_5,
+				event5_npc1_6, event5_npc1_7, event5_npc1_8, event5_npc1_9, event5_npc1_10,
+				event5_npc1_11, event5_npc1_12, event5_npc1_13, event5_npc1_14, event5_npc1_15,
+				event5_npc1_16, event5_npc1_17, event5_npc1_18, event5_npc1_19, event5_npc1_20]
+	destination = [event5_npc1_pos1, event5_npc1_pos2, event5_npc1_pos3, event5_npc1_pos4, event5_npc1_pos5,
+				event5_npc1_pos6, event5_npc1_pos7, event5_npc1_pos8, event5_npc1_pos9, event5_npc1_pos10,
+				event5_npc1_pos11, event5_npc1_pos12, event5_npc1_pos13, event5_npc1_pos14, event5_npc1_pos15,
+				event5_npc1_pos16, event5_npc1_pos17, event5_npc1_pos18, event5_npc1_pos19, event5_npc1_pos20]
+}
+
+{
+NpcSpawn : name = [npc15] //event6_boss
+		   class = [dragon]
+		   level = [1]
+		   npcname = [event6_npc1_1]
+		   destination = [event6_npc1_pos1]
+		   varset = [item, marked as boss]
+}
+
+{
+NpcSpawn : name = [npc16]
+		   class = [icewind]
+		   level = [1]
+		   npcname = [event6_npc2_1,event6_npc2_2,event6_npc2_3,event6_npc2_4,event6_npc2_5,
+					  event6_npc2_6,event6_npc2_7,event6_npc2_8,event6_npc2_9,event6_npc2_10]
+			destination = [event6_npc2_pos1,event6_npc2_pos2,event6_npc2_pos3,event6_npc2_pos4,event6_npc2_pos5,
+			event6_npc2_pos6,event6_npc2_pos7,event6_npc2_pos8,event6_npc2_pos9,event6_npc2_pos10]
+}
+
+//npc17 - 롱보우 9마리
+{
+NpcSpawn : name = [npc17_1]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_1]
+		   destination = [event6_npc3_pos1]
+}
+
+{
+NpcSpawn : name = [npc17_2]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_2]
+		   destination = [event6_npc3_pos2]
+}
+
+{
+NpcSpawn : name = [npc17_3]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_3]
+		   destination = [event6_npc3_pos3]
+}
+
+{
+NpcSpawn : name = [npc17_4]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_4]
+		   destination = [event6_npc3_pos4]
+}
+
+{
+NpcSpawn : name = [npc17_5]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_5]
+		   destination = [event6_npc3_pos5]
+}
+
+{
+NpcSpawn : name = [npc17_6]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_6]
+		   destination = [event6_npc3_pos6]
+}
+
+{
+NpcSpawn : name = [npc17_7]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_7]
+		   destination = [event6_npc3_pos7]
+}
+
+{
+NpcSpawn : name = [npc17_8]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_8]
+		   destination = [event6_npc3_pos8]
+}
+
+{
+NpcSpawn : name = [npc17_9]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event6_npc3_9]
+		   destination = [event6_npc3_pos9]
+}
+
+//npc18 소울캐논 9마리
+{
+NpcSpawn : name = [npc18_1]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_1]
+		   destination = [event6_npc4_pos1]
+}
+
+{
+NpcSpawn : name = [npc18_2]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_2]
+		   destination = [event6_npc4_pos2]
+}
+
+{
+NpcSpawn : name = [npc18_3]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_3]
+		   destination = [event6_npc4_pos3]
+}
+
+{
+NpcSpawn : name = [npc18_4]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_4]
+		   destination = [event6_npc4_pos4]
+}
+
+{
+NpcSpawn : name = [npc18_5]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_5]
+		   destination = [event6_npc4_pos5]
+}
+
+{
+NpcSpawn : name = [npc18_6]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_6]
+		   destination = [event6_npc4_pos6]
+}
+
+{
+NpcSpawn : name = [npc18_7]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_7]
+		   destination = [event6_npc4_pos7]
+}
+
+{
+NpcSpawn : name = [npc18_8]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_8]
+		   destination = [event6_npc4_pos8]
+}
+
+{
+NpcSpawn : name = [npc18_9]
+		   class = [soulcannon]
+		   level = [1]
+		   npcname = [event6_npc4_9]
+		   destination = [event6_npc4_pos9]
+}
+
+
+//최종 보스
+{
+NpcSpawn : name = [npc19]
+		   class = [taurus]
+		   level = [1]
+		   npcname = [event7_npc1_1]
+		   destination = [event7_npc1_pos1]
+}
+
+{
+NpcSpawn : name = [npc20]
+		   class = [longbow]
+		   level = [1]
+		   npcname = [event7_npc2_1, event7_npc2_2, event7_npc2_3, event7_npc2_4, event7_npc2_5,
+					  event7_npc2_6, event7_npc2_7, event7_npc2_8, event7_npc2_9, event7_npc2_10]
+		   destination = [event7_npc2_pos1, event7_npc2_pos2, event7_npc2_pos3, event7_npc2_pos4, event7_npc2_pos5,
+						  event7_npc2_pos6, event7_npc2_pos7, event7_npc2_pos8, event7_npc2_pos9, event7_npc2_pos10]
+}
+
+{
+WarpSpawn : name = [spawn_warp1]
+		    delaytime = [1]
+		    source = [Teleport_1]
+		    destination = [Teleport_2]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+
+
+//switch
+{
+Switch : name = [gamestart]
+	delaytime = [0] //딜레이
+	condition = [start] //게임 시작
+	linkswitch = [event1_s1,gamelose_s] //게임 시작시 "event1_s1" switch 작동 #2로 이동
+	linktrigger = [Msg1,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+{
+Switch : name = [gamelose_s]
+		 delaytime = [0]
+		 condition = [deathplayer]
+		 target = [1]
+		 linktrigger = [gamelose_t]
+}
+
+{
+Trigger : name = [gamelose_t]
+		 delaytime = [0]
+		 execution = [lose]
+}
+
+//첫번째 문에 닿으는지 검사
+//#1-1
+{
+Switch : name = [event1_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [gate1]
+	 linktrigger = [event1_t1,gate1_open,Msg4] //npc1,2,3,4 생성, gate1 open, 곧 마물과의 전투가 시작됩니다. 대비하시기 바랍니다.
+}
+
+//#1-3
+{
+Switch : name = [event1_s2]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [touch_field_1]
+	 linktrigger = [event1_t2] //golem 생성
+}
+
+//sector1 npc 생성
+//#1-2
+{
+Trigger : name = [event1_t1]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [npc1,npc2,npc3,npc4] //타우러스,아이스윈드,롱보우 생성
+	  linkswitch = [event1_s2] //touch_field_1에 위치해 있는지 검사
+	  linktrigger = [event1_t3]
+}
+
+//golem 10마리 생성
+//#1-4
+{
+Trigger : name = [event1_t2]
+	  delaytime = [0]
+	  execution = [spawn npc]
+	  target = [npc5]
+	  linkswitch = [event2_s1]
+}
+
+{
+Trigger : name =[event1_t3]
+		  delaytime = [5]
+		  execution = [spawn npc]
+		  target = [npc4_1,npc4_2]
+		  linktrigger = [event1_t4]
+}
+
+//#1-2-1
+{
+Trigger : name = [gate1_open]
+	  delaytime = [1]
+	  execution = [open door]
+	  target = [door_1]
+	  linkswitch = [event2_s2] //npc 전멸여부
+}
+
+
+//#2-1
+//touch_field_2에 위치해있을 경우 고렘 생성
+{
+Switch : name = [event2_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [touch_field_2]
+ 	 linktrigger = [event2_t1]
+}
+
+//#2-3
+{
+Switch : name = [event2_s2]
+	     delaytime = [1]
+		 condition = [death]
+		 target = [event1_npc1_1, event1_npc1_2, event1_npc1_3, event1_npc1_4, event1_npc1_5,
+					event1_npc2_1, event1_npc2_2, event1_npc2_3, event1_npc2_4,event1_npc2_5,
+					event1_npc3_1,event1_npc3_2,event1_npc3_3, event1_npc3_4, event1_npc3_5,
+					event1_npc4_1,event1_npc4_2,event1_npc4_3,event1_npc4_4,event1_npc4_5,
+					event1_npc4_6,event1_npc4_7,event1_npc4_8,event1_npc4_9,event1_npc4_10,
+					event1_npc4_11,event1_npc4_12,event1_npc4_13,event1_npc4_14,event1_npc4_15,
+					event2_npc1_1,event2_npc1_2,event2_npc1_3,event2_npc1_4, event2_npc1_5,
+					event2_npc1_6,event2_npc1_7,event2_npc1_8,event2_npc1_9, event2_npc1_10,
+					event2_npc2_1,event2_npc2_2,event2_npc2_3, event2_npc2_4, event2_npc2_5,
+					event2_npc3_1,event2_npc3_2,event2_npc3_3,event2_npc3_4,event2_npc3_5]
+		 
+		 linktrigger = [gate2_open]
+//		 linkswitch = [event3_s1]
+}
+
+//#2-2
+{
+Trigger : name = [event2_t1]
+	  delaytime = [0]
+	  execution = [spawn npc]
+	  target = [npc6,npc7]
+}		
+
+//#2-4
+{
+Trigger : name = [gate2_open]
+		  delaytime = [1]
+		  execution = [open door]
+		  target = [door_2]
+		  linktrigger = [Msg8]
+		  linkswitch = [event3_s2]
+}
+
+
+//#3
+{
+Switch : name = [event3_s1]
+		 delaytime = [0]
+		 condition = [locate]
+		 number = [1]
+		target = [touch_field_4]
+		linktrigger = [gate2_open]
+}
+
+{
+Switch : name = [event3_s2]
+		 delaytime = [0]
+		 condition = [locate]
+		 number = [1]
+		 target = [touch_field_3]
+		 linktrigger = [event3_t1]
+}
+
+{
+Trigger : name = [event3_t1]
+		  delaytime = [1]
+		  execution = [spawn npc]
+		  target = [npc11]
+		  linkswitch = [event4_s1,event4_s2,event4_s3,event4_s4,event4_s5,
+		  event4_s6,event4_s7,event4_s8,event4_s9,event4_s10,
+		  event4_s11,event4_s12,event4_s13,event4_s14,event4_s15,event4_s16,event4_s17,event4_s18,
+		  event4_s20]
+}
+
+
+
+//#4
+{
+Switch : name = [event4_s1]
+		 delaytime = [0]
+		 condition = [hp check]
+		 target = [event4_boss]
+		 number = [95]
+//		 linkswitch = [event4_s2]
+		 linktrigger = [event4_t1]
+}
+
+{
+Switch : name = [event4_s2]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [90]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s3]
+		 linktrigger = [event4_t2]
+}
+
+{
+Switch : name = [event4_s3]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [85]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s4]
+		 linktrigger = [event4_t3]
+}
+
+{
+Switch : name = [event4_s4]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [80]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s5]
+		 linktrigger = [event4_t4]
+}
+
+{
+Switch : name = [event4_s5]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [75]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s6]
+		 linktrigger = [event4_t5]
+}
+
+{
+Switch : name = [event4_s6]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [70]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s7]
+		 linktrigger = [event4_t6]
+}
+
+{
+Switch : name = [event4_s7]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [65]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s8]
+		 linktrigger = [event4_t7]
+}
+
+{
+Switch : name = [event4_s8]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [60]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s9]
+		 linktrigger = [event4_t8]
+}
+
+{
+Switch : name = [event4_s9]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [55]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s10]
+		 linktrigger = [event4_t9]
+}
+
+
+{
+Switch : name = [event4_s10]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [50]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s11]
+		 linktrigger = [event4_t10]
+}
+
+{
+Switch : name = [event4_s11]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [45]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s12]
+		 linktrigger = [event4_t11]
+}
+
+{
+Switch : name = [event4_s12]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [40]
+		 target = [event4_boss]
+//		 linkswitch = [event4_s13]
+		 linktrigger = [event4_t12]
+}
+
+
+{
+Switch : name = [event4_s13]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [35]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s14]
+	     linktrigger = [event4_t13]
+}
+
+{
+Switch : name = [event4_s14]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [30]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s15]
+	     linktrigger = [event4_t14]
+}
+
+
+{
+Switch : name = [event4_s15]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [25]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s16]
+	     linktrigger = [event4_t15]
+}
+
+{
+Switch : name = [event4_s16]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [20]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s17]
+	     linktrigger = [event4_t16]
+}
+
+{
+Switch : name = [event4_s17]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [15]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s18]
+	     linktrigger = [event4_t17]
+}
+
+{
+Switch : name = [event4_s18]
+		 delaytime = [0]
+		 condition = [hp check]
+		 number = [10]
+		 target = [event4_boss]
+//	     linkswitch = [event4_s19]
+//	     linktrigger = [event4_t18]
+}
+
+
+//{
+//Switch : name = [event4_s19]
+//		 delaytime = [0]
+//		 condition = [hp check]
+//		 number = [5]
+//		 target = [event4_boss]
+//	     linkswitch = [event4_s20]
+//	     linktrigger = [event4_t19]
+//}
+
+{
+Switch : name = [event4_s20]
+		 delaytime = [0]
+		 condition = [death]
+		 target = [event4_boss,event4_npc1_1,event4_npc1_2,event4_npc1_3,event4_npc1_4,event4_npc1_5,event4_npc1_6,event4_npc1_7,event4_npc1_8,//event4_npc1_9,
+		 event4_npc2_1,event4_npc2_2,event4_npc2_3,event4_npc2_4,event4_npc2_5,event4_npc2_6,event4_npc2_7,event4_npc2_8]//,event4_npc2_9]
+		 number = [0]
+	     linktrigger = [gate3_open]
+	       linkswitch = [event4_s22]
+}
+
+{
+Switch : name = [event4_s21]
+		 delaytime = [0]
+		 condition = [death]
+		 target = [npc13_9]
+		 number = [0]
+		 linkswitch = [event4_s22]
+}
+
+{
+Switch : name = [event4_s22]
+		 delaytime = [0]
+		 condition = [locate]
+		 target = [touch_field_7]
+		 number = [1]
+		 linktrigger = [gate3_open]
+}
+
+{
+Switch : name = [event5_s1]
+		 delaytime = [0]
+		 condition = [death]
+		 target = [event5_npc1_1, event5_npc1_2, event5_npc1_3, event5_npc1_4, event5_npc1_5,
+				   event5_npc1_6, event5_npc1_7, event5_npc1_8, event5_npc1_9, event5_npc1_10,
+				   event5_npc1_11,event5_npc1_12,event5_npc1_13,event5_npc1_14,event5_npc1_15,
+				   event5_npc1_16,event5_npc1_17,event5_npc1_18,event5_npc1_19,event5_npc1_20]
+		 number = [0]
+		 linkswitch = [event5_s2]
+//		 linktrigger = [gate4_open] //door open
+}
+
+{
+Switch : name = [event5_s2]
+		 delaytime = [0]
+		 condition = [locate]
+		 target = [gate4]
+		 number = [1]
+		 linktrigger = [gate4_open]
+}
+
+{
+Switch : name = [event6_s1]
+		 delaytime = [0]
+		 condition = [locate]
+		 target = [touch_field_6]
+		 number = [1]
+		 linktrigger = [event6_t1]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+{
+Switch : name = [event6_s2]
+		 delaytime = [0]
+		 condition = [death]
+		 target = [event6_npc1_1]
+		 linkswitch = [event6_s3]
+		 linktrigger = [event6_t2, event6_t3, event6_t4, event6_t5, event6_t6, event6_t7, event6_t8,
+						event6_t9, event6_t10,event6_t11,event6_t12,event6_t13,event6_t14,event6_t15,
+						event6_t16,event6_t17,event6_t18,event6_t19]
+}
+
+{
+Switch : name = [event6_s3]
+		 delaytime = [0]
+		 condition = [death]
+		 number = [0]
+		 target = [event6_npc3_1,event6_npc3_2,event6_npc3_3,event6_npc3_4,event6_npc3_5,
+				   event6_npc3_6,event6_npc3_7,event6_npc3_8,event6_npc3_9, //롱보우
+				   event6_npc4_1,event6_npc4_2,event6_npc4_3,event6_npc4_4,event6_npc4_5,
+				   event6_npc4_6,event6_npc4_7,event6_npc4_8,event6_npc4_9]//, //소울캐논
+				  // event6_npc2_1,event6_npc2_2,event6_npc2_3,event6_npc2_4,event6_npc2_5,
+				  // event6_npc2_6,event6_npc2_7,event6_npc2_8,event6_npc2_9,event6_npc2_10] //아이스 윈드 
+		 linktrigger = [event6_t22] //warp
+}
+
+{
+Switch : name = [event7_s1]
+		 delaytime = [0]
+		 condition = [death]
+		 number = [0]
+		 target = [event7_npc1_1,event7_npc2_1, event7_npc2_2, event7_npc2_3, event7_npc2_4, event7_npc2_5,
+					  event7_npc2_6, event7_npc2_7, event7_npc2_8, event7_npc2_9, event7_npc2_10]
+		 linktrigger = [event7_t2]
+}
+
+		 
+{
+Trigger : name = [gate3_open]
+		  delaytime = [0]
+		  execution = [open door]
+		  target = [door_3]
+		  linktrigger = [event5_t1]
+}
+
+{
+Trigger : name = [event4_t1]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_1]
+}
+
+{
+Trigger : name = [event4_t2]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_1]
+}
+
+{
+Trigger : name = [event4_t3]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_2]
+}
+
+{
+Trigger : name = [event4_t4]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_2]
+}
+
+{
+Trigger : name = [event4_t5]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_3]
+}
+
+{
+Trigger : name = [event4_t6]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_3]
+}
+
+{
+Trigger : name = [event4_t7]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_4]
+}
+
+{
+Trigger : name = [event4_t8]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_4]
+}
+
+{
+Trigger : name = [event4_t9]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_5]
+}
+
+{
+Trigger : name = [event4_t10]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_5]
+}
+
+{
+Trigger : name = [event4_t11]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_6]
+}
+
+{
+Trigger : name = [event4_t12]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_6]
+}
+
+{
+Trigger : name = [event4_t13]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_7]
+}
+
+{
+Trigger : name = [event4_t14]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_7]
+}
+
+{
+Trigger : name = [event4_t15]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_8]
+}
+
+{
+Trigger : name = [event4_t16]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_8]
+}
+
+{
+Trigger : name = [event4_t17]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc12_9]
+}
+
+{
+Trigger : name = [event4_t20]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc13_9]
+		  linkswitch = [event4_s21]
+}
+
+{
+Trigger : name = [event5_t1]
+		  delaytime = [2]
+		  execution = [spawn npc]
+		  target = [npc14]
+		  linkswitch = [event5_s1]
+}
+
+{
+Trigger : name = [gate4_open]
+		  delaytime = [1]
+		  execution = [open door]
+		  target = [door_4]
+		  linkswitch = [event6_s1]
+}
+
+{
+Trigger : name = [event6_t1]
+		 delaytime = [1]
+		 execution = [spawn npc]
+		 target = [npc15,npc16]
+		 linkswitch = [event6_s2]
+}
+
+{
+Trigger : name = [event6_t2]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_1]
+}
+
+{
+Trigger : name = [event6_t3]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_1]
+}
+
+{
+Trigger : name = [event6_t4]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_2]
+}
+
+{
+Trigger : name = [event6_t5]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_2]
+}
+
+{
+Trigger : name = [event6_t6]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_3]
+}
+
+{
+Trigger : name = [event6_t7]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_3]
+}
+
+{
+Trigger : name = [event6_t8]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_4]
+}
+
+{
+Trigger : name = [event6_t9]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_4]
+}
+
+{
+Trigger : name = [event6_t10]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_5]
+}
+
+{
+Trigger : name = [event6_t11]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_5]
+}
+
+{
+Trigger : name = [event6_t12]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_6]
+}
+
+{
+Trigger : name = [event6_t13]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_6]
+}
+
+{
+Trigger : name = [event6_t14]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_7]
+}
+
+{
+Trigger : name = [event6_t15]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_7]
+}
+
+{
+Trigger : name = [event6_t16]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_8]
+}
+
+{
+Trigger : name = [event6_t17]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_8]
+}
+
+{
+Trigger : name = [event6_t18]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc17_9]
+}
+
+{
+Trigger : name = [event6_t19]
+		  delaytime = [0]
+		  execution = [spawn npc]
+		  target = [npc18_9]
+}
+
+{
+Trigger : name = [event6_t22]
+		  delaytime = [1]
+		  execution = [warp]
+		  target = [spawn_warp1]
+		  linktrigger = [event7_t1]
+}
+
+
+{
+Trigger : name = [event7_t1]
+		  delaytime = [1]
+		  execution = [spawn npc]
+		  target = [npc19,npc20]
+		  linkswitch = [event7_s1]
+}
+
+
+{
+Trigger : name = [event7_t2]
+		  delaytime = [2]
+		  execution = [win]
+		  linktrigger = [Msg14]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{
+Trigger : name = [Msg1]
+	delaytime = [0]
+	execution = [show popupmsg]
+	target = [Popup_Msg1]
+	linktrigger = [Msg2]
+}
+
+{
+Trigger : name = [Msg2]
+		  delaytime = [4]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg2]
+		  linktrigger = [Msg3]
+}
+
+{
+Trigger : name = [Msg3]
+		  delaytime = [3]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg3]
+}
+
+{
+Trigger : name = [Msg4]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg4]
+}
+
+{
+Trigger : name = [Msg5]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg5]
+}
+
+{
+Trigger : name = [Msg6]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg6]
+}
+
+{
+Trigger : name = [Msg7]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg7]
+}
+
+{
+Trigger : name = [Msg8]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg8]
+}
+
+{
+Trigger : name = [Msg9]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg9]
+}
+
+{
+Trigger : name = [Msg10]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg10]
+}
+
+{
+Trigger : name = [Msg11]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg11]
+}
+
+{
+Trigger : name = [Msg12]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg12]
+}
+
+{
+Trigger : name = [Msg13]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg13]
+}
+
+{
+Trigger : name = [Msg14]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg14]
+}
+
+{
+Trigger : name = [Msg15]
+		  delaytime = [0]
+		  execution = [show popupmsg]
+		  target = [Popup_Msg15]
+}
+
+

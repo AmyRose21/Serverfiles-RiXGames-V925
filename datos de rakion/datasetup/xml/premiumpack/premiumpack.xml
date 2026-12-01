@@ -1,0 +1,26 @@
+<!--
+PremiumPack.(여러개 가능)
+	ID: 0~ 순차적으로 올려주세요(5이상일땐 서버팀에 말해주기)
+	itemID: 프리미엄팩 아이템번호
+	Days: 프리미엄팩이 지속될 기간(Day)
+
+GiveItem: 줄 아이템 목록.(여러개도 가능하다)
+	ItemID: 줄 아이템ID
+	Level:
+	Exp:
+	LimitHour:
+	Repost:	0: 우편 전송 불가.
+		1: 우편 전송 가능.
+	PostMsg: 
+-->
+
+
+<PremiumPack ID="0" itemID="10225" Days="30">
+	<GiveItem itemID="10183" Level="0" Exp="0" LimitHour="24" Repost="0" PostMsg="PremiumPack Item"/>
+	<GiveItem itemID="10084" Level="0" Exp="0" LimitHour="24" Repost="0" PostMsg="PremiumPack Item"/>
+</PremiumPack>
+
+<PremiumPack ID="1" itemID="10255" Days="30">
+	<GiveItem itemID="10256" Level="0" Exp="0" LimitHour="720" Repost="0" PostMsg="PremiumPack Item"/>
+	<GiveItem itemID="10159" Level="0" Exp="0" LimitHour="720" Repost="0" PostMsg="PremiumPack Item"/>
+</PremiumPack>

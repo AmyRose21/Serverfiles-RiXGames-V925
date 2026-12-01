@@ -1,0 +1,1486 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [80]  
+	chaosDungeon = [16]
+	name = [Chaos Dungeon - Normal]
+        comment = [Prelude of the Chaos - Man hardened with|the pieces of Alcon! Challenge yourself in|the world of Chaos!]
+	objective = []
+        map = [LevelsSV\alcon\alcon.wld]
+//	minimap = [LevelsSV\StageB\StageB_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\alcon\alcon_Thumnail.tex] //(_str_tbn )
+	time_limit = [370]
+	
+	goal = [time attack]
+
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.	
+	// 	goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	//난이도 상
+        rankvar = [ class = S | value = 210 | gold = 0  | exp = 0  | multi = 4.0]
+        rankvar = [ class = A | value = 250 | gold = 0  | exp = 0  | multi = 2.5]
+        rankvar = [ class = B | value = 290 | gold = 0  | exp = 0  | multi = 2.0]
+        rankvar = [ class = C | value = 330 | gold = 0  | exp = 0  | multi = 1.5]
+        rankvar = [ class = D | value = 370 | gold = 0  | exp = 0  | multi = 1.0]
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+//	minimapcoordUL = [-100, -100] // 왼쪽위
+//	minimapcoordBR = [100, 100] // 오른쪽아래
+
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Welcome to the Yolka Dungeon.|Yolka is currently deprived by evils which gained strength|from evil ghosts.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [It's not possible to summon cells in this stage|by the power of evils. Discover Yolka by teaming up.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Four evils are on the guard by turns.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [This guard is evils which got power from West Soul.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [This guard is evils which got power from East Soul.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [This guard is evils which got power from North Soul.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = [This guard is evils which got power from South Soul.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_8]
+                        message = [Iron door went down. Keep going up to the top.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_9]
+                        message = [Another group of guard appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_10]
+                        message = [Malevolent demons appeared. Defeat them all.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}	
+{
+	popupmessage : 	name = [Msg_11]
+                        message = [A warp that you can go to the top with is activated.|Get on the top and defeat the boss.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [You've defeated all the evils and got the Yolka back.|Good job!]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_lose]
+                        message = []
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [player3]
+}
+
+{
+	Marker : name = [Player2]
+	position = [-65.63,-5.99,-25.00]
+	angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player1]
+	position = [-65.63,-5.99,-22.75]
+	angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player3]
+	position = [-65.75,-5.99,-20.50]
+	angle = [-90.00,0.00,0.00]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////
+//마물 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+///게임 시작///////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [Game_Start] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [4]
+                 condition = [start]
+                 target = []
+                 linkswitch = []
+                 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear] //
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//어느신 소환할까?/////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{  	
+	Switch : name = [Random_God]
+	condition = [random] 
+	target = [west_Spawn,east_Spawn,north_Spawn,south_Spawn] //
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+
+{	
+	Trigger : name = [west_Spawn]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [Stab_die_check] 
+ 	linktrigger = [1stab_west_Spawn,Msg_4]
+}	
+{	
+	Trigger : name = [east_Spawn]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [Stab_die_check] 
+ 	linktrigger = [1stab_east_Spawn,Msg_5] 
+}
+{	
+	Trigger : name = [north_Spawn]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [Stab_die_check] 
+ 	linktrigger = [1stab_north_Spawn,Msg_6]
+}
+{	
+	Trigger : name = [south_Spawn]
+	delaytime = [0.1]
+ 	execution = [pass]
+ 	linkswitch = [Stab_die_check] 
+ 	linktrigger = [1stab_south_Spawn,Msg_7]
+}	
+
+/////////////////////////////
+// 백호 소환////////////////
+/////////////////////////////
+
+{	
+	Trigger : name = [1stab_west_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [1stab_west_Spawn]
+	linkswitch = [] 
+	linktrigger = [2stab_west_Spawn]
+}	
+{	
+	NpcSpawn : name = [1stab_west_Spawn] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [1stab_Mop1,1stab_Mop2,1stab_Mop3,1stab_Mop4,1stab_Mop5,1stab_Mop6,1stab_Mop7,1stab_Mop8]
+	destination = [1stab_Mop_1,1stab_Mop_2,1stab_Mop_3,1stab_Mop_4,1stab_Mop_5,1stab_Mop_6,1stab_Mop_7,1stab_Mop_8]
+}	
+{	
+	Trigger : name = [2stab_west_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [2stab_west_Spawn]
+	linkswitch = [] 
+	linktrigger = [3stab_west_Spawn]
+}	
+{	
+	NpcSpawn : name = [2stab_west_Spawn] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [2stab_Mop1,2stab_Mop2,2stab_Mop3,2stab_Mop4,2stab_Mop5,2stab_Mop6,2stab_Mop7,2stab_Mop8]
+	destination = [2stab_Mop_1,2stab_Mop_2,2stab_Mop_3,2stab_Mop_4,2stab_Mop_5,2stab_Mop_6,2stab_Mop_7,2stab_Mop_8]
+}	
+{	
+	Trigger : name = [3stab_west_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [3stab_west_Spawn]
+	linkswitch = [] 
+	linktrigger = [4stab_west_Spawn]
+}	
+{	
+	NpcSpawn : name = [3stab_west_Spawn] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [3stab_Mop1,3stab_Mop2,3stab_Mop3,3stab_Mop4,3stab_Mop5,3stab_Mop6,3stab_Mop7,3stab_Mop8]
+	destination = [3stab_Mop_1,3stab_Mop_2,3stab_Mop_3,3stab_Mop_4,3stab_Mop_5,3stab_Mop_6,3stab_Mop_7,3stab_Mop_8]
+}	
+{	
+	Trigger : name = [4stab_west_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [4stab_west_Spawn]
+	linkswitch = [] 
+	linktrigger = [5stab_west_Spawn]
+}	
+{	
+	NpcSpawn : name = [4stab_west_Spawn] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [4stab_Mop1,4stab_Mop2,4stab_Mop3,4stab_Mop4,4stab_Mop5,4stab_Mop6,4stab_Mop7,4stab_Mop8]
+	destination = [4stab_Mop_1,4stab_Mop_2,4stab_Mop_3,4stab_Mop_4,4stab_Mop_5,4stab_Mop_6,4stab_Mop_7,4stab_Mop_8]
+}	
+{	
+	Trigger : name = [5stab_west_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [5stab_west_Spawn,5stab_west_Spawn2]
+	linkswitch = [] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab_west_Spawn] 
+	class = [westsoulhuman2]
+	level = [30]
+	npcname = [5stab_Mop_bs]
+	destination = [5stab_Mop_Boss]
+}	
+{	
+	NpcSpawn : name = [5stab_west_Spawn2] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [5stab_Mop1,5stab_Mop2,5stab_Mop3]
+	destination = [5stab_Mop_1,5stab_Mop_2,5stab_Mop_3]
+}		
+/////////////////////////////
+// 청룡 소환////////////////
+/////////////////////////////
+
+{	
+	Trigger : name = [1stab_east_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [1stab_east_Spawn]
+	linkswitch = [] 
+	linktrigger = [2stab_east_Spawn]
+}	
+{	
+	NpcSpawn : name = [1stab_east_Spawn] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [1stab_Mop1,1stab_Mop2,1stab_Mop3,1stab_Mop4,1stab_Mop5,1stab_Mop6,1stab_Mop7,1stab_Mop8]
+	destination = [1stab_Mop_1,1stab_Mop_2,1stab_Mop_3,1stab_Mop_4,1stab_Mop_5,1stab_Mop_6,1stab_Mop_7,1stab_Mop_8]
+}	
+{	
+	Trigger : name = [2stab_east_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [2stab_east_Spawn]
+	linkswitch = [] 
+	linktrigger = [3stab_east_Spawn]
+}	
+{	
+	NpcSpawn : name = [2stab_east_Spawn] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [2stab_Mop1,2stab_Mop2,2stab_Mop3,2stab_Mop4,2stab_Mop5,2stab_Mop6,2stab_Mop7,2stab_Mop8]
+	destination = [2stab_Mop_1,2stab_Mop_2,2stab_Mop_3,2stab_Mop_4,2stab_Mop_5,2stab_Mop_6,2stab_Mop_7,2stab_Mop_8]
+}	
+{	
+	Trigger : name = [3stab_east_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [3stab_east_Spawn]
+	linkswitch = [] 
+	linktrigger = [4stab_east_Spawn]
+}	
+{	
+	NpcSpawn : name = [3stab_east_Spawn] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [3stab_Mop1,3stab_Mop2,3stab_Mop3,3stab_Mop4,3stab_Mop5,3stab_Mop6,3stab_Mop7,3stab_Mop8]
+	destination = [3stab_Mop_1,3stab_Mop_2,3stab_Mop_3,3stab_Mop_4,3stab_Mop_5,3stab_Mop_6,3stab_Mop_7,3stab_Mop_8]
+}	
+{	
+	Trigger : name = [4stab_east_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [4stab_east_Spawn]
+	linkswitch = [] 
+	linktrigger = [5stab_east_Spawn]
+}	
+{	
+	NpcSpawn : name = [4stab_east_Spawn] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [4stab_Mop1,4stab_Mop2,4stab_Mop3,4stab_Mop4,4stab_Mop5,4stab_Mop6,4stab_Mop7,4stab_Mop8]
+	destination = [4stab_Mop_1,4stab_Mop_2,4stab_Mop_3,4stab_Mop_4,4stab_Mop_5,4stab_Mop_6,4stab_Mop_7,4stab_Mop_8]
+}	
+{	
+	Trigger : name = [5stab_east_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [5stab_east_Spawn,5stab_east_Spawn2]
+	linkswitch = [] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab_east_Spawn] 
+	class = [eastsoulhuman2]
+	level = [30]
+	npcname = [5stab_Mop_bs]
+	destination = [5stab_Mop_Boss]
+}	
+{	
+	NpcSpawn : name = [5stab_east_Spawn2] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [5stab_Mop1,5stab_Mop2,5stab_Mop3]
+	destination = [5stab_Mop_1,5stab_Mop_2,5stab_Mop_3]
+}	
+
+/////////////////////////////
+// 현무 소환////////////////
+/////////////////////////////
+
+{	
+	Trigger : name = [1stab_north_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [1stab_north_Spawn]
+	linkswitch = [] 
+	linktrigger = [2stab_north_Spawn]
+}	
+{	
+	NpcSpawn : name = [1stab_north_Spawn] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [1stab_Mop1,1stab_Mop2,1stab_Mop3,1stab_Mop4,1stab_Mop5,1stab_Mop6,1stab_Mop7,1stab_Mop8]
+	destination = [1stab_Mop_1,1stab_Mop_2,1stab_Mop_3,1stab_Mop_4,1stab_Mop_5,1stab_Mop_6,1stab_Mop_7,1stab_Mop_8]
+}	
+{	
+	Trigger : name = [2stab_north_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [2stab_north_Spawn]
+	linkswitch = [] 
+	linktrigger = [3stab_north_Spawn]
+}	
+{	
+	NpcSpawn : name = [2stab_north_Spawn] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [2stab_Mop1,2stab_Mop2,2stab_Mop3,2stab_Mop4,2stab_Mop5,2stab_Mop6,2stab_Mop7,2stab_Mop8]
+	destination = [2stab_Mop_1,2stab_Mop_2,2stab_Mop_3,2stab_Mop_4,2stab_Mop_5,2stab_Mop_6,2stab_Mop_7,2stab_Mop_8]
+}	
+{	
+	Trigger : name = [3stab_north_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [3stab_north_Spawn]
+	linkswitch = [] 
+	linktrigger = [4stab_north_Spawn]
+}	
+{	
+	NpcSpawn : name = [3stab_north_Spawn] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [3stab_Mop1,3stab_Mop2,3stab_Mop3,3stab_Mop4,3stab_Mop5,3stab_Mop6,3stab_Mop7,3stab_Mop8]
+	destination = [3stab_Mop_1,3stab_Mop_2,3stab_Mop_3,3stab_Mop_4,3stab_Mop_5,3stab_Mop_6,3stab_Mop_7,3stab_Mop_8]
+}	
+{	
+	Trigger : name = [4stab_north_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [4stab_north_Spawn]
+	linkswitch = [] 
+	linktrigger = [5stab_north_Spawn]
+}	
+{	
+	NpcSpawn : name = [4stab_north_Spawn] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [4stab_Mop1,4stab_Mop2,4stab_Mop3,4stab_Mop4,4stab_Mop5,4stab_Mop6,4stab_Mop7,4stab_Mop8]
+	destination = [4stab_Mop_1,4stab_Mop_2,4stab_Mop_3,4stab_Mop_4,4stab_Mop_5,4stab_Mop_6,4stab_Mop_7,4stab_Mop_8]
+}	
+{	
+	Trigger : name = [5stab_north_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [5stab_north_Spawn,5stab_north_Spawn2]
+	linkswitch = [] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab_north_Spawn] 
+	class = [northsoulhuman2]
+	level = [30]
+	npcname = [5stab_Mop_bs]
+	destination = [5stab_Mop_Boss]
+}	
+{	
+	NpcSpawn : name = [5stab_north_Spawn2] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [5stab_Mop1,5stab_Mop2,5stab_Mop3]
+	destination = [5stab_Mop_1,5stab_Mop_2,5stab_Mop_3]
+}	
+
+
+/////////////////////////////
+// 주작 소환////////////////
+/////////////////////////////
+{	
+	Trigger : name = [1stab_south_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [1stab_south_Spawn]
+	linkswitch = [] 
+	linktrigger = [2stab_south_Spawn]
+}	
+{	
+	NpcSpawn : name = [1stab_south_Spawn] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [1stab_Mop1,1stab_Mop2,1stab_Mop3,1stab_Mop4,1stab_Mop5,1stab_Mop6,1stab_Mop7,1stab_Mop8]
+	destination = [1stab_Mop_1,1stab_Mop_2,1stab_Mop_3,1stab_Mop_4,1stab_Mop_5,1stab_Mop_6,1stab_Mop_7,1stab_Mop_8]
+}	
+{	
+	Trigger : name = [2stab_south_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [2stab_south_Spawn]
+	linkswitch = [] 
+	linktrigger = [3stab_south_Spawn]
+}	
+{	
+	NpcSpawn : name = [2stab_south_Spawn] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [2stab_Mop1,2stab_Mop2,2stab_Mop3,2stab_Mop4,2stab_Mop5,2stab_Mop6,2stab_Mop7,2stab_Mop8]
+	destination = [2stab_Mop_1,2stab_Mop_2,2stab_Mop_3,2stab_Mop_4,2stab_Mop_5,2stab_Mop_6,2stab_Mop_7,2stab_Mop_8]
+}	
+{	
+	Trigger : name = [3stab_south_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [3stab_south_Spawn]
+	linkswitch = [] 
+	linktrigger = [4stab_south_Spawn]
+}	
+{	
+	NpcSpawn : name = [3stab_south_Spawn] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [3stab_Mop1,3stab_Mop2,3stab_Mop3,3stab_Mop4,3stab_Mop5,3stab_Mop6,3stab_Mop7,3stab_Mop8]
+	destination = [3stab_Mop_1,3stab_Mop_2,3stab_Mop_3,3stab_Mop_4,3stab_Mop_5,3stab_Mop_6,3stab_Mop_7,3stab_Mop_8]
+}	
+{	
+	Trigger : name = [4stab_south_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [4stab_south_Spawn]
+	linkswitch = [] 
+	linktrigger = [5stab_south_Spawn]
+}	
+{	
+	NpcSpawn : name = [4stab_south_Spawn] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [4stab_Mop1,4stab_Mop2,4stab_Mop3,4stab_Mop4,4stab_Mop5,4stab_Mop6,4stab_Mop7,4stab_Mop8]
+	destination = [4stab_Mop_1,4stab_Mop_2,4stab_Mop_3,4stab_Mop_4,4stab_Mop_5,4stab_Mop_6,4stab_Mop_7,4stab_Mop_8]
+}	
+{	
+	Trigger : name = [5stab_south_Spawn]
+	delaytime = [10]
+	execution = [spawn npc]
+	target = [5stab_south_Spawn,5stab_south_Spawn2]
+	linkswitch = [] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [5stab_south_Spawn] 
+	class = [southsoulhuman2]
+	level = [30]
+	npcname = [5stab_Mop_bs]
+	destination = [5stab_Mop_Boss]
+}	
+{	
+	NpcSpawn : name = [5stab_south_Spawn2] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [5stab_Mop1,5stab_Mop2,5stab_Mop3]
+	destination = [5stab_Mop_1,5stab_Mop_2,5stab_Mop_3]
+}	
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////
+{ 	
+	Switch : name = [Stab_die_check]
+	delaytime = [5]
+ 	condition = [death]  
+ 	target = [1stab_Mop1,1stab_Mop2,1stab_Mop3,1stab_Mop4,1stab_Mop5,1stab_Mop6,1stab_Mop7,1stab_Mop8,
+		  2stab_Mop1,2stab_Mop2,2stab_Mop3,2stab_Mop4,2stab_Mop5,2stab_Mop6,2stab_Mop7,2stab_Mop8,
+		  3stab_Mop1,3stab_Mop2,3stab_Mop3,3stab_Mop4,3stab_Mop5,3stab_Mop6,3stab_Mop7,3stab_Mop8,
+		  4stab_Mop1,4stab_Mop2,4stab_Mop3,4stab_Mop4,4stab_Mop5,4stab_Mop6,4stab_Mop7,4stab_Mop8,
+		  5stab_Mop1,5stab_Mop2,5stab_Mop3,5stab_Mop_bs]
+	linkswitch = [] 
+ 	linktrigger = [gate2_open]
+}
+{	
+	Trigger : name = [6stab_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [6stab_Spawn_up1,6stab_Spawn_up2,6stab_Spawn_up3,6stab_Spawn_up4,6stab_Spawn_up5,6stab_Spawn_up6]
+	linkswitch = [6Stab_die_check] 
+	linktrigger = [Msg_9]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up1] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [6stab_Mop1]
+	destination = [6stab_Mop_1]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up2] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [6stab_Mop2]
+	destination = [6stab_Mop_2]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up3] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [6stab_Mop3]
+	destination = [6stab_Mop_3]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up4] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [6stab_Mop4]
+	destination = [6stab_Mop_4]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up5] 
+	class = [StoneSoldierKing]
+	level = [30]
+	npcname = [6stab_Mop5]
+	destination = [6stab_Mop_Boss1]
+}	
+{	
+	NpcSpawn : name = [6stab_Spawn_up6] 
+	class = [StoneSoldierKing]
+	level = [30]
+	npcname = [6stab_Mop6]
+	destination = [6stab_Mop_Boss2]
+}	
+{ 	
+	Switch : name = [6Stab_die_check]
+	delaytime = [1]
+ 	condition = [death]  
+ 	target = [6stab_Mop1,6stab_Mop2,6stab_Mop3,6stab_Mop4,6stab_Mop5,6stab_Mop6]
+	linkswitch = [] 
+ 	linktrigger = [gate3_open]
+}
+
+// 7stab
+{	
+	Trigger : name = [7stab_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [7stab_Spawn_up1,7stab_Spawn_up2,7stab_Spawn_up3,7stab_Spawn_up4]
+	linkswitch = [7stab_die_check] 
+	linktrigger = [Msg_9]
+}	
+{	
+	NpcSpawn : name = [7stab_Spawn_up1] 
+	class = [southsoulhuman2]
+	level = [30]
+	npcname = [7stab_Mop1,7stab_Mop2]
+	destination = [7stab_Mop_1,7stab_Mop_2]
+}	
+{	
+	NpcSpawn : name = [7stab_Spawn_up2] 
+	class = [eastsoulhuman2]
+	level = [30]
+	npcname = [7stab_Mop3,7stab_Mop4]
+	destination = [7stab_Mop_3,7stab_Mop_4]
+}	
+{	
+	NpcSpawn : name = [7stab_Spawn_up3] 
+	class = [northsoulhuman2]
+	level = [30]
+	npcname = [7stab_Mop5,7stab_Mop6]
+	destination = [7stab_Mop_5,7stab_Mop_6]
+}	
+{	
+	NpcSpawn : name = [7stab_Spawn_up4] 
+	class = [westsoulhuman2]
+	level = [30]
+	npcname = [7stab_Mop7,7stab_Mop8]
+	destination = [7stab_Mop_7,7stab_Mop_8]
+}	
+{ 	
+	Switch : name = [7stab_die_check]
+	delaytime = [1]
+ 	condition = [death]  
+ 	target = [7stab_Mop1,7stab_Mop2,7stab_Mop3,7stab_Mop4,7stab_Mop5,7stab_Mop6,7stab_Mop7,7stab_Mop8]
+	linkswitch = [] 
+ 	linktrigger = [gate4_open]
+}	
+////////////////////////////////
+// 마지막 쫄따구 랜덤/////////
+///////////////////////////////////
+
+{  	
+	Switch : name = [Random_last]
+	condition = [random] 
+	target = [Last1_M_Spawn,Last2_M_Spawn] // 
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Last1_M_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [Last1_M_up1,Last1_M_up2,Last1_M_up3,Last1_M_up4]
+	linkswitch = [Last_die_check] 
+	linktrigger = [Msg_9]
+}	
+{	
+	NpcSpawn : name = [Last1_M_up1] 
+	class = [southsoulhuman]
+	level = [30]
+	npcname = [Last_M1,Last_M2,Last_M3,Last_M4]
+	destination = [Last_M_1,Last_M_2,Last_M_3,Last_M_4]
+}	
+{	
+	NpcSpawn : name = [Last1_M_up2] 
+	class = [eastsoulhuman]
+	level = [30]
+	npcname = [Last_M5,Last_M6,Last_M7,Last_M8]
+	destination = [Last_M_5,Last_M_6,Last_M_7,Last_M_8]
+}	
+{	
+	NpcSpawn : name = [Last1_M_up3] 
+	class = [northsoulhuman]
+	level = [30]
+	npcname = [Last_M9,Last_M10,Last_M11,Last_M12]
+	destination = [Last_M_9,Last_M_10,Last_M_11,Last_M_12]
+}	
+{	
+	NpcSpawn : name = [Last1_M_up4] 
+	class = [westsoulhuman]
+	level = [30]
+	npcname = [Last_M13,Last_M14,Last_M15,Last_M16]
+	destination = [Last_M_13,Last_M_14,Last_M_15,Last_M_16]
+}	
+
+/// Last2
+{	
+	Trigger : name = [Last2_M_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [Last2_M_up1,Last2_M_up2,Last2_M_up3,Last2_M_up4]
+	linkswitch = [Last_die_check] 
+	linktrigger = [Msg_10]
+}	
+{	
+	NpcSpawn : name = [Last2_M_up1] 
+	class = [southsoulhuman2]
+	level = [30]
+	npcname = [Last_M1,Last_M2,Last_M3,Last_M4]
+	destination = [Last_M_1,Last_M_2,Last_M_3,Last_M_4]
+}	
+{	
+	NpcSpawn : name = [Last2_M_up2] 
+	class = [eastsoulhuman2]
+	level = [30]
+	npcname = [Last_M5,Last_M6,Last_M7,Last_M8]
+	destination = [Last_M_5,Last_M_6,Last_M_7,Last_M_8]
+}	
+{	
+	NpcSpawn : name = [Last2_M_up3] 
+	class = [northsoulhuman2]
+	level = [30]
+	npcname = [Last_M9,Last_M10,Last_M11,Last_M12]
+	destination = [Last_M_9,Last_M_10,Last_M_11,Last_M_12]
+}	
+{	
+	NpcSpawn : name = [Last2_M_up4] 
+	class = [westsoulhuman2]
+	level = [30]
+	npcname = [Last_M13,Last_M14,Last_M15,Last_M16]
+	destination = [Last_M_13,Last_M_14,Last_M_15,Last_M_16]
+}	
+{ 	
+	Switch : name = [Last_die_check]
+	delaytime = [1]
+ 	condition = [death]  
+ 	target = [Last_M1,Last_M2,Last_M3,Last_M4,Last_M5,Last_M6,Last_M7,Last_M8,Last_M9,Last_M10,Last_M11,Last_M12,Last_M13,Last_M14,Last_M15,Last_M16]
+	linkswitch = [] 
+ 	linktrigger = [BossZone_Warp]
+}	
+
+//워프 생성 및 보스 소환.
+{
+Trigger : name = [BossZone_Warp]
+		  delaytime = [3]
+		  execution = [warp]
+		  target = [spawn_warp1]
+		  linktrigger = [Boss_Spawn]
+	          linktrigger = [Msg_11]
+}
+{	
+	Trigger : name = [Boss_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [Boss_up1,Boss_up2,Boss_up3,Boss_up4]
+	linkswitch = [Boss_die_check] 
+	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [Boss_up1] 
+	class = [southsoulhumanking]
+	level = [30]
+	npcname = [Boss1]
+	destination = [Boss_1]
+	varset = [marked as boss, dropitem]
+}	
+{	
+	NpcSpawn : name = [Boss_up2] 
+	class = [eastsoulhumanking]
+	level = [30]
+	npcname = [Boss2]
+	destination = [Boss_2]
+	varset = [marked as boss,dropitem]
+}	
+{	
+	NpcSpawn : name = [Boss_up3] 
+	class = [northsoulhumanking]
+	level = [30]
+	npcname = [Boss3]
+	destination = [Boss_3]
+	varset = [marked as boss,dropitem]
+}	
+{	
+	NpcSpawn : name = [Boss_up4] 
+	class = [westsoulhumanking]
+	level = [30]
+	npcname = [Boss4]
+	destination = [Boss_4]
+	varset = [marked as boss,dropitem]
+}	
+{ 	
+	Switch : name = [Boss_die_check]
+	delaytime = [5]
+ 	condition = [death]  
+ 	target = [Boss1,Boss2,Boss3,Boss4]
+	linkswitch = [] 
+ 	linktrigger = [Msg_win]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//워프 지정  //////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+WarpSpawn : name = [spawn_warp1]
+		    delaytime = [1]
+		    source = [Teleport_1]
+		    destination = [Teleport_2]
+}
+
+{
+Marker : name =[Teleport_1]
+		 position = [-34,17.375,30]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [Teleport_2]
+		 position = [-36.75,32,-10.625]
+	         angle = [0,0,0]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [gate1_open] //1번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_1]
+	linkswitch = [Random_God]
+	linktrigger = []
+}
+{
+Trigger : name = [gate2_open] //2번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_2]
+	linkswitch = []
+	linktrigger = [Msg_8, 6stab_Spawn]
+}
+
+{
+Trigger : name = [gate3_open] //3번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_3]
+	linkswitch = []
+	linktrigger = [Msg_8, 7stab_Spawn]
+}
+
+{
+Trigger : name = [gate4_open] //4번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_4]
+	linkswitch = [Random_last]
+	linktrigger = [Msg_8]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [1stab_Mop_4]
+position = [-18.75,0.01,-14.25]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_3]
+position = [-17.50,0.01,-15.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_1]
+position = [-14.75,0.01,-18.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_2]
+position = [-16.00,0.01,-16.75]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_7]
+position = [-16.50,0.01,-13.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_8]
+position = [-17.75,0.00,-12.25]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_6]
+position = [-15.00,0.01,-14.75]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stab_Mop_5]
+position = [-13.75,0.01,-16.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_3]
+position = [-14.25,0.10,-6.75]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_4]
+position = [-16.00,0.13,-5.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_2]
+position = [-12.00,0.10,-7.50]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_1]
+position = [-11.00,0.09,-8.50]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_6]
+position = [-11.50,0.14,-5.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_5]
+position = [-10.00,0.13,-6.50]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_8]
+position = [-15.00,0.16,-3.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stab_Mop_7]
+position = [-13.50,0.14,-4.75]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_4]
+position = [-14.25,0.34,4.75]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_8]
+position = [-13.25,0.38,6.75]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_2]
+position = [-10.75,0.33,2.50]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_5]
+position = [-8.25,0.37,3.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_6]
+position = [-9.75,0.37,4.50]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_7]
+position = [-11.75,0.36,5.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_3]
+position = [-13.00,0.32,3.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stab_Mop_1]
+position = [-9.25,0.28,1.25]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_2]
+position = [-6.00,1.00,12.25]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_5]
+position = [-5.00,1.13,14.25]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_7]
+position = [-1.50,1.38,12.25]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_8]
+position = [-2.50,1.25,14.25]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_4]
+position = [-3.50,1.25,12.50]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_6]
+position = [-0.25,1.50,10.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_1]
+position = [-4.75,1.00,10.75]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [4stab_Mop_3]
+position = [-2.50,1.25,10.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_4]
+position = [3.75,8.38,-10.50]
+angle = [240.00,0.00,0.00]
+}
+
+{
+Marker : name = [5stab_Mop_boss]
+position = [11.50,4.02,4.25]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_3]
+position = [6.00,8.00,-12.00]
+angle = [240.00,0.00,0.00]
+}
+
+{
+Marker : name = [5stab_Mop_3]
+position = [11.50,3.26,8.75]
+angle = [132.50,0.00,0.00]
+}
+
+{
+Marker : name = [5stab_Mop_2]
+position = [9.75,3.33,7.00]
+angle = [132.50,0.00,0.00]
+}
+
+{
+Marker : name = [5stab_Mop_1]
+position = [8.13,3.36,5.75]
+angle = [147.50,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_2]
+position = [9.00,7.15,-10.25]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_1]
+position = [6.75,7.41,-8.75]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_boss2]
+position = [-3.75,10.00,-13.25]
+angle = [280.00,0.00,0.00]
+}
+
+{
+Marker : name = [6stab_Mop_boss1]
+position = [-3.03,10.07,-10.63]
+angle = [-80.00,0.00,0.00]
+}
+
+{
+Marker : name = [Marker]
+position = [-21.25,14.87,3.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_7]
+position = [-22.38,15.18,4.53]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_8]
+position = [-23.88,14.99,2.63]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_5]
+position = [-20.63,14.39,1.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_6]
+position = [-22.13,14.20,-0.63]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_3]
+position = [-17.25,13.75,-0.25]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_4]
+position = [-18.75,13.63,-2.13]
+angle = [300.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_1]
+position = [-15.50,13.00,-3.00]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [7stab_Mop_2]
+position = [-17.00,12.88,-4.88]
+angle = [300.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_1]
+position = [-23.00,16.01,18.13]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_2]
+position = [-23.38,16.01,20.13]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_3]
+position = [-23.88,16.01,22.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_4]
+position = [-24.00,16.01,24.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_14]
+position = [-40.13,16.01,11.38]
+angle = [-105.00,2.50,0.00]
+}
+
+{
+Marker : name = [last_M_13]
+position = [-41.63,16.01,12.63]
+angle = [-105.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_16]
+position = [-37.50,16.01,8.63]
+angle = [-120.00,2.50,0.00]
+}
+
+{
+Marker : name = [last_M_15]
+position = [-38.75,16.01,9.88]
+angle = [-120.00,5.00,-2.50]
+}
+
+{
+Marker : name = [last_M_5]
+position = [-28.75,16.00,25.63]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_6]
+position = [-30.63,16.01,25.63]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_7]
+position = [-32.50,16.01,25.63]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_8]
+position = [-34.38,16.01,25.63]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_9]
+position = [-36.88,16.01,24.00]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_10]
+position = [-38.13,16.01,21.63]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_11]
+position = [-39.75,16.01,19.50]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_M_12]
+position = [-41.00,16.01,17.25]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Boss_1]
+position = [-40.50,32.00,-27.50]
+angle = [210.00,0.00,0.00]
+}
+
+{
+Marker : name = [Boss_2]
+position = [-36.25,32.00,-28.63]
+angle = [210.00,0.00,0.00]
+}
+
+{
+Marker : name = [Boss_3]
+position = [-32.00,32.00,-29.13]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Boss_4]
+position = [-28.50,31.97,-29.00]
+angle = [165.00,0.00,0.00]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win  Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+{
+	Trigger : name = [Msg_lose]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_lose]
+                  linktrigger = [lose_process]
+}
+{
+	Trigger : name = [win_process]
+                  delaytime = [6]
+                  execution = [win]
+}
+
+{
+	Trigger : name = [lose_process]
+                  delaytime = [0.1]
+                  execution = [lose]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = [Msg_3]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = [gate1_open]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = [] 
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = []
+                  linkswitch = []
+}
+{
+	Trigger : name = [Msg_8]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_8]
+                  linktrigger = []
+                  linkswitch = []
+}	
+{
+	Trigger : name = [Msg_9]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_9]
+                  linktrigger = []
+                  linkswitch = []
+}		
+{
+	Trigger : name = [Msg_10]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_10]
+                  linktrigger = []
+                  linkswitch = []
+}	
+{
+	Trigger : name = [Msg_11]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_11]
+                  linktrigger = []
+                  linkswitch = []
+}	

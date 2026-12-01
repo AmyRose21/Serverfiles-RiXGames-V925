@@ -1,0 +1,26 @@
+{
+Stage : type = [Clanwar]   //( _en_gametype )
+	name = [Underground]  //( _str_name )
+	mapid = [212]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+  usablemode = [TEAMDEATH,BOSS]
+
+  comment = [데스매치 전용 맵으로서 사방이 절벽으로 |되어 있고 바닥에는 뜨거운 용암이 흐르고 |있다. 중앙에 위치한 제단을 이용한 전술적인 |플레이가 필수 적이며, 용암으로 떨어질 경우 |피해를 감수하면 4개의 리스폰 지역을 선택|할 수 있다.] //( _str_comment )
+	objective = [] //( _str_objective )
+  map = [LevelsSV\underground\underground.wld]  //( _str_map )
+	minimap = [LevelsSV\underground\underground_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\underground\underground_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+}

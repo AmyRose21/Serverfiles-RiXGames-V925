@@ -1,0 +1,26 @@
+{
+Stage : type = [Clanwar]   //( _en_gametype )
+	name = [Underground Altar]  //( _str_name )
+	mapid = [204]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+	usablemode = [GOLEM,TEAMDEATH,BOSS]
+        
+  comment = [초반부 중앙의 좁고 긴 다리에서의 전투가 |게임의 흐름에 많은 영향을 끼친다. 황금칼을|가진 플레이어와 수비하는 팀간의 원형계단|에서의 공방이 중요하다.] //( _str_comment )
+	objective = [상대팀의 전멸 혹은 상대 마스터 고램의 파괴] //( _str_objective )
+  map = [LevelsSV\Altar\Altar.wld]  //( _str_map )
+	minimap = [LevelsSV\Altar\Altar_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Altar\Altar_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100.0, -180.0] // 왼쪽위
+	minimapcoordBR = [100.0, 20.0] // 오른쪽아래
+        minimapscale = [ 38 ]
+}

@@ -1,0 +1,26 @@
+{
+Stage : type = [Clanwar]   //( _en_gametype )
+	name = [Lava War 1]  //( _str_name )
+	mapid = [207]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+	usablemode = [TEAMDEATH,BOSS]
+  
+  comment = [데쓰매치 전용 맵으로 길을 따라 흐르는 용암|을 주의해서 전투를 벌여야 한다. 중앙과 4곳| 구석에 배치된 아이템의 획득이 승패를 좌우|한다.] //( _str_comment )
+	objective = [] //( _str_objective )
+  map = [LevelsSV\lava\lava.wld]  //( _str_map )
+	minimap = [LevelsSV\lava\lava_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\lava\lava_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 35 ]
+}

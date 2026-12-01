@@ -1,0 +1,519 @@
+{
+Stage : type = [Stage]
+	mapid = [71]	// map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage - Theme Park] 
+	comment = [Defeat the boss by avoiding obstacles!]		
+	objective = []
+	map = [LevelsSV\theme_park\theme_park.wld]
+	minimap = [LevelsSV\theme_park\theme_park_minimap.tex]
+	thumbnail = [LevelsSV\theme_park\theme_park_Thumnail.tex]
+	time_limit = [300] 
+
+	goal = [time attack]
+	basicmode = [1]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	rankvar = [ class = S | value = 85  | gold = 5000  | exp = 200 | multi = 4.0] // value는 정수형만
+	rankvar = [ class = A | value = 120 | gold = 1500   | exp = 125 | multi = 2.5] // multi는 표현만 하고 실제로 연산하지는 않음
+	rankvar = [ class = B | value = 180 | gold = 1000   | exp = 100 | multi = 2.0]
+	rankvar = [ class = C | value = 240 | gold = 700   | exp = 75  | multi = 1.5]
+	rankvar = [ class = D | value = 300 | gold = 500   | exp = 60  | multi = 1.0]
+
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+	
+	UseTicket = [1]
+
+}
+
+/////////////////////////////////////////////////
+// 플레이어 자리잡기(테마파크)//////
+/////////////////////////////////////////////////
+{
+	playerlocation : name = [player_1]
+	destination = [room1_player1]
+}
+
+{
+	Marker : name = [room1_player1]
+	position = [0, 3.22, 8]
+	angle = [0,0,0]
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+
+//플레이 시작
+
+{  
+Switch : name = [room1_s1]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = [player_lose]
+ 	 linktrigger = [msg_00, leftdoor_mon, rightdoor_mon, lastdoor_mon,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+//플레이어가 죽으면 실패메시지 나오고 게임 종료
+{
+	Switch : name = [player_lose]
+	delaytime = [0]
+	condition = [deathplayer]
+	target = [2]
+	linktrigger = [msg_03]
+}
+////////////////////////////////////////////////
+
+//왼쪽 나크 잡으면 문 열기
+{
+Trigger : name = [leftdoor_mon]
+ 	execution = [spawn npc]
+	target = [leftdoor_mon] 
+ 	linkswitch = [leftdoor_mon_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [leftdoor_mon] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [npc101]  //npc의 이름.
+	varset = [no move]
+ 	destination = [Door01]
+}
+
+{  
+Switch : name = [leftdoor_mon_die]
+ 	 condition = [death] 
+ 	 target = [npc101]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door01_open] 
+}
+
+{
+Trigger : name = [door01_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door01, door03]
+	linktrigger = [msg_04]
+}
+////////////////////////////////////////////////
+
+//오른쪽 나크 잡으면 문 열기
+{
+Trigger : name = [rightdoor_mon]
+ 	execution = [spawn npc]
+	target = [rightdoor_mon] 
+ 	linkswitch = [rightdoor_mon_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [rightdoor_mon] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [npc102]  //npc의 이름.
+	varset = [no move]
+ 	destination = [Door02]
+}
+
+{  
+Switch : name = [rightdoor_mon_die]
+ 	 condition = [death] 
+ 	 target = [npc102]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door02_open] 
+}
+
+{
+Trigger : name = [door02_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door02]
+	linktrigger = [msg_05, monsterup]
+}
+
+//마지막방 나크 잡으면 문 열기
+{
+Trigger : name = [lastdoor_mon]
+ 	execution = [spawn npc]
+	target = [lastdoor_mon] 
+ 	linkswitch = [lastdoor_mon_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [lastdoor_mon] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [npc103]  //npc의 이름.
+	varset = [no move]
+ 	destination = [Door05]
+}
+
+{  
+Switch : name = [lastdoor_mon_die]
+ 	 condition = [death] 
+ 	 target = [npc103]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door05_open] 
+}
+
+{
+Trigger : name = [door05_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door05]
+	linktrigger = [msg_06, monsterup2]
+}
+
+
+////////////////////////////////////////////////
+
+{
+Trigger : name = [monsterup]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [spawn1] 
+ 	linkswitch = [mopdeath] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [spawn1]	// 오른쪽방 타우러스 소환
+ 	class = [taurus]
+ 	level = [1]
+ 	npcname = [npc1]  //npc의 이름.
+ 	destination = [marker01]
+}
+{
+Switch : name = [mopdeath]
+	condition = [death]
+	target = [npc1]
+	linktrigger = [door04_open, msg_07] 
+
+}
+{
+Trigger : name = [door04_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door04]
+	linkswitch = [] 
+}
+
+{
+Trigger : name = [monsterup2]
+ 	execution = [spawn npc]
+	target = [monsterup2] 
+ 	linkswitch = [room-enter] 
+ 	linktrigger = []
+}
+
+//블레이져 4마리 소환
+{
+NpcSpawn : name = [monsterup2] 
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [spawn2, spawn3, spawn4, spawn5] //npc의 이름.
+ 	destination = [marker03, marker04, marker05, marker06]
+	varset = [no move, no damage]
+}
+ // 마지막 보스 나오는 곳 입장 확인
+{
+Switch : name = [room-enter]
+	 condition = [locate]
+	 target = [bossroom]
+	 linkswitch = []
+	 linktrigger = [msg_01]
+}
+
+// 마지막 보스 소환
+{
+Trigger : name = [room1_t2]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [Boss] 
+ 	linkswitch = [clear] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [Boss] 
+ 	class = [golem]
+ 	level = [1]
+ 	npcname = [npc2]  //npc의 이름.
+ 	destination = [marker02]
+	varset = [marked as boss, dropitem]
+}
+
+{  
+Switch : name = [clear]  //Boss 잡으면 게임 끝!!
+ 	 condition = [death] 
+ 	 target = [npc2]
+ 	 linkswitch = [] 
+ 	 linktrigger = [npcstop1,npcstop2,npcstop3,npcstop4] 
+}
+
+{
+Trigger : name = [npcstop1]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [spawn2 = dummy] // normal , dummy  / damage / no damage
+}
+
+{
+Trigger : name = [npcstop2]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [spawn3 = dummy ] // normal , dummy  / damage / no damage
+}
+
+{
+Trigger : name = [npcstop3]
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [spawn4 = dummy ] // normal , dummy  / damage / no damage
+}
+
+{
+Trigger : name = [npcstop4]	// 성공 메시지 나오고 게임 종료
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [spawn5 = dummy ] // normal , dummy  / damage / no damage
+	 linktrigger = [msg_02]
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+//승리
+{
+	Trigger : name = [win]
+	delaytime = [5]
+   	execution = [win]
+}
+
+//패배
+{
+	Trigger : name = [lose]
+	delaytime = [0]
+	execution = [lose]
+}
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+//메시지
+
+{
+Trigger : name = [msg_00]
+ 	execution = [show popupmsg]
+ 	target =[msg_00]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_01]
+ 	execution = [show popupmsg]
+ 	target =[msg_01]
+ 	linkswitch = []
+ 	linktrigger = [room1_t2]
+}
+
+{
+Trigger : name = [msg_02]
+ 	execution = [show popupmsg]
+ 	target =[msg_02]
+ 	linkswitch = []
+ 	linktrigger = [win]
+}
+
+{
+Trigger : name = [msg_03]
+ 	execution = [show popupmsg]
+ 	target =[msg_03]
+ 	linkswitch = []
+ 	linktrigger = [lose]
+}
+
+{
+Trigger : name = [msg_04]
+ 	execution = [show popupmsg]
+ 	target =[msg_04]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_05]
+ 	execution = [show popupmsg]
+ 	target =[msg_05]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_06]
+ 	execution = [show popupmsg]
+ 	target =[msg_06]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_07]
+ 	execution = [show popupmsg]
+ 	target =[msg_07]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+popupmessage : 	name = [msg_00]
+		messagestyle = [notice]
+		message = [Welcome to the Theme Park.| Get to the final place by avoiding obstacles.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_01]
+		messagestyle = [notice]
+		message = [Good job!| Now defeat the boss to get out of here.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_02]
+		messagestyle = [notice]
+		message = [Congratulations! You’ve successfully cleared this stage.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_03]
+		messagestyle = [notice]
+		message = [Failed!| Don't lose hope and give it another try.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_04]
+		messagestyle = [notice]
+		message = [You’ve chosen the left hand side passage.| You'd better be careful.| You have to start all over again if you fall down here.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_05]
+		messagestyle = [notice]
+		message = [You’ve chosen the right hand side passage.| Defeat the monster roaming the area to pass by.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_06]
+		messagestyle = [notice]
+		message = [It’s a last icy road.| Get on the final point safely by avoiding Blazer's attack.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_07]
+		messagestyle = [notice]
+		message = [The gate has opened.]
+		duration = [4.2]
+}
+
+
+//몬스터 위치
+
+{
+	Marker : name = [marker01]	//뭐로하지
+	position = [7.00,10.51,-56.00]
+	angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [marker02]	//보스
+	position = [-0.75,5.51,-168.25]
+	angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [marker03]	//블레이져 4마리
+	position = [11.50,7.01,-127.50]
+	angle = [105.00,0.00,0.00]
+}
+
+{
+	Marker : name = [marker04]
+	position = [12.00,7.01,-146.50]
+	angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [marker05]
+	position = [-11.00,7.51,-118.75]
+	angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [marker06]
+	position = [-11.50,7.01,-135.50]
+	angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [bossroom]
+        position = [-0.50,3.51,-160.50]
+        range = [2]
+        angle = [0 ,0 , 0]
+}
+
+// 문위치
+
+{
+Marker : name = [Door01]
+position = [-6.75,10.76,-38.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Door02]
+position = [6.75,10.76,-38.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Door04]
+position = [6.78,10.76,-69.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Door05]
+position = [0.09,10.76,-80.09]
+angle = [0.00,0.00,0.00]
+}

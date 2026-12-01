@@ -1,0 +1,5016 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [74]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage 5 - Colosseum]
+	comment = [Get ready for unexpectable attacks from the|enemies.]
+	objective = []
+	map = [LevelsSV\Colosseum\Colosseum.wld] 
+	minimap = [LevelsSV\Colosseum\Colosseum_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Colosseum\Colosseum_thumnail.tex] //(_str_tbn )
+	time_limit = [600]
+	
+	goal = [time attack]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.	
+	// 	goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	//난이도 상
+        rankvar = [ class = S | value = 280 | gold = 352  | exp = 768  | multi = 4.0]
+        rankvar = [ class = A | value = 320 | gold = 220  | exp = 480  | multi = 2.5]
+        rankvar = [ class = B | value = 400 | gold = 176  | exp = 384  | multi = 2.0]
+        rankvar = [ class = C | value = 520 | gold = 132  | exp = 288  | multi = 1.5]
+        rankvar = [ class = D | value = 600 | gold = 88   | exp = 92   | multi = 1.0]
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [3]
+	
+	player_low_level = [31]
+	player_high_level = [60]
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Enemies could come from anywhere.|Defeat all enemies.|But, this mission is failed if one your party members dies.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [Monsters appeared. |You can get the item from the boss monster that rarely|apppears.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_8]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_9]
+                        message = [Monsters appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [You've defeated all enemies.|You can this try again to get the items.]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_lose]
+                        message = [Failed. Try again.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [player3]
+}
+
+{
+	Marker : name = [player1]
+                 position = [6.25,4.21,-5.00]
+                 angle = [-32.50,0.00,0.00]
+}
+
+{
+	Marker : name = [player2]
+                 position = [4.75,4.21,-6.00]
+                 angle = [-32.50,0.00,0.00]
+}
+
+{
+	Marker : name = [player3]
+                 position = [7.75,4.21,-3.25]
+                 angle = [-32.50,0.00,0.00]
+}
+
+///게임 시작//////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [3]
+                 condition = [start]
+                 target = []
+                 linkswitch = [player_lose]
+                 linktrigger = [Msg_1]
+}
+
+{
+	Switch : name = [player_lose]  //게임 패배
+                 delaytime = [0]
+                 condition = [deathplayer]
+                 target = [1]
+                 linktrigger = [lose]
+}
+
+
+///////////////////// 첫번째 랜덤위치의 몬스터 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random1]
+                 condition = [random] 	
+                 target = [1d1_spawn1, 2d1_spawn1, 3d1_spawn1, 4d1_spawn1, 5d1_spawn1, 6d1_spawn1, 7d1_spawn1, 8d1_spawn1]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// 1번자리	
+{	
+	Trigger : name = [1d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [1d1_monspawn1]	
+                  linkswitch = [] 	
+                  linktrigger = [1d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [1d1_monspawn1] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]	
+}	
+	
+{	
+	Trigger : name = [1d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d1_monspawn2]	
+                  linkswitch = [] 	
+                  linktrigger = [1d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [1d1_monspawn2] 
+                   class = [panzer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]	
+}	
+	
+{	
+	Trigger : name = [1d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d1_monspawn3]	
+                  linkswitch = [1d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [1d1_monspawn3] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [1d4_m01, 1d4_m02]	
+}	
+	
+{  	
+	Switch : name = [1d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+	
+// 2번자리	
+{	
+	Trigger : name = [2d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [2d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [2d1_monspawn1] 
+                   class = [panzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]	
+}	
+	
+{	
+	Trigger : name = [2d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [2d1_monspawn2] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]	
+}	
+	
+{	
+	Trigger : name = [2d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d1_monspawn3] 	
+                  linkswitch = [2d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [2d1_monspawn3] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [2d4_m01, 2d4_m02]	
+}	
+	
+{  	
+	Switch : name = [2d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+// 3번자리	
+{	
+	Trigger : name = [3d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d1_monspawn1] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d1_monspawn2] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d1_monspawn3] 	
+                  linkswitch = [3d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d1_monspawn3] 
+                   class = [panzer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+// 4번자리	
+{	
+	Trigger : name = [4d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d1_monspawn1] 
+                   class = [assaultpanzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d1_monspawn2] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d1_monspawn3] 	
+                  linkswitch = [4d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d1_monspawn3] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+	
+// 5번자리	
+{	
+	Trigger : name = [5d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d1_monspawn1] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d1_monspawn2] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d1_monspawn3] 	
+                  linkswitch = [5d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d1_monspawn3] 
+                   class = [assaultpanzer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+// 6번자리	
+{	
+	Trigger : name = [6d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d1_monspawn1] 
+                   class = [skyblazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d1_monspawn2] 
+                   class = [assaultpanzer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d1_monspawn3] 	
+                  linkswitch = [6d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d1_monspawn3] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+	
+// 7번자리	
+{	
+	Trigger : name = [7d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d1_monspawn1] 
+                   class = [assaultpanzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d1_monspawn2] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d1_monspawn3] 	
+                  linkswitch = [7d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d1_monspawn3] 
+                   class = [skyblazer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+	
+// 8번자리	
+{	
+	Trigger : name = [8d1_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d1_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d1_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d1_monspawn1] 
+                   class = [skyblazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d1_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d1_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d1_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d1_monspawn2] 
+                   class = [assaultpanzer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d1_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d1_monspawn3] 	
+                  linkswitch = [8d1_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d1_monspawn3] 
+                   class = [nak]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d1_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_3]	
+}	
+	
+	
+///////////////////// 두번째 랜덤위치의 몬스터 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random2]
+                 condition = [random] 	
+                 target = [1d2_spawn1, 2d2_spawn1, 3d2_spawn1, 4d2_spawn1, 5d2_spawn1, 6d2_spawn1, 7d2_spawn1, 8d2_spawn1]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// 1번자리	
+{	
+	Trigger : name = [1d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [1d2_monspawn1]	
+                  linkswitch = [] 	
+                  linktrigger = [1d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [1d2_monspawn1] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]	
+}	
+	
+{	
+	Trigger : name = [1d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d2_monspawn2]	
+                  linkswitch = [] 	
+                  linktrigger = [1d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [1d2_monspawn2] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]	
+}	
+	
+{	
+	Trigger : name = [1d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d2_monspawn3]	
+                  linkswitch = [1d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [1d2_monspawn3] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [1d4_m01, 1d4_m02]	
+}	
+	
+{  	
+	Switch : name = [1d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 2번자리	
+{	
+	Trigger : name = [2d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [2d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [2d2_monspawn1] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]	
+}	
+	
+{	
+	Trigger : name = [2d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [2d2_monspawn2] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]	
+}	
+	
+{	
+	Trigger : name = [2d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d2_monspawn3] 	
+                  linkswitch = [2d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [2d2_monspawn3] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [2d4_m01, 2d4_m02]	
+}	
+	
+{  	
+	Switch : name = [2d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 3번자리	
+{	
+	Trigger : name = [3d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d2_monspawn1] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d2_monspawn2] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d2_monspawn3] 	
+                  linkswitch = [3d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d2_monspawn3] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 4번자리	
+{	
+	Trigger : name = [4d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d2_monspawn1] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d2_monspawn2] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d2_monspawn3] 	
+                  linkswitch = [4d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d2_monspawn3] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 5번자리	
+{	
+	Trigger : name = [5d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d2_monspawn1] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d2_monspawn2] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d2_monspawn3] 	
+                  linkswitch = [5d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d2_monspawn3] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 6번자리	
+{	
+	Trigger : name = [6d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d2_monspawn1] 
+                   class = [icewind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d2_monspawn2] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d2_monspawn3] 	
+                  linkswitch = [6d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d2_monspawn3] 
+                   class = [blazer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 7번자리	
+{	
+	Trigger : name = [7d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d2_monspawn1] 
+                   class = [crossbow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d2_monspawn2] 
+                   class = [skyblazer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d2_monspawn3] 	
+                  linkswitch = [7d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d2_monspawn3] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+	
+// 8번자리	
+{	
+	Trigger : name = [8d2_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d2_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d2_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d2_monspawn1] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d2_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d2_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d2_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d2_monspawn2] 
+                   class = [crossbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d2_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d2_monspawn3] 	
+                  linkswitch = [8d2_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d2_monspawn3] 
+                   class = [skyblazer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d2_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_4]	
+}	
+
+
+///////////////////// 세번째 랜덤위치의 몬스터 등장////////////////////////
+
+{  
+	Switch : name = [Random3]
+                 condition = [random] 
+                 target = [1d3_spawn1, 2d3_spawn1, 3d3_spawn1, 4d3_spawn1, 5d3_spawn1, 6d3_spawn1, 7d3_spawn1, 8d3_spawn1]
+                 number = [1]
+                 linkswitch = []
+                 linktrigger = []
+}
+
+// 1번자리
+{
+	Trigger : name = [1d3_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [1d3_monspawn1]
+                  linkswitch = [] 
+                  linktrigger = [1d3_spawn2]
+}
+
+{
+	NpcSpawn : name = [1d3_monspawn1] 
+                   class = [longbow]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]
+}
+
+{
+	Trigger : name = [1d3_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d3_monspawn2]
+                  linkswitch = [] 
+                  linktrigger = [1d3_spawn3]
+}
+
+{
+	NpcSpawn : name = [1d3_monspawn2] 
+                   class = [icebluetaurus]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]
+}
+
+{
+	Trigger : name = [1d3_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d3_monspawn3]
+                  linkswitch = [1d3_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [1d3_monspawn3] 
+                   class = [WhitePanzer]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [1d4_m01, 1d4_m02]
+}
+
+{  
+	Switch : name = [1d3_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_5]
+}
+
+// 2번자리
+{
+	Trigger : name = [2d3_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [2d3_monspawn1] 
+                  linkswitch = [] 
+                  linktrigger = [2d3_spawn2]
+}
+
+{
+	NpcSpawn : name = [2d3_monspawn1] 
+                   class = [icebluetaurus]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]
+}
+
+{
+	Trigger : name = [2d3_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d3_monspawn2] 
+                  linkswitch = [] 
+                  linktrigger = [2d3_spawn3]
+}
+
+{
+	NpcSpawn : name = [2d3_monspawn2] 
+                   class = [longbow]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]
+}
+
+{
+	Trigger : name = [2d3_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d3_monspawn3] 
+                  linkswitch = [2d3_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [2d3_monspawn3] 
+                   class = [WhitePanzer]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [2d4_m01, 2d4_m02]
+}
+
+{  
+	Switch : name = [2d3_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_5]
+}
+
+// 3번자리	
+{	
+	Trigger : name = [3d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d3_monspawn1] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d3_monspawn2] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d3_monspawn3] 	
+                  linkswitch = [3d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d3_monspawn3] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}	
+
+// 4번자리	
+{	
+	Trigger : name = [4d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d3_monspawn1] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d3_monspawn2] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d3_monspawn3] 	
+                  linkswitch = [4d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d3_monspawn3] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}	
+
+// 5번자리	
+{	
+	Trigger : name = [5d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d3_monspawn1] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d3_monspawn2] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d3_monspawn3] 	
+                  linkswitch = [5d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d3_monspawn3] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}	
+
+// 6번자리	
+{	
+	Trigger : name = [6d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d3_monspawn1] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d3_monspawn2] 
+                   class = [longbow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d3_monspawn3] 	
+                  linkswitch = [6d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d3_monspawn3] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}	
+
+// 7번자리	
+{	
+	Trigger : name = [7d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d3_monspawn1] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d3_monspawn2] 
+                   class = [icebluetaurus]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d3_monspawn3] 	
+                  linkswitch = [7d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d3_monspawn3] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}	
+
+// 8번자리	
+{	
+	Trigger : name = [8d3_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d3_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d3_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d3_monspawn1] 
+                   class = [WhitePanzer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d3_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d3_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d3_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d3_monspawn2] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d3_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d3_monspawn3] 	
+                  linkswitch = [8d3_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d3_monspawn3] 
+                   class = [icebluetaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d3_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_5]	
+}
+
+///////////////////// 네번째 랜덤위치의 몬스터 등장////////////////////////
+
+{  
+	Switch : name = [Random4]
+                 condition = [random] 
+                 target = [1d4_spawn1, 2d4_spawn1, 3d4_spawn1, 4d4_spawn1, 5d4_spawn1, 6d4_spawn1, 7d4_spawn1, 8d4_spawn1]
+                 number = [1]
+                 linkswitch = []
+                 linktrigger = []
+}
+
+// 1번자리
+{
+	Trigger : name = [1d4_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [1d4_monspawn1]
+                  linkswitch = [] 
+                  linktrigger = [1d4_spawn2]
+}
+
+{
+	NpcSpawn : name = [1d4_monspawn1] 
+                   class = [RedIceWind]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]
+}
+
+{
+	Trigger : name = [1d4_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d4_monspawn2]
+                  linkswitch = [] 
+                  linktrigger = [1d4_spawn3]
+}
+
+{
+	NpcSpawn : name = [1d4_monspawn2] 
+                   class = [golem]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]
+}
+
+{
+	Trigger : name = [1d4_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d4_monspawn3]
+                  linkswitch = [1d4_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [1d4_monspawn3] 
+                   class = [redtaurus]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [1d4_m01, 1d4_m02]
+}
+
+{  
+	Switch : name = [1d4_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_6]
+}
+
+// 2번자리
+{
+	Trigger : name = [2d4_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [2d4_monspawn1] 
+                  linkswitch = [] 
+                  linktrigger = [2d4_spawn2]
+}
+
+{
+	NpcSpawn : name = [2d4_monspawn1] 
+                   class = [RedIceWind]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]
+}
+
+{
+	Trigger : name = [2d4_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d4_monspawn2] 
+                  linkswitch = [] 
+                  linktrigger = [2d4_spawn3]
+}
+
+{
+	NpcSpawn : name = [2d4_monspawn2] 
+                   class = [golem]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]
+}
+
+{
+	Trigger : name = [2d4_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d4_monspawn3] 
+                  linkswitch = [2d4_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [2d4_monspawn3] 
+                   class = [redtaurus]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [2d4_m01, 2d4_m02]
+}
+
+{  
+	Switch : name = [2d4_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_6]
+}
+
+// 3번자리	
+{	
+	Trigger : name = [3d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d4_monspawn1] 
+                   class = [golem]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d4_monspawn2] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d4_monspawn3] 	
+                  linkswitch = [3d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d4_monspawn3] 
+                   class = [RedIceWind]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+// 4번자리	
+{	
+	Trigger : name = [4d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d4_monspawn1] 
+                   class = [RedIceWind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d4_monspawn2] 
+                   class = [golem]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d4_monspawn3] 	
+                  linkswitch = [4d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d4_monspawn3] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+// 5번자리	
+{	
+	Trigger : name = [5d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d4_monspawn1] 
+                   class = [RedIceWind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d4_monspawn2] 
+                   class = [irongolem]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d4_monspawn3] 	
+                  linkswitch = [5d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d4_monspawn3] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+// 6번자리	
+{	
+	Trigger : name = [6d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d4_monspawn1] 
+                   class = [BlackIceWind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d4_monspawn2] 
+                   class = [irongolem]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d4_monspawn3] 	
+                  linkswitch = [6d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d4_monspawn3] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+// 7번자리	
+{	
+	Trigger : name = [7d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d4_monspawn1] 
+                   class = [BlackIceWind]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d4_monspawn2] 
+                   class = [irongolem]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d4_monspawn3] 	
+                  linkswitch = [7d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d4_monspawn3] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+// 8번자리	
+{	
+	Trigger : name = [8d4_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d4_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d4_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d4_monspawn1] 
+                   class = [irongolem]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d4_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d4_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d4_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d4_monspawn2] 
+                   class = [BlackIceWind]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d4_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d4_monspawn3] 	
+                  linkswitch = [8d4_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d4_monspawn3] 
+                   class = [redtaurus]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d4_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_6]	
+}	
+
+///////////////////// 다섯번째 랜덤위치의 몬스터 등장////////////////////////
+
+{  
+	Switch : name = [Random5]
+                 condition = [random] 
+                 target = [1d5_spawn1, 2d5_spawn1, 3d5_spawn1, 4d5_spawn1, 5d5_spawn1, 6d5_spawn1, 7d5_spawn1, 8d5_spawn1]
+                 number = [1]
+                 linkswitch = []
+                 linktrigger = []
+}
+
+// 1번자리
+{
+	Trigger : name = [1d5_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [1d5_monspawn1]
+                  linkswitch = [] 
+                  linktrigger = [1d5_spawn2]
+}
+
+{
+	NpcSpawn : name = [1d5_monspawn1] 
+                   class = [SkeletonMusketeer]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]
+}
+
+{
+	Trigger : name = [1d5_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d5_monspawn2]
+                  linkswitch = [] 
+                  linktrigger = [1d5_spawn3]
+}
+
+{
+	NpcSpawn : name = [1d5_monspawn2] 
+                   class = [SkeletonSamuraiYellow]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]
+}
+
+{
+	Trigger : name = [1d5_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d5_monspawn3]
+                  linkswitch = [1d5_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [1d5_monspawn3] 
+                   class = [PirateCaptain]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [1d4_m01, 1d4_m02]
+}
+
+{  
+	Switch : name = [1d5_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_7]
+}
+
+// 2번자리
+{
+	Trigger : name = [2d5_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [2d5_monspawn1] 
+                  linkswitch = [] 
+                  linktrigger = [2d5_spawn2]
+}
+
+{
+	NpcSpawn : name = [2d5_monspawn1] 
+                   class = [PirateCaptain]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]
+}
+
+{
+	Trigger : name = [2d5_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d5_monspawn2] 
+                  linkswitch = [] 
+                  linktrigger = [2d5_spawn3]
+}
+
+{
+	NpcSpawn : name = [2d5_monspawn2] 
+                   class = [SkeletonSamuraiYellow]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]
+}
+
+{
+	Trigger : name = [2d5_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d5_monspawn3] 
+                  linkswitch = [2d5_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [2d5_monspawn3] 
+                   class = [SkeletonMusketeer]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [2d4_m01, 2d4_m02]
+}
+
+{  
+	Switch : name = [2d5_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_7]
+}
+
+// 3번자리	
+{	
+	Trigger : name = [3d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d5_monspawn1] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d5_monspawn2] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d5_monspawn3] 	
+                  linkswitch = [3d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d5_monspawn3] 
+                   class = [PirateCaptain]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+// 4번자리	
+{	
+	Trigger : name = [4d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d5_monspawn1] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d5_monspawn2] 
+                   class = [PirateCaptain]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d5_monspawn3] 	
+                  linkswitch = [4d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d5_monspawn3] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+// 5번자리	
+{	
+	Trigger : name = [5d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d5_monspawn1] 
+                   class = [Succubus1]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d5_monspawn2] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d5_monspawn3] 	
+                  linkswitch = [5d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d5_monspawn3] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+// 6번자리	
+{	
+	Trigger : name = [6d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d5_monspawn1] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d5_monspawn2] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d5_monspawn3] 	
+                  linkswitch = [6d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d5_monspawn3] 
+                   class = [Succubus1]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+// 7번자리	
+{	
+	Trigger : name = [7d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d5_monspawn1] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d5_monspawn2] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d5_monspawn3] 	
+                  linkswitch = [7d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d5_monspawn3] 
+                   class = [Succubus1]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+// 8번자리	
+{	
+	Trigger : name = [8d5_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d5_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d5_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d5_monspawn1] 
+                   class = [SkeletonSamuraiYellow]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d5_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d5_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d5_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d5_monspawn2] 
+                   class = [SkeletonMusketeer]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d5_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d5_monspawn3] 	
+                  linkswitch = [8d5_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d5_monspawn3] 
+                   class = [Succubus1]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d5_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}	
+
+
+///////////////////// 여섯번째 랜덤위치의 몬스터 등장////////////////////////
+
+{  
+	Switch : name = [Random6]
+                 condition = [random] 
+                 target = [1d6_spawn1, 2d6_spawn1, 3d6_spawn1, 4d6_spawn1, 5d6_spawn1, 6d6_spawn1, 7d6_spawn1, 8d6_spawn1]
+                 number = [1]
+                 linkswitch = []
+                 linktrigger = []
+}
+
+// 1번자리
+{
+	Trigger : name = [1d6_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [1d6_monspawn1]
+                  linkswitch = [] 
+                  linktrigger = [1d6_spawn2]
+}
+
+{
+	NpcSpawn : name = [1d6_monspawn1] 
+                   class = [AngelKnight1]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03,, d2_m04]  //npc의 이름.
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]
+}
+
+{
+	Trigger : name = [1d6_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d6_monspawn2]
+                  linkswitch = [] 
+                  linktrigger = [1d6_spawn3]
+}
+
+{
+	NpcSpawn : name = [1d6_monspawn2] 
+                   class = [demolition]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]
+}
+
+{
+	Trigger : name = [1d6_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [1d6_monspawn3]
+                  linkswitch = [1d6_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [1d6_monspawn3] 
+                   class = [StoneHorse2]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [1d4_m01, 1d4_m02]
+}
+
+{  
+	Switch : name = [1d6_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_8]
+}
+
+// 2번자리
+{
+	Trigger : name = [2d6_spawn1]
+                  delaytime = [0]
+                  execution = [spawn npc]
+                  target = [2d6_monspawn1] 
+                  linkswitch = [] 
+                  linktrigger = [2d6_spawn2]
+}
+
+{
+	NpcSpawn : name = [2d6_monspawn1] 
+                   class = [demolition]
+                   level = [1]
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]
+}
+
+{
+	Trigger : name = [2d6_spawn2]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d6_monspawn2] 
+                  linkswitch = [] 
+                  linktrigger = [2d6_spawn3]
+}
+
+{
+	NpcSpawn : name = [2d6_monspawn2] 
+                   class = [AngelKnight1]
+                   level = [1]
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]
+}
+
+{
+	Trigger : name = [2d6_spawn3]
+                  delaytime = [0.5]
+                  execution = [spawn npc]
+                  target = [2d6_monspawn3] 
+                  linkswitch = [2d6_monspawn_die] 
+                  linktrigger = []
+}
+
+{
+	NpcSpawn : name = [2d6_monspawn3] 
+                   class = [StoneHorse2]
+                   level = [1]
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.
+                   destination = [2d4_m01, 2d4_m02]
+}
+
+{  
+	Switch : name = [2d6_monspawn_die]
+                 condition = [death]
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]
+                 number = [0]
+                 linkswitch = []
+                 linktrigger = [Msg_8]
+}
+
+// 3번자리	
+{	
+	Trigger : name = [3d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d6_monspawn1] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d6_monspawn2] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d6_monspawn3] 	
+                  linkswitch = [3d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+	
+// 4번자리	
+{	
+	Trigger : name = [4d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d6_monspawn1] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d6_monspawn2] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d6_monspawn3] 	
+                  linkswitch = [4d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+	
+// 5번자리	
+{	
+	Trigger : name = [5d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d6_monspawn1] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d6_monspawn2] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d6_monspawn3] 	
+                  linkswitch = [5d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+	
+// 6번자리	
+{	
+	Trigger : name = [6d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d6_monspawn1] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d6_monspawn2] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d6_monspawn3] 	
+                  linkswitch = [6d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+	
+// 7번자리	
+{	
+	Trigger : name = [7d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d6_monspawn1] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d6_monspawn2] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d6_monspawn3] 	
+                  linkswitch = [7d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+	
+// 8번자리	
+{	
+	Trigger : name = [8d6_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d6_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d6_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d6_monspawn1] 
+                   class = [demolition]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d6_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d6_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d6_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d6_monspawn2] 
+                   class = [AngelKnight1]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d6_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d6_monspawn3] 	
+                  linkswitch = [8d6_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d6_monspawn3] 
+                   class = [StoneHorse2]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d6_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_8]	
+}	
+
+
+///////////////////// 일곱번째 랜덤위치의 몬스터 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random7]
+                 condition = [random] 	
+                 target = [1d7_spawn1, 2d7_spawn1, 3d7_spawn1, 4d7_spawn1, 5d7_spawn1, 6d7_spawn1, 7d7_spawn1, 8d7_spawn1]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// 1번자리	
+{	
+	Trigger : name = [1d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [1d7_monspawn1]	
+                  linkswitch = [] 	
+                  linktrigger = [1d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [1d7_monspawn1] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]	
+}	
+	
+{	
+	Trigger : name = [1d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d7_monspawn2]	
+                  linkswitch = [] 	
+                  linktrigger = [1d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [1d7_monspawn2] 
+                   class = [Black_Demolistion]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]	
+}	
+	
+{	
+	Trigger : name = [1d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d7_monspawn3]	
+                  linkswitch = [1d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [1d7_monspawn3] 
+                   class = [dragon]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [1d4_m01, 1d4_m02]	
+}	
+	
+{  	
+	Switch : name = [1d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 2번자리	
+{	
+	Trigger : name = [2d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [2d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [2d7_monspawn1] 
+                   class = [dragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]	
+}	
+	
+{	
+	Trigger : name = [2d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [2d7_monspawn2] 
+                   class = [White_Demolistion]
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]	
+}	
+	
+{	
+	Trigger : name = [2d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d7_monspawn3] 	
+                  linkswitch = [2d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [2d7_monspawn3] 
+                   class = [Black_Demolistion]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [2d4_m01, 2d4_m02]	
+}	
+	
+{  	
+	Switch : name = [2d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 3번자리	
+{	
+	Trigger : name = [3d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d7_monspawn1] 
+                   class = [dragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d7_monspawn2] 
+                   class = [Black_Demolistion]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d7_monspawn3] 	
+                  linkswitch = [3d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d7_monspawn3] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 4번자리	
+{	
+	Trigger : name = [4d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d7_monspawn1] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d7_monspawn2] 
+                   class = [dragon]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d7_monspawn3] 	
+                  linkswitch = [4d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d7_monspawn3] 
+                   class = [Black_Demolistion]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [4d4_m01, 4d4_m02]	
+}	
+	
+{  	
+	Switch : name = [4d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 5번자리	
+{	
+	Trigger : name = [5d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d7_monspawn1] 
+                   class = [yeti]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d7_monspawn2] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d7_monspawn3] 	
+                  linkswitch = [5d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d7_monspawn3] 
+                   class = [Blackdragon]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 6번자리	
+{	
+	Trigger : name = [6d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d7_monspawn1] 
+                   class = [yeti]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d7_monspawn2] 
+                   class = [Blackdragon]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d7_monspawn3] 	
+                  linkswitch = [6d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d7_monspawn3] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 7번자리	
+{	
+	Trigger : name = [7d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d7_monspawn1] 
+                   class = [yeti]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d7_monspawn2] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d7_monspawn3] 	
+                  linkswitch = [7d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d7_monspawn3] 
+                   class = [Blackdragon]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+	
+// 8번자리	
+{	
+	Trigger : name = [8d7_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d7_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d7_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d7_monspawn1] 
+                   class = [White_Demolistion]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d7_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d7_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d7_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d7_monspawn2] 
+                   class = [yeti]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d7_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d7_monspawn3] 	
+                  linkswitch = [8d7_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d7_monspawn3] 
+                   class = [Blackdragon]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [8d4_m01, 8d4_m02]	
+}	
+	
+{  	
+	Switch : name = [8d7_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_9]	
+}	
+
+
+///////////////////// 여덜번째 랜덤위치의 몬스터 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random8]
+                 condition = [random] 	
+                 target = [1d8_spawn1, 2d8_spawn1, 3d8_spawn1, 4d8_spawn1, 5d8_spawn1, 6d8_spawn1, 7d8_spawn1, 8d8_spawn1]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// 1번자리	
+{	
+	Trigger : name = [1d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [1d8_monspawn1]	
+                  linkswitch = [] 	
+                  linktrigger = [1d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [1d8_monspawn1] 
+                   class = [Gargoyle]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [1d2_m01, 1d2_m02, 1d2_m03, 1d2_m04]	
+}	
+	
+{	
+	Trigger : name = [1d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d8_monspawn2]	
+                  linkswitch = [] 	
+                  linktrigger = [1d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [1d8_monspawn2] 
+                   class = [SkeletonSamuraiBoss]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [1d3_m01, 1d3_m02, 1d3_m03]	
+}	
+	
+{	
+	Trigger : name = [1d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [1d8_monspawn3]	
+                  linkswitch = [1d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [1d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [1d4_m01, 1d4_m02]	
+}	
+	
+{  	
+	Switch : name = [1d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 2번자리	
+{	
+	Trigger : name = [2d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [2d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [2d8_monspawn1] 
+                   class = [Gargoyle]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [2d2_m01, 2d2_m02, 2d2_m03, 2d2_m04]	
+}	
+	
+{	
+	Trigger : name = [2d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [2d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [2d8_monspawn2] 
+                   class = [SkeletonSamuraiBoss]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [2d3_m01, 2d3_m02, 2d3_m03]	
+}	
+	
+{	
+	Trigger : name = [2d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [2d8_monspawn3] 	
+                  linkswitch = [2d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [2d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [2d4_m01, 2d4_m02]	
+}	
+	
+{  	
+	Switch : name = [2d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 3번자리	
+{	
+	Trigger : name = [3d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [3d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [3d8_monspawn1] 
+                   class = [Gargoyle]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [3d2_m01, 3d2_m02, 3d2_m03, 3d2_m04]	
+}	
+	
+{	
+	Trigger : name = [3d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [3d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [3d8_monspawn2] 
+                   class = [SkeletonSamuraiBoss]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [3d3_m01, 3d3_m02, 3d3_m03]	
+}	
+	
+{	
+	Trigger : name = [3d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [3d8_monspawn3] 	
+                  linkswitch = [3d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [3d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [3d4_m01, 3d4_m02]	
+}	
+	
+{  	
+	Switch : name = [3d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 4번자리	
+{	
+	Trigger : name = [4d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [4d8_monspawn1] 
+                   class = [Gargoyle]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [4d2_m01, 4d2_m02, 4d2_m03, 4d2_m04]	
+}	
+	
+{	
+	Trigger : name = [4d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [4d8_monspawn2] 
+                   class = [SkeletonSamuraiBoss]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [4d3_m01, 4d3_m02, 4d3_m03]	
+}	
+	
+{	
+	Trigger : name = [4d8_spawn3]					// 한마리씩 나누기
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [4d8_monspawn3] 	
+                  linkswitch = [] 	
+                  linktrigger = [4d8_spawn4]	
+}	
+	
+{	
+	NpcSpawn : name = [4d8_monspawn3] 
+                   class = [OldStoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01]  //npc의 이름.	
+                   destination = [4d4_m01]
+}
+
+{	
+	Trigger : name = [4d8_spawn4]					// 한마리씩 나누기
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [4d8_monspawn4] 	
+                  linkswitch = [4d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [4d8_monspawn4] 
+                   class = [SkeletonMusketeer2]	
+                   level = [1]	
+                   npcname = [d4_m02]  //npc의 이름.	
+                   destination = [4d4_m02]
+                   varset = [dropitem, marked as boss]			// 아이템 주는 보스	
+}	
+	
+	
+{  	
+	Switch : name = [4d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 5번자리	
+{	
+	Trigger : name = [5d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [5d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [5d8_monspawn1] 
+                   class = [Whitedragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [5d2_m01, 5d2_m02, 5d2_m03, 5d2_m04]	
+}	
+	
+{	
+	Trigger : name = [5d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [5d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [5d8_monspawn2] 
+                   class = [SkeletonSamuraiBossYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [5d3_m01, 5d3_m02, 5d3_m03]	
+}	
+	
+{	
+	Trigger : name = [5d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [5d8_monspawn3] 	
+                  linkswitch = [5d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [5d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [5d4_m01, 5d4_m02]	
+}	
+	
+{  	
+	Switch : name = [5d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 6번자리	
+{	
+	Trigger : name = [6d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [6d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [6d8_monspawn1] 
+                   class = [Whitedragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [6d2_m01, 6d2_m02, 6d2_m03, 6d2_m04]	
+}	
+	
+{	
+	Trigger : name = [6d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [6d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [6d8_monspawn2] 
+                   class = [SkeletonSamuraiBossYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [6d3_m01, 6d3_m02, 6d3_m03]	
+}	
+	
+{	
+	Trigger : name = [6d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [6d8_monspawn3] 	
+                  linkswitch = [6d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [6d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [6d4_m01, 6d4_m02]	
+}	
+	
+{  	
+	Switch : name = [6d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 7번자리	
+{	
+	Trigger : name = [7d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [7d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [7d8_monspawn1] 
+                   class = [Whitedragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [7d2_m01, 7d2_m02, 7d2_m03, 7d2_m04]	
+}	
+	
+{	
+	Trigger : name = [7d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [7d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [7d8_monspawn2] 
+                   class = [SkeletonSamuraiBossYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [7d3_m01, 7d3_m02, 7d3_m03]	
+}	
+	
+{	
+	Trigger : name = [7d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [7d8_monspawn3] 	
+                  linkswitch = [7d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [7d8_monspawn3] 
+                   class = [StoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01, d4_m02]  //npc의 이름.	
+                   destination = [7d4_m01, 7d4_m02]	
+}	
+	
+{  	
+	Switch : name = [7d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+	
+// 8번자리	
+{	
+	Trigger : name = [8d8_spawn1]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d8_monspawn1] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d8_spawn2]	
+}	
+	
+{	
+	NpcSpawn : name = [8d8_monspawn1] 
+                   class = [Whitedragon]	
+                   level = [1]	
+                   npcname = [d2_m01, d2_m02, d2_m03, d2_m04]  //npc의 이름.	
+                   destination = [8d2_m01, 8d2_m02, 8d2_m03, 8d2_m04]	
+}	
+	
+{	
+	Trigger : name = [8d8_spawn2]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d8_monspawn2] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d8_spawn3]	
+}	
+	
+{	
+	NpcSpawn : name = [8d8_monspawn2] 
+                   class = [SkeletonSamuraiBossYellow]	
+                   level = [1]	
+                   npcname = [d3_m01, d3_m02, d3_m03]  //npc의 이름.	
+                   destination = [8d3_m01, 8d3_m02, 8d3_m03]	
+}	
+	
+{	
+	Trigger : name = [8d8_spawn3]
+                  delaytime = [0.5]	
+                  execution = [spawn npc]	
+                  target = [8d8_monspawn3] 	
+                  linkswitch = [] 	
+                  linktrigger = [8d8_spawn4]	
+}	
+	
+{	
+	NpcSpawn : name = [8d8_monspawn3] 
+                   class = [OldStoneSoldierKing]	
+                   level = [1]	
+                   npcname = [d4_m01]  //npc의 이름.	
+                   destination = [8d4_m01]
+}
+
+{	
+	Trigger : name = [8d8_spawn4]
+                  delaytime = [0]	
+                  execution = [spawn npc]	
+                  target = [8d8_monspawn4] 	
+                  linkswitch = [8d8_monspawn_die] 	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [8d8_monspawn4] 
+                   class = [SkeletonMusketeer2]	
+                   level = [1]	
+                   npcname = [d4_m02]  //npc의 이름.	
+                   destination = [8d4_m02]
+                   varset = [dropitem, marked as boss]			// 아이템 주는 보스		
+}		
+	
+{  	
+	Switch : name = [8d8_monspawn_die]
+                 condition = [death]	
+                 target = [d2_m01, d2_m02, d2_m03, d2_m04, d3_m01, d3_m02, d3_m03, d4_m01, d4_m02]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Marker : name = [1d1_m01]
+                 position = [21.50,9.19,-20.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d1_m02]
+                 position = [23.25,9.29,-17.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d1_m03]
+                 position = [24.75,9.29,-15.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d1_m04]
+                 position = [27.25,9.29,-13.00]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d1_m05]
+                 position = [30.00,9.19,-9.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d2_m01]
+                 position = [19.25,7.94,-17.75]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d2_m02]
+                 position = [20.75,9.00,-14.00]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d2_m03]
+                 position = [22.75,9.00,-11.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d2_m04]
+                 position = [26.00,7.94,-7.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d3_m01]
+                 position = [17.50,6.69,-16.00]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d3_m02]
+                 position = [20.50,7.75,-11.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d3_m03]
+                 position = [24.25,6.70,-6.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d4_m01]
+                 position = [18.00,6.50,-11.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [1d4_m02]
+                 position = [19.75,6.50,-8.75]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d1_m01]
+                 position = [30.25,9.25,0.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d1_m02]
+                 position = [30.75,9.19,2.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d1_m03]
+                 position = [29.75,9.19,5.25]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d1_m04]
+                 position = [29.75,9.19,7.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d1_m05]
+                 position = [28.00,9.19,9.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d2_m01]
+                 position = [27.00,8.00,-1.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d2_m02]
+                 position = [26.25,8.00,2.00]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d2_m03]
+                 position = [25.75,8.00,5.25]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d2_m04]
+                 position = [24.75,8.00,9.25]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d3_m01]
+                 position = [24.50,6.75,0.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d3_m02]
+                 position = [23.75,6.75,4.25]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d3_m03]
+                 position = [23.25,6.75,7.75]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d4_m01]
+                 position = [22.50,5.50,1.50]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [2d4_m02]
+                 position = [21.50,5.50,6.25]
+                 angle = [102.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d1_m01]
+                 position = [25.25,9.19,15.50]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d1_m02]
+                 position = [22.50,9.19,17.00]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d1_m03]
+                 position = [20.25,9.29,18.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d1_m04]
+                 position = [17.00,9.29,21.25]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d1_m05]
+                 position = [14.00,9.19,23.00]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d2_m01]
+                 position = [22.25,7.94,13.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d2_m02]
+                 position = [17.25,8.50,15.25]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d2_m03]
+                 position = [15.25,8.75,16.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d2_m04]
+                 position = [11.50,7.94,20.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d3_m01]
+                 position = [20.00,6.69,12.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d3_m02]
+                 position = [15.75,7.75,14.50]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d3_m03]
+                 position = [10.75,6.69,18.75]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d4_m01]
+                 position = [15.75,6.50,12.25]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [3d4_m02]
+                 position = [13.50,6.50,14.25]
+                 angle = [42.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d1_m01]
+                 position = [5.50,9.19,24.25]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d1_m02]
+                 position = [2.00,9.19,24.25]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d1_m03]
+                 position = [-1.75,9.19,24.75]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d1_m04]
+                 position = [-4.75,9.19,23.50]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d1_m05]
+                 position = [-7.25,9.19,21.75]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d2_m01]
+                 position = [6.00,7.94,21.50]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d2_m02]
+                 position = [2.25,7.94,20.75]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d2_m03]
+                 position = [-1.50,7.94,20.00]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d2_m04]
+                 position = [-4.75,7.94,19.50]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d3_m01]
+                 position = [4.25,6.70,19.25]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d3_m02]
+                 position = [0.00,6.70,18.50]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d3_m03]
+                 position = [-4.25,6.70,17.25]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d4_m01]
+                 position = [4.00,5.45,17.50]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [4d4_m02]
+                 position = [-2.25,5.45,16.25]
+                 angle = [12.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d1_m01]
+                 position = [-12.25,9.19,18.50]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d1_m02]
+                 position = [-14.75,9.29,16.25]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d1_m03]
+                 position = [-15.00,9.29,13.25]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d1_m04]
+                 position = [-17.50,9.29,11.50]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d1_m05]
+                 position = [-19.75,9.19,7.25]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d2_m01]
+                 position = [-9.25,7.94,16.75]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d2_m02]
+                 position = [-11.25,8.75,13.25]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d2_m03]
+                 position = [-13.00,9.00,10.75]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d2_m04]
+                 position = [-16.25,7.94,6.00]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d3_m01]
+                 position = [-8.00,6.69,14.75]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d3_m02]
+                 position = [-10.75,7.50,10.50]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d3_m03]
+                 position = [-14.25,6.69,5.75]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d4_m01]
+                 position = [-8.50,6.50,11.00]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [5d4_m02]
+                 position = [-10.25,6.75,8.75]
+                 angle = [-47.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d1_m01]
+                 position = [-20.00,9.19,0.25]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d1_m02]
+                 position = [-20.75,9.19,-2.25]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d1_m03]
+                 position = [-18.50,9.19,-5.00]
+                 angle = [-92.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d1_m04]
+                 position = [-19.00,9.19,-8.00]
+                 angle = [-92.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d1_m05]
+                 position = [-19.00,9.19,-11.00]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d2_m01]
+                 position = [-17.00,7.94,1.25]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d2_m02]
+                 position = [-16.25,7.94,-2.75]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d2_m03]
+                 position = [-15.50,7.94,-6.75]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d2_m04]
+                 position = [-14.75,7.94,-10.75]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d3_m01]
+                 position = [-14.75,6.69,-0.50]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d3_m02]
+                 position = [-14.00,6.69,-4.50]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d3_m03]
+                 position = [-13.25,6.69,-8.50]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d4_m01]
+                 position = [-12.75,5.44,-1.75]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [6d4_m02]
+                 position = [-12.00,5.44,-6.00]
+                 angle = [-77.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d1_m01]
+                 position = [-14.75,9.19,-16.25]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d1_m02]
+                 position = [-11.25,9.29,-18.25]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d1_m03]
+                 position = [-9.75,9.29,-20.25]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d1_m04]
+                 position = [-7.50,9.29,-23.00]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d1_m05]
+                 position = [-3.50,9.29,-25.25]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d2_m01]
+                 position = [-13.00,7.94,-14.00]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d2_m02]
+                 position = [-9.25,9.00,-16.00]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d2_m03]
+                 position = [-6.50,9.00,-17.50]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d2_m04]
+                 position = [-1.50,7.94,-21.75]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d3_m01]
+                 position = [-11.50,6.70,-13.00]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d3_m02]
+                 position = [-6.50,8.00,-15.75]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d3_m03]
+                 position = [-1.00,6.70,-19.75]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d4_m01]
+                 position = [-6.50,6.52,-13.00]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [7d4_m02]
+                 position = [-4.25,6.52,-14.50]
+                 angle = [-137.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d1_m01]
+                 position = [4.50,9.19,-26.00]
+                 angle = [147.50,5.00,7.50]
+}
+
+{
+	Marker : name = [8d1_m02]
+                 position = [8.75,9.19,-26.00]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d1_m03]
+                 position = [12.00,9.19,-25.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d1_m04]
+                 position = [13.75,9.19,-26.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d1_m05]
+                 position = [16.00,9.19,-25.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d2_m01]
+                 position = [3.25,7.94,-22.75]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d2_m02]
+                 position = [7.00,7.94,-22.00]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d2_m03]
+                 position = [10.00,7.94,-21.25]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d2_m04]
+                 position = [13.50,7.94,-20.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d3_m01]
+                 position = [4.50,6.70,-20.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d3_m02]
+                 position = [8.50,6.69,-19.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d3_m03]
+                 position = [12.25,6.69,-18.75]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d4_m01]
+                 position = [5.75,5.46,-18.50]
+                 angle = [147.50,0.00,0.00]
+}
+
+{
+	Marker : name = [8d4_m02]
+                 position = [10.75,5.46,-17.75]
+                 angle = [147.50,0.00,0.00]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Lose Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+
+{
+	Trigger : name = [win_process]
+                  delaytime = [1]
+                  execution = [win]
+}
+
+{
+	Trigger : name = [lose]
+                  delaytime = [1]
+                  execution = [lose]
+                  linktrigger = [Msg_lose]
+}
+
+{
+	Trigger : name = [Msg_lose]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target =[Msg_lose]
+                  linktrigger = []
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = []
+                  linkswitch = [Random1]
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = []
+                  linkswitch = [Random2]
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = []
+                  linkswitch = [Random3]
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = []
+                  linkswitch = [Random4]
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = [Random5]
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = []
+                  linkswitch = [Random6]
+}
+
+{
+	Trigger : name = [Msg_8]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_8]
+                  linktrigger = []
+                  linkswitch = [Random7]
+}
+
+{
+	Trigger : name = [Msg_9]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_9]
+                  linktrigger = []
+                  linkswitch = [Random8]
+}

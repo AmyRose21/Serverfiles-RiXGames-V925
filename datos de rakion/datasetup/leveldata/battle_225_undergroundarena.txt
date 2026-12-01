@@ -1,0 +1,26 @@
+{
+Stage : type = [Battle]   //( _en_gametype )
+	name = [Underworld]  //( _str_name )
+	mapid = [225]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+        usablemode = [DEATHMATCH,TEAMDEATH,BOSS,ZOMBIE]
+
+  comment = [] //( _str_comment )
+	objective = [] //( _str_objective )
+        map = [LevelsSV\UndergroundArena\01_UndergroundArena.wld]  //( _str_map )
+	minimap = [LevelsSV\UndergroundArena\UndergroundArena_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\UndergroundArena\UndergroundArena_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [1] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+}

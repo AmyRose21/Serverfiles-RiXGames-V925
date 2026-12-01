@@ -1,0 +1,2228 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [67]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Class Advancement Stage 2]
+	comment = [The second Stage on becoming a genuine|hero!]
+	objective = []
+	map = [LevelsSV\StageD\StageD.wld] 
+	minimap = [LevelsSV\StageD\StageD_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageD\StageD_Thumnail.tex] //(_str_tbn )
+	time_limit = [640]
+	
+	goal = [time attack]
+	
+	
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	// 전승용 스테이지 조건 (전승용 스테이지 경우 추가 아니면 없어도 됨)	
+	class_up = [1] // 전승용 스테이지 여부
+	class_up_gold = [3000]// 전승 조건 입장료 3000 gold	
+	stageterm = [66=A]// 스테이지를 진행하기 위한 조건
+
+	//난이도 상
+	rankvar = [ class = S | value = 480 | gold = 0 | exp = 0 | multi = 4.0] // value는 정수형만
+	rankvar = [ class = A | value = 520 | gold = 0 | exp = 0 | multi = 3.0] // multi는 표현만 하고 실제로 연산하지는 않음
+	rankvar = [ class = B | value = 560 | gold = 0 | exp = 0 | multi = 2.0]
+	rankvar = [ class = C | value = 600 | gold = 0 | exp = 0 | multi = 1.5]
+	rankvar = [ class = D | value = 640 | gold = 0 | exp = 0 | multi = 1.0]
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [99]
+	player_high_level = [99]
+
+	minimapcoordUL = [-48, -48] // 왼쪽위
+	minimapcoordBR = [48, 48] // 오른쪽아래
+
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Msg_1]
+		message = [Destroy all the bosses in the 8 rooms of the Cozy Tower.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_2]
+    		message = [First boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_3]
+    		message = [Second boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_4]
+   		message = [Third boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_5]
+    		message = [Fourth boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_6]
+    		message = [Fifth boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_7]
+    		message = [Sixth boss has been killed.|Go find the next room which door is open.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_8]
+    		message = [Seventh boss has been killed.|Go to find the last boss]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_9]
+    		message = [The boss of the room have appeared.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_10]
+    		message = [Last boss have appeared. Be careful.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_11]
+    		message = [Door's open. Go inside.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_12]
+    		message = [Minions of evil have appeared.|Be ready for final battle with the boss]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [win_message]
+		message = [Stage Clear!|Bosses of all the rooms have been destroyed.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 D용 기본
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+{
+Marker : name = [room1_player1]
+position = [1.25, 0.01, -1]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [0, 0.01, -1]
+angle = [180,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [-1.19, 0.01, -0.56]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [0.75, 0.01, -2.75]
+angle = [180, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [-0.5, 0.01, -2.75]
+angle = [180, 0, 0]
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+
+
+{
+Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+ 	 delaytime = [3]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = [room2_check] //서비스용
+ 	 linktrigger = [msg_1, ShowBox, ShowBox2,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+{
+	Trigger : name = [ShowBox]
+	delaytime = [1]
+	execution = [spawn item]
+	target = [item021, item022, item023, item024, item025, item026, item027, item028]
+}
+
+{
+	Trigger : name = [ShowBox2]
+	delaytime = [1]
+	execution = [spawn item]
+	target = [item031, item032, item033, item034, item035, item036, item037, item038]
+}
+
+{
+Boxitem : name = [item021]
+ id = [21]
+ destination = [room2_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item022]
+ id = [22]
+ destination = [room2_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item023]
+ id = [23]
+ destination = [room3_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item024]
+ id = [24]
+ destination = [room3_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item025]
+ id = [25]
+ destination = [room4_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item026]
+ id = [26]
+ destination = [room4_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item027]
+ id = [27]
+ destination = [room5_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item028]
+ id = [28]
+ destination = [room5_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item031]
+ id = [31]
+ destination = [room6_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item032]
+ id = [32]
+ destination = [room6_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item033]
+ id = [33]
+ destination = [room7_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item034]
+ id = [34]
+ destination = [room7_box2]
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item035]
+ id = [35]
+ destination = [room8_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item036]
+ id = [36]
+ destination = [room8_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item037]
+ id = [37]
+ destination = [room9_box1] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+{
+Boxitem : name = [item038]
+ id = [38]
+ destination = [room9_box2] 
+ type = [ hp charger ]
+ property = [ hp = 50 ]
+}
+
+// 2 -> 4 -> 6 -> 8 -> 3 -> 5 -> 7 -> 9번방 순으로 클리어 //
+
+///////////////////////////////////////////////////////////////////////////////////
+//room2////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room2_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room2_open]
+ 	linkswitch = [room2_close]
+	linktrigger = [door1_open, door2_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [5] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room2_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room2_close]
+	linktrigger = [door1_close, door2_close, room2_t1]
+}
+
+//첫번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room2_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room2_ns1]
+ 	linkswitch = [room2_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room2_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room2_npc1, room2_npc2, room2_npc3, room2_npc4, room2_npc5, room2_npc6, room2_npc7]
+	 linktrigger = [room2_t2]
+}
+
+{
+Trigger : name = [room2_t2]		// 죽었으면 첫번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room2_ns2, room2_ns3, room2_ns4]
+ 	linkswitch = [room2_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room2_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room2_npc14]
+	 linktrigger = [room2_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room2_t3]		// 보스 죽었으면 2번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room2]
+	linktrigger = [Msg_2]
+ 	linkswitch = [room2_eliminate]	// 4번방 체크
+}
+
+{ 
+Switch : name = [room2_eliminate]	// 2번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate] 
+ 	 message = []
+ 	 target = [room2]
+ 	 linkswitch = [room4_check]	// 4번방 체크
+ 	 linktrigger = [door1_open, door2_open]
+}
+
+{
+NpcSpawn : name = [room2_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room2_npc1, room2_npc2, room2_npc3, room2_npc4, room2_npc5, room2_npc6, room2_npc7]
+ 	destination = [room2_m1, room2_m2, room2_m3, room2_m4, room2_m5, room2_m6, room2_m7]
+}
+
+{
+NpcSpawn : name = [room2_ns2]
+ 	class = [bloodnak]
+ 	level = [1]
+ 	npcname = [room2_npc8, room2_npc9, room2_npc10]
+ 	destination = [room2_m1, room2_m2, room2_m3]
+}
+
+{
+NpcSpawn : name = [room2_ns3]
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [room2_npc11, room2_npc12, room2_npc13]
+ 	destination = [room2_m5, room2_m6, room2_m7]
+}
+
+{
+NpcSpawn : name = [room2_ns4]
+ 	class = [golem]
+ 	level = [3]
+ 	npcname = [room2_npc14]
+ 	destination = [room2_m4]
+ 	chaos = [1]
+	varset = [marked as boss]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//room4////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room4_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room4_open]
+ 	linkswitch = [room4_close]
+	linktrigger = [door5_open, door6_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room4_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room4_close]
+	linktrigger = [door5_close, door6_close, room4_t1]
+}
+
+//두번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room4_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room4_ns1]
+ 	linkswitch = [room4_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room4_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room4_npc1, room4_npc2, room4_npc3, room4_npc4, room4_npc5, room4_npc6, room4_npc7]
+	 linktrigger = [room4_t2]
+}
+
+{
+Trigger : name = [room4_t2]		// 죽었으면 두번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room4_ns2, room4_ns3, room4_ns4]
+ 	linkswitch = [room4_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room4_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room4_npc14]
+	 linktrigger = [room4_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room4_t3]		// 보스 죽었으면 4번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room4]
+	linktrigger = [Msg_3]
+ 	linkswitch = [room4_eliminate]	// 4번방 체크
+}
+
+{ 
+Switch : name = [room4_eliminate]	// 4번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room4]
+ 	 linkswitch = [room6_check]	// 6번방 체크
+ 	 linktrigger = [door5_open, door6_open]
+}
+
+{
+NpcSpawn : name = [room4_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room4_npc1, room4_npc2, room4_npc3, room4_npc4, room4_npc5, room4_npc6, room4_npc7]
+ 	destination = [room4_m1, room4_m2, room4_m3, room4_m4, room4_m5, room4_m6, room4_m7]
+}
+
+{
+NpcSpawn : name = [room4_ns2]
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [room4_npc8, room4_npc9, room4_npc10]
+ 	destination = [room4_m1, room4_m2, room4_m3]
+}
+
+{
+NpcSpawn : name = [room4_ns3]
+ 	class = [panzer]
+ 	level = [1]
+ 	npcname = [room4_npc11, room4_npc12, room4_npc13]
+ 	destination = [room4_m5, room4_m6, room4_m7]
+}
+
+{
+NpcSpawn : name = [room4_ns4]
+ 	class = [soulcannon]
+ 	level = [3]
+ 	npcname = [room4_npc14]
+ 	destination = [room4_m4]
+ 	chaos = [2]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room6////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room6_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room6_open]
+ 	linkswitch = [room6_close]
+	linktrigger = [door9_open, door10_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room6_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room6_close]
+	linktrigger = [door9_close, door10_close, room6_t1]
+}
+
+//세번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room6_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room6_ns1]
+ 	linkswitch = [room6_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room6_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room6_npc1, room6_npc2, room6_npc3, room6_npc4, room6_npc5, room6_npc6, room6_npc7]
+	 linktrigger = [room6_t2]
+}
+
+{
+Trigger : name = [room6_t2]		// 죽었으면 세번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room6_ns2, room6_ns3, room6_ns4]
+ 	linkswitch = [room6_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room6_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room6_npc14]
+	 linktrigger = [room6_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room6_t3]		// 보스 죽었으면 6번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room6]
+	linktrigger = [Msg_4]
+ 	linkswitch = [room6_eliminate]	// 6번방 체크
+}
+
+{ 
+Switch : name = [room6_eliminate]	// 6번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room6]
+ 	 linkswitch = [room8_check]	// 8번방 체크
+ 	 linktrigger = [door9_open, door10_open]
+}
+
+{
+NpcSpawn : name = [room6_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room6_npc1, room6_npc2, room6_npc3, room6_npc4, room6_npc5, room6_npc6, room6_npc7]
+ 	destination = [room6_m1, room6_m2, room6_m3, room6_m4, room6_m5, room6_m6, room6_m7]
+}
+
+{
+NpcSpawn : name = [room6_ns2]
+ 	class = [assaultpanzer]
+ 	level = [1]
+ 	npcname = [room6_npc8, room6_npc9, room6_npc10]
+ 	destination = [room6_m1, room6_m2, room6_m3]
+}
+
+{
+NpcSpawn : name = [room6_ns3]
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [room6_npc11, room6_npc12, room6_npc13]
+ 	destination = [room6_m5, room6_m6, room6_m7]
+}
+
+{
+NpcSpawn : name = [room6_ns4]
+ 	class = [taurus]
+ 	level = [3]
+ 	npcname = [room6_npc14]
+ 	destination = [room6_m4]
+ 	chaos = [1]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room8////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room8_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room8_open]
+ 	linkswitch = [room8_close]
+	linktrigger = [door13_open, door14_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room8_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room8_close]
+	linktrigger = [door13_close, door14_close, room8_t1]
+}
+
+//네번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room8_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room8_ns1]
+ 	linkswitch = [room8_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room8_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room8_npc1, room8_npc2, room8_npc3, room8_npc4, room8_npc5, room8_npc6, room8_npc7]
+	 linktrigger = [room8_t2]
+}
+
+{
+Trigger : name = [room8_t2]		// 죽었으면 네번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room8_ns2, room8_ns3, room8_ns4]
+ 	linkswitch = [room8_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room8_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room8_npc14]
+	 linktrigger = [room8_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room8_t3]		// 보스 죽었으면 8번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room8]
+	linktrigger = [Msg_5]
+ 	linkswitch = [room8_eliminate]	// 8번방 체크
+}
+
+{ 
+Switch : name = [room8_eliminate]	// 8번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room8]
+ 	 linkswitch = [room3_check]	// 3번방 체크
+ 	 linktrigger = [door13_open, door14_open]
+}
+
+{
+NpcSpawn : name = [room8_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room8_npc1, room8_npc2, room8_npc3, room8_npc4, room8_npc5, room8_npc6, room8_npc7]
+ 	destination = [room8_m1, room8_m2, room8_m3, room8_m4, room8_m5, room8_m6, room8_m7]
+}
+
+{
+NpcSpawn : name = [room8_ns2]
+ 	class = [StoneSoldier]
+ 	level = [1]
+ 	npcname = [room8_npc8, room8_npc9, room8_npc10]
+ 	destination = [room8_m1, room8_m2, room8_m3]
+}
+
+{
+NpcSpawn : name = [room8_ns3]
+ 	class = [OldStoneSoldier]
+ 	level = [1]
+ 	npcname = [room8_npc11, room8_npc12, room8_npc13]
+ 	destination = [room8_m5, room8_m6, room8_m7]
+}
+
+{
+NpcSpawn : name = [room8_ns4]
+ 	class = [StoneHorse2]
+ 	level = [3]
+ 	npcname = [room8_npc14]
+ 	destination = [room8_m4]
+ 	chaos = [2]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room3////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room3_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room3_open]
+ 	linkswitch = [room3_close]
+	linktrigger = [door3_open, door4_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room3_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room3_close]
+	linktrigger = [door3_close, door4_close, room3_t1]
+}
+
+//다섯번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room3_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room3_ns1]
+ 	linkswitch = [room3_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room3_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room3_npc1, room3_npc2, room3_npc3, room3_npc4, room3_npc5, room3_npc6, room3_npc7]
+	 linktrigger = [room3_t2]
+}
+
+{
+Trigger : name = [room3_t2]		// 죽었으면 다섯번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room3_ns2, room3_ns3, room3_ns4]
+ 	linkswitch = [room3_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room3_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room3_npc14]
+	 linktrigger = [room3_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room3_t3]		// 보스 죽었으면 3번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room3]
+	linktrigger = [Msg_6]
+ 	linkswitch = [room3_eliminate]	// 3번방 체크
+}
+
+{ 
+Switch : name = [room3_eliminate]	// 3번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room3]
+ 	 linkswitch = [room5_check]	// 5번방 체크
+ 	 linktrigger = [door3_open, door4_open]
+}
+
+{
+NpcSpawn : name = [room3_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room3_npc1, room3_npc2, room3_npc3, room3_npc4, room3_npc5, room3_npc6, room3_npc7]
+ 	destination = [room3_m1, room3_m2, room3_m3, room3_m4, room3_m5, room3_m6, room3_m7]
+}
+
+{
+NpcSpawn : name = [room3_ns2]
+ 	class = [StoneHorse]
+ 	level = [1]
+ 	npcname = [room3_npc8, room3_npc9, room3_npc10]
+ 	destination = [room3_m1, room3_m2, room3_m3]
+}
+
+{
+NpcSpawn : name = [room3_ns3]
+ 	class = [StoneHorse3]
+ 	level = [1]
+ 	npcname = [room3_npc11, room3_npc12, room3_npc13]
+ 	destination = [room3_m5, room3_m6, room3_m7]
+}
+
+{
+NpcSpawn : name = [room3_ns4]
+ 	class = [StoneSoldierKing]
+ 	level = [3]
+ 	npcname = [room3_npc14]
+ 	destination = [room3_m4]
+ 	chaos = [1]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room5////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room5_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room5_open]
+ 	linkswitch = [room5_close]
+	linktrigger = [door7_open, door8_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room5_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room5_close]
+	linktrigger = [door7_close, door8_close, room5_t1]
+}
+
+//여섯번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room5_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room5_ns1]
+ 	linkswitch = [room5_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room5_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room5_npc1, room5_npc2, room5_npc3, room5_npc4, room5_npc5, room5_npc6, room5_npc7]
+	 linktrigger = [room5_t2]
+}
+
+{
+Trigger : name = [room5_t2]		// 죽었으면 여섯번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room5_ns2, room5_ns3, room5_ns4]
+ 	linkswitch = [room5_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room5_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room5_npc14]
+	 linktrigger = [room5_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room5_t3]		// 보스 죽었으면 5번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room5]
+	linktrigger = [Msg_7]
+ 	linkswitch = [room5_eliminate]	// 5번방 체크
+}
+
+{ 
+Switch : name = [room5_eliminate]	// 5번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room5]
+ 	 linkswitch = [room7_check]	// 7번방 체크
+ 	 linktrigger = [door7_open, door8_open]
+}
+
+{
+NpcSpawn : name = [room5_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room5_npc1, room5_npc2, room5_npc3, room5_npc4, room5_npc5, room5_npc6, room5_npc7]
+ 	destination = [room5_m1, room5_m2, room5_m3, room5_m4, room5_m5, room5_m6, room5_m7]
+}
+
+{
+NpcSpawn : name = [room5_ns2]
+ 	class = [westsoulhuman]
+ 	level = [1]
+ 	npcname = [room5_npc8, room5_npc9, room5_npc10]
+ 	destination = [room5_m1, room5_m2, room5_m3]
+}
+
+{
+NpcSpawn : name = [room5_ns3]
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [room5_npc11, room5_npc12, room5_npc13]
+ 	destination = [room5_m5, room5_m6, room5_m7]
+}
+
+{
+NpcSpawn : name = [room5_ns4]
+ 	class = [northsoulhumanking]
+ 	level = [3]
+ 	npcname = [room5_npc14]
+ 	destination = [room5_m4]
+ 	chaos = [2]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room7////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room7_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room7_open]
+ 	linkswitch = [room7_close]
+	linktrigger = [door11_open, door12_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room7_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room7_close]
+	linktrigger = [door11_close, door12_close, room7_t1]
+}
+
+//일곱번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room7_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room7_ns1]
+ 	linkswitch = [room7_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room7_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room7_npc1, room7_npc2, room7_npc3, room7_npc4, room7_npc5, room7_npc6, room7_npc7]
+	 linktrigger = [room7_t2]
+}
+
+{
+Trigger : name = [room7_t2]		// 죽었으면 일곱번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room7_ns2, room7_ns3, room7_ns4]
+ 	linkswitch = [room7_second]
+	linktrigger = [Msg_9]
+}
+
+{
+Switch : name = [room7_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room7_npc14]
+	 linktrigger = [room7_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room7_t3]		// 보스 죽었으면 7번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room7]
+	linktrigger = [Msg_8]
+ 	linkswitch = [room7_eliminate]	// 7번방 체크
+}
+
+{ 
+Switch : name = [room7_eliminate]	// 7번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room7]
+ 	 linkswitch = [room9_check]	// 9번방 체크
+ 	 linktrigger = [door11_open, door12_open]
+}
+
+{
+NpcSpawn : name = [room7_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room7_npc1, room7_npc2, room7_npc3, room7_npc4, room7_npc5, room7_npc6, room7_npc7]
+ 	destination = [room7_m1, room7_m2, room7_m3, room7_m4, room7_m5, room7_m6, room7_m7]
+}
+
+{
+NpcSpawn : name = [room7_ns2]
+ 	class = [SkeletonMusketeer3]
+ 	level = [1]
+ 	npcname = [room7_npc8, room7_npc9, room7_npc10]
+ 	destination = [room7_m1, room7_m2, room7_m3]
+}
+
+{
+NpcSpawn : name = [room7_ns3]
+ 	class = [SkeletonMusketeer]
+ 	level = [1]
+ 	npcname = [room7_npc11, room7_npc12, room7_npc13]
+ 	destination = [room7_m5, room7_m6, room7_m7]
+}
+
+{
+NpcSpawn : name = [room7_ns4]
+ 	class = [SkeletonSamuraiBoss]
+ 	level = [3]
+ 	npcname = [room7_npc14]
+ 	destination = [room7_m4]
+ 	chaos = [1]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room9////////////////////////////////////////////////////////////////////////////
+{
+Switch : name = [room9_check]
+	delaytime = [2]
+	condition = [locate]
+	target = [room9_open]
+ 	linkswitch = [room9_close]
+	linktrigger = [door15_open, door16_open, Msg_11]
+	
+	messagesound = [SoundsSV\UI\\Message_good.wav] // condition을 만족시켰을때 나오는 사운드
+	property = [popup success] // switch의 추가 속성. 현재 popup success 하나만 지원. 
+
+	waittime = [8] // 이 시간 이내에 조건을 만족하지 않으면 waitmessage를 보낸다. (-1 이면 체크를 하지 않는다.)
+	waitmessage = [Door opens when you go near it.|Go find the correct door.]
+}
+
+{
+Switch : name = [room9_close]
+	delaytime = [1]
+	condition = [locate]
+	target = [room9_close]
+	linktrigger = [door15_close, door16_close, room9_t1]
+}
+
+//여덜번째 보스와 아이들 스폰 : 1. 바람잡이들 죽이면 2. 보스와 아이들 나오고 3. 보스 죽이면 아이들은 자동 사망
+{
+Trigger : name = [room9_t1]
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room9_ns1]
+ 	linkswitch = [room9_first]
+ 	linktrigger = [Msg_12]
+}
+
+{
+Switch : name = [room9_first]		// 바람잡이 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room9_npc1, room9_npc2, room9_npc3, room9_npc4, room9_npc5, room9_npc6, room9_npc7]
+	 linktrigger = [room9_t2]
+}
+
+{
+Trigger : name = [room9_t2]		// 죽었으면 여덜번째 보스와 아이들 스폰
+ 	delaytime = [1]
+ 	execution = [spawn npc]
+	target = [room9_ns2, room9_ns3, room9_ns4]
+ 	linkswitch = [room9_second]
+	linktrigger = [Msg_10]
+}
+
+{
+Switch : name = [room9_second]		// 보스 죽었나 확인
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [room9_npc14]
+	 linktrigger = [room9_t3]
+
+ 	 waittime = [4]
+	 waitmessage = [When the boss is destroyed,|all other troops will be vanished.]
+}
+
+{
+Trigger : name = [room9_t3]		// 보스 죽었으면 9번방 몬스터들 자동 사망
+ 	delaytime = [0] 
+ 	execution = [destroy]
+	target = [room9]
+	linktrigger = []
+ 	linkswitch = [room9_eliminate]	// 9번방 체크
+}
+
+{ 
+Switch : name = [room9_eliminate]	// 9번방의 몬스터가 모두 죽었는지 확인
+ 	 delaytime = [0.1]
+ 	 condition = [eliminate]
+ 	 message = []
+ 	 target = [room9]
+ 	 linktrigger = [win]		// 승리 트리거
+}
+
+{
+NpcSpawn : name = [room9_ns1]
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [room9_npc1, room9_npc2, room9_npc3, room9_npc4, room9_npc5, room9_npc6, room9_npc7]
+ 	destination = [room9_m1, room9_m2, room9_m3, room9_m4, room9_m5, room9_m6, room9_m7]
+}
+
+{
+NpcSpawn : name = [room9_ns2]
+ 	class = [SkeletonSamuraiRed]
+ 	level = [1]
+ 	npcname = [room9_npc8, room9_npc9, room9_npc10]
+ 	destination = [room9_m1, room9_m2, room9_m3]
+}
+
+{
+NpcSpawn : name = [room9_ns3]
+ 	class = [SkeletonSamuraiYellow]
+ 	level = [1]
+ 	npcname = [room9_npc11, room9_npc12, room9_npc13]
+ 	destination = [room9_m5, room9_m6, room9_m7]
+}
+
+{
+NpcSpawn : name = [room9_ns4]
+ 	class = [SkeletonMusketeer2]
+ 	level = [3]
+ 	npcname = [room9_npc14]
+ 	destination = [room9_m4]
+ 	chaos = [2]
+	varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [room2_open]
+position = [11.88,9.00,0.13]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room3_open]
+position = [-12.00,9.01,0.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room4_open]
+position = [0.00,18.01,12.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room5_open]
+position = [0.00,18.01,-12.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room6_open]
+position = [12.00,27.01,0.13]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room7_open]
+position = [-12.00,27.01,0.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room8_open]
+position = [-0.13,36.01,12.00]
+angle = [-90.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room9_open]
+position = [0.00,36.01,-12.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room2_close]
+position = [34.00,9.00,0.13]
+angle = [-90.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room3_close]
+position = [-34.00,9.01,0.00]
+angle = [-30.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room4_close]
+position = [0.00,18.00,33.88]
+angle = [60.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room5_close]
+position = [0.00,18.01,-34.00]
+angle = [-120.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room6_close]
+position = [34.00,27.01,0.00]
+angle = [150.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room7_close]
+position = [-34.13,27.01,0.00]
+angle = [-30.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room8_close]
+position = [-0.13,36.01,32.75]
+angle = [-135.00,0.00,0.00]
+range = [2]
+}
+
+{
+Marker : name = [room9_close]
+position = [0.13,36.01,-33.63]
+angle = [-30.00,2.50,5.00]
+range = [2]
+}
+
+
+//몬스터 마커
+{
+Marker : name = [room2_m1]
+position = [30.25,9.00,-7.00]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m2]
+position = [38.00,9.01,-7.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m3]
+position = [40.00,9.01,-2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m4]
+position = [40.00,9.01,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m5]
+position = [40.00,9.01,2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m6]
+position = [38.00,9.00,7.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m7]
+position = [30.00,9.01,7.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m1]
+position = [-30.25,9.00,7.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m2]
+position = [-38.00,9.01,7.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m3]
+position = [-40.00,9.01,2.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m4]
+position = [-40.00,9.01,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m5]
+position = [-40.00,9.01,-2.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m6]
+position = [-38.00,9.00,-7.00]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_m7]
+position = [-30.00,9.01,-7.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m1]
+position = [7.00,18.00,30.25]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m2]
+position = [7.00,18.01,38.00]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m3]
+position = [2.00,18.01,40.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m4]
+position = [0.00,18.01,40.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m5]
+position = [-2.00,18.01,40.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m6]
+position = [-7.00,18.00,38.00]
+angle = [300.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_m7]
+position = [-7.00,18.01,30.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m1]
+position = [-7.00,18.00,-30.25]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m2]
+position = [-7.00,18.01,-38.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m3]
+position = [-2.00,18.01,-40.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m4]
+position = [0.00,18.01,-40.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m5]
+position = [2.00,18.01,-40.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m6]
+position = [7.00,18.00,-38.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_m7]
+position = [7.00,18.01,-30.00]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m1]
+position = [30.25,27.00,-7.00]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m2]
+position = [38.00,27.01,-7.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m3]
+position = [40.00,27.01,-2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m4]
+position = [40.00,27.01,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m5]
+position = [40.00,27.01,2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m6]
+position = [38.00,27.00,7.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_m7]
+position = [30.00,27.01,7.00]
+angle = [330.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m1]
+position = [-30.25,27.00,7.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m2]
+position = [-38.00,27.01,7.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m3]
+position = [-40.00,27.01,2.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m4]
+position = [-40.00,27.01,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m5]
+position = [-40.00,27.01,-2.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_m6]
+position = [-38.00,27.00,-7.00]
+angle = [-150.00,0.00,0.00]
+}
+{
+Marker : name = [room7_m7]
+position = [-30.00,27.01,-7.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m1]
+position = [4.13,36.01,29.00]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m2]
+position = [7.63,36.01,36.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m3]
+position = [3.75,36.01,42.25]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m4]
+position = [0.13,36.01,42.88]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m5]
+position = [-3.75,36.01,42.38]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m6]
+position = [-7.38,36.01,36.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_m7]
+position = [-3.25,36.01,30.38]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m1]
+position = [-3.75,36.01,-29.63]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m2]
+position = [-6.75,36.01,-36.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m3]
+position = [-3.75,36.01,-42.38]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m4]
+position = [-0.06,36.01,-43.06]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m5]
+position = [3.75,36.01,-42.38]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m6]
+position = [7.63,36.00,-36.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_m7]
+position = [3.50,36.00,-30.13]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box1]
+position = [39.50,9.01,-4.75]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box2]
+position = [39.38,9.01,5.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_box1]
+position = [-39.25,9.01,4.88]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room3_box2]
+position = [-39.25,9.01,-4.38]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_box1]
+position = [4.88,18.01,39.38]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room4_box2]
+position = [-4.50,18.01,39.88]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_box1]
+position = [-4.75,18.01,-39.25]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room5_box2]
+position = [4.75,18.01,-39.63]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_box1]
+position = [39.38,27.01,-4.75]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room6_box2]
+position = [39.38,27.01,4.50]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_box1]
+position = [-39.63,27.01,5.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room7_box2]
+position = [-39.75,27.01,-4.50]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_box1]
+position = [6.00,36.01,39.38]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [room8_box2]
+position = [-6.25,36.00,39.63]
+angle = [300.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_box1]
+position = [-5.50,36.01,-39.38]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room9_box2]
+position = [5.88,36.01,-39.38]
+angle = [120.00,0.00,0.00]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [door1_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door11, door12]
+}
+
+{
+Trigger : name = [door1_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door11, door12]
+}
+
+{
+Trigger : name = [door2_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door21, door22]
+}
+
+{
+Trigger : name = [door2_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door21, door22]
+}
+
+{
+Trigger : name = [door3_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door31, door32]
+}
+
+{
+Trigger : name = [door3_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door31, door32]
+}
+
+{
+Trigger : name = [door4_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door41, door42]
+}
+
+{
+Trigger : name = [door4_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door41, door42]
+}
+
+{
+Trigger : name = [door5_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door51, door52]
+}
+
+{
+Trigger : name = [door5_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door51, door52]
+}
+
+{
+Trigger : name = [door6_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door61, door62]
+}
+
+{
+Trigger : name = [door6_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door61, door62]
+}
+
+{
+Trigger : name = [door7_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door71, door72]
+}
+
+{
+Trigger : name = [door7_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door71, door72]
+}
+
+{
+Trigger : name = [door8_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door81, door82]
+}
+
+{
+Trigger : name = [door8_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door81, door82]
+}
+
+{
+Trigger : name = [door9_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door91, door92]
+}
+
+{
+Trigger : name = [door9_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door91, door92]
+}
+
+{
+Trigger : name = [door10_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door101, door102]
+}
+
+{
+Trigger : name = [door10_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door101, door102]
+}
+
+{
+Trigger : name = [door11_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door111, door112]
+}
+
+{
+Trigger : name = [door11_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door111, door112]
+}
+
+{
+Trigger : name = [door12_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door121, door122]
+}
+
+{
+Trigger : name = [door12_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door121, door122]
+}
+
+{
+Trigger : name = [door13_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door131, door132]
+}
+
+{
+Trigger : name = [door13_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door131, door132]
+}
+
+{
+Trigger : name = [door14_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door141, door142]
+}
+
+{
+Trigger : name = [door14_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door141, door142]
+}
+
+{
+Trigger : name = [door15_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door151, door152]
+}
+
+{
+Trigger : name = [door15_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door151, door152]
+}
+
+{
+Trigger : name = [door16_open]
+ 	delaytime = [0.1]
+ 	execution = [open door]
+	target = [door161, door162]
+}
+
+{
+Trigger : name = [door16_close]
+ 	delaytime = [0.1]
+ 	execution = [close door] 
+	target = [door161, door162]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [win]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[win]
+ 	linktrigger = [win_message]
+}
+
+{
+Trigger : name = [win_message]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [win_message]
+ 	linktrigger = [win_process]
+}
+
+{
+ Trigger : name = [win_process]
+ 	   delaytime = [1]
+ 	   execution = [win]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_1]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_1]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_2]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_3]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_4]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_5]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_5]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_6]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_6]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_7]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_7]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_8]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_8]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_9]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_9]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_10]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_10]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_11]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_11]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_12]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target = [Msg_12]
+ 	linktrigger = []
+}

@@ -1,0 +1,1579 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [80]  
+	chaosDungeon = [27]
+	name = [Chaos Dungeon - Normal]
+	comment = [혼돈의 서막 - 알콘의 조각으로 강해진 자들이여! 혼돈의 세계에 도전하라!]
+	objective = []
+        map = [LevelsSV\Covolt\Covolt.wld]  //( _str_map )
+	minimap = [LevelsSV\Covolt\Covolt_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Covolt\Covolt_Thumnail.tex] //(_str_tbn )
+	time_limit = [640]
+	
+	goal = [time attack]
+	basicmode = [1]
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.	
+	// 	goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	//난이도 상
+        rankvar = [ class = S | value = 480 | gold = 0  | exp = 0   | multi = 4.0]
+        rankvar = [ class = A | value = 520 | gold = 0  | exp = 0   | multi = 2.5]
+        rankvar = [ class = B | value = 560 | gold = 0  | exp = 0   | multi = 2.0]
+        rankvar = [ class = C | value = 600 | gold = 0  | exp = 0   | multi = 1.5]
+        rankvar = [ class = D | value = 640 | gold = 0  | exp = 0   | multi = 1.0]
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-150,-150] // 왼쪽위
+	minimapcoordBR = [150,150] // 오른쪽아래
+        minimapscale = [ 32 ]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Welcome to the highest mountain, Covolt.|Defeat all the evils that occupied Covolt Peak.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [Boss will appear when all the evils under the top are defeated.|Defeat boss and evils and recover Covolt region. ]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Scout evils appeared in the Covont region.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [Many hidden evils appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [Boss appeared at a top.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [Dragon appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = []
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_8]
+                        message = []
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [Good job. You've got the Covolt Peak back.]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [player3]
+}
+
+
+{
+	Marker : name = [Player3]
+	position = [7.00,0.01,-31.50]
+	angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player1]
+	position = [0.25,0.01,-31.75]
+	angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player2]
+	position = [-7.50,0.01,-31.75]
+	angle = [180.00,0.00,0.00]
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+///게임 시작///////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [4]
+                 condition = [start]
+                 target = []
+                 linkswitch = []
+                 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+// 가운데 블레이져 및 길막용 소환 
+
+{	
+	Trigger : name = [Mid_Spawn]
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [blazer_Spawn,Red_door_up,Blue_door_up]	
+                  linkswitch = [blazer_Spawn_die] 	
+                  linktrigger = []	
+}	
+{	
+	NpcSpawn : name = [blazer_Spawn] 
+                   class = [skyblazer]	
+                   level = [11]	
+                   npcname = [Mid1,Mid2,Mid3,Mid4]	
+                   destination = [Mid_1,Mid_2,Mid_3,Mid_4]	
+}
+{ 	
+	Switch : name = [blazer_Spawn_die]
+ 	condition = [death]  
+ 	target = [Mid1,Mid2,Mid3,Mid4]
+	linkswitch = [1B_Random,2B_Random,3B_Random,4B_Random,5B_Random,6B_Random,Red_Random,Blue_Random] 
+ 	linktrigger = []
+}
+{	
+	NpcSpawn : name = [Red_door_up] 
+                   class = [strawberrycake]	
+                   level = [50]	
+                   npcname = [Reddoor]	
+                   destination = [Red_door]	
+}
+{	
+	NpcSpawn : name = [Blue_door_up] 
+                   class = [vanillacake]	
+                   level = [50]	
+                   npcname = [Bluedoor]	
+                   destination = [Blue_door]	
+}
+
+//////////////////////////////////////////////////////////
+// 드래곤 전단계까지 모두 스폰 (난간부터 시간차 스폰)
+//////////////////////////////////////////////////////////
+
+{  	
+	Switch : name = [1B_Random]
+	delaytime = [3]
+	condition = [random] 
+	target = [Ran_1B_1,Ran_1B_2,Ran_1B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_1B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [1B_Stab1_1,1B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1B_Stab1_1] 
+	class = [deserthound]
+	level = [15]
+	npcname = [1B1,1B2]
+	destination = [1B_1,1B_2]
+}	
+{	
+	NpcSpawn : name = [1B_Stab1_2] 
+	class = [northsoulhuman]
+	level = [15]
+	npcname = [1B3,1B4]
+	destination = [1B_3,1B_4]
+}	
+{	
+	Trigger : name = [Ran_1B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [1B_Stab2_1,1B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1B_Stab2_1] 
+	class = [taurus]
+	level = [15]
+	npcname = [1B1,1B2]
+	destination = [1B_1,1B_2]
+}	
+{	
+	NpcSpawn : name = [1B_Stab2_2] 
+	class = [blacktaurus]
+	level = [15]
+	npcname = [1B3,1B4]
+	destination = [1B_3,1B_4]
+}	
+{	
+	Trigger : name = [Ran_1B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [1B_Stab3_1,1B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1B_Stab3_1] 
+	class = [crossbow]
+	level = [15]
+	npcname = [1B1,1B2]
+	destination = [1B_1,1B_2]
+}	
+{	
+	NpcSpawn : name = [1B_Stab3_2] 
+	class = [longbow]
+	level = [15]
+	npcname = [1B3,1B4]
+	destination = [1B_3,1B_4]
+}
+
+// 2번 시간차 공격	
+{  	
+	Switch : name = [2B_Random]
+	delaytime = [13]
+	condition = [random] 
+	target = [Ran_2B_1,Ran_2B_2,Ran_2B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_2B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2B_Stab1_1,2B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2B_Stab1_1] 
+	class = [whiteblazer]
+	level = [15]
+	npcname = [2B1,2B2]
+	destination = [2B_1,2B_2]
+}	
+{	
+	NpcSpawn : name = [2B_Stab1_2] 
+	class = [westsoulhuman]
+	level = [15]
+	npcname = [2B3,2B4,2B5]
+	destination = [2B_3,2B_4,2B_5]
+}	
+
+{	
+	Trigger : name = [Ran_2B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2B_Stab2_1,2B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2B_Stab2_1] 
+	class = [panzer]
+	level = [15]
+	npcname = [2B1,2B2]
+	destination = [2B_1,2B_2]
+}	
+{	
+	NpcSpawn : name = [2B_Stab2_2] 
+	class = [soulcannon]
+	level = [15]
+	npcname = [2B3,2B4,2B5]
+	destination = [2B_3,2B_4,2B_5]
+}	
+{	
+	Trigger : name = [Ran_2B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2B_Stab3_1,2B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2B_Stab3_1] 
+	class = [blackcrossbow]
+	level = [15]
+	npcname = [2B1,2B2]
+	destination = [2B_1,2B_2]
+}	
+{	
+	NpcSpawn : name = [2B_Stab3_2] 
+	class = [blackicewind]
+	level = [15]
+	npcname = [2B3,2B4,2B5]
+	destination = [2B_3,2B_4,2B_5]
+}	
+// 3단계 시간차 스폰
+
+{  	
+	Switch : name = [3B_Random]
+	delaytime = [23]
+	condition = [random] 
+	target = [Ran_3B_1,Ran_3B_2,Ran_3B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_3B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [3B_Stab1_1,3B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3B_Stab1_1] 
+	class = [StoneHorse3]
+	level = [15]
+	npcname = [3B1]
+	destination = [3B_1]
+}	
+{	
+	NpcSpawn : name = [3B_Stab1_2] 
+	class = [StoneHorse]
+	level = [15]
+	npcname = [3B2,3B3,3B4]
+	destination = [3B_2,3B_3,3B_4]
+}	
+{	
+	Trigger : name = [Ran_3B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [3B_Stab2_1,3B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3B_Stab2_1] 
+	class = [OldStoneSoldier]
+	level = [15]
+	npcname = [3B1]
+	destination = [3B_1]
+}	
+{	
+	NpcSpawn : name = [3B_Stab2_2] 
+	class = [StoneSoldier]
+	level = [15]
+	npcname = [3B2,3B3,3B4]
+	destination = [3B_2,3B_3,3B_4]
+}	
+{	
+	Trigger : name = [Ran_3B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [3B_Stab3_1,3B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3B_Stab3_1] 
+	class = [Black_Demolistion]
+	level = [15]
+	npcname = [3B1]
+	destination = [3B_1]
+}	
+{	
+	NpcSpawn : name = [3B_Stab3_2] 
+	class = [longbow]
+	level = [15]
+	npcname = [3B2,3B3,3B4]
+	destination = [3B_2,3B_3,3B_4]
+}	
+
+// 4단계 시간차 공격
+
+{  	
+	Switch : name = [4B_Random]
+	delaytime = [33]
+	condition = [random] 
+	target = [Ran_4B_1,Ran_4B_2,Ran_4B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_4B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [4B_Stab1_1,4B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [4B_Stab1_1] 
+	class = [Goblin]
+	level = [15]
+	npcname = [4B1,4B2]
+	destination = [4B_1,4B_2]
+}	
+{	
+	NpcSpawn : name = [4B_Stab1_2] 
+	class = [Medusa]
+	level = [15]
+	npcname = [4B3,4B4]
+	destination = [4B_3,4B_4]
+}	
+{	
+	Trigger : name = [Ran_4B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [4B_Stab2_1,4B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [4B_Stab2_1] 
+	class = [bloodnak]
+	level = [15]
+	npcname = [4B1,4B2]
+	destination = [4B_1,4B_2]
+}	
+{	
+	NpcSpawn : name = [4B_Stab2_2] 
+	class = [BerserkerWolf]
+	level = [15]
+	npcname = [4B3,4B4]
+	destination = [4B_3,4B_4]
+}	
+{	
+	Trigger : name = [Ran_4B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [4B_Stab3_1,4B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [4B_Stab3_1] 
+	class = [crossbow]
+	level = [15]
+	npcname = [4B1,4B2]
+	destination = [4B_1,4B_2]
+}	
+{	
+	NpcSpawn : name = [4B_Stab3_2] 
+	class = [longbow]
+	level = [15]
+	npcname = [4B3,4B4]
+	destination = [4B_3,4B_4]
+}	
+
+// 5단계 시간차 공격
+
+{  	
+	Switch : name = [5B_Random]
+	delaytime = [43]
+	condition = [random] 
+	target = [Ran_5B_1,Ran_5B_2,Ran_5B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_5B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [5B_Stab1_1,5B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [5B_Stab1_1] 
+	class = [Red_Desert_Hound]
+	level = [15]
+	npcname = [5B2]
+	destination = [5B_2]
+}	
+{	
+	NpcSpawn : name = [5B_Stab1_2] 
+	class = [redtaurus]
+	level = [15]
+	npcname = [5B1,5B3]
+	destination = [5B_1,5B_3]
+}	
+{	
+	Trigger : name = [Ran_5B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [5B_Stab2_1,5B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [5B_Stab2_1] 
+	class = [taurus]
+	level = [15]
+	npcname = [5B2]
+	destination = [5B_2]
+}	
+{	
+	NpcSpawn : name = [5B_Stab2_2] 
+	class = [SkeletonMusketeer]
+	level = [15]
+	npcname = [5B1,5B3]
+	destination = [5B_1,5B_3]
+}	
+{	
+	Trigger : name = [Ran_5B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [5B_Stab3_1,5B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [5B_Stab3_1] 
+	class = [SkeletonSamuraiRed]
+	level = [15]
+	npcname = [5B2]
+	destination = [5B_2]
+}	
+{	
+	NpcSpawn : name = [5B_Stab3_2] 
+	class = [SkeletonSamuraiYellow]
+	level = [15]
+	npcname = [5B1,5B3]
+	destination = [5B_1,5B_3]
+}	
+// 6단계 시간차 스폰
+{  	
+	Switch : name = [6B_Random]
+	delaytime = [53]
+	condition = [random] 
+	target = [Ran_6B_1,Ran_6B_2,Ran_6B_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_6B_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [6B_Stab1_1,6B_Stab1_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [6B_Stab1_1] 
+	class = [Yeti]
+	level = [15]
+	npcname = [6B2]
+	destination = [6B_2]
+}	
+{	
+	NpcSpawn : name = [6B_Stab1_2] 
+	class = [Gray_Yeti]
+	level = [15]
+	npcname = [6B1,6B3]
+	destination = [6B_1,6B_3]
+}	
+{	
+	Trigger : name = [Ran_6B_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [6B_Stab2_1,6B_Stab2_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [6B_Stab2_1] 
+	class = [StoneHorse3]
+	level = [15]
+	npcname = [6B2]
+	destination = [6B_2]
+}	
+{	
+	NpcSpawn : name = [6B_Stab2_2] 
+	class = [blacktaurus]
+	level = [15]
+	npcname = [6B1,6B3]
+	destination = [6B_1,6B_3]
+}	
+{	
+	Trigger : name = [Ran_6B_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [6B_Stab3_1,6B_Stab3_2]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [6B_Stab3_1] 
+	class = [southsoulhuman]
+	level = [15]
+	npcname = [6B2]
+	destination = [6B_2]
+}	
+{	
+	NpcSpawn : name = [6B_Stab3_2] 
+	class = [southsoulhuman2]
+	level = [15]
+	npcname = [6B1,6B3]
+	destination = [6B_1,6B_3]
+}	
+
+///////////////////////////////////////////////////////////////////////////////
+// 드래곤 전단계까지 모두 스폰 (레드 지역 소환)
+///////////////////////////////////////////////////////////////////////////////
+
+{  	
+	Switch : name = [Red_Random]
+	delaytime = [3]
+	condition = [random] 
+	target = [Ran_1Red_1,Ran_1Red_2,Ran_1Red_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_1Red_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [1Red_1,1Red_2,1Red_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1Red_1] 
+	class = [White_Destroyer]
+	level = [15]
+	npcname = [Redboss]
+	destination = [Red_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [1Red_2] 
+	class = [Purple_Succbus]
+	level = [15]
+	npcname = [Red_R1,Red_R2,Red_R3,Red_R4,Red_R5,Red_R6,Red_R7,Red_R8]
+	destination = [Red_R_1,Red_R_2,Red_R_3,Red_R_4,Red_R_5,Red_R_6,Red_R_7,Red_R_8]
+}	
+{	
+	NpcSpawn : name = [1Red_3] 
+	class = [northsoulhuman]
+	level = [15]
+	npcname = [Red_L1,Red_L2,Red_L3,Red_L4,Red_L5,Red_L6,Red_L7,Red_L8]
+	destination = [Red_L_1,Red_L_2,Red_L_3,Red_L_4,Red_L_5,Red_L_6,Red_L_7,Red_L_8]
+}
+// 2번째 
+{	
+	Trigger : name = [Ran_1Red_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2Red_1,2Red_2,2Red_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2Red_1] 
+	class = [OldStoneSoldierKing]
+	level = [15]
+	npcname = [Redboss]
+	destination = [Red_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [2Red_2] 
+	class = [StoneSoldier]
+	level = [15]
+	npcname = [Red_R1,Red_R2,Red_R3,Red_R4,Red_R5,Red_R6,Red_R7,Red_R8]
+	destination = [Red_R_1,Red_R_2,Red_R_3,Red_R_4,Red_R_5,Red_R_6,Red_R_7,Red_R_8]
+}	
+{	
+	NpcSpawn : name = [2Red_3] 
+	class = [OldStoneSoldier]
+	level = [15]
+	npcname = [Red_L1,Red_L2,Red_L3,Red_L4,Red_L5,Red_L6,Red_L7,Red_L8]
+	destination = [Red_L_1,Red_L_2,Red_L_3,Red_L_4,Red_L_5,Red_L_6,Red_L_7,Red_L_8]
+}	
+
+// 3번째 
+{	
+	Trigger : name = [Ran_1Red_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [3Red_1,3Red_2,3Red_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3Red_1] 
+	class = [eastsoulhumanking]
+	level = [15]
+	npcname = [Redboss]
+	destination = [Red_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [3Red_2] 
+	class = [eastsoulhuman2 ]
+	level = [15]
+	npcname = [Red_R1,Red_R2,Red_R3,Red_R4,Red_R5,Red_R6,Red_R7,Red_R8]
+	destination = [Red_R_1,Red_R_2,Red_R_3,Red_R_4,Red_R_5,Red_R_6,Red_R_7,Red_R_8]
+}	
+{	
+	NpcSpawn : name = [3Red_3] 
+	class = [northsoulhuman2]
+	level = [15]
+	npcname = [Red_L1,Red_L2,Red_L3,Red_L4,Red_L5,Red_L6,Red_L7,Red_L8]
+	destination = [Red_L_1,Red_L_2,Red_L_3,Red_L_4,Red_L_5,Red_L_6,Red_L_7,Red_L_8]
+}	
+///////////////////////////////////////////////////////////////////////////////
+// 드래곤 전단계까지 모두 스폰 (블루 지역 소환)
+///////////////////////////////////////////////////////////////////////////////
+
+{  	
+	Switch : name = [Blue_Random]
+	delaytime = [3]
+	condition = [random] 
+	target = [Ran_1Blue_1,Ran_1Blue_2,Ran_1Blue_3]
+	number = [1]
+	linkswitch = [all_Spawn_die]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_1Blue_1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [1Blue_1,1Blue_2,1Blue_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1Blue_1] 
+	class = [Black_AngelKnight]
+	level = [15]
+	npcname = [Blueboss]
+	destination = [Blue_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [1Blue_2] 
+	class = [westsoulhuman2]
+	level = [15]
+	npcname = [Blue_R1,Blue_R2,Blue_R3,Blue_R4,Blue_R5,Blue_R6,Blue_R7,Blue_R8]
+	destination = [Blue_R_1,Blue_R_2,Blue_R_3,Blue_R_4,Blue_R_5,Blue_R_6,Blue_R_7,Blue_R_8]
+}	
+{	
+	NpcSpawn : name = [1Blue_3] 
+	class = [Goblin]
+	level = [15]
+	npcname = [Blue_L1,Blue_L2,Blue_L3,Blue_L4,Blue_L5,Blue_L6,Blue_L7,Blue_L8]
+	destination = [Blue_L_1,Blue_L_2,Blue_L_3,Blue_L_4,Blue_L_5,Blue_L_6,Blue_L_7,Blue_L_8]
+}	
+// 2단계
+{	
+	Trigger : name = [Ran_1Blue_2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2Blue_1,2Blue_2,2Blue_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2Blue_1] 
+	class = [golem]
+	level = [15]
+	npcname = [Blueboss]
+	destination = [Blue_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [2Blue_2] 
+	class = [blackpanzer]
+	level = [15]
+	npcname = [Blue_R1,Blue_R2,Blue_R3,Blue_R4,Blue_R5,Blue_R6,Blue_R7,Blue_R8]
+	destination = [Blue_R_1,Blue_R_2,Blue_R_3,Blue_R_4,Blue_R_5,Blue_R_6,Blue_R_7,Blue_R_8]
+}	
+{	
+	NpcSpawn : name = [2Blue_3] 
+	class = [whitepanzer]
+	level = [15]
+	npcname = [Blue_L1,Blue_L2,Blue_L3,Blue_L4,Blue_L5,Blue_L6,Blue_L7,Blue_L8]
+	destination = [Blue_L_1,Blue_L_2,Blue_L_3,Blue_L_4,Blue_L_5,Blue_L_6,Blue_L_7,Blue_L_8]
+}	
+// 3단계
+
+{	
+	Trigger : name = [Ran_1Blue_3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [3Blue_1,3Blue_2,3Blue_3]
+	linkswitch = [] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3Blue_1] 
+	class = [twinheaddragon]
+	level = [15]
+	npcname = [Blueboss]
+	destination = [Blue_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [3Blue_2] 
+	class = [Alistar]
+	level = [15]
+	npcname = [Blue_R1,Blue_R2,Blue_R3,Blue_R4,Blue_R5,Blue_R6,Blue_R7,Blue_R8]
+	destination = [Blue_R_1,Blue_R_2,Blue_R_3,Blue_R_4,Blue_R_5,Blue_R_6,Blue_R_7,Blue_R_8]
+}	
+{	
+	NpcSpawn : name = [3Blue_3] 
+	class = [Blackstar]
+	level = [15]
+	npcname = [Blue_L1,Blue_L2,Blue_L3,Blue_L4,Blue_L5,Blue_L6,Blue_L7,Blue_L8]
+	destination = [Blue_L_1,Blue_L_2,Blue_L_3,Blue_L_4,Blue_L_5,Blue_L_6,Blue_L_7,Blue_L_8]
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//죽은거 확인하고 드래곤 소환  ////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{ 	
+	Switch : name = [all_Spawn_die]
+	delaytime = [5]
+ 	condition = [death]  
+ 	target = [Blue_L1,Blue_L2,Blue_L3,Blue_L4,Blue_L5,Blue_L6,Blue_L7,Blue_L8,
+                  Red_L1,Red_L2,Red_L3,Red_L4,Red_L5,Red_L6,Red_L7,Red_L8,RedBoss,BlueBoss,
+                  1B1,1B2,1B3,1B4,2B1,2B2,2B3,2B4,2B5,3B1,3B2,3B3,3B4,4B1,4B2,4B3,4B4,5B1,5B2,5B3,6B1,6B2,6B3]
+	linkswitch = [dragon_Random] 
+ 	linktrigger = []
+}
+
+{  	
+	Switch : name = [dragon_Random]
+	delaytime = [3]
+	condition = [random] 
+	target = [Ran_dragon1,Ran_dragon2,Ran_dragon3]
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [Ran_dragon1]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [Blackdragon_up]
+	linkswitch = [dragon_die] 
+	linktrigger = [Msg_6]
+}	
+{	
+	NpcSpawn : name = [Blackdragon_up] 
+	class = [blackdragon]
+	level = [15]
+	npcname = [MidDragon1,MidDragon2,MidDragon3,MidDragon4]
+	destination = [Mid_Dragon1,Mid_Dragon2,Mid_Dragon3,Mid_Dragon4]
+}
+{	
+	Trigger : name = [Ran_dragon2]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [whitedragon_up]
+	linkswitch = [dragon_die] 
+	linktrigger = [Msg_6]
+}	
+{	
+	NpcSpawn : name = [whitedragon_up] 
+	class = [whitedragon]
+	level = [15]
+	npcname = [MidDragon1,MidDragon2,MidDragon3,MidDragon4]
+	destination = [Mid_Dragon1,Mid_Dragon2,Mid_Dragon3,Mid_Dragon4]
+}
+{	
+	Trigger : name = [Ran_dragon3]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [dragon_up]
+	linkswitch = [dragon_die] 
+	linktrigger = [Msg_6]
+}	
+{	
+	NpcSpawn : name = [dragon_up] 
+	class = [dragon]
+	level = [15]
+	npcname = [MidDragon1,MidDragon2,MidDragon3,MidDragon4]
+	destination = [Mid_Dragon1,Mid_Dragon2,Mid_Dragon3,Mid_Dragon4]
+}
+
+{ 	
+	Switch : name = [dragon_die]
+ 	condition = [death]  
+ 	target = [MidDragon1,MidDragon2,MidDragon3,MidDragon4]
+	linkswitch = [] 
+ 	linktrigger = [Boss_Spwan,Bossdragon_Spwan]
+}
+
+// 보스 소환
+{	
+	Trigger : name = [Boss_Spwan]
+	delaytime = [4]
+	execution = [spawn npc]
+	target = [Bs1_up,Bs2_up,Bs3_up]
+	linkswitch = [Boss_die] 
+	linktrigger = [Msg_5]
+}	
+{	
+	NpcSpawn : name = [Bs1_up] 
+	class = [SkeletonMusketeer2]
+	level = [15]
+	npcname = [lastBoss1]
+	destination = [lastBoss_1]
+	varset = [marked as boss, dropitem]
+}
+{	
+	NpcSpawn : name = [Bs2_up] 
+	class = [SkeletonSamuraiBoss]
+	level = [15]
+	npcname = [lastBoss2]
+	destination = [lastBoss_2]
+	varset = [marked as boss, dropitem]
+}
+{	
+	NpcSpawn : name = [Bs3_up] 
+	class = [SkeletonSamuraiBossYellow]
+	level = [15]
+	npcname = [lastBoss3]
+	destination = [lastBoss_3]
+	varset = [marked as boss, dropitem]
+}
+{	
+	Trigger : name = [Bossdragon_Spwan]
+	delaytime = [8]
+	execution = [spawn npc]
+	target = [Bossdragon_up1,Bossdragon_up2]
+	linkswitch = [] 
+	linktrigger = []
+}
+{	
+	NpcSpawn : name = [Bossdragon_up1] 
+	class = [blackdragon]
+	level = [15]
+	npcname = [lastDragon1]
+	destination = [last_Dragon1]
+}
+{	
+	NpcSpawn : name = [Bossdragon_up2] 
+	class = [whitedragon]
+	level = [15]
+	npcname = [lastDragon2]
+	destination = [last_Dragon2]
+}
+
+{ 	
+	Switch : name = [Boss_die]
+ 	condition = [death]  
+ 	target = [lastBoss1,lastBoss2,lastBoss3,lastDragon1,lastDragon2]
+	linkswitch = [] 
+ 	linktrigger = [Msg_win]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [lastBoss_1]
+position = [0.00,24.01,0.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_4]
+position = [-4.50,-11.99,-4.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_2]
+position = [4.50,-11.99,-4.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_1]
+position = [4.50,-11.99,4.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_3]
+position = [-4.25,-11.99,4.25]
+angle = [-225.00,0.00,0.00]
+}
+{
+Marker : name = [Blue_door]
+position = [0.00,-31.99,-33.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [1B_1]
+position = [30.50,0.01,-15.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1B_2]
+position = [27.75,0.01,-13.25]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_6]
+position = [18.75,-31.99,-14.75]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_5]
+position = [20.50,-31.99,-17.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [1B_3]
+position = [33.25,0.01,-11.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [1B_4]
+position = [29.75,0.01,-10.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [2B_5]
+position = [27.00,0.01,14.25]
+angle = [-15.00,0.00,2.50]
+}
+
+{
+Marker : name = [2B_4]
+position = [30.50,0.01,15.00]
+angle = [0.00,0.00,2.50]
+}
+
+{
+Marker : name = [2B_3]
+position = [33.75,0.01,15.50]
+angle = [0.00,0.00,2.50]
+}
+
+{
+Marker : name = [2B_1]
+position = [32.75,0.01,12.25]
+angle = [0.00,0.00,2.50]
+}
+
+{
+Marker : name = [2B_2]
+position = [29.75,0.01,11.75]
+angle = [0.00,0.00,2.50]
+}
+
+{
+Marker : name = [3B_2]
+position = [12.50,0.01,36.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [3B_3]
+position = [10.50,0.01,33.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [3B_4]
+position = [8.50,0.01,30.00]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [3B_1]
+position = [13.75,0.01,32.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [4B_3]
+position = [-14.75,0.01,34.25]
+angle = [285.00,0.00,0.00]
+}
+
+{
+Marker : name = [4B_4]
+position = [-14.25,0.01,29.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [4B_2]
+position = [-10.75,0.01,30.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [4B_1]
+position = [-10.75,0.01,33.50]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [5B_1]
+position = [-34.50,0.01,16.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [5B_2]
+position = [-31.50,0.01,13.75]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [5B_3]
+position = [-29.00,0.01,12.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [6B_2]
+position = [-32.50,0.01,-12.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [6B_1]
+position = [-35.75,0.00,-10.00]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [6B_3]
+position = [-29.25,0.01,-9.75]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [lastBoss_2]
+position = [7.00,24.01,0.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [lastBoss_3]
+position = [-8.00,24.01,0.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_Dragon2]
+position = [0.00,26.00,-25.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [last_Dragon1]
+position = [0.00,26.00,25.00]
+angle = [-360.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_Dragon2]
+position = [4.50,-1.75,-4.25]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_Dragon1]
+position = [4.50,-1.75,4.50]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_Dragon3]
+position = [-4.25,-1.75,4.25]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Mid_Dragon4]
+position = [-4.50,-1.75,-4.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_door]
+position = [0.00,-31.99,34.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_Boss]
+position = [0.00,-31.99,25.00]
+angle = [-375.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_3]
+position = [-13.75,-31.99,15.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_4]
+position = [-12.25,-31.99,13.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_1]
+position = [-16.00,-31.99,19.25]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_2]
+position = [-14.50,-31.99,17.25]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_7]
+position = [-17.00,-31.99,12.75]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_8]
+position = [-15.50,-31.99,10.75]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_5]
+position = [-19.25,-31.99,17.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_L_6]
+position = [-17.75,-31.99,15.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_1]
+position = [12.50,-31.99,13.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_2]
+position = [14.00,-31.99,15.50]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_3]
+position = [15.50,-31.99,17.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_4]
+position = [17.00,-31.99,19.50]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_5]
+position = [14.75,-31.99,11.75]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_6]
+position = [16.25,-31.99,13.75]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_7]
+position = [17.75,-31.99,15.75]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Red_R_8]
+position = [19.25,-31.99,17.75]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_boss]
+position = [0.00,-31.99,-24.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_1]
+position = [-11.75,-31.99,-13.75]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_2]
+position = [-13.25,-31.99,-15.75]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_3]
+position = [-14.50,-31.99,-17.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_4]
+position = [-16.00,-31.99,-19.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_6]
+position = [-15.50,-31.99,-13.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_7]
+position = [-16.75,-31.99,-15.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_8]
+position = [-18.25,-31.99,-17.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_R_5]
+position = [-13.50,-31.99,-11.50]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_4]
+position = [12.25,-31.99,-11.25]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_3]
+position = [14.00,-31.99,-13.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_2]
+position = [15.50,-31.99,-15.75]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_1]
+position = [17.00,-31.99,-18.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_8]
+position = [15.50,-31.99,-10.25]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_L_7]
+position = [17.25,-31.99,-12.50]
+angle = [45.00,0.00,0.00]
+}
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win  Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+
+{
+	Trigger : name = [win_process]
+                  delaytime = [5]
+                  execution = [win]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = [Mid_Spawn,Msg_3]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [2]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [8]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = []
+                  linkswitch = [win_process]
+}
+
+{
+	Trigger : name = [Msg_8]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_8]
+                  linktrigger = []
+                  linkswitch = []
+}

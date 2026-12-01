@@ -1,0 +1,1328 @@
+{
+//기본 내용
+	Stage : type = [Stage]   //( _en_gametype )
+	mapid = [68]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage61 - Cozy Tower(Level 5)]
+	comment = [Search the delicious chocolate cake!]
+	objective = []
+	map = [LevelsSV\StageD\StageD.wld] 
+	minimap = [LevelsSV\StageD\StageD_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageD\StageD_Thumnail.tex] //(_str_tbn )
+	time_limit = [900]
+	
+//게임 모드 - 호위전
+	goal = [guard]
+	goalvar = [room8_npc1]
+
+//랭크 별 보상
+	rankvar = [ class = S | value = 80 | gold = 1200 | exp = 1500 | multi = 4.0] 
+	rankvar = [ class = A | value = 60 | gold = 600  | exp = 600  | multi = 3.0] 
+	rankvar = [ class = B | value = 40 | gold = 300  | exp = 350  | multi = 2.0]
+	rankvar = [ class = C | value = 20 | gold = 150  | exp = 150  | multi = 1.5]
+	rankvar = [ class = D | value = 0  | gold = 50  | exp = 50 |  multi = 1.0]
+		
+//입장 인원			
+	player_min_number = [1]
+	player_max_number = [2]
+
+//입장 레벨 
+	player_low_level = [11]
+	player_high_level = [99]
+
+//미니맵 표시
+	minimapcoordUL = [-48, -48] // 왼쪽위
+	minimapcoordBR = [48, 48] // 오른쪽아래
+
+}
+
+
+////////////////////////////////
+/Popup Messages/////////////////
+////////////////////////////////
+
+//처음 시작1
+	{
+		popupmessage : 	name = [Msg_1]
+		message = [Naks are eating up the chocolate cake.|Hurry before they eat it all up.]
+		messagestyle = [stage start]
+		duration = [6]
+	}
+
+
+//처음 시작2
+	{
+		popupmessage : 	name = [Msg_2]
+		message = [Defeat all the enemies in each floor|to open up the room that has a chocolate cake.|No time to waste!!!]
+		messagestyle = [notice]
+		duration = [6]
+	}
+
+//1층 첫 번째 계단에서 1번, 2번 방 오픈
+	{
+		popupmessage : 	name = [Msg_5]
+    		message = [All the rooms on the 2nd floor are open.|Search and destroy all enemies.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//1번, 2번 방 몬스터 제거
+	{
+		popupmessage : 	name = [Msg_6]
+    		message = [You’ve defeated all the enemies on the 2nd floor.|Go to the next floor.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//2층 첫 번째 계단에서 3번, 4번 방 오픈
+	{
+		popupmessage : 	name = [Msg_7]
+    		message = [All the rooms on the 3rd floor are open.|Defeat all enemies.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//3번, 4번 방 몬스터 제거
+	{
+		popupmessage : 	name = [Msg_8]
+    		message = [You’ve defeated all the enemies on the 3rd floor.|Go to the next floor.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//3층 첫 번째 계단에서 5번, 6번 방 오픈
+	{
+		popupmessage : 	name = [Msg_9]
+    		message = [All the rooms on the 4th floor are open.|Search and destroy all enemies.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//5번, 6번 방 몬스터 제거
+	{
+		popupmessage : 	name = [Msg_10]
+    		message = [You’ve defeated all the enemies on the 4th floor.|Go to the next floor.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//4층 첫 번째 계단에서 7번 방 오픈
+	{
+		popupmessage : 	name = [Msg_11]
+    		message = [One room on 5th floor is open.|Defeat all the enemies inside.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//7번 방 몬스터 제거
+
+	{
+		popupmessage : 	name = [Msg_12]
+    		message = [You’ve defeated all the enemies in the room.|Go to the last room.]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//8번 방 오픈
+	{
+		popupmessage : 	name = [Msg_13]
+    		message = [A Chocolate Cake is in a room.|Hurry and grab it!]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+//8번 방 나크 모두 죽인 후 디스트로이어 등장
+	{
+		popupmessage : 	name = [Msg_14]
+    		message = [Gosh! A Destroyer has appeared|and he doesn’t want to share the cake with you.|Attack him!!]
+		messagestyle = [notice]
+		duration = [4.2]
+	}
+
+// 보호 완료 
+	{
+		popupmessage : 	name = [win_Msg]
+		message = [You’ve finally got the delicious chocolate cake !!!]
+		messagestyle = [stage clear]
+		duration = [4.2]
+	}
+
+// 보호 실패 
+	{
+		popupmessage : 	name = [lose_Msg]
+		message = [The enemies ate up the chocolate cake T.T]
+		messagestyle = [stage fail]
+		duration = [4.2]
+	}
+
+/////////////////////////////////////////////////
+//0-1. 플레이어 자리잡기(스테이지 D용 기본)//////
+/////////////////////////////////////////////////
+	{
+		playerlocation : name = [player_1]
+		destination = [room1_player1]
+	}
+
+	{
+		playerlocation : name = [player_2]
+		destination = [room1_player2]
+	}
+
+/////////////////////////////////////////////////
+//0-2. 플레이어 자리잡기(마커 위치)//////////////
+/////////////////////////////////////////////////
+	{
+		Marker : name = [room1_player1]
+		position = [1.25, 0.01, -1]
+		angle = [180,0,0]
+	}
+
+	{
+		Marker : name = [room1_player2]
+		position = [0, 0.01, -1]
+		angle = [180,0,0]
+	}
+
+
+/////////////////////////////////
+//0-3. 승/패 트리거//////////////
+/////////////////////////////////
+
+//승리
+	{
+		Trigger : name = [win]
+		delaytime = [1]
+ 	   	execution = [win]
+		linktrigger = [win_Msg]
+	}
+//패배
+	{
+		Trigger : name = [lose]
+ 	 	delaytime = [1]
+ 	 	execution = [lose]
+	}
+	
+////////////////////////////////////////////////
+//1-1.게임 시작 8번방 우리편 및 몬스터 출연//////
+///////////////////////////////////////////////
+
+//게임 시작
+	{
+		Switch : name = [room0_start]
+ 		delaytime = [3]
+ 		condition = [start]
+ 		target = []
+ 		linkswitch = [room12_check] 
+ 		linktrigger = [Msg_1, room8_t1,room8_t2, Msg_2]
+	}
+
+//8번 방에 초콜릿케이크 소환
+	{
+		Trigger : name = [room8_t1] 
+ 		delaytime = [4] 
+ 		execution = [spawn npc]
+		target = [room8_ns1] 
+ 		linkswitch = [boss_die] 
+ 		linktrigger = []
+	}
+
+//8번 방 나크 소환
+	{
+		Trigger : name = [room8_t2] 
+ 		delaytime = [5] 
+ 		execution = [spawn npc]
+		target = [room8_ns2] 
+ 		linkswitch = [room8_death] 
+	}
+
+//초콜릿케이크 죽으면 게임 끝
+	{ 
+ 		Switch : name = [boss_die] 
+	 	condition = [death]
+ 		target = [room8_npc1]
+ 	  	linktrigger = [lose, lose_Msg]
+	}
+
+////////////////////////////////////////////////////////
+//1-2.게임 시작 8번방 우리편 및 몬스터 팝업 메시지//////
+////////////////////////////////////////////////////////
+	
+//메시지 1 출력
+	{
+		Trigger : name = [Msg_1]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_1]
+	}
+
+//메시지 2 출력
+	{
+		Trigger : name = [Msg_2]
+ 		delaytime = [6]
+ 		execution = [show popupmsg]
+ 		target =[Msg_2]
+	}
+
+//패배 메시지 출력
+	{
+		Trigger : name = [lose_Msg]
+ 		delaytime = [1]
+ 		execution = [show popupmsg]
+		target =[lose_Msg]
+	}
+
+///////////////////////////////////////////////////
+//1-3.8번방 우리편 및 몬스터 npc 소한 정보/////////
+//////////////////////////////////////////////////
+	
+// 보스 - 초콜릿 케이크 소환
+	{
+		NpcSpawn : name = [room8_ns1] 
+ 		class = [chocolatecake]
+ 		level = [40]
+ 		npcname = [room8_npc1]
+ 		destination = [Room8_1]
+ 		varset = [friendly, marked as friend]
+	}
+
+// 8번 방 몬스터 소환
+	{
+		NpcSpawn : name = [room8_ns2] 
+ 		class = [nak]
+ 		level = [1]
+ 		npcname = [room8_npc2, room8_npc3, room8_npc4, room8_npc5, room8_npc6, room8_npc7]
+ 		destination = [Room8_2, Room8_3, Room8_4, Room8_5, Room8_6, Room8_7]
+ 		target = [room8_npc1]
+	}
+
+/////////////////////////////////////////////////////
+//1-4.8번방 우리편 및 몬스터 마커///////////////////
+////////////////////////////////////////////////////
+
+	{
+		Marker : name = [Room8_1]
+		position = [0.00,36.01,-44.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_2]
+		position = [2.81,36.01,-39.69]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_3]
+		position = [4.94,36.01,-38.91]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_4]
+		position = [-3.59,36.01,-40.25]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_5]
+		position = [-5.56,36.01,-39.34]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_6]
+		position = [-1.41,36.01,-40.38]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_7]
+		position = [0.88,36.01,-40.31]
+		angle = [180.00,0.00,0.00]
+	}
+
+////////////////////////////////////////
+//2-1.1번 2번 방 오픈, 몬스터 제거//////
+////////////////////////////////////////
+
+//1층 첫번째 계단 밟을 때 1번,2번 방 오픈
+	{
+		Switch : name = [room12_check] 
+ 		delaytime = [1]
+ 		condition = [locate]
+		number = [1]
+ 		target = [Room12_open]
+ 		linktrigger = [door1_open, door2_open, door3_open, door4_open, Msg_5, room12_t1]
+		messagesound = [SoundsSV\UI\\Message_good.wav]
+	}
+
+// 1번,2번 방 몬스터 소환
+	{
+		Trigger : name = [room12_t1]		
+		delaytime = [1]
+		execution = [spawn npc]
+		target = [room1_ns1, room1_ns2, room2_ns1, room2_ns2]
+		linkswitch = [room12_death]
+	}
+
+
+//1번, 2번 방 몬스터 죽이고 다음방 이동 명령
+
+	{
+		Switch : name = [room12_death]		
+		delaytime = [1]
+		condition = [death]
+		number = [0]
+	 	target = [room1_npc1, room1_npc2, room1_npc3, room1_npc4, room1_npc5, room1_npc6, room1_npc7, room2_npc1, room2_npc2, room2_npc3, room2_npc4, room2_npc5, room2_npc6, room2_npc7]
+ 		linkswitch = [room34_check]
+		linktrigger = [Msg_6]
+}
+
+/////////////////////////////////////////////////////////////////////////
+//2-2.1번 2번 방 오픈, 몬스터 등장, 팝업 메시지 트리거, 몬스터 제거//////
+/////////////////////////////////////////////////////////////////////////
+
+// 1번 방 오픈
+	{
+		Trigger : name = [door1_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door11, door12]
+	}
+
+	{
+		Trigger : name = [door2_open]
+ 		delaytime = [0.1]
+	 	execution = [open door]
+		target = [door21, door22]
+	}
+
+// 2번 방 오픈
+	{
+		Trigger : name = [door3_open]
+	 	delaytime = [0.1]
+	 	execution = [open door]
+		target = [door31, door32]
+	}
+
+	{
+		Trigger : name = [door4_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door41, door42]
+	}
+
+
+//메시지 5 출력
+	{
+		Trigger : name = [Msg_5]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_5]
+	}
+
+
+//메시지 6 출력
+	{
+		Trigger : name = [Msg_6]
+ 		delaytime = [1]
+ 		execution = [show popupmsg]
+		target =[Msg_6]
+	}
+
+///////////////////////////////////////////////
+//2-3. 1번, 2번방 몬스터 npc 소한 정보/////////
+///////////////////////////////////////////////
+
+// 1번방 몬스터
+	{
+		NpcSpawn : name = [room1_ns1] 
+ 		class = [blackpanzer]
+ 		level = [25]
+ 		npcname = [room1_npc1]
+ 		destination = [Room1_1]
+	}
+
+	{
+		NpcSpawn : name = [room1_ns2] 
+ 		class = [assaultpanzer]
+ 		level = [15]
+ 		npcname = [room1_npc2, room1_npc3, room1_npc4, room1_npc5, room1_npc6, room1_npc7]
+ 		destination = [Room1_2, Room1_3, Room1_4, Room1_5,Room1_6, Room1_7]
+	}
+
+// 2번방 몬스터
+	{
+		NpcSpawn : name = [room2_ns1] 
+ 		class = [longbow]
+ 		level = [25]
+ 		npcname = [room2_npc1]
+ 		destination = [Room2_1]
+	}
+
+	{
+		NpcSpawn : name = [room2_ns2] 
+ 		class = [blackcrossbow]
+ 		level = [15]
+ 		npcname = [room2_npc2, room2_npc3, room2_npc4, room2_npc5, room2_npc6, room2_npc7]
+ 		destination = [Room2_2, Room2_3, Room2_4, Room2_5,Room2_6, Room2_7]
+	}
+
+
+
+/////////////////////////////////////////////////////
+//2-4.1,2번방 우리편 및 몬스터 마커///////////////////
+////////////////////////////////////////////////////
+	{
+		Marker : name = [Room12_open]
+		position = [-9.75,3.01,0.00]
+		angle = [180.00,0.00,0.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room1_1]
+		position = [33.88,9.00,0.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_2]
+		position = [39.38,9.00,-3.13]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_3]
+		position = [39.25,9.00,3.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_4]
+		position = [34.00,9.01,6.13]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_5]
+		position = [29.13,9.00,2.88]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_6]
+		position = [29.00,9.00,-3.13]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room1_7]
+		position = [34.13,9.00,-6.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_1]
+		position = [-34.00,9.01,0.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_2]
+		position = [-28.69,9.01,-3.25]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_3]
+		position = [-28.75,9.01,3.06]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_4]
+		position = [-34.00,9.01,6.38]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_5]
+		position = [-38.75,9.01,2.94]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_6]
+		position = [-39.00,9.01,-3.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room2_7]
+		position = [-34.00,9.01,-5.94]
+		angle = [180.00,0.00,0.00]
+	}
+
+////////////////////////////////////////
+//3-1.3번 4번 방 오픈, 몬스터 제거//////
+////////////////////////////////////////
+
+//2층 첫번째 계단 밟을 때 3번,4번 방 오픈
+	{
+		Switch : name = [room34_check] 
+ 		delaytime = [1]
+ 		condition = [locate]
+		number = [1]
+ 		target = [Room34_open]
+ 		linktrigger = [door5_open, door6_open, door7_open, door8_open, Msg_7, room34_t1]
+		messagesound = [SoundsSV\UI\\Message_good.wav]
+	}
+
+// 3번,4번 방 몬스터 소환
+	{
+		Trigger : name = [room34_t1]		
+		delaytime = [1]
+		execution = [spawn npc]
+		target = [room3_ns1, room3_ns2, room4_ns1, room4_ns2]
+		linkswitch = [room34_death]
+	}
+
+
+//3번, 4번 방 몬스터 죽이고 다음방 이동 명령
+
+	{
+		Switch : name = [room34_death]		
+		delaytime = [1]
+		condition = [death]
+		number = [0]
+	 	target = [room3_npc1, room3_npc2, room3_npc3, room3_npc4, room3_npc5, room3_npc6, room3_npc7, room4_npc1, room4_npc2, room4_npc3, room4_npc4, room4_npc5, room4_npc6, room4_npc7]
+ 		linkswitch = [room56_check] 
+	 	linktrigger = [Msg_8]
+}
+
+/////////////////////////////////////////////////////////////////////////
+//3-2.3번 4번 방 오픈, 몬스터 등장, 팝업 메시지 트리거, 몬스터 제거//////
+/////////////////////////////////////////////////////////////////////////
+
+// 3번 방 오픈
+	{
+		Trigger : name = [door5_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door51, door52]
+	}
+
+	{
+		Trigger : name = [door6_open]
+ 		delaytime = [0.1]
+	 	execution = [open door]
+		target = [door61, door62]
+	}
+
+// 4번 방 오픈
+	{
+		Trigger : name = [door7_open]
+	 	delaytime = [0.1]
+	 	execution = [open door]
+		target = [door71, door72]
+	}
+
+	{
+		Trigger : name = [door8_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door81, door82]
+	}
+
+
+//메시지 7 출력
+	{
+		Trigger : name = [Msg_7]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_7]
+	}
+
+//메시지 8 출력
+	{
+		Trigger : name = [Msg_8]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_8]
+	}
+
+
+///////////////////////////////////////////
+//3-3.3번,4번 몬스터 npc 소한 정보/////////
+///////////////////////////////////////////
+	
+// 3번방 몬스터
+	{
+		NpcSpawn : name = [room3_ns1] 
+ 		class = [blackblazer]
+ 		level = [25]
+ 		npcname = [room3_npc1]
+ 		destination = [Room3_1]
+	}
+
+	{
+		NpcSpawn : name = [room3_ns2] 
+ 		class = [blazer]
+ 		level = [15]
+ 		npcname = [room3_npc2, room3_npc3, room3_npc4, room3_npc5, room3_npc6, room3_npc7]
+ 		destination = [Room3_2, Room3_3, Room3_4, Room3_5, Room3_6, Room3_7]
+	}
+
+// 4번방 몬스터
+	{
+		NpcSpawn : name = [room4_ns1] 
+ 		class = [blackicewind]
+ 		level = [25]
+ 		npcname = [room4_npc1]
+ 		destination = [Room4_1]
+	}
+
+	{
+		NpcSpawn : name = [room4_ns2] 
+ 		class = [icewind]
+ 		level = [15]
+ 		npcname = [room4_npc2, room4_npc3, room4_npc4, room4_npc5, room4_npc6, room4_npc7]
+ 		destination = [Room4_2, Room4_3, Room4_4, Room4_5, Room4_6, Room4_7]
+	}
+
+/////////////////////////////////////////////////////
+//3-4. 3,4번방 우리편 및 몬스터 마커/////////////////
+////////////////////////////////////////////////////
+	{
+		Marker : name = [Room34_open]
+		position = [-7.13,10.51,-7.00]
+		angle = [-180.00,0.00,0.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room3_1]
+		position = [0.00,18.01,34.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_2]
+		position = [6.88,18.01,34.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_3]
+		position = [3.38,18.01,39.44]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_4]
+		position = [-2.88,18.01,38.81]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_5]
+		position = [-6.19,18.01,34.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_6]
+		position = [-3.13,18.01,28.75]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room3_7]
+		position = [3.38,18.01,28.31]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_1]
+		position = [-0.06,18.01,-34.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_2]
+		position = [7.19,18.01,-34.06]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_3]
+		position = [3.25,18.01,-28.56]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_4]
+		position = [-3.56,18.01,-28.25]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_5]
+		position = [-7.25,18.01,-34.06]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_6]
+		position = [-3.56,18.01,-39.88]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room4_7]
+		position = [3.38,18.01,-39.44]
+		angle = [-180.00,0.00,7.50]
+	}
+
+////////////////////////////////////////
+//4-1.5번 6번 방 오픈, 몬스터 제거//////
+////////////////////////////////////////
+
+//3층 첫번째 계단 밟을 때 5번,6번 방 오픈
+	{
+		Switch : name = [room56_check] 
+ 		delaytime = [1]
+ 		condition = [locate]
+		number = [1]
+ 		target = [Room56_open]
+ 		linktrigger = [door9_open, door10_open, door11_open, door12_open, Msg_9, room56_t1]
+		messagesound = [SoundsSV\UI\\Message_good.wav]
+	}
+
+// 3번,4번 방 몬스터 소환
+	{
+		Trigger : name = [room56_t1]		
+		delaytime = [1]
+		execution = [spawn npc]
+		target = [room5_ns1, room5_ns2, room6_ns1, room6_ns2]
+		linkswitch = [room56_death]
+	}
+
+
+//3번, 4번 방 몬스터 죽이고 다음방 이동 명령
+
+	{
+		Switch : name = [room56_death]		
+		delaytime = [1]
+		condition = [death]
+		number = [0]
+	 	target = [room5_npc1, room5_npc2, room5_npc3, room5_npc4, room5_npc5, room5_npc6, room5_npc7, room6_npc1, room6_npc2, room6_npc3, room6_npc4, room6_npc5, room6_npc6, room6_npc7]
+ 		linkswitch = [room7_check] 
+	 	linktrigger = [Msg_10]
+}
+
+/////////////////////////////////////////////////////////////////////////
+//4-2.5번 6번 방 오픈, 몬스터 등장, 팝업 메시지 트리거, 몬스터 제거//////
+/////////////////////////////////////////////////////////////////////////
+
+// 5번 방 오픈
+	{
+		Trigger : name = [door9_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door91, door92]
+	}
+
+	{
+		Trigger : name = [door10_open]
+ 		delaytime = [0.1]
+	 	execution = [open door]
+		target = [door101, door102]
+	}
+
+// 6번 방 오픈
+	{
+		Trigger : name = [door11_open]
+	 	delaytime = [0.1]
+	 	execution = [open door]
+		target = [door111, door112]
+	}
+
+	{
+		Trigger : name = [door12_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door121, door122]
+	}
+
+
+//메시지 9 출력
+	{
+		Trigger : name = [Msg_9]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_9]
+	}
+
+//메시지 10 출력
+	{
+		Trigger : name = [Msg_10]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_10]
+	}
+
+
+///////////////////////////////////////////
+//4-3.5번,6번 몬스터 npc 소한 정보/////////
+///////////////////////////////////////////
+	
+// 5번방 몬스터
+	{
+		NpcSpawn : name = [room5_ns1] 
+ 		class = [blacktaurus]
+ 		level = [25]
+ 		npcname = [room5_npc1]
+ 		destination = [Room5_1]
+	}
+
+	{
+		NpcSpawn : name = [room5_ns2] 
+ 		class = [taurus]
+ 		level = [15]
+ 		npcname = [room5_npc2, room5_npc3, room5_npc4, room5_npc5, room5_npc6, room5_npc7]
+ 		destination = [Room5_2, Room5_3, Room5_4, Room5_5, Room5_6, Room5_7]
+	}
+
+// 6번방 몬스터
+	{
+		NpcSpawn : name = [room6_ns1] 
+ 		class = [greensoulcannon]
+ 		level = [25]
+ 		npcname = [room6_npc1]
+ 		destination = [Room6_1]
+	}
+
+	{
+		NpcSpawn : name = [room6_ns2] 
+ 		class = [soulcannon]
+ 		level = [15]
+ 		npcname = [room6_npc2, room6_npc3, room6_npc4, room6_npc5, room6_npc6, room6_npc7]
+ 		destination = [Room6_2, Room6_3, Room6_4, Room6_5, Room6_6, Room6_7]
+	}
+
+/////////////////////////////////////////////////////
+//4-4. 5,6번방 우리편 및 몬스터 마커/////////////////
+////////////////////////////////////////////////////
+	{
+		Marker : name = [Room56_open]
+		position = [-7.25,19.51,-7.25]
+		angle = [-180.00,0.00,15.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room5_1]
+		position = [34.13,27.01,-0.13]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_2]
+		position = [39.63,27.01,-3.38]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_3]
+		position = [39.25,27.01,3.25]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_4]
+		position = [34.00,27.01,6.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_5]
+		position = [28.75,27.01,3.25]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_6]
+		position = [29.00,27.01,-3.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room5_7]
+		position = [34.00,27.01,-6.38]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_1]
+		position = [-34.00,27.01,0.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_2]
+		position = [-28.25,27.01,-3.50]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_3]
+		position = [-28.50,27.01,3.25]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_4]
+		position = [-34.00,27.01,6.25]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_5]
+		position = [-39.75,27.01,3.50]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_6]
+		position = [-39.50,27.01,-3.25]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room6_7]
+		position = [-34.00,27.01,-6.75]
+		angle = [180.00,0.00,0.00]
+	}
+
+
+////////////////////////////////////////
+//5-1. 7번 방 오픈 후 6개의 방 오픈/////
+////////////////////////////////////////
+
+//4층 첫번째 계단 밟을 때 7번 방 오픈
+	{
+		Switch : name = [room7_check] 
+ 		delaytime = [1]
+ 		condition = [locate]
+		number = [1]
+ 		target = [Room7_open]
+ 		linktrigger = [door13_open, door14_open, Msg_11]
+		linkswitch = [room7_check1]	
+		messagesound = [SoundsSV\UI\\Message_good.wav]
+	}
+
+// 7번 방 안에 문 오픈
+	{
+		Switch : name = [room7_check1]
+		delaytime = [1]
+		condition = [locate]
+		number = [1]
+		target = [Room7_open1]
+		linktrigger = [door1000_open, room7_t1]
+	}
+
+// 7번 방 몬스터 소환
+	{
+		Trigger : name = [room7_t1]		
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [room7_ns1]
+		linkswitch = [room7_death]
+	}
+
+
+//7번 방 몬스터 죽이고 다음방 이동 명령
+
+	{
+		Switch : name = [room7_death]		
+		delaytime = [1]
+		condition = [death]
+		number = [0]
+	 	target = [room7_npc1, room7_npc2, room7_npc3, room7_npc4, room7_npc5, room7_npc6]
+ 		linkswitch = [room8_check] 
+	 	linktrigger = [Msg_12]
+}
+
+
+/////////////////////////////////////////////////////////////////////////
+//5-2 7번 방 오픈, 몬스터 등장, 팝업 메시지 트리거, 몬스터 제거//////
+/////////////////////////////////////////////////////////////////////////
+
+// 7번 방 오픈
+	{
+		Trigger : name = [door13_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door131, door132]
+	}
+
+	{
+		Trigger : name = [door14_open]
+ 		delaytime = [0.1]
+	 	execution = [open door]
+		target = [door141, door142]
+	}
+
+// 7번 안에 있는 방 오픈
+	{
+		Trigger : name = [door1000_open]
+	 	delaytime = [0.1]
+	 	execution = [open door]
+		target = [door1001, door1002, door1003, door1004, door1005, door1006]
+	}
+
+//메시지 11 출력
+	{
+		Trigger : name = [Msg_11]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_11]
+	}
+
+//메시지 12 출력
+	{
+		Trigger : name = [Msg_12]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_12]
+	}
+
+///////////////////////////////////////////
+//5-3.7번 몬스터 npc 소한 정보/////////
+///////////////////////////////////////////
+	
+// 7번방 몬스터
+	{
+		NpcSpawn : name = [room7_ns1] 
+ 		class = [deserthound]
+ 		level = [15]
+ 		npcname = [room7_npc1, room7_npc2, room7_npc3, room7_npc4, room7_npc5, room7_npc6]
+ 		destination = [Room7_1, Room7_2, Room7_3, Room7_4, Room7_5, Room7_6]
+	}
+
+/////////////////////////////////////////////////////
+//5-4. 7번방 우리편 및 몬스터 마커/////////////////
+////////////////////////////////////////////////////
+
+	{
+		Marker : name = [Room7_open]
+		position = [-7.00,28.51,-7.00]
+		angle = [180.00,0.00,0.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room7_open1]
+		position = [0.00,36.01,27.00]
+		angle = [180.00,0.00,0.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room7_1]
+		position = [6.00,36.01,25.50]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room7_2]
+		position = [12.00,36.01,36.00]
+		angle = [-180.00,0.00,0.00]
+	}
+	
+	{
+		Marker : name = [Room7_3]
+		position = [6.00,36.01,46.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room7_4]
+		position = [-6.00,36.01,46.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room7_5]
+		position = [-11.50,36.01,36.00]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room7_6]
+		position = [-6.00,36.00,26.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+///////////////////////////////////////////////////
+//6-1. 8번 방 오픈 후 나크 다 죽이면 타워 등장/////
+//////////////////////////////////////////////////
+
+//5층 이동 할 때 8번 방 오픈
+	{
+		Switch : name = [room8_check] 
+ 		delaytime = [1]
+ 		condition = [locate]
+ 		target = [Room8_open]
+		number = [1]
+ 		linktrigger = [door15_open, door16_open, Msg_13]
+		messagesound = [SoundsSV\UI\\Message_good.wav]
+	}
+
+
+
+//8번 방 몬스터 죽이고 타워 보스 등장!
+	{
+		Switch : name = [room8_death]		
+		delaytime = [1]
+		condition = [death]
+		number = [0]
+	 	target = [room8_npc2, room8_npc3, room8_npc4, room8_npc5, room8_npc6, room8_npc7]
+ 		linktrigger = [room8_t3, Msg_14] 
+		}
+
+// 타워 보스 소환
+	{
+		Trigger : name = [room8_t3]		
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [room8_ns3,room8_ns4]
+		linkswitch = [room8_end]
+	}
+
+//타워 보스 죽어나 확인
+	{
+		Switch : name = [room8_end]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room8_npc8]
+	 	linktrigger = [room8_t4]
+	}
+
+// 주변 잔챙이는 사라진다.
+	{
+		Trigger : name = [room8_t4]		
+		delaytime = [0]
+		execution = [destroy]
+		target = [room9]
+		linkswitch = [room8_eliminate]
+	}
+
+// 8번방에 아무도 없어서 승리.
+	{
+		Switch : name = [room8_eliminate]
+		delaytime = [0.1]
+ 	 	condition = [eliminate]
+ 		target = [room9]
+ 	 	linktrigger = [win, win_Msg]
+	}
+
+/////////////////////////////////////////////////////////////////////////
+//6-2 8번 방 오픈, 몬스터 등장, 팝업 메시지 트리거, 몬스터 제거//////
+/////////////////////////////////////////////////////////////////////////
+
+// 8번 방 오픈
+	{
+		Trigger : name = [door15_open]
+ 		delaytime = [0.1]
+ 		execution = [open door]
+		target = [door151, door152]
+	}
+
+	{
+		Trigger : name = [door16_open]
+ 		delaytime = [0.1]
+	 	execution = [open door]
+		target = [door161, door162]
+	}
+
+
+//메시지 13 출력
+	{
+		Trigger : name = [Msg_13]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_13]
+	}
+
+//메시지 14 출력
+	{
+		Trigger : name = [Msg_14]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target =[Msg_14]
+	}
+
+//승리 출력
+	{
+		Trigger : name = [win_Msg]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+		target =[win_Msg]
+	}
+
+
+///////////////////////////////////////////
+//6-3.8번방 몬스터 npc 소한 정보/////////
+///////////////////////////////////////////
+	
+// 8번방 보스 타워 등장!
+	{
+		NpcSpawn : name = [room8_ns3] 
+ 		class = [destroyer]
+ 		level = [30]
+ 		npcname = [room8_npc8]
+ 		destination = [Room8_8]
+		varset = [marked as boss]
+	}
+
+
+// 8번방 잔챙이 골렘 등장!
+	{
+		NpcSpawn : name = [room8_ns4] 
+ 		class = [demolition]
+ 		level = [30]
+ 		npcname = [room8_npc9, room8_npc10]
+ 		destination = [Room8_9, Room8_10]
+	}
+
+
+/////////////////////////////////////////////////////
+//6-4. 8번방 우리편 및 몬스터 마커/////////////////
+////////////////////////////////////////////////////
+	{
+		Marker : name = [Room8_open]
+		position = [0.00,36.01,-8.00]
+		angle = [-180.00,0.00,0.00]
+		range = [1]
+	}
+
+	{
+		Marker : name = [Room8_8]
+		position = [0.28,36.01,-30.63]
+		angle = [180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_9]
+		position = [2.91,36.01,-31.00]
+		angle = [-180.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [Room8_10]
+		position = [-2.53,36.01,-31.56]
+		angle = [180.00,0.00,0.00]
+	}

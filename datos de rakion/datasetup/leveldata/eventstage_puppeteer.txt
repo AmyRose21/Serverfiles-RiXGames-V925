@@ -1,0 +1,776 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [85]  
+	name = [Event Stage - Puppeteer]
+	comment = [Defeat the Puppeteer that's changed weird|by evil's power.]
+	objective = []
+        map = [LevelsSV\alcon\alcon.wld]
+	thumbnail = [LevelsSV\alcon\alcon_Thumnail.tex] //(_str_tbn )
+	time_limit = [370]
+	
+	goal = [time attack]
+	basicmode = [1]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	//난이도 상
+        rankvar = [ class = S | value = 210 | gold = 250  | exp = 400  | multi = 4.0]
+        rankvar = [ class = A | value = 250 | gold = 150  | exp = 300  | multi = 2.5]
+        rankvar = [ class = B | value = 290 | gold = 130  | exp = 200  | multi = 2.0]
+        rankvar = [ class = C | value = 330 | gold = 100  | exp = 150  | multi = 1.5]
+        rankvar = [ class = D | value = 370 | gold =  80  | exp = 100  | multi = 1.0]
+		
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+
+
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////			
+//Popup Messages/////////////////////////////////////////////////////////////////////////////////////////////			
+			
+{			
+	popupmessage : 	name = [Msg_1]	
+                        message = [Welcome to the Puppeteer Stage.|This special stage is available during the event period only.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}			
+			
+{			
+	popupmessage : 	name = [Msg_2]
+                        message = [You can get the creature piece from the Puppeteer.|Creature piece is a material needed to make the Puppeteer|creature using the development system.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}			
+			
+{			
+	popupmessage : 	name = [Msg_3]	
+                        message = [Make your own Puppeteer creature using the creature|development system.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}			
+{			
+	popupmessage : 	name = [Msg_4]	
+                        message = [Monsters appeared.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}						
+{			
+	popupmessage : 	name = [Msg_5]	
+                        message = [Puppeteer appeared.]			
+                        messagestyle = [warning]			
+                        duration = [4.2]			
+}			
+			
+{			
+	popupmessage : 	name = [Msg_6]	
+                        message = [Puppeteer:How brave you are to come here.|Go away if you don't want to die.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}			
+			
+{			
+	popupmessage : 	name = [Msg_7]	
+                        message = [Puppeteer:It's my other self..How strong..Now come to|where I am .]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}			
+
+{			
+	popupmessage : 	name = [Msg_8]	
+                        message = [Warf leads you to the Puppeteer has been activated.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}	
+{			
+	popupmessage : 	name = [Msg_9]	
+                        message = [Puppeteer: How dare you come here. You shall be dead|here!]			
+                        messagestyle = [warning]			
+                        duration = [4.2]			
+}	
+			
+{			
+	popupmessage : 	name = [Msg_win]	
+                        message = [You've destroyed Puppeteer.|Take challenge again to get the pieces.]			
+                        messagestyle = [stage clear]			
+                        duration = [4.2]			
+}			
+			
+{			
+	popupmessage : 	name = [Msg_lose]	
+                        message = [Lost the battle. Try again.]			
+                        messagestyle = [notice]			
+                        duration = [4.2]			
+}	
+
+////////////////////////////////////////////////////////////////////////////////////
+// 플레이어 자리잡기(테마파크)//////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////
+{
+	playerlocation : name = [player_1]
+	destination = [room1_player1]
+}
+
+{
+	Marker : name = [room1_player1]
+	position = [-65.63,-5.99,-22.75]
+	angle = [-90.00,0.00,0.00]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+///게임 시작///////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [Game_Start] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [4]
+                 condition = [start]
+                 target = []
+                 linkswitch = []
+                 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear] //
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}	
+///////////////////////////////////////////////////////////////////////////////////			
+///////////////////// 첫번째 진행//////////////////////////////////////////////////			
+///////////////////////////////////////////////////////////////////////////////////			
+
+{	
+	Trigger : name = [1st_Spawn]
+	delaytime = [3]
+	execution = [spawn npc]
+	target = [1st_Mop_Spawn1,1st_Mop_Spawn2]
+	linkswitch = [1st_die] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [1st_Mop_Spawn1] 
+	class = [blacknak]
+	level = [1]
+	npcname = [1stMop1,1stMop2]
+	destination = [1st_Mop_1,1st_Mop_2]
+}	
+{	
+	NpcSpawn : name = [1st_Mop_Spawn2] 
+	class = [blackpanzer]
+	level = [1]
+	npcname = [1stMop3]
+	destination = [1st_Mop_3]
+}	
+{  	
+	Switch : name = [1st_die]
+                 condition = [death]	
+                 target = [1stMop1,1stMop2, 1stMop3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [2st_Spawn]	
+}	
+
+{	
+	Trigger : name = [2st_Spawn]
+	delaytime = [2]
+	execution = [spawn npc]
+	target = [2st_Mop_Spawn1,2st_Mop_Spawn2]
+	linkswitch = [2st_die] 
+	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [2st_Mop_Spawn1] 
+	class = [blacktaurus]
+	level = [1]
+	npcname = [2stMop1,2stMop2]
+	destination = [2st_Mop_1,2st_Mop_2]
+}	
+{	
+	NpcSpawn : name = [2st_Mop_Spawn2] 
+	class = [blackBlazer]
+	level = [1]
+	npcname = [2stMop3]
+	destination = [2st_Mop_3]
+}
+{  	
+	Switch : name = [2st_die]
+                 condition = [death]	
+                 target = [2stMop1,2stMop2, 2stMop3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [gate2_open]	
+}
+/////////////////////////////////////////////////////////////////////////////////
+///////미드 인형술사 소환////////////////////////////////////////////////////////
+
+{
+	Switch : name = [part2_s1]
+	 	delaytime = [0]
+		 condition = [locate]
+		 number = [1]
+		 target = [touch_field_5]
+		 linktrigger = [gate2_close]
+		 linkswitch = [Mid_Boss_Random]
+}
+				
+{  	
+	Switch : name = [Mid_Boss_Random]
+                 condition = [random] 	
+                 target = [Midboss_Drop_fail1,Midboss_Drop_fail2,Midboss_Drop]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+{	
+	Trigger : name = [Midboss_Drop_fail1]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [Mid_B_fail1]
+		linkswitch = [Mid_Boss_die] 
+		linktrigger = [Msg_5,Msg_6]
+}	
+{	
+	NpcSpawn : name = [Mid_B_fail1] 
+		class = [Puppeteer]
+		level = [1]
+		npcname = [Mid_Boss]
+		destination = [Mid_Boss]
+}	
+{	
+	Trigger : name = [Midboss_Drop_fail2]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [Mid_B_fail2]
+		linkswitch = [Mid_Boss_die] 
+		linktrigger = [Msg_5,Msg_6]
+}	
+{	
+	NpcSpawn : name = [Mid_B_fail2] 
+		class = [Puppeteer]
+		level = [1]
+		npcname = [Mid_Boss]
+		destination = [Mid_Boss]
+}	
+{	
+	Trigger : name = [Midboss_Drop]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [Mid_B]
+		linkswitch = [Mid_Boss_die] 
+		linktrigger = [Msg_5,Msg_6]
+}	
+{	
+	NpcSpawn : name = [Mid_B] 
+		class = [Puppeteer]
+		level = [1]
+		npcname = [Mid_Boss]
+		destination = [Mid_Boss]
+		varset = [dropitem]
+		
+}
+{  	
+	Switch : name = [Mid_Boss_die]
+                 condition = [death]	
+                 target = [Mid_Boss]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_7]	
+}			
+////////////////////////////////////////////////////////////////
+///////3번째 애들 소환////////////////////////////////////////////
+
+{	
+	Trigger : name = [3st_Spawn]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [3st_Mop_Spawn1,3st_Mop_Spawn2]
+		linkswitch = [3st_die] 
+		linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [3st_Mop_Spawn1] 
+		class = [Blackstar]
+		level = [1]
+		npcname = [3stMop1,3stMop2]
+		destination = [3st_Mop_1,3st_Mop_2]
+}	
+{	
+	NpcSpawn : name = [3st_Mop_Spawn2] 
+		class = [blackicewind]
+		level = [1]
+		npcname = [3stMop3,3stMop4]
+		destination = [3st_Mop_3,3st_Mop_4]
+}
+{  	
+	Switch : name = [3st_die]
+                 condition = [death]	
+                 target = [3stMop1,3stMop2,3stMop3,3stMop4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [gate4_open]	
+}		
+//////////////////////////////////////////////////////////////////
+////////보스 전 마지막애들 소환////////////////////////////////////
+
+{
+	Switch : name = [part3_s1]
+	 	delaytime = [0]
+		 condition = [locate]
+		 number = [1]
+		 target = [touch_field_6]
+		 linktrigger = [gate4_close,4st_Spawn1]
+		 linkswitch = []
+}
+
+{	
+	Trigger : name = [4st_Spawn1]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [4st_Mop_Spawn1,4st_Mop_Spawn2]
+		linkswitch = [4st_die1] 
+		linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [4st_Mop_Spawn1] 
+		class = [SilverDragon]
+		level = [5]
+		npcname = [4stMop1]
+		destination = [4st_Mop_1]
+}	
+{	
+	NpcSpawn : name = [4st_Mop_Spawn2] 
+		class = [Spear]
+		level = [1]
+		npcname = [4stMop2,4stMop3,4stMop4]
+		destination = [4st_Mop_2, 4st_Mop_3,4st_Mop_4]
+}
+{  	
+	Switch : name = [4st_die1]
+                 condition = [death]	
+                 target = [4stMop1,4stMop2,4stMop3,4stMop4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [4st_Spawn2]	
+}
+//
+{	
+	Trigger : name = [4st_Spawn2]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [4st_Mop_Spawn3,4st_Mop_Spawn4]
+		linkswitch = [4st_die2] 
+		linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [4st_Mop_Spawn3] 
+		class = [Lizardman]
+		level = [1]
+		npcname = [4stMop5,4stMop6]
+		destination = [4st_Mop_5,4st_Mop_6]
+}	
+{	
+	NpcSpawn : name = [4st_Mop_Spawn4] 
+		class = [Lizardman]
+		level = [1]
+		npcname = [4stMop7,4stMop8]
+		destination = [4st_Mop_7,4st_Mop_8]
+}
+{  	
+	Switch : name = [4st_die2]
+                 condition = [death]	
+                 target = [4stMop5,4stMop6,4stMop7,4stMop8]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [part7_t1]	
+}
+
+{
+Trigger : name = [part7_t1]
+		  delaytime = [1]
+		  execution = [warp]
+		  target = [spawn_warp1]
+		  linktrigger = [Msg_8]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//보스 출현////////////////////////////////////////////////////////////////////////
+
+{	
+	Trigger : name = [Boss_Spawn]
+		delaytime = [2]
+		execution = [spawn npc]
+		target = [Boss_Spawn]
+		linkswitch = [Boss_die] 
+		linktrigger = [Msg_5,Msg_9]
+}	
+{	
+	NpcSpawn : name = [Boss_Spawn] 
+		class = [Puppeteer]
+		level = [45]
+		npcname = [Boss]
+		destination = [Boss]
+		varset = [marked as boss,dropitem]
+		
+}
+{  	
+	Switch : name = [Boss_die]
+                 condition = [death]	
+                 target = [Boss]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [Msg_win]	
+}	
+
+///////////////////////////////////////////////////////////////////////////////////
+//워프 지정  //////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+WarpSpawn : name = [spawn_warp1]
+		    delaytime = [1]
+		    source = [Teleport_1]
+		    destination = [Teleport_2]
+}
+
+{
+Marker : name =[Teleport_1]
+		 position = [-34,17.375,30]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [Teleport_2]
+		 position = [-36.75,32,-10.625]
+	         angle = [0,0,0]
+}			
+///////////////////////////////////////////////////////////////////////////////////			
+//Win Lose Trigger  ///////////////////////////////////////////////////////////////			
+///////////////////////////////////////////////////////////////////////////////////			
+			
+{			
+	Trigger : name = [Msg_win]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target = [Msg_win]			
+                  linktrigger = [win_process]			
+}			
+			
+{			
+	Trigger : name = [win_process]		
+                  delaytime = [5]			
+                  execution = [win]			
+}			
+			
+{			
+	Trigger : name = [lose]		
+                  delaytime = [3]			
+                  execution = [lose]			
+                  linktrigger = [Msg_lose]			
+}			
+			
+{			
+	Trigger : name = [Msg_lose]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target =[Msg_lose]			
+                  linktrigger = []			
+}			
+			
+			
+///////////////////////////////////////////////////////////////////////////////////			
+//door trigger/////////////////////////////////////////////////////////////////////			
+///////////////////////////////////////////////////////////////////////////////////			
+
+{
+Trigger : name = [gate1_open] //1번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_1]
+	linkswitch = []
+	linktrigger = [1st_Spawn]
+}
+{
+Trigger : name = [gate2_open] //2번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_2]
+	linkswitch = [part2_s1]
+	linktrigger = []
+}
+{
+Trigger : name = [gate2_close] //2번 철장 닫기
+ 	delaytime = [0]
+ 	execution = [close door]
+	target = [door_2]
+	linkswitch = []
+	linktrigger = []
+}
+{
+Trigger : name = [gate3_open] //3번 철장
+ 	delaytime = [2]
+ 	execution = [open door]
+	target = [door_3]
+	linkswitch = []
+	linktrigger = [3st_Spawn]
+}
+
+{
+Trigger : name = [gate4_open] //4번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_4]
+	linkswitch = [part3_s1]
+	linktrigger = []
+}		
+{
+Trigger : name = [gate4_close] //4번 철장 닫기
+ 	delaytime = [0]
+ 	execution = [close door]
+	target = [door_4]
+	linkswitch = []
+	linktrigger = []
+}				
+///////////////////////////////////////////////////////////////////////////////////			
+//Popup Messages process///////////////////////////////////////////////////////////			
+///////////////////////////////////////////////////////////////////////////////////			
+{			
+	Trigger : name = [Msg_1]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target = [Msg_1]			
+                  linktrigger = [Msg_2]			
+                  linkswitch = []			
+}			
+			
+{			
+	Trigger : name = [Msg_2]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target = [Msg_2]			
+                  linktrigger = [Msg_3]			
+                  linkswitch = []			
+			
+}			
+			
+{			
+	Trigger : name = [Msg_3]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target = [Msg_3]			
+                  linktrigger = [gate1_open]			
+                  linkswitch = []			
+}			
+			
+{			
+	Trigger : name = [Msg_4]		
+                  delaytime = [0]			
+                  execution = [show popupmsg]			
+                  target = [Msg_4]			
+                  linktrigger = []			
+                  linkswitch = []			
+}			
+			
+{			
+	Trigger : name = [Msg_5]		
+                  delaytime = [0]			
+                  execution = [show popupmsg]			
+                  target = [Msg_5]			
+                  linktrigger = []			
+                  linkswitch = []			
+}			
+			
+{			
+	Trigger : name = [Msg_6]		
+                  delaytime = [3]			
+                  execution = [show popupmsg]			
+                  target = [Msg_6]			
+                  linktrigger = []			
+                  linkswitch = []			
+}			
+			
+{			
+	Trigger : name = [Msg_7]		
+                  delaytime = [0]			
+                  execution = [show popupmsg]			
+                  target = [Msg_7]			
+                  linktrigger = [gate3_open]			
+                  linkswitch = []			
+}	
+{			
+	Trigger : name = [Msg_8]		
+                  delaytime = [0]			
+                  execution = [show popupmsg]			
+                  target = [Msg_8]			
+                  linktrigger = [Boss_Spawn]			
+                  linkswitch = []			
+}		
+
+{			
+	Trigger : name = [Msg_9]		
+                  delaytime = [2]			
+                  execution = [show popupmsg]			
+                  target = [Msg_9]			
+                  linktrigger = []			
+                  linkswitch = []			
+}
+///////////////////////////////////////////////////////
+//트리거
+///////////////////////////////////////////////////////
+{
+Marker : name = [touch_field_5]
+	 position = [11.75, 8.25, -6.5]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+{
+Marker : name = [touch_field_6]
+	 position = [-30.75, 16.25, 9]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+{
+Marker : name = [touch_field_6]
+	 position = [-30.75, 16.25, 9]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+{			
+Marker : name = [1st_Mop_2]			
+position = [-18.50,0.01,-14.50]			
+angle = [30.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [1st_Mop_1]			
+position = [-15.50,0.00,-15.75]			
+angle = [45.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [1st_Mop_3]			
+position = [-16.50,0.01,-13.25]			
+angle = [30.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [2st_Mop_1]			
+position = [2.38,2.08,10.50]			
+angle = [105.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [2st_Mop_2]			
+position = [3.13,1.97,14.00]			
+angle = [75.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [2st_Mop_3]			
+position = [4.88,2.25,11.75]			
+angle = [105.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [Mid_Boss]			
+position = [-2.75,9.88,-11.63]			
+angle = [270.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [3st_Mop_3]			
+position = [-23.63,14.48,0.00]			
+angle = [-45.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [3st_Mop_2]			
+position = [-22.13,14.71,2.13]			
+angle = [-45.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [3st_Mop_1]			
+position = [-20.75,14.90,4.00]			
+angle = [-45.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [3st_Mop_4]			
+position = [-23.88,15.17,3.63]			
+angle = [-45.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_1]			
+position = [-39.88,16.01,26.75]			
+angle = [-30.00,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_7]			
+position = [-44.88,16.01,16.88]			
+angle = [-72.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_8]			
+position = [-43.75,16.00,13.75]			
+angle = [302.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_5]			
+position = [-26.38,16.01,27.63]			
+angle = [17.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_6]			
+position = [-24.13,16.01,24.88]			
+angle = [32.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_4]			
+position = [-41.25,16.01,22.50]			
+angle = [-27.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_3]			
+position = [-38.63,16.01,24.25]			
+angle = [-27.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [4st_Mop_2]			
+position = [-36.25,16.01,26.00]			
+angle = [-27.50,0.00,0.00]			
+}			
+			
+{			
+Marker : name = [Boss]			
+position = [-33.88,31.97,-32.25]			
+angle = [180.00,0.00,0.00]			
+}	

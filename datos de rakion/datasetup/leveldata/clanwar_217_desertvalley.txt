@@ -1,0 +1,26 @@
+{
+Stage : type = [Clanwar]   //( _en_gametype )
+	name = [DesertValley]  //( _str_name )
+	mapid = [217]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+        usablemode = [TEAMDEATH]
+
+  comment = [데스매치 전용 맵으로 사막 한가운데의 모래|골짜기를 배경으로 한다. 가운데 작은 오아|시스를 중심으로 치열한 싸움이 벌어지는|전장이다.] //( _str_comment )
+	objective = [] //( _str_objective )
+        map = [LevelsSV\DesertValley\DesertValley07.wld]  //( _str_map )
+	minimap = [LevelsSV\DesertValley\DesertValley_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\DesertValley\DesertValley_thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+}
