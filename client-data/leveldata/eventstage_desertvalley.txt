@@ -1,0 +1,3761 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [75]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage 6 - DesertValley] 
+        comment = [Find out the treasures scattered and destroy|a boss.]
+	objective = []
+        map = [LevelsSV\DesertValley\DesertValley07.wld]  //( _str_map )
+	minimap = [LevelsSV\DesertValley\DesertValley_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\DesertValley\DesertValley_thumnail.tex] //(_str_tbn )
+	time_limit = [600]
+	
+	goal = [time attack]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+	//난이도 초보
+     rankvar = [ class = S | value = 150 | gold = 4000  | exp = 2000 | multi = 4.0]
+     rankvar = [ class = A | value = 200 | gold = 2500  | exp = 1250 | multi = 2.5]
+     rankvar = [ class = B | value = 300 | gold = 2000  | exp = 1000 | multi = 2.0]
+     rankvar = [ class = C | value = 450 | gold = 1500  | exp = 750  | multi = 1.5]
+     rankvar = [ class = D | value = 600 | gold = 1000  | exp = 500  | multi = 1.0]
+
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아 남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [61]         
+       	player_high_level = [99]
+
+	minimapcoordUL = [-152.0, -176.0] // 왼쪽위
+	minimapcoordBR = [248.0, 224.0] // 오른쪽아래
+}    
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 A용 기본
+{
+playerlocation : name = [player_1]
+		 destination = [Start]
+}
+
+///게임 시작//////////////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [room1_s1]
+	 delaytime = [4]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = [Random_Box1,Random_Box2,Random_Box3,Random_Box4,Random_Box5,Random_Box6,Random_Box7,Random_Box9,Random_Box10,Random_Box11,Random_Box12,player_lose]
+ 	 linktrigger = [msg_00,Cell2_Clear,Cell3_Clear]
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+
+{
+	Switch : name = [player_lose]
+	delaytime = [0]
+	condition = [deathplayer]
+	target = [2]
+	linktrigger = [msg_11]
+}
+//승리
+{
+	Trigger : name = [win]
+	delaytime = [5]
+   	execution = [win]
+}
+{
+	Trigger : name = [lose]
+	delaytime = [0]
+	execution = [lose]
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 박스 11개 효과 랜덤으로 소환
+{  	
+	Switch : name = [Random_Box1]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox1_1,ShowBox1_3,ShowBox1_4,ShowBox1_2]  //
+	linkswitch = [locateRandom]
+	linktrigger = []
+}
+{	
+	Trigger : name = [ShowBox1_1]
+	execution = [spawn item]
+	target = [box1_1]
+}	
+{	
+	Boxitem : name = [box1_1]
+	 id = [50]
+	 destination = [box1] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox1_2]
+	execution = [spawn item]
+	target = [box1_2]
+}	
+{	
+	Boxitem : name = [box1_2]
+	 id = [50]
+	 destination = [box1] 
+	 type = [ hp bomb ]
+	 property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox1_3]
+	execution = [spawn item]
+	target = [box1_3]
+}	
+{	
+	Boxitem : name = [box1_3]
+	 id = [50]
+	 destination = [box1] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox1_4]
+	execution = [spawn item]
+	target = [box1_4]
+}	
+{	
+	Boxitem : name = [box1_4]
+	 id = [50]
+	 destination = [box1] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box2]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox2_1,ShowBox2_2,ShowBox2_3,ShowBox2_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox2_1]
+	execution = [spawn item]
+	target = [Box2_1]
+}	
+{	
+	Boxitem : name = [Box2_1]
+	 id = [50]
+	 destination = [Box2] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox2_2]
+	execution = [spawn item]
+	target = [Box2_2]
+}	
+{	
+	Boxitem : name = [Box2_2]
+	 id = [50]
+	 destination = [Box2] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox2_3]
+	execution = [spawn item]
+	target = [Box2_3]
+}	
+{	
+	Boxitem : name = [Box2_3]
+	 id = [50]
+	 destination = [Box2] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox2_4]
+	execution = [spawn item]
+	target = [Box2_4]
+}	
+{	
+	Boxitem : name = [Box2_4]
+	 id = [50]
+	 destination = [Box2] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box3]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox3_3,ShowBox3_4,ShowBox3_1,ShowBox3_2]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox3_1]
+	execution = [spawn item]
+	target = [Box3_1]
+}	
+{	
+	Boxitem : name = [Box3_1]
+	 id = [50]
+	 destination = [Box3] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox3_2]
+	execution = [spawn item]
+	target = [Box3_2]
+}	
+{	
+	Boxitem : name = [Box3_2]
+	 id = [50]
+	 destination = [Box3] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox3_3]
+	execution = [spawn item]
+	target = [Box3_3]
+}	
+{	
+	Boxitem : name = [Box3_3]
+	 id = [50]
+	 destination = [Box3] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox3_4]
+	execution = [spawn item]
+	target = [Box3_4]
+}	
+{	
+	Boxitem : name = [Box3_4]
+	 id = [50]
+	 destination = [Box3] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box4]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox4_1,ShowBox4_3,ShowBox4_4,ShowBox4_2]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox4_1]
+	execution = [spawn item]
+	target = [Box4_1]
+}	
+{	
+	Boxitem : name = [Box4_1]
+	 id = [50]
+	 destination = [Box4] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox4_2]
+	execution = [spawn item]
+	target = [Box4_2]
+}	
+{	
+	Boxitem : name = [Box4_2]
+	 id = [50]
+	 destination = [Box4] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox4_3]
+	execution = [spawn item]
+	target = [Box4_3]
+}	
+{	
+	Boxitem : name = [Box4_3]
+	 id = [50]
+	 destination = [Box4] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox4_4]
+	execution = [spawn item]
+	target = [Box4_4]
+}	
+{	
+	Boxitem : name = [Box4_4]
+	 id = [50]
+	 destination = [Box4] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box5]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox5_1,ShowBox5_2,ShowBox5_3,ShowBox5_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox5_1]
+	execution = [spawn item]
+	target = [Box5_1]
+}	
+{	
+	Boxitem : name = [Box5_1]
+	 id = [50]
+	 destination = [Box5] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox5_2]
+	execution = [spawn item]
+	target = [Box5_2]
+}	
+{	
+	Boxitem : name = [Box5_2]
+	 id = [50]
+	 destination = [Box5] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox5_3]
+	execution = [spawn item]
+	target = [Box5_3]
+}	
+{	
+	Boxitem : name = [Box5_3]
+	 id = [50]
+	 destination = [Box5] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox5_4]
+	execution = [spawn item]
+	target = [Box5_4]
+}	
+{	
+	Boxitem : name = [Box5_4]
+	 id = [50]
+	 destination = [Box5] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box6]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox6_1,ShowBox6_2,ShowBox6_3,ShowBox6_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox6_1]
+	execution = [spawn item]
+	target = [Box6_1]
+}	
+{	
+	Boxitem : name = [Box6_1]
+	 id = [50]
+	 destination = [Box6] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox6_2]
+	execution = [spawn item]
+	target = [Box6_2]
+}	
+{	
+	Boxitem : name = [Box6_2]
+	 id = [50]
+	 destination = [Box6] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox6_3]
+	execution = [spawn item]
+	target = [Box6_3]
+}	
+{	
+	Boxitem : name = [Box6_3]
+	 id = [50]
+	 destination = [Box6] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox6_4]
+	execution = [spawn item]
+	target = [Box6_4]
+}	
+{	
+	Boxitem : name = [Box6_4]
+	 id = [50]
+	 destination = [Box6] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box7]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox7_1,ShowBox7_2,ShowBox7_3,ShowBox7_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox7_1]
+	execution = [spawn item]
+	target = [Box7_1]
+}	
+{	
+	Boxitem : name = [Box7_1]
+	 id = [50]
+	 destination = [Box7] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox7_2]
+	execution = [spawn item]
+	target = [Box7_2]
+}	
+{	
+	Boxitem : name = [Box7_2]
+	 id = [50]
+	 destination = [Box7] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox7_3]
+	execution = [spawn item]
+	target = [Box7_3]
+}	
+{	
+	Boxitem : name = [Box7_3]
+	 id = [50]
+	 destination = [Box7] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox7_4]
+	execution = [spawn item]
+	target = [Box7_4]
+}	
+{	
+	Boxitem : name = [Box7_4]
+	 id = [50]
+	 destination = [Box7] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box9]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox9_1,ShowBox9_2,ShowBox9_3,ShowBox9_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox9_1]
+	execution = [spawn item]
+	target = [RanBox9_1]
+}	
+{	
+	Boxitem : name = [RanBox9_1]
+	 id = [50]
+	 destination = [Box9] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox9_2]
+	execution = [spawn item]
+	target = [RanBox9_2]
+}	
+{	
+	Boxitem : name = [RanBox9_2]
+	 id = [50]
+	 destination = [Box9] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox9_3]
+	execution = [spawn item]
+	target = [RanBox9_3]
+}	
+{	
+	Boxitem : name = [RanBox9_3]
+	 id = [50]
+	 destination = [Box9] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox9_4]
+	execution = [spawn item]
+	target = [RanBox9_4]
+}	
+{	
+	Boxitem : name = [RanBox9_4]
+	 id = [50]
+	 destination = [Box9] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box10]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox10_1,ShowBox10_2,ShowBox10_3,ShowBox10_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox10_1]
+	execution = [spawn item]
+	target = [Box10_1]
+}	
+{	
+	Boxitem : name = [Box10_1]
+	 id = [50]
+	 destination = [Box10] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox10_2]
+	execution = [spawn item]
+	target = [Box10_2]
+}	
+{	
+	Boxitem : name = [Box10_2]
+	 id = [50]
+	 destination = [Box10] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox10_3]
+	execution = [spawn item]
+	target = [Box10_3]
+}	
+{	
+	Boxitem : name = [Box10_3]
+	 id = [50]
+	 destination = [Box10] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox10_4]
+	execution = [spawn item]
+	target = [Box10_4]
+}	
+{	
+	Boxitem : name = [Box10_4]
+	 id = [50]
+	 destination = [Box10] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  	
+	Switch : name = [Random_Box11]
+	condition = [Random]
+	number = [1]
+	target = [ShowBox11_1,ShowBox11_2,ShowBox11_3,ShowBox11_4]
+	linkswitch = []
+	linktrigger = []
+}	
+{	
+	Trigger : name = [ShowBox11_1]
+	execution = [spawn item]
+	target = [Box11_1]
+}	
+{	
+	Boxitem : name = [Box11_1]
+	 id = [50]
+	 destination = [Box11] 
+	 type = [ hp charger ]
+	 property = [ hp = 100 ]
+}	
+{	
+	Trigger : name = [ShowBox11_2]
+	execution = [spawn item]
+	target = [Box11_2]
+}	
+{	
+	Boxitem : name = [Box11_2]
+	 id = [50]
+	 destination = [Box11] 
+	 type = [ hp bomb ]
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]
+}	
+{	
+	Trigger : name = [ShowBox11_3]
+	execution = [spawn item]
+	target = [Box11_3]
+}	
+{	
+	Boxitem : name = [Box11_3]
+	 id = [50]
+	 destination = [Box11] 
+	 type = [ cp bomb ]
+	 property = []
+}	
+{	
+	Trigger : name = [ShowBox11_4]
+	execution = [spawn item]
+	target = [Box11_4]
+}	
+{	
+	Boxitem : name = [Box11_4]
+	 id = [50]
+	 destination = [Box11] 
+	 type = [ cp charger ]
+	 property = []
+}	
+{  		
+	Switch : name = [Random_Box12]	
+	condition = [Random]	
+	number = [1]	
+	target = [ShowBox12_1,ShowBox12_2,ShowBox12_3,ShowBox12_4]	
+	linkswitch = []	
+	linktrigger = []	
+}		
+{		
+	Trigger : name = [ShowBox12_1]	
+	execution = [spawn item]	
+	target = [Box12_1]	
+}		
+{		
+	Boxitem : name = [Box12_1]	
+	 id = [50]	
+	 destination = [Box12] 	
+	 type = [ hp charger ]	
+	 property = [ hp = 100 ]	
+}		
+{		
+	Trigger : name = [ShowBox12_2]	
+	execution = [spawn item]	
+	target = [Box12_2]	
+}		
+{		
+	Boxitem : name = [Box12_2]	
+	 id = [50]	
+	 destination = [Box12] 	
+	 type = [ hp bomb ]	
+	         property =    [ range = 10, damage = 200, kick = 133 455 144 , unblockable = on  ]	
+}		
+{		
+	Trigger : name = [ShowBox12_3]	
+	execution = [spawn item]	
+	target = [Box12_3]	
+}		
+{		
+	Boxitem : name = [Box12_3]	
+	 id = [50]	
+	 destination = [Box12] 	
+	 type = [ cp bomb ]	
+	 property = []	
+}		
+{		
+	Trigger : name = [ShowBox12_4]	
+	execution = [spawn item]	
+	target = [Box12_4]	
+}		
+{		
+	Boxitem : name = [Box12_4]	
+	 id = [50]	
+	 destination = [Box12] 	
+	 type = [ cp charger ]	
+	 property = []	
+}	
+
+///////////////////////////////////////////////////////////////////////////////////////
+//로케이트 스위치 랜덤 패스 트리거 & 몹 소환
+{ 		
+	Switch : name = [locateRandom]	
+ 	condition = [random]  	
+ 	target = [locateRandom1_1,locateRandom2_1,locateRandom3_1] // 
+	number = [1]	
+	linkswitch = [] 	
+ 	linktrigger = []	
+}		
+{		
+	Trigger : name = [locateRandom1_1]	
+ 	execution = [pass]	
+ 	linkswitch = [locate_Box1] 	
+ 	linktrigger = []	
+}		
+{		
+	Trigger : name = [locateRandom2_1]	
+ 	execution = [pass]	
+ 	linkswitch = [locate_2Step_Box2] 	
+ 	linktrigger = []	
+}		
+{		
+	Trigger : name = [locateRandom3_1]	
+ 	execution = [pass]	
+ 	linkswitch = [locate_3step_Box4] 	
+ 	linktrigger = []	
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+// 1번 랜덤 적용//////////////////////////////////////////////////////////////////////////////////
+
+
+{	
+	Trigger : name = [locateRandom1_2]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box2]
+}	
+	
+{	
+	Trigger : name = [locateRandom1_3]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box3]
+}
+	
+{	
+	Trigger : name = [locateRandom1_4]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box4]
+}	
+{	
+	Trigger : name = [locateRandom1_5]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box5]
+}	
+{	
+	Trigger : name = [locateRandom1_7]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box7]
+}	
+{	
+	Trigger : name = [locateRandom1_9]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box9]
+}	
+{	
+	Trigger : name = [locateRandom1_10]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box10]
+}	
+{	
+	Trigger : name = [locateRandom1_11]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box11]
+}	
+{	
+	Trigger : name = [locateRandom1_12]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_Box12]
+}	
+
+{ 	
+	Switch : name = [locate_Box1]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [box1]
+	linkswitch = [RandomSpawn_Box1] 
+ 	linktrigger = [msg_02]
+
+	waittime = [15] 
+	waitmessage = [(No. of treasures found : 0)|Find out hidden treasures.|Check out boxes again that are opened already.]
+
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box1]
+ 	condition = [random]  
+ 	target = [Spawn_Box1,NoSpawn_Box1_1,NoSpawn_Box1_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+
+
+}	
+{	
+	Trigger : name = [Spawn_Box1]
+ 	execution = [spawn npc]
+	target = [mop_Box1_1] 
+ 	linkswitch = [Box1_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box1_1] 
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+ 	destination = [Box1_1,Box1_2,Box1_3,Box1_4,Box1_up_1,Box1_up_2]
+}	
+{	
+	Trigger : name = [NoSpawn_Box1_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_2]
+}	
+{	
+	Trigger : name = [NoSpawn_Box1_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_2]
+}	
+{ 	
+	Switch : name = [Box1_Monster_die]
+ 	condition = [death]  
+ 	target = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06,locateRandom1_2]
+}	
+
+
+{ 	
+	Switch : name = [locate_Box2]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box2]
+	linkswitch = [RandomSpawn_Box2] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 1)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box2]
+ 	condition = [random]  
+ 	target = [Spawn_Box2_1,Spawn_Box2_2,Spawn_Box2_3,NoSpawn_Box2_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box2_1]
+ 	execution = [spawn npc]
+	target = [mop_Box2_1] 
+ 	linkswitch = [Box2_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box2_1] 
+ 	class = [westsoulhuman]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran1_1,Box2_Ran1_2,Box2_Ran1_3,Box2_Ran1_4,Box2_Ran1_5,Box2_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_Box2_2]
+ 	execution = [spawn npc]
+	target = [mop_Box2_2] 
+ 	linkswitch = [Box2_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box2_2] 
+ 	class = [goblin]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran2_1,Box2_Ran2_2,Box2_Ran2_3,Box2_Ran2_4,Box2_Ran2_5,Box2_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_Box2_3]
+ 	execution = [spawn npc]
+	target = [mop_Box2_3] 
+ 	linkswitch = [Box2_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box2_3] 
+ 	class = [blackicewind]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_up_1,Box2_up_2,Box2_up_3,Box2_up_4,Box2_up_5,Box2_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box2_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_3]
+}	
+{ 	
+	Switch : name = [Box2_Monster_die]
+ 	condition = [death]  
+ 	target = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06,locateRandom1_3]
+}	
+{ 	
+	Switch : name = [locate_Box3]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box3]
+	linkswitch = [RandomSpawn_Box3] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 2)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box3]
+ 	condition = [random]  
+ 	target = [Spawn_Box3_1,Spawn_Box3_2,NoSpawn_Box3_1,NoSpawn_Box3_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box3_1]
+ 	execution = [spawn npc]
+	target = [mop_Box3_1] 
+ 	linkswitch = [Box3_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box3_1] 
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_1,Box3_2,Box3_3,Box3_4,Box3_5,Box3_6]
+}	
+{	
+	Trigger : name = [Spawn_Box3_2]
+ 	execution = [spawn npc]
+	target = [mop_Box3_2] 
+ 	linkswitch = [Box3_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box3_2] 
+ 	class = [icewind]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_up_1,Box3_up_2,Box3_up_3,Box3_up_4,Box3_up_5,Box3_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box3_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_4]
+}	
+{	
+	Trigger : name = [NoSpawn_Box3_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_4]
+}	
+{ 	
+	Switch : name = [Box3_Monster_die]
+ 	condition = [death]  
+ 	target = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_4]
+}	
+{ 	
+	Switch : name = [locate_Box4]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box4]
+	linkswitch = [RandomSpawn_Box4] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 3)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+
+{ 	
+	Switch : name = [RandomSpawn_Box4]
+ 	condition = [random]  
+ 	target = [Spawn_Box4_1,Spawn_Box4_2,Spawn_Box4_3,NoSpawn_Box4_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box4_1]
+ 	execution = [spawn npc]
+	target = [mop_Box4_1] 
+ 	linkswitch = [Box4_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box4_1] 
+ 	class = [taurus]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran1_1,Box4_Ran1_2,Box4_Ran1_3,Box4_Ran1_4,Box4_Ran1_5,Box4_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_Box4_2]
+ 	execution = [spawn npc]
+	target = [mop_Box4_2] 
+ 	linkswitch = [Box4_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box4_2] 
+ 	class = [blackpanzer]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_Box4_3]
+ 	execution = [spawn npc]
+	target = [mop_Box4_3] 
+ 	linkswitch = [Box4_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box4_3] 
+ 	class = [Gargoyle]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_up_1,Box4_up_2,Box4_up_3,Box4_up_4,Box4_up_5,Box4_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box4_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_5]
+}	
+{ 	
+	Switch : name = [Box4_Monster_die]
+ 	condition = [death]  
+ 	target = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_5]
+}	
+{ 	
+	Switch : name = [locate_Box5]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box5]
+	linkswitch = [RandomSpawn_Box5] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 4)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box5]
+ 	condition = [random]  
+ 	target = [Spawn_Box5_1,Spawn_Box5_2,NoSpawn_Box5_1,NoSpawn_Box5_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box5_1]
+ 	execution = [spawn npc]
+	target = [mop_Box5_1] 
+ 	linkswitch = [Box5_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box5_1] 
+ 	class = [Alistar]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+{	
+	Trigger : name = [Spawn_Box5_2]
+ 	execution = [spawn npc]
+	target = [mop_Box5_2] 
+ 	linkswitch = [Box5_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box5_2] 
+ 	class = [medusa]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box5_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_7]
+}	
+{	
+	Trigger : name = [NoSpawn_Box5_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_7]
+}	
+{ 	
+	Switch : name = [Box5_Monster_die]
+ 	condition = [death]  
+ 	target = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_7]
+}	
+{ 	
+	Switch : name = [locate_Box7]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box7]
+	linkswitch = [RandomSpawn_Box7] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 5)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box7]
+ 	condition = [random]  
+ 	target = [Spawn_Box7_1,Spawn_Box7_2,NoSpawn_Box7_1,NoSpawn_Box7_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box7_1]
+ 	execution = [spawn npc]
+	target = [mop_Box7_1] 
+ 	linkswitch = [Box7_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box7_1] 
+ 	class = [Stonesoldier]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_Box7_2]
+ 	execution = [spawn npc]
+	target = [mop_Box7_2] 
+ 	linkswitch = [Box7_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box7_2] 
+ 	class = [OldStoneSoldier]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box7_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_9]
+}	
+{	
+	Trigger : name = [NoSpawn_Box7_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_9]
+}	
+{ 	
+	Switch : name = [Box7_Monster_die]
+ 	condition = [death]  
+ 	target = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_9]
+}	
+{ 	
+	Switch : name = [locate_Box9]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box9]
+	linkswitch = [RandomSpawn_Box9] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 6)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box9]
+ 	condition = [random]  
+ 	target = [Spawn_Box9,NoSpawn_Box9_1,NoSpawn_Box9_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box9]
+ 	execution = [spawn npc]
+	target = [mop_Box9_1] 
+ 	linkswitch = [Box9_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box9_1] 
+ 	class = [StoneHorse2]
+ 	level = [1]
+ 	npcname = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+ 	destination = [Box9_1,Box9_2,Box9_3,Box9_4,Box9_5,Box9_6]
+}	
+	
+{	
+	Trigger : name = [NoSpawn_Box9_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_10]
+}	
+{	
+	Trigger : name = [NoSpawn_Box9_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_10]
+}	
+{ 	
+	Switch : name = [Box9_Monster_die]
+ 	condition = [death]  
+ 	target = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_10]
+}	
+{ 	
+	Switch : name = [locate_Box10]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box10]
+	linkswitch = [RandomSpawn_Box10] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 7)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box10]
+ 	condition = [random]  
+ 	target = [Spawn_Box10,NoSpawn_Box10_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box10]
+ 	execution = [spawn npc]
+	target = [mop_Box10_1] 
+ 	linkswitch = [Box10_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box10_1] 
+ 	class = [turtle]
+ 	level = [1]
+ 	npcname = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+ 	destination = [Box10_1,Box10_2,Box10_3,Box10_4,Box10_5,Box10_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box10_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom1_11]
+}	
+{ 	
+	Switch : name = [Box10_Monster_die]
+ 	condition = [death]  
+ 	target = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_11]
+}	
+{ 	
+	Switch : name = [locate_Box11]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box11]
+	linkswitch = [RandomSpawn_Box11] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 8)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box11]
+ 	condition = [random]  
+ 	target = [Spawn_Box11_1,Spawn_Box11_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box11_1]
+ 	execution = [spawn npc]
+	target = [mop_Box11_1] 
+ 	linkswitch = [Box11_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box11_1] 
+ 	class = [BlackDemolition]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [Spawn_Box11_2]
+ 	execution = [spawn npc]
+	target = [mop_Box11_2] 
+ 	linkswitch = [Box11_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box11_2] 
+ 	class = [turtle2]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+{ 	
+	Switch : name = [Box11_Monster_die]
+ 	condition = [death]  
+ 	target = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom1_12]
+}	
+{ 	
+	Switch : name = [locate_Box12]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box12]
+	linkswitch = [RandomSpawn_Box12] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 9)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_Box12]
+ 	condition = [random]  
+ 	target = [Spawn_Box12_1,Spawn_Box12_2,NoSpawn_Box12_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_Box12_1]
+ 	execution = [spawn npc]
+	target = [mop_Box12_1] 
+ 	linkswitch = [Box12_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box12_1] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_1,Box12_2,Box12_3,Box12_4,Box12_5,Box12_6]
+}	
+{	
+	Trigger : name = [Spawn_Box12_2]
+ 	execution = [spawn npc]
+	target = [mop_Box12_2] 
+ 	linkswitch = [Box12_Monster_die] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_Box12_2] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_up_1,Box12_up_2,Box12_up_3,Box12_up_4,Box12_up_5,Box12_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_Box12_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{ 	
+	Switch : name = [Box12_Monster_die]
+ 	condition = [death]  
+ 	target = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 두번째 랜덤
+{	
+	Trigger : name = [locateRandom2_2]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box1]
+}	
+{	
+	Trigger : name = [locateRandom2_3]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box3]
+}	
+{	
+	Trigger : name = [locateRandom2_4]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box4]
+}	
+{	
+	Trigger : name = [locateRandom2_5]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box5]
+}	
+{	
+	Trigger : name = [locateRandom2_7]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box7]
+}	
+{	
+	Trigger : name = [locateRandom2_9]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box9]
+}	
+{	
+	Trigger : name = [locateRandom2_10]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box10]
+}	
+{	
+	Trigger : name = [locateRandom2_11]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box11]
+}	
+{	
+	Trigger : name = [locateRandom2_12]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_2step_Box12]
+}	
+	
+{ 	
+	Switch : name = [locate_2step_Box1]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [box1]
+	linkswitch = [RandomSpawn_2step_Box1] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 1)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box1]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box1,NoSpawn_2step_Box1_1,NoSpawn_2step_Box1_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box1_1] 
+ 	linkswitch = [Box1_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box1_1] 
+ 	class = [nak]
+ 	level = [5]
+ 	npcname = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+ 	destination = [Box1_1,Box1_2,Box1_3,Box1_4,Box1_up_1,Box1_up_2]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box1_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_3]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box1_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_3]
+}	
+{ 	
+	Switch : name = [Box1_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_3]
+}	
+{ 	
+	Switch : name = [locate_2step_Box2]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box2]
+	linkswitch = [RandomSpawn_2step_Box2] 
+ 	linktrigger = [msg_02]
+
+	waittime = [15] 
+	waitmessage = [(No. of treasures found : 0)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box2]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box2_1,Spawn_2step_Box2_2,Spawn_2step_Box2_3,NoSpawn_2step_Box2_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box2_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box2_1] 
+ 	linkswitch = [Box2_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box2_1] 
+ 	class = [deserthound]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran1_1,Box2_Ran1_2,Box2_Ran1_3,Box2_Ran1_4,Box2_Ran1_5,Box2_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box2_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box2_2] 
+ 	linkswitch = [Box2_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box2_2] 
+ 	class = [blacktaurus]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran2_1,Box2_Ran2_2,Box2_Ran2_3,Box2_Ran2_4,Box2_Ran2_5,Box2_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box2_3]
+ 	execution = [spawn npc]
+	target = [mop_2step_box2_3] 
+ 	linkswitch = [Box2_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box2_3] 
+ 	class = [soulcannon]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_up_1,Box2_up_2,Box2_up_3,Box2_up_4,Box2_up_5,Box2_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box2_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_2]
+}	
+{ 	
+	Switch : name = [Box2_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_2]
+}	
+{ 	
+	Switch : name = [locate_2step_Box3]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box3]
+	linkswitch = [RandomSpawn_2step_Box3] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 2)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box3]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box3_1,Spawn_2step_Box3_2,NoSpawn_2step_Box3_1,NoSpawn_2step_Box3_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box3_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box3_1] 
+ 	linkswitch = [Box3_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box3_1] 
+ 	class = [PirateCaptain]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_1,Box3_2,Box3_3,Box3_4,Box3_5,Box3_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box3_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box3_2] 
+ 	linkswitch = [Box3_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box3_2] 
+ 	class = [turtle2]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_up_1,Box3_up_2,Box3_up_3,Box3_up_4,Box3_up_5,Box3_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box3_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_7]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box3_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_7]
+}	
+{ 	
+	Switch : name = [Box3_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_7]
+}	
+{ 	
+	Switch : name = [locate_2step_Box4]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box4]
+	linkswitch = [RandomSpawn_2step_Box4] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 9)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box4]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box4_1,Spawn_2step_Box4_2,Spawn_2step_Box4_3,NoSpawn_2step_Box4_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box4_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box4_1] 
+ 	linkswitch = [Box4_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box4_1] 
+ 	class = [whitepanzer]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran1_1,Box4_Ran1_2,Box4_Ran1_3,Box4_Ran1_4,Box4_Ran1_5,Box4_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box4_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box4_2] 
+ 	linkswitch = [Box4_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box4_2] 
+ 	class = [Blackstar]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box4_3]
+ 	execution = [spawn npc]
+	target = [mop_2step_box4_3] 
+ 	linkswitch = [Box4_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box4_3] 
+ 	class = [westsoulhuman2]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_up_1,Box4_up_2,Box4_up_3,Box4_up_4,Box4_up_5,Box4_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box4_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{ 	
+	Switch : name = [Box4_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{ 	
+	Switch : name = [locate_2step_Box5]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box5]
+	linkswitch = [RandomSpawn_2step_Box5] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 6)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box5]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box5_1,Spawn_2step_Box5_2,NoSpawn_2step_Box5_1,NoSpawn_2step_Box5_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box5_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box5_1] 
+ 	linkswitch = [Box5_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box5_1] 
+ 	class = [eastsoulhuman2]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box5_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box5_2] 
+ 	linkswitch = [Box5_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box5_2] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box5_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_10]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box5_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_10]
+}	
+{ 	
+	Switch : name = [Box5_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_10]
+}	
+{ 	
+	Switch : name = [locate_2step_Box7]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box7]
+	linkswitch = [RandomSpawn_2step_Box7] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 3)|Find out hidden treasures.|Check out boxes again that are opened already.
+]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box7]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box7_1,Spawn_2step_Box7_2,NoSpawn_2step_Box7_1,NoSpawn_2step_Box7_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box7_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box7_1] 
+ 	linkswitch = [Box7_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box7_1] 
+ 	class = [whitetiger]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box7_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box7_2] 
+ 	linkswitch = [Box7_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box7_2] 
+ 	class = [bloodnak]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box7_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_9]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box7_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_9]
+}	
+{ 	
+	Switch : name = [Box7_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_9]
+}	
+{ 	
+	Switch : name = [locate_2step_Box9]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box9]
+	linkswitch = [RandomSpawn_2step_Box9] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 4)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box9]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box9,NoSpawn_2step_Box9_1,NoSpawn_2step_Box9_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box9]
+ 	execution = [spawn npc]
+	target = [mop_2step_box9_1] 
+ 	linkswitch = [Box9_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box9_1] 
+ 	class = [StoneSoldier]
+ 	level = [1]
+ 	npcname = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+ 	destination = [Box9_1,Box9_2,Box9_3,Box9_4,Box9_5,Box9_6]
+}	
+	
+{	
+	Trigger : name = [NoSpawn_2step_Box9_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_12]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box9_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_12]
+}	
+{ 	
+	Switch : name = [Box9_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_12]
+}	
+{ 	
+	Switch : name = [locate_2step_Box10]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box10]
+	linkswitch = [RandomSpawn_2step_Box10] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 7)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box10]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box10,NoSpawn_2step_Box10_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box10]
+ 	execution = [spawn npc]
+	target = [mop_2step_box10_1] 
+ 	linkswitch = [Box10_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box10_1] 
+ 	class = [longbow]
+ 	level = [5]
+ 	npcname = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+ 	destination = [Box10_1,Box10_2,Box10_3,Box10_4,Box10_5,Box10_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box10_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_11]
+}	
+{ 	
+	Switch : name = [Box10_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_11]
+}	
+{ 	
+	Switch : name = [locate_2step_Box11]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box11]
+	linkswitch = [RandomSpawn_2step_Box11] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 8)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box11]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box11_1,Spawn_2step_Box11_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box11_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box11_1] 
+ 	linkswitch = [Box11_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box11_1] 
+ 	class = [turtle2]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box11_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box11_2] 
+ 	linkswitch = [Box11_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box11_2] 
+ 	class = [turtle]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+
+{ 	
+	Switch : name = [Box11_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_4]
+}	
+{ 	
+	Switch : name = [locate_2step_Box12]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box12]
+	linkswitch = [RandomSpawn_2step_Box12] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 5)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_2step_Box12]
+ 	condition = [random]  
+ 	target = [Spawn_2step_Box12_1,Spawn_2step_Box12_2,NoSpawn_2step_Box12_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_2step_Box12_1]
+ 	execution = [spawn npc]
+	target = [mop_2step_box12_1] 
+ 	linkswitch = [Box12_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box12_1] 
+ 	class = [taurus]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_1,Box12_2,Box12_3,Box12_4,Box12_5,Box12_6]
+}	
+{	
+	Trigger : name = [Spawn_2step_Box12_2]
+ 	execution = [spawn npc]
+	target = [mop_2step_box12_2] 
+ 	linkswitch = [Box12_Monster_die_2] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_2step_box12_2] 
+ 	class = [redtaurus]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_up_1,Box12_up_2,Box12_up_3,Box12_up_4,Box12_up_5,Box12_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_2step_Box12_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom2_5]
+}	
+{ 	
+	Switch : name = [Box12_Monster_die_2]
+ 	condition = [death]  
+ 	target = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom2_5]
+}	
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////// 3번째 랜덤
+{	
+	Trigger : name = [locateRandom3_2]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box2]
+}	
+{	
+	Trigger : name = [locateRandom3_3]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box3]
+}	
+{	
+	Trigger : name = [locateRandom3_4]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box1]
+}	
+{	
+	Trigger : name = [locateRandom3_5]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box5]
+}	
+{	
+	Trigger : name = [locateRandom3_7]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box7]
+}	
+{	
+	Trigger : name = [locateRandom3_9]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box9]
+}	
+{	
+	Trigger : name = [locateRandom3_10]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box10]
+}	
+{	
+	Trigger : name = [locateRandom3_11]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box11]
+}	
+{	
+	Trigger : name = [locateRandom3_12]
+ 	execution = [pass]
+ 	linktrigger = [] 
+ 	linkswitch = [locate_3step_Box12]
+}	
+
+{ 	
+	Switch : name = [locate_3step_Box1]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [box1]
+	linkswitch = [RandomSpawn_3step_Box1] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 4)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}
+{ 	
+	Switch : name = [RandomSpawn_3step_Box1]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box1,NoSpawn_3step_Box1_1,NoSpawn_3step_Box1_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box1_1] 
+ 	linkswitch = [Box1_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box1_1] 
+ 	class = [blazer]
+ 	level = [1]
+ 	npcname = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+ 	destination = [Box1_1,Box1_2,Box1_3,Box1_4,Box1_up_1,Box1_up_2]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box1_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_5]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box1_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_5]
+}	
+{ 	
+	Switch : name = [Box1_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box1_sp_1,Box1_sp_2,Box1_sp_3,Box1_sp_4,Box1_sp_5,Box1_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_5]
+}	
+{ 	
+	Switch : name = [locate_3step_Box2]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box2]
+	linkswitch = [RandomSpawn_3step_Box2] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 7)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box2]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box2_1,Spawn_3step_Box2_2,Spawn_3step_Box2_3,NoSpawn_3step_Box2_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box2_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box2_1] 
+ 	linkswitch = [Box2_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box2_1] 
+ 	class = [bloodnak]
+ 	level = [5]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran1_1,Box2_Ran1_2,Box2_Ran1_3,Box2_Ran1_4,Box2_Ran1_5,Box2_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box2_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box2_2] 
+ 	linkswitch = [Box2_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box2_2] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_Ran2_1,Box2_Ran2_2,Box2_Ran2_3,Box2_Ran2_4,Box2_Ran2_5,Box2_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box2_3]
+ 	execution = [spawn npc]
+	target = [mop_3step_box2_3] 
+ 	linkswitch = [Box2_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box2_3] 
+ 	class = [longbow]
+ 	level = [1]
+ 	npcname = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+ 	destination = [Box2_up_1,Box2_up_2,Box2_up_3,Box2_up_4,Box2_up_5,Box2_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box2_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_11]
+}	
+{ 	
+	Switch : name = [Box2_Monster_die_3]
+	delaytime = [2]
+ 	condition = [death]  
+ 	target = [Box2_sp_1,Box2_sp_2,Box2_sp_3,Box2_sp_4,Box2_sp_5,Box2_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_11]
+}	
+{ 	
+	Switch : name = [locate_3step_Box3]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box3]
+	linkswitch = [RandomSpawn_3step_Box3] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 9)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box3]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box3_1,Spawn_3step_Box3_2,NoSpawn_3step_Box3_1,NoSpawn_3step_Box3_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box3_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box3_1] 
+ 	linkswitch = [Box3_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box3_1] 
+ 	class = [turtle2]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_1,Box3_2,Box3_3,Box3_4,Box3_5,Box3_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box3_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box3_2] 
+ 	linkswitch = [Box3_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box3_2] 
+ 	class = [StoneHorse]
+ 	level = [1]
+ 	npcname = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+ 	destination = [Box3_up_1,Box3_up_2,Box3_up_3,Box3_up_4,Box3_up_5,Box3_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box3_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box3_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{ 	
+	Switch : name = [Box3_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box3_sp_1,Box3_sp_2,Box3_sp_3,Box3_sp_4,Box3_sp_5,Box3_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_07,Spawn_Boss]
+}	
+{ 	
+	Switch : name = [locate_3step_Box4]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box4]
+	linkswitch = [RandomSpawn_3step_Box4] 
+ 	linktrigger = [msg_02]
+
+	waittime = [15] 
+	waitmessage = [(No. of treasures found : 0)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box4]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box4_1,Spawn_3step_Box4_2,Spawn_3step_Box4_3,NoSpawn_3step_Box4_1] //
+	number = [1] 
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box4_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box4_1] 
+ 	linkswitch = [Box4_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box4_1] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran1_1,Box4_Ran1_2,Box4_Ran1_3,Box4_Ran1_4,Box4_Ran1_5,Box4_Ran1_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box4_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box4_2] 
+ 	linkswitch = [Box4_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box4_2] 
+ 	class = [Succubus1]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box4_3]
+ 	execution = [spawn npc]
+	target = [mop_3step_box4_3] 
+ 	linkswitch = [Box4_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box4_3] 
+ 	class = [skyblazer]
+ 	level = [1]
+ 	npcname = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+ 	destination = [Box4_up_1,Box4_up_2,Box4_up_3,Box4_up_4,Box4_up_5,Box4_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box4_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_9]
+}	
+{ 	
+	Switch : name = [Box4_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box4_sp_1,Box4_sp_2,Box4_sp_3,Box4_sp_4,Box4_sp_5,Box4_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06,locateRandom3_9]
+}
+
+
+{ 	
+	Switch : name = [locate_3step_Box5]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box5]
+	linkswitch = [RandomSpawn_3step_Box5] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 5)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box5]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box5_1,Spawn_3step_Box5_2,NoSpawn_3step_Box5_1,NoSpawn_3step_Box5_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box5_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box5_1] 
+ 	linkswitch = [Box5_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box5_1] 
+ 	class = [demolition]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box5_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box5_2] 
+ 	linkswitch = [Box5_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box5_2] 
+ 	class = [westsoulhuman]
+ 	level = [1]
+ 	npcname = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box5_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_12]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box5_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_12]
+}	
+{ 	
+	Switch : name = [Box5_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box5_sp_1,Box5_sp_2,Box5_sp_3,Box5_sp_4,Box5_sp_5,Box5_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_12]
+}	
+{ 	
+	Switch : name = [locate_3step_Box7]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box7]
+	linkswitch = [RandomSpawn_3step_Box7] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 2)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box7]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box7_1,Spawn_3step_Box7_2,NoSpawn_3step_Box7_1,NoSpawn_3step_Box7_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box7_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box7_1] 
+ 	linkswitch = [Box7_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box7_1] 
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box4_Ran2_1,Box4_Ran2_2,Box4_Ran2_3,Box4_Ran2_4,Box4_Ran2_5,Box4_Ran2_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box7_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box7_2] 
+ 	linkswitch = [Box7_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box7_2] 
+ 	class = [turtle]
+ 	level = [1]
+ 	npcname = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box7_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_10]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box7_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_10]
+}	
+{ 	
+	Switch : name = [Box7_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box7_sp_1,Box7_sp_2,Box7_sp_3,Box7_sp_4,Box7_sp_5,Box7_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_10]
+}	
+{ 	
+	Switch : name = [locate_3step_Box9]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box9]
+	linkswitch = [RandomSpawn_3step_Box9] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 1)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box9]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box9,NoSpawn_3step_Box9_1,NoSpawn_3step_Box9_2]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box9]
+ 	execution = [spawn npc]
+	target = [mop_3step_box9_1] 
+ 	linkswitch = [Box9_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box9_1] 
+ 	class = [assaultpanzer]
+ 	level = [1]
+ 	npcname = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+ 	destination = [Box9_1,Box9_2,Box9_3,Box9_4,Box9_5,Box9_6]
+}	
+	
+{	
+	Trigger : name = [NoSpawn_3step_Box9_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_7]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box9_2]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_7]
+}	
+{ 	
+	Switch : name = [Box9_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box9_sp_1,Box9_sp_2,Box9_sp_3,Box9_sp_4,Box9_sp_5,Box9_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_7]
+}	
+{ 	
+	Switch : name = [locate_3step_Box10]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box10]
+	linkswitch = [RandomSpawn_3step_Box10] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 3)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box10]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box10,NoSpawn_3step_Box10_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box10]
+ 	execution = [spawn npc]
+	target = [mop_3step_box10_1] 
+ 	linkswitch = [Box10_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box10_1] 
+ 	class = [bluedragon]
+ 	level = [1]
+ 	npcname = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+ 	destination = [Box10_1,Box10_2,Box10_3,Box10_4,Box10_5,Box10_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box10_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_4]
+}	
+{ 	
+	Switch : name = [Box10_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box10_sp_1,Box10_sp_2,Box10_sp_3,Box10_sp_4,Box10_sp_5,Box10_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06,locateRandom3_4]
+}	
+{ 	
+	Switch : name = [locate_3step_Box11]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box11]
+	linkswitch = [RandomSpawn_3step_Box11] 
+ 	linktrigger = [msg_02]
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 8)|Find out hidden treasures.|Check out boxes again that are opened already.]
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box11]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box11_2,Spawn_3step_Box11_1] //
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box11_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box11_1] 
+ 	linkswitch = [Box11_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box11_1] 
+ 	class = [StoneHorse3]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box7_1,Box7_2,Box7_3,Box7_4,Box7_5,Box7_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box11_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box11_2] 
+ 	linkswitch = [Box11_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box11_2] 
+ 	class = [greensoulcannon]
+ 	level = [1]
+ 	npcname = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+ 	destination = [Box5_1,Box5_2,Box5_3,Box5_4,Box5_5,Box5_6]
+}	
+{ 	
+	Switch : name = [Box11_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box11_sp_1,Box11_sp_2,Box11_sp_3,Box11_sp_4,Box11_sp_5,Box11_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06, locateRandom3_3]
+}	
+///
+{ 	
+	Switch : name = [locate_3step_Box12]
+	delaytime = [2]
+ 	condition = [locate]  
+	number = [1]
+ 	target = [Box12]
+	linkswitch = [RandomSpawn_3step_Box12] 
+ 	linktrigger = []
+
+	waittime = [9] 
+	waitmessage = [(No. of treasures found : 6)|Find out hidden treasures.|Check out boxes again that are opened already.]
+
+}	
+{ 	
+	Switch : name = [RandomSpawn_3step_Box12]
+ 	condition = [random]  
+ 	target = [Spawn_3step_Box12_1,Spawn_3step_Box12_2,NoSpawn_3step_Box12_1]
+	number = [1]
+	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [Spawn_3step_Box12_1]
+ 	execution = [spawn npc]
+	target = [mop_3step_box12_1] 
+ 	linkswitch = [Box12_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box12_1] 
+ 	class = [SkeletonSamuraiYellow]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_1,Box12_2,Box12_3,Box12_4,Box12_5,Box12_6]
+}	
+{	
+	Trigger : name = [Spawn_3step_Box12_2]
+ 	execution = [spawn npc]
+	target = [mop_3step_box12_2] 
+ 	linkswitch = [Box12_Monster_die_3] 
+ 	linktrigger = [msg_05]
+}	
+{	
+	NpcSpawn : name = [mop_3step_box12_2] 
+ 	class = [SkeletonMusketeer]
+ 	level = [1]
+ 	npcname = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+ 	destination = [Box12_up_1,Box12_up_2,Box12_up_3,Box12_up_4,Box12_up_5,Box12_up_6]
+}	
+{	
+	Trigger : name = [NoSpawn_3step_Box12_1]
+ 	execution = [pass]
+ 	linkswitch = [] 
+ 	linktrigger = [msg_03,locateRandom3_2]
+}	
+{ 	
+	Switch : name = [Box12_Monster_die_3]
+ 	condition = [death]  
+ 	target = [Box12_sp_1,Box12_sp_2,Box12_sp_3,Box12_sp_4,Box12_sp_5,Box12_sp_6]
+	linkswitch = [] 
+ 	linktrigger = [msg_06,locateRandom3_2]
+}	
+
+////////////////////////////////////////////////////////////////////////////////////////////
+// 보스 소환
+{
+	Trigger : name = [Spawn_Boss]
+ 	execution = [spawn npc]
+	target = [Boss_up] 
+ 	linkswitch = [Boss_HP_Check,Boss_die_Check] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [Boss_up]
+	varset = [marked as boss]
+ 	class = [southsoulhuman]
+ 	level = [1]
+ 	npcname = [Boss1]
+ 	destination = [boss]
+}
+{ 	
+	Switch : name = [Boss_die_Check]
+ 	condition = [death]  
+ 	target = [Boss1]
+	linkswitch = [] 
+ 	linktrigger = [msg_08,broom_up]
+}
+
+{ 	
+	Switch : name = [Boss_HP_Check]
+ 	condition = [hp check]  
+ 	target = [Boss1]
+	number = [60]
+	linkswitch = [] 
+ 	linktrigger = [msg_08,broom_up]
+}
+{	
+	Trigger : name = [boss_hide]
+ 	execution = [kill]
+	target = [Boss1] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+	Trigger : name = [broom_up]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [broom_up1,broom_up2] 
+ 	linkswitch = [Spawn_Desert_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [broom_up1]
+ 	class = [westsoulhuman] 
+ 	level = [1]
+ 	npcname = [Broom_sp_1,Broom_sp_2,Broom_sp_4,Broom_sp_5]
+ 	destination = [Broom_1,Broom_2,Broom_4,Broom_5]
+}
+{	
+	NpcSpawn : name = [broom_up2]
+ 	class = [southsoulhuman] //southsoulhuman
+ 	level = [1]
+ 	npcname = [Broom_sp_7,Broom_sp_10,Broom_sp_11]
+ 	destination = [Broom_7,Broom_10,Broom_11]
+}
+{ 	
+	Switch : name = [Spawn_Desert_die]
+ 	condition = [death]  
+ 	target = [Broom_sp_1,Broom_sp_2,Broom_sp_4,Broom_sp_5,Broom_sp_7,Broom_sp_10,Broom_sp_11]
+	linkswitch = [] 
+ 	linktrigger = [msg_09,Spawn_Boss_2]
+}	
+{	
+	Trigger : name = [Spawn_Boss_2]
+ 	execution = [spawn npc]
+	target = [Boss_up_2] 
+ 	linkswitch = [Spawn_Boss_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [Boss_up_2]
+	varset = [dropitem,marked as boss]
+ 	class = [southsoulhumanking]
+ 	level = [1]
+ 	npcname = [Boss1_2]
+ 	destination = [boss]
+}
+{ 	
+	Switch : name = [Spawn_Boss_die]
+ 	condition = [death]  
+ 	target = [Boss1_2]
+	linkswitch = [] 
+ 	linktrigger = [msg_10]
+}	
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////
+//메시지
+
+{
+Trigger : name = [msg_00]
+ 	execution = [show popupmsg]
+ 	target =[msg_00]
+ 	linkswitch = []
+ 	linktrigger = [msg_01]  
+}
+{
+Trigger : name = [msg_01]
+	delaytime = [5]
+ 	execution = [show popupmsg]
+ 	target =[msg_01]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_02]
+ 	execution = [show popupmsg]
+ 	target =[msg_02]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_03]
+	delaytime = [0.5]
+ 	execution = [show popupmsg]
+ 	target =[msg_03]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_04]
+ 	execution = [show popupmsg]
+ 	target =[msg_04]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_05]
+	delaytime = [0.5]
+ 	execution = [show popupmsg]
+ 	target =[msg_05]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_06]
+ 	execution = [show popupmsg]
+ 	target =[msg_06]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_07]
+	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[msg_07]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_08]
+	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[msg_08]
+ 	linkswitch = []
+ 	linktrigger = [boss_hide]
+}
+{
+Trigger : name = [msg_09]
+ 	execution = [show popupmsg]
+ 	target =[msg_09]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_10]
+ 	execution = [show popupmsg]
+ 	target =[msg_10]
+ 	linkswitch = []
+ 	linktrigger = [win]
+}
+{
+Trigger : name = [msg_11]
+ 	execution = [show popupmsg]
+ 	target =[msg_11]
+ 	linkswitch = []
+ 	linktrigger = [lose]
+}
+
+{
+popupmessage : 	name = [msg_00]
+		messagestyle = [stage start]
+		message = [Welcome to the DesertValley.|Obtain all "hidden treasures" and defeat a boss.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_01]
+		messagestyle = [notice]
+		message = [Be careful!|"Monster" that is protecting the treasure could appear.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_02]
+		messagestyle = [notice]
+		message = [You've obtained hidde treasure.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_03]
+		messagestyle = [notice]
+		message = [You're lucky.|Monsters didn't notice you.|Go find out another treasure box.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_04]
+		messagestyle = [notice]
+		message = [You've acuqired a treasure box.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_05]
+		messagestyle = [warning]
+		message = [Monster that's protecting the treasure has appeared.|Defeat all of them.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_06]
+		messagestyle = [notice]
+		message = [You've defeated all monsters.|Find out next treasure box.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_07]
+		messagestyle = [notice]
+		message = [You've obtained all treasures.|Go inside the cave and defeat.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_08]
+		messagestyle = [notice]
+		message = [How dare could you hurt my other self!|Now fight against my subordinates.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_09]
+		messagestyle = [notice]
+		message = [You're much better than expected.|Now let the real fight begin!!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_10]
+		messagestyle = [notice]
+		message = [You've defeated the final boss.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_11]
+		messagestyle = [notice]
+		message = [Failed. Try again later.]
+		duration = [4.2]
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//마커
+{
+Marker : name = [Start]
+position = [68.00,3.25,23.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2]
+position = [22.00,0.39,21.50]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box12]
+position = [-29.75,0.41,18.00]
+angle = [-45.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box10]
+position = [-17.13,0.18,-4.38]
+angle = [-105.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box5]
+position = [-7.25,0.00,14.75]
+angle = [-255.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box6]
+position = [-5.25,5.25,34.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1]
+position = [48.13,4.82,12.63]
+angle = [90.00,15.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box4]
+position = [8.38,-0.09,-9.13]
+angle = [-90.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box11]
+position = [-1.25,-3.36,-0.25]
+angle = [-90.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box3]
+position = [33.88,0.57,-19.75]
+angle = [-195.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box7]
+position = [-2.50,0.00,-15.50]
+angle = [90.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [Box4_up_5]
+position = [8.75,4.83,-34.25]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_up_4]
+position = [6.25,4.83,-34.75]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_4]
+position = [31.13,0.51,10.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_3]
+position = [31.63,0.52,12.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_2]
+position = [32.50,0.53,14.88]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_1]
+position = [33.00,0.54,16.63]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_up_2]
+position = [41.50,4.83,20.63]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box1_up_1]
+position = [42.00,4.83,22.38]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran1_3]
+position = [23.75,0.45,8.63]
+angle = [-180.00,0.00,0.00]
+}
+
+
+{
+Marker : name = [Box2_Ran1_5]
+position = [18.75,0.23,8.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran1_4]
+position = [21.13,0.33,8.75]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran1_2]
+position = [18.38,0.19,12.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran1_1]
+position = [21.00,0.31,12.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran1_6]
+position = [15.88,0.10,8.50]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_1]
+position = [11.88,0.05,16.38]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_4]
+position = [8.88,0.03,16.75]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_3]
+position = [8.75,-0.06,14.75]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_2]
+position = [12.25,0.15,18.63]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_5]
+position = [9.38,0.13,18.63]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_Ran2_6]
+position = [9.25,0.25,20.88]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_up_2]
+position = [0.75,5.03,-35.50]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_4]
+position = [21.00,5.12,32.25]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_5]
+position = [17.25,5.24,33.25]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_6]
+position = [13.50,5.36,34.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_1]
+position = [33.75,4.83,28.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_up_3]
+position = [3.75,4.93,-35.25]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_2]
+position = [29.50,4.85,29.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box2_up_3]
+position = [25.25,4.98,31.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_2]
+position = [43.50,4.56,-25.25]
+angle = [-210.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_6]
+position = [30.00,4.83,-29.75]
+angle = [195.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_3]
+position = [40.50,4.76,-26.50]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_1]
+position = [44.25,4.42,-22.75]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_4]
+position = [37.00,4.83,-28.00]
+angle = [-210.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_up_1]
+position = [-1.75,5.13,-36.00]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_up_5]
+position = [33.50,4.83,-28.75]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_1]
+position = [26.00,0.50,-17.50]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_4]
+position = [23.00,0.30,-17.00]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_6]
+position = [21.75,0.34,-11.75]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_2]
+position = [25.00,0.49,-15.25]
+angle = [285.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_5]
+position = [22.25,0.29,-15.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box3_3]
+position = [23.25,0.33,-20.25]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_up_6]
+position = [11.25,4.83,-33.75]
+angle = [165.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_1]
+position = [-41.00,5.00,19.25]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box5_2]
+position = [-15.25,0.05,10.25]
+angle = [-105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box5_5]
+position = [-18.25,0.19,10.25]
+angle = [-75.00,-12.50,0.00]
+}
+
+{
+Marker : name = [Box5_6]
+position = [-18.25,0.12,12.50]
+angle = [-75.00,-12.50,0.00]
+}
+
+{
+Marker : name = [Box5_1]
+position = [-15.75,0.10,8.00]
+angle = [-105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box5_4]
+position = [-18.50,0.23,8.50]
+angle = [-105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box5_3]
+position = [-18.50,0.26,6.50]
+angle = [-105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box12_1]
+position = [-21.50,0.20,18.00]
+angle = [105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box12_4]
+position = [-19.50,0.14,17.50]
+angle = [135.00,-12.50,0.00]
+}
+
+{
+Marker : name = [Box12_3]
+position = [-19.50,0.29,19.75]
+angle = [135.00,-12.50,0.00]
+}
+
+{
+Marker : name = [Box12_2]
+position = [-22.00,0.16,15.75]
+angle = [105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box12_5]
+position = [-19.75,0.09,15.75]
+angle = [105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box12_6]
+position = [-19.75,0.08,13.75]
+angle = [105.00,-10.00,5.00]
+}
+
+{
+Marker : name = [Box7_2]
+position = [-14.25,-0.09,-10.25]
+angle = [-120.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box7_4]
+position = [-17.00,-0.09,-10.75]
+angle = [-90.00,-5.00,7.50]
+}
+
+{
+Marker : name = [Box7_3]
+position = [-17.00,-0.00,-8.50]
+angle = [-90.00,-5.00,7.50]
+}
+
+{
+Marker : name = [Box7_1]
+position = [-13.25,-0.09,-13.00]
+angle = [-120.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box7_5]
+position = [-16.00,-0.09,-12.50]
+angle = [-120.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box7_6]
+position = [-16.00,-0.09,-14.50]
+angle = [-120.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box10_1]
+position = [-25.25,0.32,-9.50]
+angle = [-150.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box10_4]
+position = [-28.75,0.38,-11.25]
+angle = [-120.00,-5.00,7.50]
+}
+
+{
+Marker : name = [Box10_3]
+position = [-28.75,0.49,-9.00]
+angle = [-120.00,-5.00,7.50]
+}
+
+{
+Marker : name = [Box10_2]
+position = [-24.00,0.19,-11.25]
+angle = [-150.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box10_5]
+position = [-27.25,0.24,-12.50]
+angle = [-150.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box10_6]
+position = [-25.75,0.13,-15.25]
+angle = [-150.00,0.00,7.50]
+}
+
+{
+Marker : name = [Box9_3]
+position = [-23.00,0.25,-22.00]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box9_4]
+position = [-25.25,0.38,-23.00]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box9_6]
+position = [-25.25,0.25,-20.75]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box9_1]
+position = [-18.50,0.00,-17.75]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box9_5]
+position = [-21.75,0.25,-17.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box9_2]
+position = [-21.25,0.13,-19.25]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_2]
+position = [-42.25,5.24,16.25]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_3]
+position = [-42.75,5.23,14.00]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_4]
+position = [-43.25,5.14,11.50]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_5]
+position = [-38.50,4.85,24.25]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box12_up_6]
+position = [-40.00,5.00,21.75]
+angle = [-60.00,0.00,0.00]
+}
+
+
+
+{
+Marker : name = [Box9]
+position = [-13.00,1,-27.75]
+angle = [180.00,0.00,0.00]
+range = [1]
+}
+{
+Marker : name = [Box4_Ran1_1]
+position = [15.50,0.15,-8.25]
+angle = [120.00,0.00,0.00]
+}
+{
+Marker : name = [Box4_Ran1_2]
+position = [16.25,0.11,-10.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_Ran1_3]
+position = [18.00,0.27,-4.75]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_Ran1_4]
+position = [18.25,0.28,-8.25]
+angle = [90.00,0.00,0.00]
+}
+{
+Marker : name = [Box4_Ran1_5]
+position = [19.25,0.23,-10.50]
+angle = [90.00,0.00,0.00]
+}
+{
+Marker : name = [Box4_Ran1_6]
+position = [19.00,0.10,-13.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box4_Ran2_1]
+position = [12.00,0.29,-22.50]
+angle = [-195.00,0.00,7.50]
+}
+{
+Marker : name = [Box4_Ran2_2]
+position = [9.50,0.37,-24.50]
+angle = [-195.00,0.00,0.00]
+}
+{
+Marker : name = [Box4_Ran2_3]
+position = [7.75,0.25,-23.00]
+angle = [-195.00,0.00,2.50]
+}
+{
+Marker : name = [Box4_Ran2_4]
+position = [5.25,0.34,-25.00]
+angle = [-195.00,0.00,2.50]
+}
+{
+Marker : name = [Box4_Ran2_5]
+position = [2.50,0.50,-24.25]
+angle = [165.00,0.00,5.00]
+}
+{
+Marker : name = [Box4_Ran2_6]
+position = [0.00,0.32,-24.50]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_10]
+position = [-66.00,4.72,0.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_9]
+position = [-63.25,4.92,-5.00]
+angle = [15.00,2.50,-2.50]
+}
+
+{
+Marker : name = [broom_8]
+position = [-65.50,4.37,-3.75]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_7]
+position = [-67.50,4.52,-3.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_1]
+position = [-69.75,3.89,-21.75]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_2]
+position = [-67.25,3.53,-22.00]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_3]
+position = [-65.00,3.43,-21.75]
+angle = [-165.00,0.00,5.00]
+}
+
+{
+Marker : name = [broom_5]
+position = [-67.25,3.62,-18.50]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_6]
+position = [-65.00,3.53,-18.25]
+angle = [-165.00,0.00,5.00]
+}
+
+{
+Marker : name = [broom_4]
+position = [-69.75,4.03,-18.25]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [broom_12]
+position = [-62.25,4.69,-2.25]
+angle = [15.00,2.50,-2.50]
+}
+
+{
+Marker : name = [broom_11]
+position = [-64.25,4.64,-1.00]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [boss]
+position = [-67.75,3.78,-16.75]
+angle = [180.00,0.00,0.00]
+}
+
+
+
+

@@ -1,0 +1,14 @@
+{
+  // Scheduled discount. With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: the client shows "%d%% discount event is in progress" (op 0xAE) and the shop shows and charges prices
+  // reduced by "porcentaje" (percent, 1-99). "categoria" (category): "cash", "oro" (gold) or "ambos" (both): the shop it applies to.
+  // "tipos" (types): iteminfo item types to discount (0-31); empty = all. It does not affect the limited sale or the
+  // special discount. Coupons apply on top.
+  "activo": false,
+  "porcentaje": 10,
+  "categoria": "cash",
+  "tipos": [],
+  "ventanas": [
+    // { "nombre": "Weekend sale", "dias": ["saturday", "sunday"] }
+  ]
+}

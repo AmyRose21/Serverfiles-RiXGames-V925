@@ -1,0 +1,903 @@
+////////////////////////////
+//stage 70 made by karcan //
+////////////////////////////
+
+//기본 세팅
+	{
+
+//기본 내용
+		Stage : type = [Stage]
+		mapid = [70]
+		name = [Stage62-Sacrifice of Zadro(Level6)] 
+		comment = [Protect Succubus from enemies’ attack!]
+		objective = []
+		map = [LevelsSV\StageI\Stagei.wld]
+		minimap = [LevelsSV\StageI\StageI_Minimap.tex]
+		thumbnail = [LevelsSV\StageI\StageI_Thumnail.tex]
+		time_limit = [300]
+		
+//게임 모드 - 학살전(기본 모드)
+		goal = [guard]
+		goalvar = [room1_gaurd1, room2_gaurd1]
+
+//랭크 조건
+		rankvar = [ class = S | value = 80 | gold = 3200  | exp = 2200 | multi = 4.0]
+		rankvar = [ class = A | value = 60 | gold = 2000  | exp = 1800 | multi = 3.0]
+		rankvar = [ class = B | value = 50 | gold = 1200  | exp = 1200 | multi = 2.0]
+		rankvar = [ class = C | value = 40 | gold = 700 | exp = 800  | multi = 1.5]
+		rankvar = [ class = D | value = 0 	| gold = 300  | exp = 200  | multi = 1.0]
+		
+//입장 인원
+		player_min_number = [1]
+		player_max_number = [2]
+		
+//입장 레벨
+		player_low_level = [55]
+		player_high_level = [99]
+//미니맵 표시		
+		minimapcoordUL = [-100, -100] 
+		minimapcoordBR = [100, 100] 
+		minimapscale = [25]
+}
+
+////////////////////////////////
+/Popup Messages/////////////////
+////////////////////////////////
+
+	{
+		popupmessage : name = [Msg_1]
+		messagestyle = [stage start]
+		message = [Your mission is to protect succubus from enemies until|it regains the power.]
+		duration = [6]
+	}
+
+	{
+		popupmessage : name =  [Msg_2]
+		messagestyle = [notice]
+		message = [There are two zones and it has one succubus in each.|Protect succubuses in each zone.]
+		duration = [6]
+	}
+	
+	{
+		popupmessage : name =  [Msg_3]
+		messagestyle = [notice]
+		message = [Player will be summoned one in each zone.|You can't move to another zone.|so just focus on protecting succubus in your zone.]
+		duration = [6]
+	}
+	
+	{
+		popupmessage : name = [Msg_4]
+		messagestyle = [notice]
+		message = [Remember, You will fail the mission if you lose any|player or succubus.]
+		duration = [6]
+	}
+
+	{
+		popupmessage : name = [Msg_5]
+		messagestyle = [warning]
+		message = [Creature troops will be summoned four times in each zone.|The last boss will be summoned when you kill the last troop.]
+		duration = [6]
+	}
+
+	{
+		popupmessage : name = [Msg_fail1]
+		messagestyle = [stage fail]
+		message = [Player is killed.|Please retry again.]
+		duration = [5]
+	}
+
+	{
+		popupmessage : name = [Msg_fail2]
+		messagestyle = [stage fail]
+		message = [Succubus of zone one has been killed.|Please retry again.]
+		duration =     [5]
+	}
+
+	{
+		popupmessage : name = [Msg_fail3]
+		messagestyle = [stage fail]
+		message = [Succubus of zone two has been killed.|Please retry again.]
+		duration = [5]
+	}
+
+	{
+		popupmessage : name = [Win_Msg]
+		messagestyle = [stage clear]
+		message = [Succubus has regained its power!|Mission cleared.]
+		duration =     [5]
+	}
+
+/////////////////////////////////////////////////
+//0-1. 플레이어 자리잡기(스테이지 D용 기본)//////
+/////////////////////////////////////////////////
+	{
+		playerlocation : name = [player_1]
+		destination = [player1_marker]
+	}
+	{
+		playerlocation : name = [player_2]
+		destination = [player2_marker]
+	}
+
+/////////////////////////////////////////////////
+//0-2. 플레이어 자리잡기(마커 위치)//////////////
+/////////////////////////////////////////////////
+	{
+		Marker : name = [player1_marker]
+		position = [68.00,0.00,-12.00]
+		angle = [0.00,0.00,0.00]
+	}
+
+	{
+		Marker : name = [player2_marker]
+		position = [68.00,0.01,48.00]
+		angle = [0.00,0.00,0.00]
+	}
+
+/////////////////////////////////
+//0-3. 승/패 트리거//////////////
+/////////////////////////////////
+
+//승리
+	{
+		Trigger : name = [win]
+		delaytime = [1]
+ 	   	execution = [win]
+		linktrigger = [Win_Msg]
+	}
+
+	{  
+		Switch : name = [win_eliminate]
+		delaytime = [0]
+		condition = [DEATH]
+		number = [0]
+		target = [room1_enemy21, room1_enemy22, room1_enemy23, room1_enemy24, room1_enemy25, room2_enemy21, room2_enemy22, room2_enemy23, room2_enemy24, room2_enemy25]
+		linktrigger = [win]
+	}	
+	
+//패배	
+	{
+		Trigger : name = [lose]
+		delaytime = [1]
+		execution = [lose]
+	}
+
+//한명이라도 죽으면 게임 오버 스위치
+	{
+		Switch : name = [player_lose]		 
+		delaytime = [0]
+		condition = [deathplayer]
+		target = [1]
+		linktrigger = [msg_fail1,lose]
+	}	
+
+//서큐버스가 죽어도 게임 오버 스위치	
+	{  
+		Switch : name = [guard1_die]
+		condition = [DEATH]
+		target = [room1_gaurd1]
+		linktrigger = [msg_fail2, lose]
+	}
+
+	{  
+		Switch : name = [guard2_die]
+		condition = [DEATH]
+		target = [room2_gaurd1]
+		linktrigger = [msg_fail3, lose]
+	}
+
+	
+	
+///////////////////////////////////////////////////////
+//1-1. 게임 스타트! 진행 설명 및 캐릭터 소환!//////////
+//////////////////////////////////////////////////////
+
+//게임 스타트 1단계 등장	
+	{
+		Switch : name = [game_start]
+		delaytime = [0]
+		condition = [start]
+		linkswitch = [player_lose]
+		linktrigger = [Msg_1, Msg_2, Msg_3, Msg_4, Msg_5, room1_spawn01, room2_spawn01]
+	}
+
+
+/////////////////////////
+/// 1 구역 설정!/////////
+////////////////////////
+	
+// 보호 대상 - 서큐버스 소환
+	{
+		Trigger : name = [room1_spawn01]
+		delaytime = [25]
+		execution = [spawn npc]
+		target = [r1_gaurd1]
+		linkswitch = [guard1_die]
+		linktrigger = [room1_spawn02]		
+	}
+
+//우리편 - 앤젤나이트 소환
+	{
+		Trigger : name = [room1_spawn02]
+		delaytime = [1]
+		execution = [spawn npc]
+		target = [r1_friend1]
+		linktrigger = [room1_spawn03]	
+	}	
+	
+//1번 부대 등장!
+	{
+		Trigger : name = [room1_spawn03]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r1_enemy1, r1_enemy2]
+		linkswitch = [room1_wave1]	
+	}
+
+//1번 부대 모두 제거 시 2번 부대 등장
+	{
+		Switch : name = [room1_wave1]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room1_enemy01, room1_enemy02, room1_enemy03, room1_enemy04, room1_enemy05]
+		linktrigger = [room1_spawn04]
+	}	
+
+//2번 부대 등장!
+	{
+		Trigger : name = [room1_spawn04]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r1_enemy3, r1_enemy4]
+		linkswitch = [room1_wave2]	
+	}
+
+//2번 부대 모두 제거 시 3번 부대 등장
+	{
+		Switch : name = [room1_wave2]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room1_enemy06, room1_enemy07, room1_enemy08, room1_enemy09, room1_enemy10]
+		linktrigger = [room1_spawn05]
+	}		
+
+//3번 부대 등장!
+	{
+		Trigger : name = [room1_spawn05]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r1_enemy5, r1_enemy6]
+		linkswitch = [room1_wave3]	
+	}
+
+//3번 부대 모두 제거 시 4번 부대 등장
+	{
+		Switch : name = [room1_wave3]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room1_enemy11, room1_enemy12, room1_enemy13, room1_enemy14, room1_enemy15]
+		linktrigger = [room1_spawn06]
+	}		
+
+//4번 부대 등장
+	{
+		Trigger : name = [room1_spawn06]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r1_enemy7, r1_enemy8]
+		linkswitch = [room1_wave4]	
+	}
+
+//4번 부대 모두 제거 시 보스 출현!
+	{
+		Switch : name = [room1_wave4]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room1_enemy16, room1_enemy17, room1_enemy18, room1_enemy19, room1_enemy20]
+		linktrigger = [room1_spawn07]
+	}		
+	
+//보스 출현!
+	{
+		Trigger : name = [room1_spawn07]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r1_enemy9, r1_enemy10, r1_enemy11, r1_enemy12, r1_enemy13]
+		linkswitch = [win_eliminate]	
+	}
+
+	
+	
+/////////////////////////
+/// 2 구역 설정!/////////
+////////////////////////
+	
+//보호 대상 - 서큐버스 소환
+	{
+		Trigger : name = [room2_spawn01]
+		delaytime = [25]
+		execution = [spawn npc]
+		target = [r2_gaurd1]
+		linkswitch = [guard2_die] 
+		linktrigger = [room2_spawn02]
+	}	
+
+//우리편 - 앤젤나이트 소환
+	{
+		Trigger : name = [room2_spawn02]
+		delaytime = [1]
+		execution = [spawn npc]
+		target = [r2_friend1]
+		linktrigger = [room2_spawn03]	
+	}	
+	
+//1번 부대 등장
+	{
+		Trigger : name = [room2_spawn03]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r2_enemy1, r2_enemy2]
+		linkswitch = [room2_wave1]	
+	}
+
+//1번 부대 모두 제거 시 2번 부대 등장
+	{
+		Switch : name = [room2_wave1]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room2_enemy01, room2_enemy02, room2_enemy03, room2_enemy04, room2_enemy05]
+		linktrigger = [room2_spawn04]
+	}	
+
+//2번 부대 등장
+	{
+		Trigger : name = [room2_spawn04]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r2_enemy3, r2_enemy4]
+		linkswitch = [room2_wave2]	
+	}
+
+//2번 부대 모두 제거 시 3번 부대 등장
+	{
+		Switch : name = [room2_wave2]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room2_enemy06, room2_enemy07, room2_enemy08, room2_enemy09, room2_enemy10]
+		linktrigger = [room2_spawn05]
+	}		
+
+//3번 부대 등장
+	{
+		Trigger : name = [room2_spawn05]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r2_enemy5, r2_enemy6]
+		linkswitch = [room2_wave3]	
+	}
+
+//3번 부대 모두 제거 시 4번 부대 등장
+	{
+		Switch : name = [room2_wave3]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room2_enemy11, room2_enemy12, room2_enemy13, room2_enemy14, room2_enemy15]
+		linktrigger = [room2_spawn06]
+	}		
+
+//4번 부대 등장
+	{
+		Trigger : name = [room2_spawn06]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r2_enemy7, r2_enemy8]
+		linkswitch = [room2_wave4]	
+	}
+
+//4번 부대 모두 제거 시 보스 출현!
+	{
+		Switch : name = [room2_wave4]		
+		delaytime = [0]
+		condition = [death]
+		number = [0]
+		target = [room2_enemy16, room2_enemy17, room2_enemy18, room2_enemy19, room2_enemy20]
+		linktrigger = [room2_spawn07]
+	}		
+	
+//보스 등장
+	{
+		Trigger : name = [room2_spawn07]
+		delaytime = [0]
+		execution = [spawn npc]
+		target = [r2_enemy9, r2_enemy10, r2_enemy11, r2_enemy12, r2_enemy13]
+		linkswitch = [win_eliminate]	
+	}
+
+
+	
+////////////////////////////
+//1-2. 몬스터 소환/////////
+////////////////////////////
+
+////////////////////////////////
+//////// 1구역 NPC 소환////////
+////////////////////////////////
+
+// 1 구역 서큐버스 소환!
+	{
+		NpcSpawn : name = [r1_gaurd1] 
+ 		class = [Succubus1]
+ 		level = [70]
+ 		npcname = [room1_gaurd1]
+ 		destination = [room1_f1]
+		varset = [friendly, marked as friend, no move]
+	}
+
+//1구역 우리편 소환
+	{
+		NpcSpawn : name = [r1_friend1] 
+ 		class = [AngelKnight1]
+ 		level = [15]
+ 		npcname = [room1_friend1, room1_friend2, room1_friend3]
+ 		destination = [room1_f2, room1_f3, room1_f4]
+		varset = [friendly, marked as friend]
+	}	
+	
+// 1부대 보스 - 용마킹
+	{
+		NpcSpawn : name = [r1_enemy1] 
+ 		class = [StoneHorse2]
+ 		level = [30]
+ 		npcname = [room1_enemy01]
+ 		destination = [room1_1]
+	}
+
+//  1부대 쫄 - 용마
+	{
+		NpcSpawn : name = [r1_enemy2] 
+ 		class = [StoneHorse]
+ 		level = [35]
+ 		npcname = [room1_enemy02, room1_enemy03, room1_enemy04, room1_enemy05]
+ 		destination = [room1_2, room1_3, room1_4, room1_5]
+	}		
+	
+//  2부대 보스 - 용병킹
+	{
+		NpcSpawn : name = [r1_enemy3] 
+ 		class = [StoneSoldierKing]
+ 		level = [30]
+ 		npcname = [room1_enemy06]
+ 		destination = [room1_1]
+	}
+
+// 2부대 쫄 -  용병
+	{
+		NpcSpawn : name = [r1_enemy4] 
+ 		class = [StoneSoldier]
+ 		level = [35]
+ 		npcname = [room1_enemy07, room1_enemy08, room1_enemy09, room1_enemy10]
+ 		destination = [room1_2, room1_3, room1_4, room1_5]
+	}		
+	
+// 3부대 보스  - 사무라이킹
+	{
+		NpcSpawn : name = [r1_enemy5] 
+ 		class = [SkeletonSamuraiBoss]
+ 		level = [30]
+ 		npcname = [room1_enemy11]
+ 		destination = [room1_1]
+	}
+
+// 3부대 쫄 -  사무라이
+	{
+		NpcSpawn : name = [r1_enemy6] 
+ 		class = [SkeletonSamuraiRed]
+ 		level = [35]
+ 		npcname = [room1_enemy12, room1_enemy13, room1_enemy14, room1_enemy15]
+ 		destination = [room1_2, room1_3, room1_4, room1_5]
+	}		
+	
+// 4부대 보스 - 올드 용병킹
+	{
+		NpcSpawn : name = [r1_enemy7] 
+ 		class = [OldStoneSoldierKing]
+ 		level = [30]
+ 		npcname = [room1_enemy16]
+ 		destination = [room1_1]
+	}
+
+//  4부대 쫄 - 올드 용병
+	{
+		NpcSpawn : name = [r1_enemy8] 
+ 		class = [OldStoneSoldier]
+ 		level = [35]
+ 		npcname = [room1_enemy17, room1_enemy18, room1_enemy19, room1_enemy20]
+ 		destination = [room1_2, room1_3, room1_4, room1_5]
+	}	
+
+// 1구역 최종 보스 - 조총병킹
+	{
+		NpcSpawn : name = [r1_enemy9] 
+ 		class = [SkeletonMusketeer2]
+ 		level = [50]
+ 		npcname = [room1_enemy21]
+ 		destination = [room1_1]
+		varset = [marked as boss]
+	}			
+
+// 1부대 대장 재소환 - 용마킹
+	{
+		NpcSpawn : name = [r1_enemy10] 
+ 		class = [StoneHorse2]
+ 		level = [30]
+ 		npcname = [room1_enemy22]
+ 		destination = [room1_2]
+	}	
+
+//  2부대 보스 - 용병킹
+	{
+		NpcSpawn : name = [r1_enemy11] 
+ 		class = [StoneSoldierKing]
+ 		level = [30]
+ 		npcname = [room1_enemy23]
+ 		destination = [room1_3]
+	}
+
+// 3부대 보스  - 사무라이킹
+	{
+		NpcSpawn : name = [r1_enemy12] 
+ 		class = [SkeletonSamuraiBoss]
+ 		level = [30]
+ 		npcname = [room1_enemy24]
+ 		destination = [room1_4]
+	}
+
+// 4부대 보스 - 올드 용병킹
+	{
+		NpcSpawn : name = [r1_enemy13] 
+ 		class = [OldStoneSoldierKing]
+ 		level = [30]
+ 		npcname = [room1_enemy25]
+ 		destination = [room1_5]
+	}	
+	
+////////////////////////////////
+//////// 2구역 NPC 소환////////
+////////////////////////////////
+// 2 구역 서큐버스 소환!
+	{
+		NpcSpawn : name = [r2_gaurd1] 
+ 		class = [Succubus1]
+ 		level = [70]
+ 		npcname = [ room2_gaurd1]
+ 		destination = [room2_f1]
+		varset = [friendly, marked as friend, no move]
+	}	
+
+//2구역 우리편 소환
+	{
+		NpcSpawn : name = [r2_friend1] 
+ 		class = [AngelKnight1]
+ 		level = [15]
+ 		npcname = [room2_friend1, room2_friend2, room2_friend3]
+ 		destination = [room2_f2, room2_f3, room2_f4]
+		varset = [friendly, marked as friend]
+	}		
+	
+// 1부대 대장  -  백호 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy1] 
+ 		class = [westsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy01]
+ 		destination = [room2_1]
+	}
+//1부대  쫄 - 백호 휴먼
+	{
+		NpcSpawn : name = [r2_enemy2] 
+ 		class = [westsoulhuman]
+ 		level = [35]
+ 		npcname = [room2_enemy02, room2_enemy03, room2_enemy04, room2_enemy05]
+ 		destination = [room2_2, room2_3, room2_4, room2_5]
+	}	
+// 2부대 대장 - 청룡 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy3] 
+ 		class = [eastsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy06]
+ 		destination = [room2_1]
+	}
+// 2부대 쫄 - 청룡 휴먼
+	{
+		NpcSpawn : name = [r2_enemy4] 
+ 		class = [eastsoulhuman]
+ 		level = [35]
+ 		npcname = [room2_enemy07, room2_enemy08, room2_enemy09, room2_enemy10]
+ 		destination = [room2_2, room2_3, room2_4, room2_5]
+	}		
+// 3부대 대장 -  현무 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy5] 
+ 		class = [northsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy11]
+ 		destination = [room2_1]
+	}
+//3부대 쫄 - 현무 휴먼
+	{
+		NpcSpawn : name = [r2_enemy6] 
+ 		class = [northsoulhuman]
+ 		level = [35]
+ 		npcname = [room2_enemy12, room2_enemy13, room2_enemy14, room2_enemy15]
+ 		destination = [room2_2, room2_3, room2_4, room2_5]
+	}			
+// 4부대 대장 - 주작 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy7] 
+ 		class = [southsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy16]
+ 		destination = [room2_1]
+	}
+// 4부대 쫄 - 주작 휴먼
+	{
+		NpcSpawn : name = [r2_enemy8] 
+ 		class = [southsoulhuman]
+ 		level = [35]
+ 		npcname = [room2_enemy17, room2_enemy18, room2_enemy19, room2_enemy20]
+ 		destination = [room2_2, room2_3, room2_4, room2_5]
+	}		
+// 2구역 최종 보스 - 아이언 고렘
+	{
+		NpcSpawn : name = [r2_enemy9] 
+ 		class = [irongolem]
+ 		level = [60]
+ 		npcname = [room2_enemy21]
+ 		destination = [room2_1]
+		varset = [marked as boss]
+	}		
+
+// 1부대 대장 재소환 - 현무 휴먼 킹
+	{
+		NpcSpawn : name = [r2_enemy10] 
+ 		class = [westsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy22]
+ 		destination = [room2_2]
+	}	
+
+//  2부대 보스 - 청룡 휴먼 킹
+	{
+		NpcSpawn : name = [r2_enemy11] 
+ 		class = [eastsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy23]
+ 		destination = [room2_3]
+	}
+
+// 3부대 보스  - 현무 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy12] 
+ 		class = [northsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy24]
+ 		destination = [room2_4]
+	}
+
+// 4부대 보스 - 주작 휴먼킹
+	{
+		NpcSpawn : name = [r2_enemy13] 
+ 		class = [southsoulhumanking]
+ 		level = [30]
+ 		npcname = [room2_enemy25]
+ 		destination = [room2_5]
+	}		
+
+/////////////////////////////////
+//1-4. 1차 웨이브 메시지/////////
+/////////////////////////////////
+//메시지 1 출력
+	{
+		Trigger : name = [Msg_1]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+ 		target = [Msg_1]
+	}
+
+//메시지 2 출력
+	{
+		Trigger : name = [Msg_2]
+ 		delaytime = [6]
+ 		execution = [show popupmsg]
+		target = [Msg_2]
+	}
+
+//메시지 3 출력
+	{
+		Trigger : name = [Msg_3]
+ 		delaytime = [12]
+ 		execution = [show popupmsg]
+		target = [Msg_3]
+	}
+
+//메시지 4 출력
+	{
+		Trigger : name = [Msg_4]
+ 		delaytime = [18]
+ 		execution = [show popupmsg]
+		target = [Msg_4]
+	}
+
+//메시지 5 출력
+	{
+		Trigger : name = [Msg_5]
+ 		delaytime = [24]
+ 		execution = [show popupmsg]
+		target = [Msg_5]
+	}	
+
+//메시지 5 출력
+	{
+		Trigger : name = [Msg_5]
+ 		delaytime = [20]
+ 		execution = [show popupmsg]
+		target = [Msg_5]
+	}	
+	
+//메시지 실패 1 출력
+	{
+		Trigger : name = [Msg_fail1]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+		target = [Msg_fail1]
+	}		
+
+//메시지 실패 2 출력
+	{
+		Trigger : name = [Msg_fail2]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+		target = [Msg_fail2]
+	}		
+
+//메시지 실패 3 출력
+	{
+		Trigger : name = [Msg_fail3]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+		target = [Msg_fail3]
+	}		
+
+//메시지 승리 출력
+	{
+		Trigger : name = [Win_Msg]
+ 		delaytime = [0]
+ 		execution = [show popupmsg]
+		target = [Win_Msg]
+	}		
+	
+///////////////////////////
+// 마커///////////////////
+//////////////////////////
+
+//////////////////////////////////////////
+//Room1 NPC Marker  //////////////////
+//////////////////////////////////////////
+{
+Marker : name = [room1_f1]
+position = [60.00,0.00,-12.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_f2]
+position = [56.00,0.01,-16.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_f3]
+position = [64.00,0.01,-15.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_f4]
+position = [72.00,0.01,-16.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_1]
+position = [64.25,0.01,-44.69]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_2]
+position = [61.00,0.00,-42.75]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_3]
+position = [67.44,0.01,-42.75]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_4]
+position = [58.31,0.01,-40.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_5]
+position = [70.25,0.01,-40.50]
+angle = [-180.00,0.00,0.00]
+}
+
+//////////////////////////////////////////
+//Room2 NPC Marker  // 룸2 NPC 등장 위치//
+//////////////////////////////////////////
+{
+Marker : name = [room2_f1]
+position = [60.00,0.01,48.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_f2]
+position = [58.00,0.01,44.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_f3]
+position = [64.00,0.01,44.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_f4]
+position = [70.00,0.01,44.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_1]
+position = [64.25,0.01,13.63]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_2]
+position = [60.38,0.01,15.38]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_3]
+position = [68.13,0.01,15.38]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_4]
+position = [58.25,0.01,17.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_5]
+position = [70.25,0.01,17.50]
+angle = [-180.00,0.00,0.00]
+}

@@ -1,0 +1,54 @@
+{
+  // Event and buff schedule. With "habilitado" (enabled): false it does NOTHING. Reloaded automatically on save (no restart).
+  // evento (event): letras (letters) | criatura (creature). (The EXP/gold bonus does NOT go here: it is the game's native Hot Time, evento-hot-time.json.)
+  // desde/hasta (from/to): "yyyy-MM-dd HH:mm" or "yyyy-MM-dd" (in "hasta" the whole day counts). dias (days): monday..sunday. horas (hours): "HH:mm-HH:mm" (may cross midnight).
+  // letras/criatura: with windows, the schedule rules (open = on, closed = off). "archivo" (file) = settings used during that window (relative to this folder).
+  // If two windows of the same event overlap, the first one in the list wins: do not use overlapping dates.
+  // "criatura" is the seasonal one (evento-navidad.json); the Halloween pumpkin (evento-criatura-ronda.json) is not scheduled here.
+  // NOTE: the client XML (collectalphabet.xml) does NOT change by itself; import the one for each alphabet before its window.
+  "habilitado": false,
+  "ventanas": [
+    // --- Templates: remove the // from the one you want to use and set its dates (and optionally "dias"/"horas"). ---
+    // Example with a daily schedule: { "nombre": "...", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "dias": ["saturday","sunday"], "horas": "18:00-23:00", "archivo": "..." },
+    // { "nombre": "Halloween alphabet (TRICK OR TREAT)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-halloween.json" },
+    // { "nombre": "HAPPY THANKSGIVING", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-happy-thanksgiving.json" },
+    // { "nombre": "Christmas alphabet (SANTA / RUDOLF / XMAS)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-navidad.json" },
+    // { "nombre": "Christmas snowman", "evento": "criatura", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD" },
+    // { "nombre": "Valentines alphabet (HAPPY / OUR / LOVE)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-san-valentin.json" },
+    // { "nombre": "EVENT IN MARCH", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-event-in-march.json" },
+    // { "nombre": "EASTER EGG HUNT", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-easter-egg-hunt.json" },
+    // { "nombre": "HAPPY CHILDRENS DAY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-childrens-day.json" },
+    // { "nombre": "GREAT FAMILY DAY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-great-family-day.json" },
+    // { "nombre": "HOT SUMMER FESTIVAL", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer-festival.json" },
+    // { "nombre": "HOT SUMMER BREAK", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer-break.json" },
+    // { "nombre": "SEPTEMBER IS RAKION", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-september-2012.json" },
+    // { "nombre": "ALL HALLOWS EVE", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-all-hallows-eve.json" },
+    // --- Other alphabets: the same, remove the // and set dates that do not overlap. Each one needs its Alfabetos-Eventos XML imported into the client. ---
+    // { "nombre": "ACHIEVE THE QUEST", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-achieve-the-quest.json" },
+    // { "nombre": "RAKION CHAOSFORCE (classic version)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-alfabeto-clasico.json" },
+    // { "nombre": "CASHBACK EVENT", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-cashback-event.json" },
+    // { "nombre": "HAPPY CHILDRENS DAY 2013", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-childrens-day-2013.json" },
+    // { "nombre": "COME BACK HOME", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-come-back-home.json" },
+    // { "nombre": "COOL DOWN HEAT", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-cool-down-heat.json" },
+    // { "nombre": "EASTER EGG BUNNY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-easter-2012.json" },
+    // { "nombre": "EASTER EGG FESTIVAL", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-easter-egg-festival.json" },
+    // { "nombre": "EGG HUNTING TIME", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-egg-hunting-time.json" },
+    // { "nombre": "FELIZ NAVIDAD", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-feliz-navidad.json" },
+    // { "nombre": "TRICK OR TREAT (2011)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-halloween-2011.json" },
+    // { "nombre": "HAPPY NEW YEAR 2012", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-happy-new-year-2012.json" },
+    // { "nombre": "HOT SUMMER RUSH (italic)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer.json" },
+    // { "nombre": "HOT SUMMER DAY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer-day.json" },
+    // { "nombre": "HOT SUMMER FESTIVAL 2012", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer-festival-2012.json" },
+    // { "nombre": "HOT SUMMER RUSH", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-hot-summer-rush.json" },
+    // { "nombre": "JOYOUS HEARTS DAY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-joyous-hearts-day.json" },
+    // { "nombre": "MERRY XMAS EVERYONE", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-navidad-2011.json" },
+    // { "nombre": "MERRY XMAS ALL", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-navidad-2012.json" },
+    // { "nombre": "PLAY ENJOY RAKION", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-play-enjoy-rakion.json" },
+    // { "nombre": "POKE CHANCE EVENT", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-poke-chance-event.json" },
+    // { "nombre": "RAKION CHAOSFORCE (original 2015)", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-rakionchaosforce.json" },
+    // { "nombre": "VALENTINE DAY 2012", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-san-valentin-2012.json" },
+    // { "nombre": "GIVE YOUR LOVE", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-san-valentin-2013.json" },
+    // { "nombre": "EAT TURKEY FESTIVAL", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-thanksgiving-2012.json" },
+    // { "nombre": "THANKS GIVING DAY", "evento": "letras", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD", "archivo": "presets-eventos/letras-thanksgiving-day.json" },
+  ]
+}

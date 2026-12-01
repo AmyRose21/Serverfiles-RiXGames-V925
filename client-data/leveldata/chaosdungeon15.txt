@@ -1,0 +1,2678 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [79] 
+	chaosDungeon = [15]
+	name = [Chaos Dungeon - Easy]
+        comment = [Prelude of the Chaos - Man hardened with|the pieces of Alcon! Challenge yourself in|the world of Chaos!]
+	objective = [---]
+	map = [LevelsSV\Stadium\Stadium.wld] 
+	minimap = [LevelsSV\Stadium\Stadium_minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Stadium\Stadium_thumnail.tex] //(_str_tbn )
+	time_limit = [260]
+	
+	goal = [time attack]
+
+	//  time attack // goalvar 없음.
+	//	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard   // goalvar -> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	// goalvar = [Sosa] // goal을 달성하기 위한 수치.
+
+	//난이도 상
+        rankvar = [ class = S | value = 180 | gold = 0  | exp = 0  | multi = 4.0]
+        rankvar = [ class = A | value = 200 | gold = 0  | exp = 0  | multi = 2.5]
+        rankvar = [ class = B | value = 220 | gold = 0  | exp = 0  | multi = 2.0]
+        rankvar = [ class = C | value = 240 | gold = 0  | exp = 0  | multi = 1.5]
+        rankvar = [ class = D | value = 260 | gold = 0  | exp = 0  | multi = 1.0]
+
+
+			
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+  
+	minimapcoordUL = [-100,-100] // 왼쪽위
+	minimapcoordBR = [100,100] // 오른쪽아래
+        minimapscale = [ 40 ]
+
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Alcon's creature is mixed in the corps and|they are manipulating other creatures.|It's even not possible to summon creature of your side.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [Other creatures are in the state of invincibility and|they will die themselves when Alcon's creature is defeated.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Find out all the Alcon's creatures and defeat them all.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [Alcon's creature is defeated.|Find out the next Alcon's creature.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [Alcon's creature is defeated.|Find out the next Alcon's creature.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [Alcon's creature is defeated.|Find out the next Alcon's creature.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = [Alcon's creature is defeated.|Find out the next Alcon's creature.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_8]
+                        message = [Alcon's creature is defeated.|Find out the next Alcon's creature.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_9]
+                        message = [Soul Cannons are being manipulated.|They are also invincible. They will die themselves when|the final Alcon's creature is defeated.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [All Alcon's creatures are defeated.]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_lose]
+                        message = [You lost.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [room1_player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [room1_player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [room1_player3]
+}
+
+{
+	Marker : name = [room1_player1]
+                 position = [-2.25,0.01,0.00]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_player2]
+                 position = [0.00,0.01,-2.00]
+                 angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_player3]
+                 position = [0.00,0.01,1.75]
+                 angle = [-75.00,0.00,0.00]
+}
+
+///크리쳐 리셋/////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Cell1_Clear]
+	          delaytime = [0.1]
+	          execution = [set cell]
+	          target = [slot = 0, class = none, level = 1 ]
+	          linkswitch = []
+}
+
+{
+	Trigger : name = [Cell2_Clear]
+	          delaytime = [0.1]
+	          execution = [set cell]
+	          target = [slot = 1, class = none, level = 1 ]
+	          linkswitch = []
+}
+
+{
+	Trigger : name = [Cell3_Clear]
+	          delaytime = [0.1]
+	          execution = [set cell]
+	          target = [slot = 2, class = none, level = 1 ]
+	          linkswitch = []
+}
+
+///게임 시작//////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [room1_s1] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [3]
+                 condition = [start]
+                 target = []
+                 linkswitch = [player_lose]
+                 linktrigger = [Msg_1, ShowBox, Cell1_Clear, Cell2_Clear, Cell3_Clear]
+}
+
+{
+	Switch : name = [player_lose]  //게임 패배
+                 delaytime = [0]
+                 condition = [deathplayer]
+                 target = [3]
+                 linktrigger = [lose]
+}
+
+///////////////////// 첫번째 알콘 무리 등장////////////////////////	
+
+{  	
+	Switch : name = [Random1]
+                 condition = [random] 	
+                 target = [room1_A_t1_1, room1_B_t1_1, room1_C_t1_1, room1_D_t1_1, room1_E_t1_1]
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+
+// m01 알콘 크리쳐
+
+{	
+	Trigger : name = [room1_A_t1_1]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_1]
+                  linkswitch = [room1_A_die_1]
+                  linktrigger = [room1_A_t2_1]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns1_1]
+                   class = [blackpanzer]	
+                   level = [30]
+                   npcname = [room1_A_npc01_1]
+                   destination = [room1_m01]
+                   varset = [dropitem] // 진짜	
+}
+
+{	
+	Trigger : name = [room1_A_t2_1]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_1]
+                  linkswitch = []
+                  linktrigger = [room1_A_t3_1]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns2_1]
+                   class = [blackpanzer]	
+                   level = [30]
+                   npcname = [room1_A_npc02_1, room1_A_npc03_1, room1_A_npc04_1, room1_A_npc05_1]
+                   destination = [room1_m02, room1_m03, room1_m04, room1_m05]
+                   varset = [no damage]
+                   
+}
+
+{	
+	Trigger : name = [room1_A_t3_1]									// 소울캐논 소환
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns3_1]
+                  linkswitch = []
+                  linktrigger = [Msg_9]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns3_1]
+                   class = [soulcannon]	
+                   level = [30]
+                   npcname = [room1_A_npc31_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc36_1]	// 소울캐논 4마리
+                   destination = [room1_m31, room1_m33, room1_m34, room1_m36]
+                   varset = [no damage]                   
+}
+
+{  	
+	Switch : name = [room1_A_die_1]
+                 condition = [death]	
+                 target = [room1_A_npc01_1]
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_1]
+}
+
+{	
+	Trigger : name = [room1_A_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_1, room1_A_npc03_1, room1_A_npc04_1, room1_A_npc05_1]
+                  linkswitch = []
+                  linktrigger = [Msg_4]
+}
+
+// m02 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_1]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_1]	
+                  linkswitch = [room1_B_die_1]	
+                  linktrigger = [room1_B_t2_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_1]	
+                   destination = [room1_m02]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_1]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_1]	
+                  linkswitch = []	
+                  linktrigger = [room1_A_t3_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_1, room1_B_npc03_1, room1_B_npc04_1, room1_B_npc05_1]	
+                   destination = [room1_m01, room1_m03, room1_m04, room1_m05]	
+                   varset = [no damage]	
+                   	
+}
+
+{	
+	Trigger : name = [room1_A_t3_1]									// 소울캐논 소환
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns3_1]
+                  linkswitch = []
+                  linktrigger = [Msg_9]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns3_1]
+                   class = [soulcannon]	
+                   level = [30]
+                   npcname = [room1_A_npc31_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc36_1]	// 소울캐논 4마리
+                   destination = [room1_m31, room1_m33, room1_m34, room1_m36]
+                   varset = [no damage]                   
+}	
+	
+{  	
+	Switch : name = [room1_B_die_1]
+                 condition = [death]	
+                 target = [room1_B_npc01_1]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_1]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_1, room1_B_npc03_1, room1_B_npc04_1, room1_B_npc05_1]	
+                  linkswitch = []	
+                  linktrigger = [Msg_4]	
+}	
+
+// m03 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_1]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_1]	
+                  linkswitch = [room1_C_die_1]	
+                  linktrigger = [room1_C_t2_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_1]	
+                   destination = [room1_m03]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_1]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_1]	
+                  linkswitch = []	
+                  linktrigger = [room1_A_t3_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_1, room1_C_npc03_1, room1_C_npc04_1, room1_C_npc05_1]	
+                   destination = [room1_m01, room1_m02, room1_m04, room1_m05]	
+                   varset = [no damage]	
+                   	
+}
+
+{	
+	Trigger : name = [room1_A_t3_1]									// 소울캐논 소환
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns3_1]
+                  linkswitch = []
+                  linktrigger = [Msg_9]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns3_1]
+                   class = [soulcannon]	
+                   level = [30]
+                   npcname = [room1_A_npc31_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc36_1]	// 소울캐논 4마리
+                   destination = [room1_m31, room1_m33, room1_m34, room1_m36]
+                   varset = [no damage]                   
+}	
+	
+{  	
+	Switch : name = [room1_C_die_1]
+                 condition = [death]	
+                 target = [room1_C_npc01_1]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_1]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_1, room1_C_npc03_1, room1_C_npc04_1, room1_C_npc05_1]	
+                  linkswitch = []	
+                  linktrigger = [Msg_4]	
+}	
+
+// m04 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_1]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_1]	
+                  linkswitch = [room1_D_die_1]	
+                  linktrigger = [room1_D_t2_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_1]	
+                   destination = [room1_m04]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_1]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_1]	
+                  linkswitch = []	
+                  linktrigger = [room1_A_t3_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_1, room1_D_npc03_1, room1_D_npc04_1, room1_D_npc05_1]	
+                   destination = [room1_m01, room1_m02, room1_m03, room1_m05]	
+                   varset = [no damage]	
+                   	
+}
+
+{	
+	Trigger : name = [room1_A_t3_1]									// 소울캐논 소환
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns3_1]
+                  linkswitch = []
+                  linktrigger = [Msg_9]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns3_1]
+                   class = [soulcannon]	
+                   level = [30]
+                   npcname = [room1_A_npc31_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc36_1]	// 소울캐논 4마리
+                   destination = [room1_m31, room1_m33, room1_m34, room1_m36]
+                   varset = [no damage]                   
+}	
+	
+{  	
+	Switch : name = [room1_D_die_1]
+                 condition = [death]	
+                 target = [room1_D_npc01_1]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_1]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_1, room1_D_npc03_1, room1_D_npc04_1, room1_D_npc05_1]	
+                  linkswitch = []	
+                  linktrigger = [Msg_4]	
+}	
+
+// m05 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_1]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_1]	
+                  linkswitch = [room1_E_die_1]	
+                  linktrigger = [room1_E_t2_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_1]	
+                   destination = [room1_m05]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_1]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_1]	
+                  linkswitch = []	
+                  linktrigger = [room1_A_t3_1]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_1]
+                   class = [blackpanzer]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_1, room1_E_npc03_1, room1_E_npc04_1, room1_E_npc05_1]	
+                   destination = [room1_m01, room1_m02, room1_m03, room1_m04]	
+                   varset = [no damage]	
+                   	
+}
+
+{	
+	Trigger : name = [room1_A_t3_1]									// 소울캐논 소환
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns3_1]
+                  linkswitch = []
+                  linktrigger = [Msg_9]
+}
+
+{	
+	NpcSpawn : name = [room1_A_ns3_1]
+                   class = [soulcannon]	
+                   level = [30]
+                   npcname = [room1_A_npc31_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc36_1]	// 소울캐논 4마리
+                   destination = [room1_m31, room1_m33, room1_m34, room1_m36]
+                   varset = [no damage]                   
+}	
+	
+{  	
+	Switch : name = [room1_E_die_1]
+                 condition = [death]	
+                 target = [room1_E_npc01_1]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_1]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_1, room1_E_npc03_1, room1_E_npc04_1, room1_E_npc05_1]	
+                  linkswitch = []	
+                  linktrigger = [Msg_4]	
+}	
+
+
+///////////////////// 두번째 알콘 무리 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random2]
+                 condition = [random] 	
+                 target = [room1_A_t1_2, room1_B_t1_2, room1_C_t1_2, room1_D_t1_2, room1_E_t1_2	]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}
+	
+// m06 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_A_t1_2]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_2]	
+                  linkswitch = [room1_A_die_2]	
+                  linktrigger = [room1_A_t2_2]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns1_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_A_npc01_2]	
+                   destination = [room1_m06]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_A_t2_2]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_2]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns2_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_A_npc02_2, room1_A_npc03_2, room1_A_npc04_2, room1_A_npc05_2]	
+                   destination = [room1_m07, room1_m08, room1_m09, room1_m10]	
+                   varset = [no damage]
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_A_die_2]
+                 condition = [death]	
+                 target = [room1_A_npc01_2]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_2]	
+}	
+	
+{	
+	Trigger : name = [room1_A_kill_2]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_2, room1_A_npc03_2, room1_A_npc04_2, room1_A_npc05_2]	
+                  linkswitch = []	
+                  linktrigger = [Msg_5]	
+}	
+	
+// m07 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_2]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_2]	
+                  linkswitch = [room1_B_die_2]	
+                  linktrigger = [room1_B_t2_2]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_2]	
+                   destination = [room1_m07]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_2]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_2]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_2, room1_B_npc03_2, room1_B_npc04_2, room1_B_npc05_2]	
+                   destination = [room1_m06, room1_m08, room1_m09, room1_m10]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_B_die_2]
+                 condition = [death]	
+                 target = [room1_B_npc01_2]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_2]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_2]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_2, room1_B_npc03_2, room1_B_npc04_2, room1_B_npc05_2]	
+                  linkswitch = []	
+                  linktrigger = [Msg_5]	
+}	
+	
+// m08 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_2]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_2]	
+                  linkswitch = [room1_C_die_2]	
+                  linktrigger = [room1_C_t2_2]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_2]	
+                   destination = [room1_m08]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_2]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_2]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_2, room1_C_npc03_2, room1_C_npc04_2, room1_C_npc05_2]	
+                   destination = [room1_m06, room1_m07, room1_m09, room1_m10]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_C_die_2]
+                 condition = [death]	
+                 target = [room1_C_npc01_2]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_2]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_2]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_2, room1_C_npc03_2, room1_C_npc04_2, room1_C_npc05_2]	
+                  linkswitch = []	
+                  linktrigger = [Msg_5]	
+}	
+	
+// m09 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_2]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_2]	
+                  linkswitch = [room1_D_die_2]	
+                  linktrigger = [room1_D_t2_2]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_2]	
+                   destination = [room1_m09]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_2]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_2]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_2, room1_D_npc03_2, room1_D_npc04_2, room1_D_npc05_2]	
+                   destination = [room1_m06, room1_m07, room1_m08, room1_m10]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_D_die_2]
+                 condition = [death]	
+                 target = [room1_D_npc01_2]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_2]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_2]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_2, room1_D_npc03_2, room1_D_npc04_2, room1_D_npc05_2]	
+                  linkswitch = []	
+                  linktrigger = [Msg_5]	
+}	
+	
+// m10 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_2]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_2]	
+                  linkswitch = [room1_E_die_2]	
+                  linktrigger = [room1_E_t2_2]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_2]	
+                   destination = [room1_m10]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_2]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_2]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_2]
+                   class = [taurus]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_2, room1_E_npc03_2, room1_E_npc04_2, room1_E_npc05_2]	
+                   destination = [room1_m06, room1_m07, room1_m08, room1_m09]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_E_die_2]
+                 condition = [death]	
+                 target = [room1_E_npc01_2]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_2]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_2]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_2, room1_E_npc03_2, room1_E_npc04_2, room1_E_npc05_2]	
+                  linkswitch = []	
+                  linktrigger = [Msg_5]	
+}	
+
+
+///////////////////// 세번째 알콘 무리 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random3]
+                 condition = [random] 	
+                 target = [room1_A_t1_3, room1_B_t1_3, room1_C_t1_3, room1_D_t1_3, room1_E_t1_3]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// m11 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_A_t1_3]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_3]	
+                  linkswitch = [room1_A_die_3]	
+                  linktrigger = [room1_A_t2_3]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns1_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_A_npc01_3]	
+                   destination = [room1_m11]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_A_t2_3]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_3]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns2_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_A_npc02_3, room1_A_npc03_3, room1_A_npc04_3, room1_A_npc05_3]	
+                   destination = [room1_m12, room1_m13, room1_m14, room1_m15]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_A_die_3]
+                 condition = [death]	
+                 target = [room1_A_npc01_3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_3]	
+}	
+	
+{	
+	Trigger : name = [room1_A_kill_3]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_3, room1_A_npc03_3, room1_A_npc04_3, room1_A_npc05_3]	
+                  linkswitch = []	
+                  linktrigger = [Msg_6]	
+}	
+	
+// m12 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_3]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_3]	
+                  linkswitch = [room1_B_die_3]	
+                  linktrigger = [room1_B_t2_3]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_3]	
+                   destination = [room1_m12]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_3]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_3]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_3, room1_B_npc03_3, room1_B_npc04_3, room1_B_npc05_3]	
+                   destination = [room1_m11, room1_m13, room1_m14, room1_m15]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_B_die_3]
+                 condition = [death]	
+                 target = [room1_B_npc01_3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_3]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_3]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_3, room1_B_npc03_3, room1_B_npc04_3, room1_B_npc05_3]	
+                  linkswitch = []	
+                  linktrigger = [Msg_6]	
+}	
+	
+// m13 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_3]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_3]	
+                  linkswitch = [room1_C_die_3]	
+                  linktrigger = [room1_C_t2_3]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_3]	
+                   destination = [room1_m13]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_3]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_3]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_3, room1_C_npc03_3, room1_C_npc04_3, room1_C_npc05_3]	
+                   destination = [room1_m11, room1_m12, room1_m14, room1_m15]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_C_die_3]
+                 condition = [death]	
+                 target = [room1_C_npc01_3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_3]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_3]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_3, room1_C_npc03_3, room1_C_npc04_3, room1_C_npc05_3]	
+                  linkswitch = []	
+                  linktrigger = [Msg_6]	
+}	
+	
+// m14 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_3]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_3]	
+                  linkswitch = [room1_D_die_3]	
+                  linktrigger = [room1_D_t2_3]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_3]	
+                   destination = [room1_m14]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_3]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_3]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_3, room1_D_npc03_3, room1_D_npc04_3, room1_D_npc05_3]	
+                   destination = [room1_m11, room1_m12, room1_m13, room1_m15]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_D_die_3]
+                 condition = [death]	
+                 target = [room1_D_npc01_3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_3]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_3]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_3, room1_D_npc03_3, room1_D_npc04_3, room1_D_npc05_3]	
+                  linkswitch = []	
+                  linktrigger = [Msg_6]	
+}	
+	
+// m15 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_3]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_3]	
+                  linkswitch = [room1_E_die_3]	
+                  linktrigger = [room1_E_t2_3]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_3]	
+                   destination = [room1_m15]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_3]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_3]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_3]
+                   class = [Demolition]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_3, room1_E_npc03_3, room1_E_npc04_3, room1_E_npc05_3]	
+                   destination = [room1_m11, room1_m12, room1_m13, room1_m14]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_E_die_3]
+                 condition = [death]	
+                 target = [room1_E_npc01_3]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_3]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_3]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_3, room1_E_npc03_3, room1_E_npc04_3, room1_E_npc05_3]	
+                  linkswitch = []	
+                  linktrigger = [Msg_6]	
+}	
+
+
+///////////////////// 네번째 알콘 무리 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random4]
+                 condition = [random] 	
+                 target = [room1_A_t1_4, room1_B_t1_4, room1_C_t1_4, room1_D_t1_4, room1_E_t1_4]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// m16 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_A_t1_4]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_4]	
+                  linkswitch = [room1_A_die_4]	
+                  linktrigger = [room1_A_t2_4]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns1_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_A_npc01_4]	
+                   destination = [room1_m16]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_A_t2_4]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_4]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns2_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_A_npc02_4, room1_A_npc03_4, room1_A_npc04_4, room1_A_npc05_4]	
+                   destination = [room1_m17, room1_m18, room1_m19, room1_m20]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_A_die_4]
+                 condition = [death]	
+                 target = [room1_A_npc01_4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_4]	
+}	
+	
+{	
+	Trigger : name = [room1_A_kill_4]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_4, room1_A_npc03_4, room1_A_npc04_4, room1_A_npc05_4]	
+                  linkswitch = []	
+                  linktrigger = [Msg_7]	
+}	
+	
+// m17 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_4]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_4]	
+                  linkswitch = [room1_B_die_4]	
+                  linktrigger = [room1_B_t2_4]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_4]	
+                   destination = [room1_m17]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_4]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_4]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_4, room1_B_npc03_4, room1_B_npc04_4, room1_B_npc05_4]	
+                   destination = [room1_m16, room1_m18, room1_m19, room1_m20]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_B_die_4]
+                 condition = [death]	
+                 target = [room1_B_npc01_4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_4]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_4]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_4, room1_B_npc03_4, room1_B_npc04_4, room1_B_npc05_4]	
+                  linkswitch = []	
+                  linktrigger = [Msg_7]	
+}	
+	
+// m18 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_4]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_4]	
+                  linkswitch = [room1_C_die_4]	
+                  linktrigger = [room1_C_t2_4]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_4]	
+                   destination = [room1_m18]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_4]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_4]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_4, room1_C_npc03_4, room1_C_npc04_4, room1_C_npc05_4]	
+                   destination = [room1_m16, room1_m17, room1_m19, room1_m20]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_C_die_4]
+                 condition = [death]	
+                 target = [room1_C_npc01_4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_4]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_4]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_4, room1_C_npc03_4, room1_C_npc04_4, room1_C_npc05_4]	
+                  linkswitch = []	
+                  linktrigger = [Msg_7]	
+}	
+	
+// m19 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_4]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_4]	
+                  linkswitch = [room1_D_die_4]	
+                  linktrigger = [room1_D_t2_4]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_4]	
+                   destination = [room1_m19]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_4]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_4]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_4, room1_D_npc03_4, room1_D_npc04_4, room1_D_npc05_4]	
+                   destination = [room1_m16, room1_m17, room1_m18, room1_m20]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_D_die_4]
+                 condition = [death]	
+                 target = [room1_D_npc01_4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_4]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_4]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_4, room1_D_npc03_4, room1_D_npc04_4, room1_D_npc05_4]	
+                  linkswitch = []	
+                  linktrigger = [Msg_7]	
+}	
+	
+// m20 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_4]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_4]	
+                  linkswitch = [room1_E_die_4]	
+                  linktrigger = [room1_E_t2_4]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_4]	
+                   destination = [room1_m20]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_4]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_4]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_4]
+                   class = [deserthound]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_4, room1_E_npc03_4, room1_E_npc04_4, room1_E_npc05_4]	
+                   destination = [room1_m16, room1_m17, room1_m18, room1_m19]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_E_die_4]
+                 condition = [death]	
+                 target = [room1_E_npc01_4]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_4]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_4]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_4, room1_E_npc03_4, room1_E_npc04_4, room1_E_npc05_4]	
+                  linkswitch = []	
+                  linktrigger = [Msg_7]	
+}	
+
+
+///////////////////// 다섯번째 알콘 무리 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random5]
+                 condition = [random] 	
+                 target = [room1_A_t1_5, room1_B_t1_5, room1_C_t1_5, room1_D_t1_5, room1_E_t1_5]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// m21 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_A_t1_5]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_5]	
+                  linkswitch = [room1_A_die_5]	
+                  linktrigger = [room1_A_t2_5]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns1_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_A_npc01_5]	
+                   destination = [room1_m21]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_A_t2_5]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_5]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns2_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_A_npc02_5, room1_A_npc03_5, room1_A_npc04_5, room1_A_npc05_5]	
+                   destination = [room1_m22, room1_m23, room1_m24, room1_m25]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_A_die_5]
+                 condition = [death]	
+                 target = [room1_A_npc01_5]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_5]	
+}	
+	
+{	
+	Trigger : name = [room1_A_kill_5]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_5, room1_A_npc03_5, room1_A_npc04_5, room1_A_npc05_5]	
+                  linkswitch = []	
+                  linktrigger = [Msg_8]	
+}	
+	
+// m22 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_5]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_5]	
+                  linkswitch = [room1_B_die_5]	
+                  linktrigger = [room1_B_t2_5]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_5]	
+                   destination = [room1_m22]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_5]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_5]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_5, room1_B_npc03_5, room1_B_npc04_5, room1_B_npc05_5]	
+                   destination = [room1_m21, room1_m23, room1_m24, room1_m25]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_B_die_5]
+                 condition = [death]	
+                 target = [room1_B_npc01_5]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_5]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_5]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_5, room1_B_npc03_5, room1_B_npc04_5, room1_B_npc05_5]	
+                  linkswitch = []	
+                  linktrigger = [Msg_8]	
+}	
+	
+// m23 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_5]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_5]	
+                  linkswitch = [room1_C_die_5]	
+                  linktrigger = [room1_C_t2_5]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_5]	
+                   destination = [room1_m23]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_5]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_5]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_5, room1_C_npc03_5, room1_C_npc04_5, room1_C_npc05_5]	
+                   destination = [room1_m21, room1_m22, room1_m24, room1_m25]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_C_die_5]
+                 condition = [death]	
+                 target = [room1_C_npc01_5]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_5]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_5]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_5, room1_C_npc03_5, room1_C_npc04_5, room1_C_npc05_5]	
+                  linkswitch = []	
+                  linktrigger = [Msg_8]	
+}	
+	
+// m24 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_5]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_5]	
+                  linkswitch = [room1_D_die_5]	
+                  linktrigger = [room1_D_t2_5]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_5]	
+                   destination = [room1_m24]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_5]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_5]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_5, room1_D_npc03_5, room1_D_npc04_5, room1_D_npc05_5]	
+                   destination = [room1_m21, room1_m22, room1_m23, room1_m25]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_D_die_5]
+                 condition = [death]	
+                 target = [room1_D_npc01_5]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_5]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_5]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_5, room1_D_npc03_5, room1_D_npc04_5, room1_D_npc05_5]	
+                  linkswitch = []	
+                  linktrigger = [Msg_8]	
+}	
+	
+// m25 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_5]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_5]	
+                  linkswitch = [room1_E_die_5]	
+                  linktrigger = [room1_E_t2_5]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_5]	
+                   destination = [room1_m25]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_5]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_5]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_5]
+                   class = [blacktaurus]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_5, room1_E_npc03_5, room1_E_npc04_5, room1_E_npc05_5]	
+                   destination = [room1_m21, room1_m22, room1_m23, room1_m24]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_E_die_5]
+                 condition = [death]	
+                 target = [room1_E_npc01_5]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_5]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_5]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_5, room1_E_npc03_5, room1_E_npc04_5, room1_E_npc05_5]	
+                  linkswitch = []	
+                  linktrigger = [Msg_8]	
+}	
+
+
+///////////////////// 여섯번째 알콘 무리 등장////////////////////////	
+	
+{  	
+	Switch : name = [Random6]
+                 condition = [random] 	
+                 target = [room1_A_t1_6, room1_B_t1_6, room1_C_t1_6, room1_D_t1_6, room1_E_t1_6]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+	
+// m26 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_A_t1_6]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns1_6]	
+                  linkswitch = [room1_A_die_6]	
+                  linktrigger = [room1_A_t2_6]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns1_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_A_npc01_6]	
+                   destination = [room1_m26]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_A_t2_6]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_A_ns2_6]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_A_ns2_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_A_npc02_6, room1_A_npc03_6, room1_A_npc04_6, room1_A_npc05_6]	
+                   destination = [room1_m27, room1_m28, room1_m29, room1_m30]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_A_die_6]
+                 condition = [death]	
+                 target = [room1_A_npc01_6]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_A_kill_6]	
+}	
+	
+{	
+	Trigger : name = [room1_A_kill_6]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc02_6, room1_A_npc03_6, room1_A_npc04_6, room1_A_npc05_6]	
+                  linkswitch = []	
+                  linktrigger = [room1_soul_kill_1, Msg_win]	
+}
+
+{	
+	Trigger : name = [room1_soul_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc31_1, room1_A_npc32_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc35_1, room1_A_npc36_1]
+                  linkswitch = []
+                  linktrigger = []
+}
+	
+	
+// m27 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_B_t1_6]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns1_6]	
+                  linkswitch = [room1_B_die_6]	
+                  linktrigger = [room1_B_t2_6]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns1_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_B_npc01_6]	
+                   destination = [room1_m27]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_B_t2_6]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_B_ns2_6]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_B_ns2_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_B_npc02_6, room1_B_npc03_6, room1_B_npc04_6, room1_B_npc05_6]	
+                   destination = [room1_m26, room1_m28, room1_m29, room1_m30]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_B_die_6]
+                 condition = [death]	
+                 target = [room1_B_npc01_6]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_B_kill_6]	
+}	
+	
+{	
+	Trigger : name = [room1_B_kill_6]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_B_npc02_6, room1_B_npc03_6, room1_B_npc04_6, room1_B_npc05_6]	
+                  linkswitch = []	
+                  linktrigger = [room1_soul_kill_1, Msg_win]	
+}	
+
+{	
+	Trigger : name = [room1_soul_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc31_1, room1_A_npc32_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc35_1, room1_A_npc36_1]
+                  linkswitch = []
+                  linktrigger = []
+}
+	
+// m28 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_C_t1_6]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns1_6]	
+                  linkswitch = [room1_C_die_6]	
+                  linktrigger = [room1_C_t2_6]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns1_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_C_npc01_6]	
+                   destination = [room1_m28]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_C_t2_6]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_C_ns2_6]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_C_ns2_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_C_npc02_6, room1_C_npc03_6, room1_C_npc04_6, room1_C_npc05_6]	
+                   destination = [room1_m26, room1_m27, room1_m29, room1_m30]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_C_die_6]
+                 condition = [death]	
+                 target = [room1_C_npc01_6]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_C_kill_6]	
+}	
+	
+{	
+	Trigger : name = [room1_C_kill_6]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_C_npc02_6, room1_C_npc03_6, room1_C_npc04_6, room1_C_npc05_6]	
+                  linkswitch = []	
+                  linktrigger = [room1_soul_kill_1, Msg_win]	
+}	
+
+{	
+	Trigger : name = [room1_soul_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc31_1, room1_A_npc32_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc35_1, room1_A_npc36_1]
+                  linkswitch = []
+                  linktrigger = []
+}
+	
+// m29 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_D_t1_6]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns1_6]	
+                  linkswitch = [room1_D_die_6]	
+                  linktrigger = [room1_D_t2_6]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns1_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_D_npc01_6]	
+                   destination = [room1_m29]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_D_t2_6]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_D_ns2_6]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_D_ns2_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_D_npc02_6, room1_D_npc03_6, room1_D_npc04_6, room1_D_npc05_6]	
+                   destination = [room1_m26, room1_m27, room1_m28, room1_m30]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_D_die_6]
+                 condition = [death]	
+                 target = [room1_D_npc01_6]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_D_kill_6]	
+}	
+	
+{	
+	Trigger : name = [room1_D_kill_6]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_D_npc02_6, room1_D_npc03_6, room1_D_npc04_6, room1_D_npc05_6]	
+                  linkswitch = []	
+                  linktrigger = [room1_soul_kill_1, Msg_win]	
+}	
+
+{	
+	Trigger : name = [room1_soul_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc31_1, room1_A_npc32_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc35_1, room1_A_npc36_1]
+                  linkswitch = []
+                  linktrigger = []
+}
+	
+// m30 알콘 크리쳐	
+	
+{	
+	Trigger : name = [room1_E_t1_6]
+                  delaytime = [1]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns1_6]	
+                  linkswitch = [room1_E_die_6]	
+                  linktrigger = [room1_E_t2_6]	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns1_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_E_npc01_6]	
+                   destination = [room1_m30]	
+                   varset = [dropitem] // 진짜	
+}	
+	
+{	
+	Trigger : name = [room1_E_t2_6]
+                  delaytime = [0.2]	
+                  execution = [spawn npc]	
+                  target = [room1_E_ns2_6]	
+                  linkswitch = []	
+                  linktrigger = []	
+}	
+	
+{	
+	NpcSpawn : name = [room1_E_ns2_6]
+                   class = [northsoulhuman]	
+                   level = [30]	
+                   npcname = [room1_E_npc02_6, room1_E_npc03_6, room1_E_npc04_6, room1_E_npc05_6]	
+                   destination = [room1_m26, room1_m27, room1_m28, room1_m29]	
+                   varset = [no damage]	
+                   	
+}	
+	
+{  	
+	Switch : name = [room1_E_die_6]
+                 condition = [death]	
+                 target = [room1_E_npc01_6]	
+                 number = [0]	
+                 linkswitch = []	
+                 linktrigger = [room1_E_kill_6]	
+}	
+	
+{	
+	Trigger : name = [room1_E_kill_6]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_E_npc02_6, room1_E_npc03_6, room1_E_npc04_6, room1_E_npc05_6]	
+                  linkswitch = []	
+                  linktrigger = [room1_soul_kill_1, Msg_win]	
+}	
+
+{	
+	Trigger : name = [room1_soul_kill_1]
+                  delaytime = [0]	
+                  execution = [kill]	
+                  target = [room1_A_npc31_1, room1_A_npc32_1, room1_A_npc33_1, room1_A_npc34_1, room1_A_npc35_1, room1_A_npc36_1]
+                  linkswitch = []
+                  linktrigger = []
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+// 아래쪽 지역 박스 세팅 ////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [ShowBox]
+                  delaytime = [3]
+                  execution = [spawn item]
+                  target = [item01, item02, item03, item04, item05, item06, item07, item08]
+}
+
+{
+	Boxitem : name = [item01]
+                  id = [21] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box1] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item02]
+                  id = [22] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box2] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item03]
+                  id = [23] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box3] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item04]
+                  id = [24] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box4] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item05]
+                  id = [25] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box5] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item06]
+                  id = [26] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box6] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item07]
+                  id = [27] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box7] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item08]
+                  id = [28] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room1_box8] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Lose Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+
+{
+	Trigger : name = [win_process]
+                  delaytime = [3]
+                  execution = [win]
+}
+
+{
+	Trigger : name = [lose]
+                  delaytime = [1]
+                  execution = [lose]
+                  linktrigger = [Msg_lose]
+}
+
+{
+	Trigger : name = [Msg_lose]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target =[Msg_lose]
+                  linktrigger = []
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Marker : name = [room1_m01]
+                 position = [-15.50,0.01,14.00]
+                 angle = [-15.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m02]
+                 position = [-18.50,0.01,10.50]
+                 angle = [-45.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m03]
+                 position = [-20.00,0.01,16.50]
+                 angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m04]
+                 position = [-22.00,0.01,11.50]
+                 angle = [-60.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m05]
+                 position = [-23.00,0.01,15.25]
+                 angle = [-30.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m06]
+                 position = [-19.75,0.01,1.25]
+                 angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m07]
+                 position = [-20.25,0.01,-2.75]
+                 angle = [-90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m08]
+                 position = [-24.00,0.01,4.25]
+                 angle = [-105.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m09]
+                 position = [-24.00,0.01,0.50]
+                 angle = [-75.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m10]
+                 position = [-24.25,0.01,-3.50]
+                 angle = [-75.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m11]
+                 position = [-18.50,0.01,-8.50]
+                 angle = [-120.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m12]
+                 position = [-14.00,0.01,-9.75]
+                 angle = [240.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m13]
+                 position = [-10.00,0.00,-10.25]
+                 angle = [225.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m14]
+                 position = [-16.25,0.01,-13.50]
+                 angle = [-120.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m15]
+                 position = [-12.50,0.01,-14.00]
+                 angle = [-165.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m16]
+                 position = [18.00,0.01,-12.00]
+                 angle = [165.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m17]
+                 position = [21.25,0.01,-10.75]
+                 angle = [-225.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m18]
+                 position = [16.50,0.01,-15.50]
+                 angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m19]
+                 position = [19.75,0.01,-14.75]
+                 angle = [165.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m20]
+                 position = [22.75,0.01,-13.00]
+                 angle = [-195.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m21]
+                 position = [17.25,0.01,-2.00]
+                 angle = [120.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m22]
+                 position = [15.25,0.01,1.25]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m23]
+                 position = [17.25,0.01,4.00]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m24]
+                 position = [19.75,0.01,-0.75]
+                 angle = [105.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m25]
+                 position = [20.00,0.01,2.75]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m26]
+                 position = [18.50,0.01,11.00]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m27]
+                 position = [15.75,0.01,11.50]
+                 angle = [75.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m28]
+                 position = [13.25,0.01,13.00]
+                 angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m29]
+                 position = [18.75,0.01,14.00]
+                 angle = [60.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m30]
+                 position = [15.50,0.01,15.00]
+                 angle = [60.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m31]
+                 position = [-5.00,0.01,-19.00]
+                 angle = [-180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m32]
+                 position = [0.00,0.01,-19.00]
+                 angle = [-180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m33]
+                 position = [4.25,0.01,-19.00]
+                 angle = [-180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m34]
+                 position = [4.25,0.01,19.00]
+                 angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m35]
+                 position = [0.00,0.01,19.00]
+                 angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_m36]
+                 position = [-4.25,0.01,19.00]
+                 angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_Box1]
+                 position = [23.00,0.01,19.00]
+                 angle = [0.00,0.00,-7.50]
+}
+
+{
+	Marker : name = [room1_Box2]
+                 position = [13.75,0.01,19.00]
+                 angle = [0.00,0.00,-2.50]
+}
+
+{
+	Marker : name = [room1_Box3]
+                 position = [-13.75,0.01,19.00]
+                 angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_Box4]
+                 position = [-23.00,0.01,19.00]
+                 angle = [0.00,0.00,2.50]
+}
+
+{
+	Marker : name = [room1_Box5]
+                 position = [-23.00,0.01,-19.00]
+                 angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_Box6]
+                 position = [-14.00,0.01,-19.00]
+                 angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_Box7]
+                 position = [13.75,0.01,-19.00]
+                 angle = [180.00,0.00,0.00]
+}
+
+{
+	Marker : name = [room1_Box8]
+                 position = [23.00,0.25,-19.00]
+                 angle = [180.00,0.00,360.00]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//박스아이템 설정  ////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [ShowBox]
+                  delaytime = [3]
+                  execution = [spawn item]
+                  target = [item01, item02, item03, item04, item05, item06, item07, item08]
+}
+
+{
+	Boxitem : name = [item01]
+                  id = [21] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box1] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item02]
+                  id = [22] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box2] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item03]
+                  id = [23] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box3] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item04]
+                  id = [24] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box4] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item05]
+                  id = [25] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box5] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item06]
+                  id = [26] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box6] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item07]
+                  id = [27] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box7] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+{
+	Boxitem : name = [item08]
+                  id = [28] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+                  destination = [room2_box8] 
+                  type = [ hp charger ]
+                  property = [ hp = 500 ]
+                  linktrigger = []
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = [Msg_3]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = []
+                  linkswitch = [Random1]
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = []
+                  linkswitch = [Random2]
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = []
+                  linkswitch = [Random3]
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = [Random4]
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = []
+                  linkswitch = [Random5]
+}
+
+{
+	Trigger : name = [Msg_8]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_8]
+                  linktrigger = []
+                  linkswitch = [Random6]
+}
+
+{
+	Trigger : name = [Msg_9]
+                  delaytime = [0]
+                  execution = [show popupmsg]
+                  target = [Msg_9]
+                  linktrigger = []
+                  linkswitch = []
+}

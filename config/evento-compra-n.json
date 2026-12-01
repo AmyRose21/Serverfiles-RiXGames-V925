@@ -1,0 +1,14 @@
+{
+  // Nth purchase event. With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: shop purchases across the WHOLE server are counted within the "ciclo" (cycle). Purchase number N
+  // wins "regalo" (gift) by mail: every "cada" (every) purchases (e.g. 100 = the 100th, 200th, ...) and/or those in the "compras" (purchases) list
+  // (e.g. [7, 777]). Native notice 1922 to the winner and 1921 ("%s has won %dth purchase event.") in everyone else's chat.
+  // "soloCash" (cash only): true = only cash purchases count. When "ciclo" (free text) changes, the counter goes back to 0.
+  "activo": false,
+  "ciclo": "",
+  "cada": 0,
+  "compras": [],
+  "regalo": 0,
+  "soloCash": true,
+  "ventanas": []
+}

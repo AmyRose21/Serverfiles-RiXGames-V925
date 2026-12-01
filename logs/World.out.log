@@ -1,0 +1,235 @@
+17:07:54.631 [INFO] [boot] ==================================================
+17:07:54.649 [INFO] [boot]  Rakion World Server (.NET) — reconstruido del exe
+17:07:54.650 [INFO] [boot] ==================================================
+17:07:54.651 [INFO] [boot] config: C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\worldserver.ini
+17:07:54.675 [INFO] [config] ServerId=1 MaxUser=500 MaxField=2000 TCP=40708 UDP=40708/40709
+17:07:54.675 [INFO] [config] Broker=127.0.0.1:40706  DB=rixgames@127.0.0.1:3306/rakion  Auth.Type=0 GM=on
+17:07:54.675 [INFO] [config] Chat moderation=on burst=5/5s abuse='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\abusestring.txt'
+17:07:54.676 [INFO] [config] Clan=on members=99 treeChildren=7
+17:07:54.676 [INFO] [config] Gacha: Draw 1500 cash, Redraw 2000 cash, Preview 3000 oro
+17:07:54.676 [INFO] [config] Character delete pickup=off folder='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\mail-pickup'
+17:07:54.676 [INFO] [config] Bot Engine=on maxBots=4 pruebas925=off
+17:07:54.677 [INFO] [config] GameplayClock tick=auto interval=150ms heartbeat48=1000ms
+17:07:54.694 [INFO] [language] game text: original (us-ascii)
+17:07:54.699 [OK  ] [crypto] AES self-test OK (clave/IV del worldserv.exe, canal lobby cifrado)
+17:07:54.710 [OK  ] [chat] moderación activa con 29 regla(s)
+17:07:54.734 [OK  ] [world] Conexión TCP del juego disponible en 0.0.0.0:40708
+17:07:54.735 [OK  ] [broker] IPC UDP disponible en el puerto 40708
+17:07:54.745 [OK  ] [udp] gameplay UDP Escuchando en el puerto 40709; relay compatible=True
+17:07:54.749 [OK  ] [field] motor de la partida (FieldEngine) iniciado
+17:07:54.864 [OK  ] [db] conectado — 129 tablas en la base de datos
+17:07:55.115 [OK  ] [db] base de datos verificada (inventario, economía, chat, launcher y liquidaciones)
+17:07:55.127 [OK  ] [shop] pu_config: precio=8000/6000 bonificación=5 30d  xp×1.5 gold×1
+17:07:55.137 [OK  ] [enchant] config: 10 catalizador(es)  evento×1 PU×1
+17:07:55.203 [OK  ] [shop] Catálogo v925: precios, moneda, clase y nivel adaptados para 4574 objetos; 0 importados del catálogo
+17:07:55.426 [OK  ] [shop] iteminfo: catálogo v925 sincronizado (4945 operaciones)
+17:07:55.477 [OK  ] [shop] iteminfo: composición de 221 set(s) actualizada desde el catálogo v925
+17:07:55.477 [OK  ] [shop] catálogo de objetos cargado: 4945 definiciones
+17:07:55.485 [OK  ] [level] tabla de niveles cargada: 594 entradas (classlevelinfo)
+17:07:55.495 [OK  ] [gacha] catálogo de la ruleta: 1573 objetos (1220 en el grupo 0)
+17:07:55.520 [OK  ] [refine] tabla de Decomposition: 20 filas, recetas de Develop: 253
+17:07:55.521 [OK  ] [level] subida de nivel de personajes: curva del cliente (players.dat, 588 entradas)
+17:07:55.537 [OK  ] [level] tabla de niveles de criaturas cargada: 16000 entradas (creatures.dat del cliente), límite de nivel 99=169785
+17:07:55.627 [OK  ] [stage] catálogo cargado: 83 stages (stageinfo + LevelData v925)
+17:07:55.628 [INFO] [stage] datos originales del cliente v925, sin efecto en el servidor: 2 stages con umbrales de clasificación atípicos, 25 con referencias de flujo sin destino, 20 con nombres de flujo repetidos
+17:07:55.740 [OK  ] [quest] catálogo v925 cargado: 300 misiones, 8 tutoriales, 3 recompensas tutoriales
+17:07:55.809 [OK  ] [event] catálogo v925 cargado: 11 mapas con recompensas, 25 efectos de equipo, 17 descuentos
+17:07:55.877 [OK  ] [achievement] catálogo v925 cargado: 141 logros, 11 sublogros, 30 efectos
+17:07:55.885 [OK  ] [shop] venta limitada cargada: 2026-11-01 23:17 → 2026-12-20 23:59, 1 objeto(s)
+17:07:55.894 [OK  ] [event] Hot Time: apagado
+17:07:55.903 [OK  ] [event] eventos-porcentajes.xml cargado
+17:07:55.914 [OK  ] [event] evento de letras ACTIVO: 12 letra(s), 3 palabra(s), 1 punto(s) por caja (2 con Power User)
+17:07:55.916 [OK  ] [event] horario de eventos apagado: 0 ventana(s)
+17:07:55.920 [OK  ] [event] evento de criatura de temporada apagado: criatura 97, 1 marcador(es), 3 regalo(s)
+17:07:55.924 [OK  ] [event] evento de criatura en ronda 'Valentines Day' apagado: 1 criatura(s), 1 marcador(es), 3 regalo(s)
+17:07:55.930 [OK  ] [event] 1+1: apagado
+17:07:55.933 [OK  ] [event] bono por recomendador: apagado
+17:07:55.934 [OK  ] [event] Kill count: apagado
+17:07:55.934 [OK  ] [event] Event ticket: apagado
+17:07:55.935 [OK  ] [event] Super Mode: apagado
+17:07:55.937 [OK  ] [event] Play reward: apagado
+17:07:55.939 [OK  ] [event] Descuento especial: apagado
+17:07:55.940 [OK  ] [event] Descuento por horario: apagado
+17:07:55.942 [OK  ] [event] Encantar +20: apagado
+17:07:55.963 [OK  ] [world] World listo (ServerId=1)
+17:07:55.964 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+17:09:41.811 [INFO] [client] [1] conectado de 127.0.0.1
+17:09:42.030 [INFO] [login] [1] login verifyMode=0
+17:09:42.097 [INFO] [shop] [1] PU ATIVO -> bônus xp×1.5 gold×1
+17:09:42.332 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:09:42.338 [OK  ] [login] [1] personaje activo='Elsword' id=1 class=4 lvl=1 objetos=2495 box=16 (+8 no-gear ocultos)
+17:09:42.414 [OK  ] [login] [1] '1' autenticado (char='Elsword', gold=466050, cash=5470) — 1/500 online
+17:09:42.434 [INFO] [character] [1] P925 char=1 slot=0: set/armas=6, joyeria=1, esfera/disfraz=1, criaturas=3, pociones=4
+17:09:42.435 [INFO] [login] [1] bloque 0x0D 117B se enviará a los 500 ms
+17:09:42.447 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=466050 + 0xF4 oro=466050 cash=5470 rcash=0
+17:09:42.456 [OK  ] [event] aviso del evento en el lobby apagado
+17:09:42.461 [OK  ] [event] Asistencia: apagado
+17:09:42.467 [OK  ] [event] Devolución de cash: apagado
+17:09:42.469 [OK  ] [event] Creature Combo: criaturas 8000/8012/8014, regalo 'combo-nak-2' (1 objeto(s))
+17:09:42.477 [OK  ] [event] Premium Pack: apagado
+17:09:42.486 [OK  ] [login] [1] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+17:09:42.490 [INFO] [login] [1] priming de inventario omitido: RAKION_V925_CHARSEL_DRESS_MS activo
+17:09:42.492 [INFO] [login] [1] vestido del char-select: 11 fila(s) de 56 B a los 250 ms
+17:09:42.501 [INFO] [event] [1] estado de letras: puntos 23585, letras 0x0
+17:09:42.501 [INFO] [event] [1] estado de letras: puntos 23585, letras 0x0
+17:09:42.523 [OK  ] [event] anuncios del lobby apagados: 3 anuncio(s), 0 min
+17:09:42.771 [OK  ] [login] [1] char-select vestido: 13 frame(s) a los 250 ms (0xE7 parqueo + 0x31 x celda + 0xE7)
+17:09:42.951 [INFO] [event] [1] estado de letras: puntos 23585, letras 0x0
+17:09:42.952 [OK  ] [login] [1] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+17:09:42.980 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+17:09:42.988 [OK  ] [login] [1] confirmación de ingreso v925 enviada (retardo 0 ms)
+17:09:42.989 [OK  ] [login] [1] endpoints v925 registrados; confirmación de ingreso programada
+17:09:43.499 [OK  ] [login] [1] confirmación UDP v925 enviada
+17:09:45.432 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:09:45.456 [OK  ] [character] [1] seleccionó el personaje 'Elsword' id=1 class=4 lvl=1 objetos=2495 box=24
+17:09:45.474 [INFO] [channel] [1] entró al canal 0, slot local 0
+17:09:45.476 [INFO] [event] [1] estado de letras: puntos 23585, letras 0x0
+17:09:45.477 [INFO] [shop] [1] zona activa v925: repintado programado en 900 ms
+17:09:45.479 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=466050 + 0xF4 oro=466050 cash=5470 rcash=0
+17:09:46.029 [INFO] [room] [1] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+17:09:46.609 [OK  ] [shop] [1] 0x2c InventoryEnter (serverTime=1066056069)
+17:09:46.615 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=466050 + 0xF4 oro=466050 cash=5470 rcash=0
+17:09:47.582 [INFO] [shop] [1] zona activa v925: repintado programado en 900 ms
+17:09:48.491 [OK  ] [shop] [1] zona activa v925 repintada: 15 objeto(s) en 16 frame(s)
+17:10:07.436 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:10:07.449 [OK  ] [shop] [1] 0x31 move: (0:21 item=8148 +1) <-> (1:14 item=8052 +1)
+17:10:08.812 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:10:08.825 [OK  ] [shop] [1] 0x31 move: (0:22 item=8149 +1) <-> (1:15 item=8052 +1)
+17:10:10.398 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:10:10.410 [OK  ] [shop] [1] 0x31 move: (0:23 item=8150 +1) <-> (1:16 item=8056 +2)
+17:10:21.850 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:10:21.851 [OK  ] [shop] [1] 0x31 move: (0:20 item=8147 +1) <-> (0:0 item=2109 +2)
+17:11:00.993 [INFO] [shop] [1] 0x2E compra item=25031 x1 moneda=oro precio=411000 cupón=0/0
+17:11:01.056 [OK  ] [shop] [1] compra commitada item=25031, grants=1, gold=55050
+17:11:01.067 [OK  ] [event] Compra N-ésima: apagado
+17:11:01.068 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=55050 + 0xF4 oro=55050 cash=5470 rcash=0
+17:13:02.289 [INFO] [shop] [1] 0x2E compra item=8000 x1 moneda=oro precio=1000 cupón=0/0
+17:13:02.295 [OK  ] [shop] [1] compra commitada item=8000, grants=1, gold=54050
+17:13:02.297 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=54050 + 0xF4 oro=54050 cash=5470 rcash=0
+17:13:03.810 [INFO] [shop] [1] 0x2E compra item=8000 x1 moneda=oro precio=1000 cupón=0/0
+17:13:03.815 [OK  ] [shop] [1] compra commitada item=8000, grants=1, gold=53050
+17:13:03.818 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=53050 + 0xF4 oro=53050 cash=5470 rcash=0
+17:13:06.355 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:13:06.355 [OK  ] [inventory] [1] 0xB2 bolsa 0 ordenada
+17:13:08.999 [INFO] [shop] [1] 0x2E compra item=8000 x1 moneda=oro precio=1000 cupón=0/0
+17:13:09.006 [OK  ] [shop] [1] compra commitada item=8000, grants=1, gold=52050
+17:13:09.007 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=52050 + 0xF4 oro=52050 cash=5470 rcash=0
+17:13:10.684 [INFO] [shop] [1] 0x2E compra item=8000 x1 moneda=oro precio=1000 cupón=0/0
+17:13:10.690 [OK  ] [shop] [1] compra commitada item=8000, grants=1, gold=51050
+17:13:10.692 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=51050 + 0xF4 oro=51050 cash=5470 rcash=0
+17:13:12.131 [INFO] [shop] [1] 0x2E compra item=8000 x1 moneda=oro precio=1000 cupón=0/0
+17:13:12.136 [OK  ] [shop] [1] compra commitada item=8000, grants=1, gold=50050
+17:13:12.138 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:13:13.235 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:13:13.235 [OK  ] [inventory] [1] 0xB2 bolsa 0 ordenada
+17:13:44.384 [INFO] [shop] [1] 0x2d InventoryLeave status=0
+17:13:44.387 [INFO] [room] [1] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+17:13:45.048 [INFO] [channel] [1] salió del canal 0, slot local 0
+17:13:47.611 [INFO] [client] [1] salida voluntaria hacia selección de servidor
+17:13:47.628 [WARN] [client] [1] la recepción devolvió 0 (el cliente cerró la conexión)
+17:13:47.639 [INFO] [world] [1] sesión cerrada ('1') — 0/500 online
+17:13:48.421 [INFO] [client] [2] conectado de 127.0.0.1
+17:13:48.625 [INFO] [login] [2] login verifyMode=0
+17:13:48.646 [INFO] [shop] [2] PU ATIVO -> bônus xp×1.5 gold×1
+17:13:49.060 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:13:49.062 [OK  ] [login] [2] personaje activo='Elsword' id=1 class=4 lvl=1 objetos=2495 box=16 (+11 no-gear ocultos)
+17:13:49.100 [OK  ] [login] [2] '1' autenticado (char='Elsword', gold=50050, cash=5470) — 1/500 online
+17:13:49.107 [INFO] [character] [2] P925 char=1 slot=0: set/armas=6, joyeria=1, esfera/disfraz=1, criaturas=3, pociones=4
+17:13:49.108 [INFO] [login] [2] bloque 0x0D 117B se enviará a los 500 ms
+17:13:49.114 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:13:49.119 [OK  ] [login] [2] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+17:13:49.124 [INFO] [login] [2] priming de inventario omitido: RAKION_V925_CHARSEL_DRESS_MS activo
+17:13:49.122 [INFO] [event] [2] estado de letras: puntos 23585, letras 0x0
+17:13:49.125 [INFO] [login] [2] vestido del char-select: 11 fila(s) de 56 B a los 250 ms
+17:13:49.126 [INFO] [event] [2] estado de letras: puntos 23585, letras 0x0
+17:13:49.388 [OK  ] [login] [2] char-select vestido: 13 frame(s) a los 250 ms (0xE7 parqueo + 0x31 x celda + 0xE7)
+17:13:49.625 [INFO] [event] [2] estado de letras: puntos 23585, letras 0x0
+17:13:49.625 [OK  ] [login] [2] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+17:13:49.628 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+17:13:49.630 [OK  ] [login] [2] confirmación de ingreso v925 enviada (retardo 0 ms)
+17:13:49.637 [OK  ] [login] [2] endpoints v925 registrados; confirmación de ingreso programada
+17:13:49.891 [OK  ] [login] [2] confirmación UDP v925 enviada
+17:13:51.474 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:13:51.492 [OK  ] [character] [2] seleccionó el personaje 'Elsword' id=1 class=4 lvl=1 objetos=2495 box=27
+17:13:51.494 [INFO] [channel] [2] entró al canal 0, slot local 0
+17:13:51.495 [INFO] [shop] [2] zona activa v925: repintado programado en 900 ms
+17:13:51.496 [INFO] [event] [2] estado de letras: puntos 23585, letras 0x0
+17:13:51.496 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:13:51.692 [INFO] [room] [2] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+17:13:52.447 [OK  ] [shop] [2] 0x2c InventoryEnter (serverTime=1066056073)
+17:13:52.448 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:13:52.712 [INFO] [shop] [2] zona activa v925: repintado programado en 900 ms
+17:13:53.624 [OK  ] [shop] [2] zona activa v925 repintada: 15 objeto(s) en 16 frame(s)
+17:13:54.371 [WARN] [client] [2] socket: Se ha forzado la interrupción de una conexión existente por el host remoto. (ConnectionReset)
+17:13:54.374 [INFO] [channel] [2] salió del canal 0, slot local 0
+17:13:54.380 [INFO] [world] [2] sesión cerrada ('1') — 0/500 online
+17:14:57.009 [INFO] [client] [3] conectado de 127.0.0.1
+17:14:57.244 [INFO] [login] [3] login verifyMode=0
+17:14:57.261 [INFO] [shop] [3] PU ATIVO -> bônus xp×1.5 gold×1
+17:14:57.422 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:14:57.423 [OK  ] [login] [3] personaje activo='Elsword' id=1 class=4 lvl=1 objetos=2495 box=16 (+11 no-gear ocultos)
+17:14:57.462 [OK  ] [login] [3] '1' autenticado (char='Elsword', gold=50050, cash=5470) — 1/500 online
+17:14:57.464 [INFO] [character] [3] P925 char=1 slot=0: set/armas=6, joyeria=1, esfera/disfraz=1, criaturas=3, pociones=4
+17:14:57.464 [INFO] [login] [3] bloque 0x0D 117B se enviará a los 500 ms
+17:14:57.466 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:14:57.468 [OK  ] [login] [3] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+17:14:57.474 [INFO] [event] [3] estado de letras: puntos 23585, letras 0x0
+17:14:57.475 [INFO] [login] [3] priming de inventario omitido: RAKION_V925_CHARSEL_DRESS_MS activo
+17:14:57.478 [INFO] [login] [3] vestido del char-select: 11 fila(s) de 56 B a los 250 ms
+17:14:57.478 [INFO] [event] [3] estado de letras: puntos 23585, letras 0x0
+17:14:57.744 [OK  ] [login] [3] char-select vestido: 13 frame(s) a los 250 ms (0xE7 parqueo + 0x31 x celda + 0xE7)
+17:14:57.976 [INFO] [event] [3] estado de letras: puntos 23585, letras 0x0
+17:14:57.977 [OK  ] [login] [3] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+17:14:58.008 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+17:14:58.012 [OK  ] [login] [3] confirmación de ingreso v925 enviada (retardo 0 ms)
+17:14:58.019 [OK  ] [login] [3] endpoints v925 registrados; confirmación de ingreso programada
+17:14:58.538 [OK  ] [login] [3] confirmación UDP v925 enviada
+17:15:00.459 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:15:00.478 [OK  ] [character] [3] seleccionó el personaje 'Elsword' id=1 class=4 lvl=1 objetos=2495 box=27
+17:15:00.480 [INFO] [channel] [3] entró al canal 0, slot local 0
+17:15:00.483 [INFO] [shop] [3] zona activa v925: repintado programado en 900 ms
+17:15:00.484 [INFO] [event] [3] estado de letras: puntos 23585, letras 0x0
+17:15:00.486 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:15:01.036 [INFO] [room] [3] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+17:15:01.939 [OK  ] [shop] [3] 0x2c InventoryEnter (serverTime=1066056074)
+17:15:01.939 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:15:02.811 [INFO] [shop] [3] zona activa v925: repintado programado en 900 ms
+17:15:03.714 [OK  ] [shop] [3] zona activa v925 repintada: 15 objeto(s) en 16 frame(s)
+17:15:04.490 [WARN] [client] [3] socket: Se ha forzado la interrupción de una conexión existente por el host remoto. (ConnectionReset)
+17:15:04.491 [INFO] [channel] [3] salió del canal 0, slot local 0
+17:15:04.495 [INFO] [world] [3] sesión cerrada ('1') — 0/500 online
+17:19:58.302 [INFO] [client] [4] conectado de 127.0.0.1
+17:19:58.507 [INFO] [login] [4] login verifyMode=0
+17:19:58.521 [INFO] [shop] [4] PU ATIVO -> bônus xp×1.5 gold×1
+17:19:58.659 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:19:58.661 [OK  ] [login] [4] personaje activo='Elsword' id=1 class=4 lvl=1 objetos=2495 box=16 (+11 no-gear ocultos)
+17:19:58.683 [OK  ] [login] [4] '1' autenticado (char='Elsword', gold=50050, cash=5470) — 1/500 online
+17:19:58.685 [INFO] [character] [4] P925 char=1 slot=0: set/armas=6, joyeria=1, esfera/disfraz=1, criaturas=3, pociones=4
+17:19:58.685 [INFO] [login] [4] bloque 0x0D 117B se enviará a los 500 ms
+17:19:58.687 [INFO] [shop] [4] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:19:58.690 [OK  ] [login] [4] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+17:19:58.690 [INFO] [login] [4] priming de inventario omitido: RAKION_V925_CHARSEL_DRESS_MS activo
+17:19:58.691 [INFO] [login] [4] vestido del char-select: 11 fila(s) de 56 B a los 250 ms
+17:19:58.691 [INFO] [event] [4] estado de letras: puntos 23585, letras 0x0
+17:19:58.692 [INFO] [event] [4] estado de letras: puntos 23585, letras 0x0
+17:19:58.956 [OK  ] [login] [4] char-select vestido: 13 frame(s) a los 250 ms (0xE7 parqueo + 0x31 x celda + 0xE7)
+17:19:59.190 [INFO] [event] [4] estado de letras: puntos 23585, letras 0x0
+17:19:59.191 [OK  ] [login] [4] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+17:19:59.220 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+17:19:59.224 [OK  ] [login] [4] confirmación de ingreso v925 enviada (retardo 0 ms)
+17:19:59.227 [OK  ] [login] [4] endpoints v925 registrados; confirmación de ingreso programada
+17:19:59.723 [OK  ] [login] [4] confirmación UDP v925 enviada
+17:20:02.232 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+17:20:02.255 [OK  ] [character] [4] seleccionó el personaje 'Elsword' id=1 class=4 lvl=1 objetos=2495 box=27
+17:20:02.257 [INFO] [channel] [4] entró al canal 0, slot local 0
+17:20:02.258 [INFO] [shop] [4] zona activa v925: repintado programado en 900 ms
+17:20:02.259 [INFO] [event] [4] estado de letras: puntos 23585, letras 0x0
+17:20:02.260 [INFO] [shop] [4] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:20:02.800 [INFO] [room] [4] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+17:20:04.537 [OK  ] [shop] [4] 0x2c InventoryEnter (serverTime=1066056079)
+17:20:04.538 [INFO] [shop] [4] cartera v925 enviada: 0xE3 oro=50050 + 0xF4 oro=50050 cash=5470 rcash=0
+17:20:05.463 [INFO] [shop] [4] zona activa v925: repintado programado en 900 ms
+17:20:06.379 [OK  ] [shop] [4] zona activa v925 repintada: 15 objeto(s) en 16 frame(s)
+17:20:07.313 [WARN] [client] [4] socket: Se ha forzado la interrupción de una conexión existente por el host remoto. (ConnectionReset)
+17:20:07.317 [INFO] [channel] [4] salió del canal 0, slot local 0
+17:20:07.322 [INFO] [world] [4] sesión cerrada ('1') — 0/500 online

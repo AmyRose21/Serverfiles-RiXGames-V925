@@ -1,0 +1,1374 @@
+{
+Stage : type = [Stage]
+	mapid = [72]	// map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage - Theme Park2] 
+	comment = [Defeat the final boss by teaming up with|other players!]			
+	objective = []
+	map = [LevelsSV\theme_park2\theme_park2.wld]
+	minimap = [LevelsSV\theme_park2\theme_park2_minimap.tex]
+	thumbnail = [LevelsSV\theme_park2\theme_park2_Thumnail.tex]
+	time_limit = [580] 
+
+	goal = [time attack]
+	basicmode = [1]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	rankvar = [ class = S | value = 190  | gold = 6000  | exp = 300 | multi = 4.0] // value는 정수형만
+	rankvar = [ class = A | value = 250 | gold = 2000   | exp = 170 | multi = 2.5] // multi는 표현만 하고 실제로 연산하지는 않음
+	rankvar = [ class = B | value = 280 | gold = 1500   | exp = 150 | multi = 2.0]
+	rankvar = [ class = C | value = 340 | gold = 1200   | exp = 120  | multi = 1.5]
+	rankvar = [ class = D | value = 580 | gold = 1000   | exp = 100  | multi = 1.0]
+
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-130.0, -200.0] // 왼쪽위
+	minimapcoordBR = [130.0, 30.0] // 오른쪽아래
+	
+	UseTicket = [1]
+
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+// 플레이어 자리잡기(테마파크2)////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+	playerlocation : name = [player_1]
+	destination = [room1_player1]
+}
+{
+	Marker : name = [room1_player1]
+	position = [-16.25, 0, 8] 
+	angle = [0,0,0]
+}
+{
+	playerlocation : name = [player_2]
+	destination = [room1_player2]
+}
+
+{
+	Marker : name = [room1_player2]
+	position = [-0.25, 0, 8 ] 
+	angle = [0,0,0]
+}
+{
+	playerlocation : name = [player_3]
+	destination = [room1_player3]
+}
+{
+	Marker : name = [room1_player3]
+	position = [16, 0, 8]
+	angle = [0,0,0]
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋//////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+
+/////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [msg_00]
+		messagestyle = [notice]
+		message = [Welcome to the Theme Park 2.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_01]
+		messagestyle = [notice]
+		message = [Theme Park 2 is a stage that can be cleared much faster|using each character's unique attribute.|Clear it up by teaming up with your team members.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_02]
+		messagestyle = [notice]
+		message = [Now, let's begin the first stage.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_03]
+		messagestyle = [notice]
+		message = [Choose the bridge you are confident with and get in the|opposite bridge. You can move on to the next stage|only after crossing all 3 bridges.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_04]
+		messagestyle = [notice]
+		message = [You've successfully crosssed the last bridge.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_05]
+		messagestyle = [notice]
+		message = [Second stage is portal maze.|Go to the next place by remembering characteristics|of the space.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_06]
+		messagestyle = [notice]
+		message = [Well done. This's such a complex maze. In the 3rd stage|you must find a hidden treasure box to open the door.]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_07]
+		messagestyle = [notice]
+		message = [Good job. You've found out the treasure box.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_08]
+		messagestyle = [notice]
+		message = [This stage is to use the specialty of the Mage.| If there's a mage, use the left hand side door.|If not, use the right hand side one.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_09]
+		messagestyle = [notice]
+		message = [Now you are on the 5th stage.|You've done a great job.|You can kill the Nak moving on the hill to pass by quickly.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_10]
+		messagestyle = [notice]
+		message = [Fantastic.|Now only thing to do is to defeat the boss and WIN.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_11]
+		messagestyle = [notice]
+		message = [Congratulations! Stage cleared.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_12]
+		messagestyle = [notice]
+		message = [Failed| Don't lose hope and give it another try.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_13]
+		messagestyle = [notice]
+		message = [Entrance is open. Move on to the next stage.]
+		duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [room1_s1]
+	 delaytime = [1]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = [boxmap_up]
+ 	 linktrigger = [msg_00,Cell1_Clear, Cell2_Clear, Cell3_Clear,show_ind1]
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//1Stage//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [door01_open]
+	delaytime = [4]
+ 	execution = [open door]
+	target = [door01]
+	linkswitch = [room1_s3] 
+}
+{ 
+ Switch : name = [room1_s3]
+ 	  condition = [locate]  
+          number = [1]
+ 	  target = [door01-1]
+ 	  linktrigger = [door01-1_open]
+}
+{
+Trigger : name = [door01-1_open]
+ 	execution = [open door]
+	target = [door01_01]
+	linkswitch = [room1_s4] 
+}
+{ 
+ Switch : name = [room1_s4]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door02]
+ 	  linktrigger = [door02_open]
+}
+{
+Trigger : name = [door02_open]
+ 	execution = [open door]
+	target = [door02]
+	linkswitch = [room1_s5] 
+}
+{ 
+ Switch : name = [room1_s5]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door02-1]
+ 	  linktrigger = [door02-1_open]
+}
+{
+Trigger : name = [door02-1_open]
+ 	execution = [open door]
+	target = [door02_01]
+	linkswitch = [room1_s6] 
+}
+
+{ 
+ Switch : name = [room1_s6]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door03]
+ 	  linktrigger = [door03_open]
+}
+{
+Trigger : name = [door03_open]
+ 	execution = [open door]
+	target = [door03]
+	linkswitch = [room1_s7] 
+}
+{ 
+ Switch : name = [room1_s7]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door03-1]
+ 	  linktrigger = [door03-1_open]
+}
+{
+Trigger : name = [door03-1_open]
+ 	execution = [open door]
+	target = [door03_01]
+	linkswitch = [room1_s8,room1_s9 ] 
+	linktrigger = [msg_04]
+}
+{
+Trigger : name = [door04_open]
+ 	execution = [open door]
+	target = [door04]
+	linkswitch = [] 
+	linktrigger = []
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{ 
+ Switch : name = [boxmap_up]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [boxmap]
+ 	  linktrigger = [msg_06, Showbox1]
+}
+{
+Trigger : name = [ShowBox1]
+delaytime = [1]
+execution = [spawn item]
+target = [box01]
+}
+/// 박스 아이템 설정
+
+{
+Boxitem : name = [box01]
+ id = [35] 
+ destination = [box] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+{ 
+ Switch : name = [room1_s9]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [box]
+ 	  linktrigger = [msg_07,door06_open]
+}
+{
+Trigger : name = [door06_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door06]
+	linkswitch = [room1_s10,room1_s11] 
+	linktrigger = [Msg_08]
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//4stage//////////////////////////////////////////////////////////////////////////////////////////////////////////
+{ 
+ Switch : name = [room1_s10]
+ 	  delaytime = [1]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door07]
+ 	  linktrigger = [door07_open]
+}
+{
+Trigger : name = [door07_open]
+ 	execution = [open door]
+	target = [door07]
+	linkswitch = [] 
+	linktrigger = [leftSpawn]
+}
+{	
+Trigger : name = [leftSpawn]
+	delaytime = [1]		
+ 	execution = [spawn npc]
+	target = [1Steb] 
+ 	linkswitch = [st1_die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [1Steb] 	
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [1st01,1st02,1st03, 1st04]
+ 	destination = [1stage(R), 1stage(boos), 1stage(L), 1stage]
+}	
+{  
+Switch : name = [st1_die]
+ 	 condition = [death] 
+ 	 target = [1st01,1st02,1st03, 1st04]
+ 	 linkswitch = [room1_s12] 
+ 	 linktrigger = [msg_13, door07_01_open, door07_02_open] 
+}
+{
+Trigger : name = [door07_01_open]
+ 	execution = [open door]
+	target = [door07_01]
+	linkswitch = [] 
+	linktrigger = []
+}
+{
+Trigger : name = [door07_02_open]
+ 	execution = [open door]
+	target = [door07_02]
+	linkswitch = [] 
+	linktrigger = []
+}
+
+// 오른쪽 문
+{ 
+Switch : name = [room1_s11]
+ 	  delaytime = [1]
+          number = [1]
+ 	  condition = [locate]  
+ 	  target = [door08]
+ 	  linktrigger = [door08_open]
+}
+{
+Trigger : name = [door08_open]
+ 	execution = [open door]
+	target = [door08]
+	linkswitch = [RightSpawn_Random] 
+	linktrigger = []
+}
+{  	
+	Switch : name = [RightSpawn_Random]
+                 condition = [random] 	
+                 target = [rightSpawn_1Steb,rightSpawn_2Steb,rightSpawn_3Steb,rightSpawn_4Steb,rightSpawn_5Steb]	
+                 number = [1]	
+                 linkswitch = []	
+                 linktrigger = []	
+}	
+{	
+Trigger : name = [rightSpawn_1Steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_1Steb,Right_2_Steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_Steb] 	
+ 	class = [taurus]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_Steb] 	
+ 	class = [blacktaurus]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+}	
+{	
+Trigger : name = [rightSpawn_1Steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_1Steb,Right_2_1Steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_1Steb] 	
+ 	class = [taurus]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_1Steb] 	
+ 	class = [blacktaurus]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+}
+	
+{	
+Trigger : name = [rightSpawn_2steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_2steb,Right_2_2steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_2steb] 	
+ 	class = [taurus]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_2steb] 	
+ 	class = [soulcannon]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+}	
+
+{	
+Trigger : name = [rightSpawn_3steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_3steb,Right_2_3steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_3steb] 	
+ 	class = [SkeletonSamuraiRed]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_3steb] 	
+ 	class = [SkeletonSamuraiBossYellow]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+	varset = [dropitem]
+}	
+{	
+Trigger : name = [rightSpawn_4steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_4steb,Right_2_4steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_4steb] 	
+ 	class = [northsoulhuman2]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_4steb] 	
+ 	class = [southsoulhuman2]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+}	
+{	
+Trigger : name = [rightSpawn_5steb]	
+ 	execution = [spawn npc]
+	target = [Right_1_5steb,Right_2_5steb] 
+ 	linkswitch = [Right_Die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Right_1_5steb] 	
+ 	class = [Goblin]
+ 	level = [5]
+ 	npcname = [2st01, 2st02, 2st03, 2st04, 2st05] //npc의 이름.
+ 	destination = [2stage(R), 2stage(boss), 2stage(L), 2stage(R2),2stage(L2)]
+}	
+{	
+NpcSpawn : name = [Right_2_5steb] 	
+ 	class = [White_Demolistion]
+ 	level = [1]
+ 	npcname = [2st06] //npc의 이름.
+ 	destination = [2Stage(mid)]
+}	
+{  
+Switch : name = [Right_Die]
+ 	 condition = [death] 
+ 	 target = [2st01, 2st02, 2st03, 2st04, 2st05, 2st06]
+ 	 linkswitch = [room1_s12] 
+ 	 linktrigger = [msg_13, door08_01_open] 
+}
+{
+Trigger : name = [door08_01_open]
+ 	execution = [open door]
+	target = [door08_01]
+	linkswitch = [] 
+	linktrigger = []
+}
+{ 
+Switch : name = [room1_s12]
+ 	  delaytime = [1]
+ 	  condition = [locate]  
+ 	  target = [door09]
+ 	  linktrigger = [door09_open]
+}
+{
+Trigger : name = [door09_open]
+ 	execution = [open door]
+	target = [door09]
+	linkswitch = [3Stage_Random] 
+	linktrigger = [msg_09,Check_mop]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////
+// 5stage
+//////////////////////////////////////////////////////////////////////////////////////
+{
+Trigger : name = [Check_mop]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [Mop_Spawn1] 
+ 	linkswitch = [mopcheck] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [Mop_Spawn1] 
+ 	class = [nak]
+ 	level = [1]
+ 	npcname = [move_npc1,move_npc2,move_npc3]
+ 	destination = [panzer1, 2move, 3move]
+	varset = [no move]
+}
+{ 
+Switch : name = [mopcheck]
+	delaytime = [5]
+ 	  condition = [death]  
+ 	  target = [move_npc1,move_npc2,move_npc3]
+ 	  linktrigger = [door10_open, allkill,msg_13]
+}
+{  	
+	Switch : name = [3Stage_Random]
+	condition = [random] 
+	target = [3St_Ran1,3St_Ran2,3St_Ran3,3St_Ran4,3St_Ran5] 
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}
+{
+Trigger : name = [3St_Ran1]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [3St_Ran1_1,3St_Ran1_2] 
+ 	linkswitch = [st3_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [3St_Ran1_1] 
+ 	class = [taurus]
+ 	level = [1]
+ 	npcname = [3st1, 3st2, 3st3, 3st4, 3st5]
+ 	destination = [3stage1,3stage2,3stage3,3stage4,3stage5]
+}
+{
+NpcSpawn : name = [3St_Ran1_2] 
+ 	class = [Blacktaurus]
+ 	level = [1]
+ 	npcname = [3st6,3st7, 3st8, 3st9, 3st10] //npc의 이름.
+ 	destination = [3stage6,3stage7,3stage8,3stage9,3stage10]
+}
+{		
+Trigger : name = [3St_Ran2]		
+	delaytime = [2]	
+ 	execution = [spawn npc]	
+	target = [3St_Ran2_1,3St_Ran2_2] 	
+ 	linkswitch = [st3_die] 	
+ 	linktrigger = []	
+}		
+{		
+NpcSpawn : name = [3St_Ran2_1] 		
+ 	class = [taurus]	
+ 	level = [3]	
+ 	npcname = [3st1, 3st2, 3st3, 3st4, 3st5]	
+ 	destination = [3stage1,3stage2,3stage3,3stage4,3stage5]	
+}		
+{		
+NpcSpawn : name = [3St_Ran2_2] 		
+ 	class = [soulcannon]	
+ 	level = [3]	
+ 	npcname = [3st6,3st7, 3st8, 3st9, 3st10] //npc의 이름.	
+ 	destination = [3stage6,3stage7,3stage8,3stage9,3stage10]	
+}		
+{	
+Trigger : name = [3St_Ran3]	
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [3St_Ran3_1,3St_Ran3_2,3St_Ran3_3] 
+ 	linkswitch = [st3_die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [3St_Ran3_1] 	
+ 	class = [StoneHorse]
+ 	level = [3]
+ 	npcname = [3st1, 3st2, 3st3, 3st4, 3st5]
+ 	destination = [3stage1,3stage2,3stage3,3stage4,3stage5]
+}	
+{	
+NpcSpawn : name = [3St_Ran3_2] 	
+ 	class = [StoneSoldierKing]
+ 	level = [5]
+ 	npcname = [3st7, 3st8, 3st9]
+ 	destination = [3stage7,3stage8,3stage9]
+	varset = [dropitem]
+}	
+{	
+NpcSpawn : name = [3St_Ran3_3] 	
+ 	class = [StoneSoldierKing]
+ 	level = [5]
+ 	npcname = [3st6,3st10] //npc의 이름.
+ 	destination = [3stage6,3stage10]
+
+}
+{	
+Trigger : name = [3St_Ran4]	
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [3St_Ran4_1,3St_Ran4_2] 
+ 	linkswitch = [st3_die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [3St_Ran4_1] 	
+ 	class = [Gray_Yeti]
+ 	level = [3]
+ 	npcname = [3st1, 3st2, 3st3, 3st4, 3st5]
+ 	destination = [3stage1,3stage2,3stage3,3stage4,3stage5]
+}	
+{	
+NpcSpawn : name = [3St_Ran4_2] 	
+ 	class = [Yeti]
+ 	level = [3]
+ 	npcname = [3st6,3st7, 3st8, 3st9, 3st10] //npc의 이름.
+ 	destination = [3stage6,3stage7,3stage8,3stage9,3stage10]
+}	
+{	
+Trigger : name = [3St_Ran5]	
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [3St_Ran5_1,3St_Ran5_2] 
+ 	linkswitch = [st3_die] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [3St_Ran5_1] 	
+ 	class = [Goblin]
+ 	level = [3]
+ 	npcname = [3st1, 3st2, 3st3, 3st4, 3st5]
+ 	destination = [3stage1,3stage2,3stage3,3stage4,3stage5]
+}	
+{	
+NpcSpawn : name = [3St_Ran5_2] 	
+ 	class = [White_Demolistion]
+ 	level = [3]
+ 	npcname = [3st6,3st7, 3st8, 3st9, 3st10] //npc의 이름.
+ 	destination = [3stage6,3stage7,3stage8,3stage9,3stage10]
+}	
+
+{
+Trigger : name = [allkill]
+ 	execution = [kill]
+	target = [3st1, 3st2, 3st3, 3st4, 3st5, 3st6,3st7, 3st8, 3st9, 3st10]
+	linkswitch = [] 
+	linktrigger = []
+}
+{  
+Switch : name = [st3_die]
+ 	 condition = [death] 
+ 	 target = [3st1, 3st2, 3st3, 3st4, 3st5, 3st6,3st7, 3st8, 3st9, 3st10]
+ 	 linkswitch = [sohwan_up] 
+ 	 linktrigger = [door10_open, msg_13] 
+}
+{
+Trigger : name = [door10_open]
+ 	execution = [open door]
+	target = [door10]
+	linkswitch = [] 
+	linktrigger = []
+}
+// 화살표 만들기
+{
+Trigger : name = [show_ind1]
+ 	delaytime = [0.1] 
+ 	execution = [show indicator]
+ 	target = [Ind_1]
+	linkswitch = []
+}
+{
+Trigger : name = [hide_ind1]
+ 	delaytime = [0.1]
+ 	execution = [hide indicator]
+ 	target = [Ind_1]
+	linkswitch = []
+}
+{
+Indicator : name = [Ind_1]
+	 indicatortype = [ direction ] // direction (특정 위치에서 정지해 있는 표시기)  
+	 destination = [sohwan] // direction 일때는 위치를 나타내는 marker 이름.
+}
+
+////////////////////////////////////////////////////////////////////////////////
+{ 
+Switch : name = [sohwan_up]
+ 	  delaytime = [1]
+ 	  condition = [locate]  
+ 	  target = [sohwan]
+ 	  linktrigger = [hide_ind1,door10_close, msg_10, Wdragon_up,Rdragon_up,Bdragon_up]
+	  linkswitch = [Boss_Random] 
+}
+{
+Trigger : name = [door10_close]
+ 	execution = [close door]
+	target = [door10]
+	linkswitch = [] 
+	linktrigger = []
+}
+{  	
+	Switch : name = [Boss_Random]
+	condition = [random] 
+	target = [Boss_Ran1,Boss_Ran2,Boss_Ran3] 
+	number = [1]
+	linkswitch = []
+	linktrigger = []
+}
+{
+Trigger : name = [Boss_Ran1]
+ 	execution = [spawn npc]
+	target = [Boss_R1] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Boss_R1] 
+ 	class = [SkeletonMusketeer2]
+ 	level = [1]
+ 	npcname = [bos1] //npc의 이름.
+ 	destination = [boss] 
+ 	varset = [marked as boss]
+}
+{	
+Trigger : name = [Boss_Ran2]	
+ 	execution = [spawn npc]
+	target = [Boss_R2] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Boss_R2] 	
+ 	class = [SkeletonMusketeer2]
+ 	level = [1]
+ 	npcname = [bos1] //npc의 이름.
+ 	destination = [boss] 
+ 	varset = [marked as boss]
+}	
+{	
+Trigger : name = [Boss_Ran3]	
+ 	execution = [spawn npc]
+	target = [Boss_R3] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}	
+{	
+NpcSpawn : name = [Boss_R3] 	
+ 	class = [SkeletonMusketeeR2]
+ 	level = [5]
+ 	npcname = [bos1] //npc의 이름.
+ 	destination = [boss] 
+	varset = [Dropitem, marked as boss]
+}	
+
+{
+Trigger : name = [Rdragon_up]
+ 	execution = [spawn npc]
+	target = [dragon] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [dragon] 
+ 	class = [dragon]
+ 	level = [1]
+ 	npcname = [dragon1] //npc의 이름.
+ 	destination = [dragon]
+}
+{
+Trigger : name = [Wdragon_up]
+ 	execution = [spawn npc]
+	target = [Wdragon] 
+ 	linkswitch = [] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Wdragon] 
+ 	class = [Whitedragon]
+ 	level = [1]
+ 	npcname = [dragon2] //npc의 이름.
+ 	destination = [dragon2]
+}
+
+{
+Trigger : name = [Bdragon_up]
+ 	execution = [spawn npc]
+	target = [Bdragon] 
+ 	linkswitch = [clear] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [Bdragon] 
+ 	class = [Blackdragon]
+ 	level = [1]
+ 	npcname = [dragon3] //npc의 이름.
+ 	destination = [dragon3]
+}
+{  
+Switch : name = [clear]  //Boss 잡으면 게임 끝!!
+ 	 condition = [death] 
+ 	 target = [bos1,dragon1, dragon2,dragon3 ]
+ 	 linkswitch = [] 
+ 	 linktrigger = [Msg_11] 
+}
+{
+	Trigger : name = [win]
+	delaytime = [1]
+   	execution = [win]
+}
+{
+	Trigger : name = [lose]
+	delaytime = [0]
+	execution = [lose]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//메시지////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [msg_00]
+ 	execution = [show popupmsg]
+ 	target =[msg_00]
+ 	linkswitch = []
+ 	linktrigger = [msg_01]
+}
+
+{
+Trigger : name = [msg_01]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_01]
+ 	linkswitch = []
+ 	linktrigger = [msg_02]
+}
+
+{
+Trigger : name = [msg_02]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_02]
+ 	linkswitch = []
+ 	linktrigger = [msg_03,door01_open]
+}
+
+{
+Trigger : name = [msg_03]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_03]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_04]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_04]
+ 	linkswitch = []
+ 	linktrigger = [msg_05]
+}
+
+{
+Trigger : name = [msg_05]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_05]
+ 	linkswitch = []
+ 	linktrigger = [door04_open]
+}
+
+{
+Trigger : name = [msg_06]
+ 	execution = [show popupmsg]
+ 	target =[msg_06]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [msg_07]
+ 	execution = [show popupmsg]
+ 	target =[msg_07]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_08]
+	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[msg_08]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_09]
+	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[msg_09]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_10]
+ 	execution = [show popupmsg]
+ 	target =[msg_10]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_11]
+	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[msg_11]
+ 	linkswitch = []
+ 	linktrigger = [win]
+}
+{
+Trigger : name = [msg_12]
+	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[msg_12]
+ 	linkswitch = []
+ 	linktrigger = [lose]
+}
+{
+Trigger : name = [msg_13]
+	delaytime = [1]
+ 	execution = [show popupmsg]
+ 	target =[msg_13]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+
+//마커/////////////////////////////////////////////////////////////
+
+{
+Marker : name = [door03-1]
+position = [15.94,0.01,-34.00]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [1stage(R)]
+position = [-22.75,1.50,-131.88]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stage(boos)]
+position = [-6.25,1.50,-132.25]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stage(L)]
+position = [-7.13,1.50,-123.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [1stage]
+position = [-22.50,1.50,-122.88]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stage(R)]
+position = [9.00,2.01,-126.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stage(boss)]
+position = [15.00,2.01,-126.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stage(L)]
+position = [21.00,2.01,-126.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stage(R2)]
+position = [9.00,2.01,-132.50]
+angle = [0.00,0.00,-15.00]
+}
+
+{
+Marker : name = [2Stage(mid)]
+position = [15.00,2.01,-132.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [2stage(L2)]
+position = [21.00,2.01,-132.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage1]
+position = [-8.00,-3.00,-200.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage2]
+position = [-4.00,-3.00,-200.00]
+angle = [195.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage3]
+position = [0.00,-3.00,-200.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage4]
+position = [4.00,-3.00,-200.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage5]
+position = [8.00,-2.99,-200.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage6]
+position = [-8.00,-3.00,-196.00]
+angle = [210.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage7]
+position = [-4.00,-3.00,-196.00]
+angle = [210.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage8]
+position = [0.00,-3.00,-196.00]
+angle = [210.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage9]
+position = [4.00,-3.00,-196.00]
+angle = [195.00,0.00,0.00]
+}
+
+{
+Marker : name = [3stage10]
+position = [8.00,-3.00,-196.00]
+angle = [195.00,0.00,0.00]
+}
+
+{
+Marker : name = [movebox]
+position = [-11.00,8.01,-207.00]
+angle = [180.00,0.00,0.00]
+}
+{
+Marker : name = [boss]
+position = [0.03,0.00,-243.34]
+angle = [180.00,0.00,0.00]
+}
+{
+Marker : name = [door01]
+position = [-16.00,0.01,-4.00]
+angle = [195.00,0.00,0.00]
+range = [1]
+}
+{
+Marker : name = [door01-1]
+position = [-16.00,0.01,-35.00]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door02]
+position = [0.00,0.01,-3.50]
+angle = [180.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door02-1]
+position = [0.00,0.01,-35.63]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door03]
+position = [16.25,0.01,-3.44]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door04]
+position = [0.50,0.01,-49.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+{
+Marker : name = [box]
+position = [-38.00,6.00,-50.00]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door07]
+position = [-15.00,2.51,-114.00]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door08]
+position = [15.00,2.51,-114.00]
+angle = [0.00,0.00,0.00]
+range = [1]
+}
+
+{
+Marker : name = [door09]
+position = [-0.50,2.00,-149.50]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+{
+Marker : name = [boxmap]
+position = [-38.50,0.01,-37.50]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+{
+Marker : name = [7map]
+position = [0.00,2.00,-107.00]
+angle = [0.00,0.00,0.00]
+range = [2]
+}
+{
+Marker : name = [dragon3]
+position = [21.50,6.75,-236.00]
+angle = [-270.00,0.00,0.00]
+}
+
+{
+Marker : name = [panzer1]
+position = [-10.50,6.50,-205.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [2move]
+position = [0.00,8.00,-205.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [3move]
+position = [10.50,10.01,-205.00]
+angle = [-180.00,0.00,0.00]
+}
+
+
+{
+Marker : name = [dragon]
+position = [0.25,6.50,-257.25]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [dragon2]
+position = [-21.00,6.50,-236.00]
+angle = [-90.00,0.00,0.00]
+}
+{
+Marker : name = [sohwan]
+position = [0.00,0.72,-228.53]
+angle = [0.00,-90.00,0.00]
+range = [2]
+}
+{
+	Marker : name = [Tel_1]
+	position = [-42.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_2]
+	position = [-25.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_3]
+	position = [-8.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_4]
+	position = [8.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_5]
+	position = [25.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_6]
+	position = [41.00,-7.99,-83.00]
+	angle = [0.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Tel_end]
+	position = [-38.00,0.01,-25.63]
+	angle = [0.00,0.00,0.00]
+}
+{	
+	Marker : name =[Teleport_A]
+	position = [0,1,-58.5]
+	angle = [0,0,0]
+}	
+
+{	
+	Marker : name =[Teleport_B1]
+	position = [-42,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_B2]
+	position = [-42,-7,-92]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_C1]
+	position = [-25,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_C2]
+	position = [-25,-7,-92]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_D1]
+	position = [-8,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_D2]
+	position = [-8,-7,-92]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_E1]
+	position = [8,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_E2]
+	position = [8,-7,-92]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_F1]
+	position = [25,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_F2]
+	position = [25,-7,-92]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_G1]
+	position = [41,-7,-74]
+	angle = [0,0,0]
+}	
+{	
+	Marker : name =[Teleport_G2]
+	position = [41,-7,-92]
+	angle = [0,0,0]
+}	
+
+

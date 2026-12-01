@@ -1,0 +1,16 @@
+{
+  // Premium Pack. With "activo": false it does NOTHING (the shop rejects the purchase). Reloaded automatically on save.
+  // When on: the lobby offers the packs in premiumpack.xml and the purchase is charged at the item's shop price
+  // (cash). Once per account while it lasts ("dias", days). The "regalos" (gifts) go to the mail and last "horas" (hours)
+  // (0 = permanent); with "diario" (daily): true they are sent again on the first login of each day while it lasts.
+  // "paquetes" (packs) must match the client's premiumpack.xml (id 0..4, objeto = item). Known limitation: the DLL
+  // mutes the purchase-successful notice (text 2018); the pack is still applied and the gifts arrive in the mail.
+  "activo": false,
+  "paquetes": [
+    { "id": 0, "objeto": 10225, "dias": 30, "diario": true,
+      "regalos": [ { "objeto": 10183, "horas": 24 }, { "objeto": 10084, "horas": 24 } ] },
+    { "id": 1, "objeto": 10255, "dias": 30, "diario": false,
+      "regalos": [ { "objeto": 10256, "horas": 720 }, { "objeto": 10159, "horas": 720 } ] }
+  ],
+  "ventanas": []
+}

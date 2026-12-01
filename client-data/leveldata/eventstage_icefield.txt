@@ -1,0 +1,2488 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [77]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage 8 - Icefield (Class advanced)] 
+        comment = [Defeat all evil ghosts!]
+	objective = []
+        map = [LevelsSV\icefield\Icefield.wld] 
+	minimap = [LevelsSV\Icefield\Icefield_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Icefield\Icefield_Thumnail.tex] //(_str_tbn )
+	time_limit = [750]
+	
+	goal = [time attack]
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard] // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	
+	// goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+	class_up_enter = [1]  // 전승자 전용 조건
+
+	//난이도 초보
+     rankvar = [ class = S | value = 360 | gold = 4000  | exp = 2000 | multi = 4.0]
+     rankvar = [ class = A | value = 450 | gold = 2500  | exp = 1250 | multi = 2.5]
+     rankvar = [ class = B | value = 540 | gold = 2000  | exp = 1000 | multi = 2.0]
+     rankvar = [ class = C | value = 680 | gold = 1500  | exp = 750  | multi = 1.5]
+     rankvar = [ class = D | value = 750 | gold = 1000  | exp = 500  | multi = 1.0]
+
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아 남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [1]
+	player_max_number = [1]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-152.0, -176.0] // 왼쪽위
+	minimapcoordBR = [248.0, 224.0] // 오른쪽아래
+}    
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+//스테이지 A용 기본
+{
+playerlocation : name = [player_1]
+		 destination = [player2]
+}
+
+{
+Marker : name = [player2]
+position = [-14.00,4.00,99.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+	Switch : name = [player_lose]
+	delaytime = [0]
+	condition = [deathplayer]
+	target = [1]
+	linktrigger = [lose]
+}
+
+///게임 시작//////////////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [room1_s1]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = [player_lose]
+ 	 linktrigger = [msg_00]
+}
+
+
+//승리
+{
+	Trigger : name = [win]
+	delaytime = [5]
+   	execution = [win]
+}
+{
+	Trigger : name = [lose]
+	delaytime = [0]
+	execution = [lose]
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 몬스터 소환
+
+// 1번 나크 랜덤 소환
+{  
+Switch : name = [Random1]
+ 	 condition = [random] 
+ 	 target = [stage1_nak_spawn1,stage1_nak_spawn2,stage1_nak_spawn3]
+	 number = [1]
+ 	 linkswitch = [] 
+ 	 linktrigger = [] 
+}
+{
+Trigger : name = [stage1_nak_spawn1]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage1_nak1] 
+ 	linkswitch = [stage1_nak_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [stage1_nak1] 
+ 	class = [nak]
+ 	level = [10]
+ 	npcname = [stage1_nak1,stage1_nak2,stage1_nak3,stage1_nak4,stage1_nak5,stage1_nak6,stage1_nak7,stage1_nak8,stage1_nak9,stage1_nak10]  //npc의 이름.
+ 	destination = [stage_nak1,stage_nak2,stage_nak3,stage_nak4,stage_nak5,stage_nak6,stage_nak7,stage_nak8,stage_nak9,stage_nak10]
+}
+{
+Trigger : name = [stage1_nak_spawn2]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage1_nak2] 
+ 	linkswitch = [stage1_nak_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [stage1_nak2] 
+ 	class = [bloodnak] 
+ 	level = [10]
+ 	npcname = [stage1_nak1,stage1_nak2,stage1_nak3,stage1_nak4,stage1_nak5,stage1_nak6,stage1_nak7,stage1_nak8,stage1_nak9,stage1_nak10]  //npc의 이름.
+ 	destination = [stage_nak1,stage_nak2,stage_nak3,stage_nak4,stage_nak5,stage_nak6,stage_nak7,stage_nak8,stage_nak9,stage_nak10]
+}
+{
+Trigger : name = [stage1_nak_spawn3]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage1_nak3] 
+ 	linkswitch = [stage1_nak_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [stage1_nak3] 
+ 	class = [whitenak]
+ 	level = [10]
+ 	npcname = [stage1_nak1,stage1_nak2,stage1_nak3,stage1_nak4,stage1_nak5,stage1_nak6,stage1_nak7,stage1_nak8,stage1_nak9,stage1_nak10]  //npc의 이름.
+ 	destination = [stage_nak1,stage_nak2,stage_nak3,stage_nak4,stage_nak5,stage_nak6,stage_nak7,stage_nak8,stage_nak9,stage_nak10]
+}
+{  
+Switch : name = [stage1_nak_die]
+ 	 condition = [death] 
+ 	 target = [stage1_nak1,stage1_nak2,stage1_nak3,stage1_nak4,stage1_nak5,stage1_nak6,stage1_nak7,stage1_nak8,stage1_nak9,stage1_nak10]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_01] 
+}
+
+
+// 팬져 + 타우러스 소환.
+{  
+Switch : name = [Random2]
+ 	 condition = [random] 
+ 	 target = [stage1_panzer_spawn1,stage1_panzer_spawn2,stage1_panzer_spawn3]
+	 number = [1]
+ 	 linkswitch = [] 
+ 	 linktrigger = [] 
+}
+{
+Trigger : name = [stage1_panzer_spawn1]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [stage1_panzer1,stage1_taurus1] 
+ 	linkswitch = [stage1_panzer_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [stage1_panzer1] 
+ 	class = [panzer]
+ 	level = [10]
+ 	npcname = [stage1_panzer1,stage1_panzer2,stage1_panzer3,stage1_panzer4,stage1_panzer5,stage1_panzer6,stage1_panzer7,stage1_panzer8,stage1_panzer9,stage1_panzer10,
+		   stage1_panzer11,stage1_panzer12,stage1_panzer13,stage1_panzer14,stage1_panzer15]
+
+ 	destination = [stage_panzer1,stage_panzer2,stage_panzer3,stage_panzer4,stage_panzer5,stage_panzer6,stage_panzer7,stage_panzer8,stage_panzer9,stage_panzer10,
+		       stage_panzer11,stage_panzer12,stage_panzer13,stage_panzer14,stage_panzer15]
+}
+{
+NpcSpawn : name = [stage1_taurus1] 
+ 	class = [soulcannon]
+ 	level = [10]
+ 	npcname = [stage1_taurus1,stage1_taurus2]
+ 	destination = [stage_tarus,stage_tarus2]
+}
+{
+Trigger : name = [stage1_panzer_spawn2]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [stage1_panzer2,stage1_taurus2] 
+ 	linkswitch = [stage1_panzer_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [stage1_panzer2] 
+ 	class = [whitepanzer]
+ 	level = [10]
+ 	npcname = [stage1_panzer1,stage1_panzer2,stage1_panzer3,stage1_panzer4,stage1_panzer5,stage1_panzer6,stage1_panzer7,stage1_panzer8,stage1_panzer9,stage1_panzer10,
+		   stage1_panzer11,stage1_panzer12,stage1_panzer13,stage1_panzer14,stage1_panzer15]
+
+ 	destination = [stage_panzer1,stage_panzer2,stage_panzer3,stage_panzer4,stage_panzer5,stage_panzer6,stage_panzer7,stage_panzer8,stage_panzer9,stage_panzer10,
+		       stage_panzer11,stage_panzer12,stage_panzer13,stage_panzer14,stage_panzer15]
+}
+{
+NpcSpawn : name = [stage1_taurus2] 
+ 	class = [soulcannon]
+ 	level = [10]
+ 	npcname = [stage1_taurus1,stage1_taurus2]
+ 	destination = [stage_tarus,stage_tarus2]
+}
+{
+Trigger : name = [stage1_panzer_spawn3]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [stage1_panzer3,stage1_taurus3] 
+ 	linkswitch = [stage1_panzer_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [stage1_panzer3] 
+ 	class = [blackpanzer]
+ 	level = [10]
+ 	npcname = [stage1_panzer1,stage1_panzer2,stage1_panzer3,stage1_panzer4,stage1_panzer5,stage1_panzer6,stage1_panzer7,stage1_panzer8,stage1_panzer9,stage1_panzer10,
+		   stage1_panzer11,stage1_panzer12,stage1_panzer13,stage1_panzer14,stage1_panzer15]
+
+ 	destination = [stage_panzer1,stage_panzer2,stage_panzer3,stage_panzer4,stage_panzer5,stage_panzer6,stage_panzer7,stage_panzer8,stage_panzer9,stage_panzer10,
+		       stage_panzer11,stage_panzer12,stage_panzer13,stage_panzer14,stage_panzer15]
+}
+{
+NpcSpawn : name = [stage1_taurus3] 
+ 	class = [greensoulcannon]
+ 	level = [10]
+ 	npcname = [stage1_taurus1,stage1_taurus2]
+ 	destination = [stage_tarus,stage_tarus2]
+}
+{  
+Switch : name = [stage1_panzer_die]
+ 	 condition = [death] 
+ 	 target = [stage1_panzer1,stage1_panzer2,stage1_panzer3,stage1_panzer4,stage1_panzer5,stage1_panzer6,stage1_panzer7,stage1_panzer8,stage1_panzer9,stage1_panzer10, 
+		   stage1_panzer11,stage1_panzer12,stage1_panzer13,stage1_panzer14,stage1_panzer15,stage1_taurus1,stage1_taurus2]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_02,stage1_blacktaurus_spawn] 
+}
+// 블랙타우러스 + 레드 타우러스
+{
+Trigger : name = [stage1_blacktaurus_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage1_blacktaurus,stage1_redtaurus] 
+ 	linkswitch = [stage1_taurus_die] 
+ 	linktrigger = []
+}
+
+{
+NpcSpawn : name = [stage1_blacktaurus] 
+ 	class = [blacktaurus]
+ 	level = [10]
+ 	npcname = [stage1_blacktaurus1,stage1_blacktaurus2]
+ 	destination = [stage_blackta1,stage_blackta2]
+}
+
+{
+NpcSpawn : name = [stage1_redtaurus] 
+ 	class = [redtaurus]
+ 	level = [10]
+ 	npcname = [stage1_redta1,stage1_redta2,stage1_redta3,stage1_redta4,stage1_redta5,stage1_redta6,stage1_redta7,stage1_redta8]
+ 	destination = [stage_redta1,stage_redta2,stage_redta3,stage_redta4,stage_redta5,stage_redta6,stage_redta7,stage_redta8]
+}
+{  
+Switch : name = [stage1_taurus_die]
+ 	 condition = [death] 
+ 	 target = [stage1_blacktaurus1,stage1_blacktaurus2,stage1_redta1,stage1_redta2,stage1_redta3,stage1_redta4,stage1_redta5,stage1_redta6,stage1_redta7,stage1_redta8]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door01_open] 
+}
+
+{
+Trigger : name = [door01_open]
+ 	execution = [open door]
+	target = [CozY_dr2_L,CozY_dr2_R, Cozy_door2_up1, CozY_dr1_L,CozY_dr1_R, Cozy_door2_up]
+	linkswitch = [room2-enter] 
+	linktrigger = [msg_13]
+}
+//////////////// 2Room Start
+{ 
+Switch : name = [room2-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room2]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door01_close] // 이 스위치가 작동시킬 트리거.
+}
+
+{
+Trigger : name = [door01_close]
+	delaytime = [3]
+ 	execution = [close door]
+	target = [CozY_dr2_L,CozY_dr2_R, Cozy_door2_up1, CozY_dr1_L,CozY_dr1_R, Cozy_door2_up]
+	linkswitch = [Random3]
+	linktrigger = []
+}
+
+
+// 골렘+고블린
+{  
+Switch : name = [Random3]
+ 	 condition = [random] 
+ 	 target = [stage2_golem_spawn1,stage2_golem_spawn2,stage2_golem_spawn3]
+	 number = [1]
+ 	 linkswitch = [] 
+ 	 linktrigger = [] 
+}
+
+{
+Trigger : name = [stage2_golem_spawn1]
+ 	execution = [spawn npc]
+	target = [2stage_Golem1,2stage_Goblin1] 
+ 	linkswitch = [stage2_golem_die] 
+ 	linktrigger = [msg_03]
+}
+
+{
+NpcSpawn : name = [2stage_Golem1] 
+ 	class = [golem]
+ 	level = [10]
+ 	npcname = [2stage_golem1,2stage_golem2,2stage_golem3,2stage_golem4,2stage_golem5,2stage_golem6]
+ 	destination = [stage2_Golem1,stage2_Golem2,stage2_Golem3,stage2_Golem4,stage2_Golem5,stage2_Golem6]
+}
+{
+NpcSpawn : name = [2stage_Goblin1] 
+ 	class = [Goblin]
+ 	level = [10]
+ 	npcname = [2stage_goblin1,2stage_goblin2,2stage_goblin3]
+ 	destination = [stage2_Goblin1,stage2_Goblin2,stage2_Goblin3]
+}
+{
+Trigger : name = [stage2_golem_spawn2]
+ 	execution = [spawn npc]
+	target = [2stage_Golem2,2stage_Goblin2] 
+ 	linkswitch = [stage2_golem_die] 
+ 	linktrigger = [msg_03]
+}
+
+{
+NpcSpawn : name = [2stage_Golem2] 
+ 	class = [irongolem]
+ 	level = [10]
+ 	npcname = [2stage_golem1,2stage_golem2,2stage_golem3,2stage_golem4,2stage_golem5,2stage_golem6]
+ 	destination = [stage2_Golem1,stage2_Golem2,stage2_Golem3,stage2_Golem4,stage2_Golem5,stage2_Golem6]
+}
+{
+NpcSpawn : name = [2stage_Goblin2] 
+ 	class = [Goblin]
+ 	level = [10]
+ 	npcname = [2stage_goblin1,2stage_goblin2,2stage_goblin3]
+ 	destination = [stage2_Goblin1,stage2_Goblin2,stage2_Goblin3]
+}
+{
+Trigger : name = [stage2_golem_spawn3]
+ 	execution = [spawn npc]
+	target = [2stage_Golem3,2stage_Goblin3] 
+ 	linkswitch = [stage2_golem_die] 
+ 	linktrigger = [msg_03]
+}
+
+{
+NpcSpawn : name = [2stage_Golem3] 
+ 	class = [irongolem]
+ 	level = [10]
+ 	npcname = [2stage_golem1,2stage_golem2,2stage_golem3,2stage_golem4,2stage_golem5,2stage_golem6]
+ 	destination = [stage2_Golem1,stage2_Golem2,stage2_Golem3,stage2_Golem4,stage2_Golem5,stage2_Golem6]
+}
+{
+NpcSpawn : name = [2stage_Goblin3] 
+ 	class = [Goblin]
+ 	level = [10]
+ 	npcname = [2stage_goblin1,2stage_goblin2,2stage_goblin3]
+ 	destination = [stage2_Goblin1,stage2_Goblin2,stage2_Goblin3]
+}
+
+{  
+Switch : name = [stage2_golem_die]
+ 	 condition = [death] 
+ 	 target = [2stage_golem1,2stage_golem2,2stage_golem3,2stage_golem4,2stage_golem5,2stage_golem6,2stage_goblin1,2stage_goblin2,2stage_goblin3]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_04,stage2_goblin_spawn] 
+}
+
+// 고블린 소환 후 대사 
+{
+Trigger : name = [stage2_goblin_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [2stage_Goblin2_1] 
+ 	linkswitch = [] 
+ 	linktrigger = [stage2_wave_spawn]  
+}
+{
+NpcSpawn : name = [2stage_Goblin2_1] 
+	varset = [no damage, no move, dummy]
+ 	class = [Goblin]
+ 	level = [10]
+ 	npcname = [2stage_G_die1,2stage_G_die2,2stage_G_die3]
+ 	destination = [stage2_G_die1,stage2_G_die2,stage2_G_die3]
+}
+
+// 고블린이 검+흰 소환
+{
+Trigger : name = [stage2_wave_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [2stage_Black,2stage_White,2stage_wave_w,2stage_wave_b] 
+ 	linkswitch = [stage2_wave_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [2stage_Black] 
+ 	class = [Black_Demolistion]
+ 	level = [10]
+ 	npcname = [2stage_B_mon1,2stage_B_mon2,2stage_B_mon3,2stage_B_mon4]
+ 	destination = [stage2_B_mon1,stage2_B_mon2,stage2_B_mon3,stage2_B_mon4]
+}
+{
+NpcSpawn : name = [2stage_White] 
+ 	class = [White_Demolistion]
+ 	level = [10]
+ 	npcname = [2stage_w_mon1,2stage_w_mon2,2stage_w_mon3,2stage_w_mon4]
+ 	destination = [stage2_w_mon1,stage2_w_mon2,stage2_w_mon3,stage2_w_mon4]
+}
+{
+NpcSpawn : name = [2stage_wave_b] 
+ 	class = [blackpanzer]
+ 	level = [10]
+ 	npcname = [2stage_bp_mon1,2stage_bp_mon2,2stage_bp_mon3,2stage_bp_mon4,2stage_bp_mon5,2stage_bp_mon6,2stage_bp_mon7,2stage_bp_mon8,2stage_bp_mon9,2stage_bp_mon10]
+ 	destination = [stage2_bp_mon1,stage2_bp_mon2,stage2_bp_mon3,stage2_bp_mon4,stage2_bp_mon5,stage2_bp_mon6,stage2_bp_mon7,stage2_bp_mon8,stage2_bp_mon9,stage2_bp_mon10]
+}
+{
+NpcSpawn : name = [2stage_wave_w] 
+ 	class = [whitepanzer]
+ 	level = [10]
+ 	npcname = [2stage_wp_mon1,2stage_wp_mon2,2stage_wp_mon3,2stage_wp_mon4,2stage_wp_mon5,2stage_wp_mon6,2stage_wp_mon7,2stage_wp_mon8,2stage_wp_mon9,2stage_wp_mon10]
+
+ 	destination = [stage2_wp_mon1,stage2_wp_mon2,stage2_wp_mon3,stage2_wp_mon4,stage2_wp_mon5,stage2_wp_mon6,stage2_wp_mon7,stage2_wp_mon8,stage2_wp_mon9,stage2_wp_mon10]
+}
+{  
+Switch : name = [stage2_wave_die]
+ 	 condition = [death] 
+ 	 target = [2stage_bp_mon1,2stage_bp_mon2,2stage_bp_mon3,2stage_bp_mon4,2stage_bp_mon5,2stage_bp_mon6,2stage_bp_mon7,2stage_bp_mon8,2stage_bp_mon9,2stage_bp_mon10,
+	           2stage_wp_mon1,2stage_wp_mon2,2stage_wp_mon3,2stage_wp_mon4,2stage_wp_mon5,2stage_wp_mon6,2stage_wp_mon7,2stage_wp_mon8,2stage_wp_mon9,2stage_wp_mon10,
+		   2stage_w_mon1,2stage_w_mon2,2stage_w_mon3,2stage_w_mon4,2stage_B_mon1,2stage_B_mon2,2stage_B_mon3,2stage_B_mon4]
+ 	 linkswitch = [] 
+ 	 linktrigger = [stage2_goblin_kill] 
+}
+{
+Trigger : name = [stage2_goblin_kill]
+ 	execution = [kill]
+	target = [2stage_G_die1,2stage_G_die2,2stage_G_die3]
+	linkswitch = [Random4] 
+	linktrigger = [msg_05]
+}
+
+// 용병마, 용병 & 블레이져+블랙블레이져 랜덤
+
+{  
+Switch : name = [Random4]
+ 	 condition = [random] 
+ 	 target = [stage2_blazer_spawn,stage2_ston_spawn]
+	 number = [1]
+ 	 linkswitch = [] 
+ 	 linktrigger = [] 
+}
+{
+Trigger : name = [stage2_blazer_spawn]
+ 	execution = [spawn npc]
+	target = [2stage_blazer,2stage_blackblazer] 
+ 	linkswitch = [stage2_blazer_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [2stage_blazer] 
+ 	class = [blazer]
+ 	level = [10]
+ 	npcname = [2stage_blazer1,2stage_blazer2,2stage_blazer3,2stage_blazer4,2stage_blazer5,2stage_blazer6,2stage_blazer7,2stage_blazer8,2stage_blazer9,2stage_blazer10]
+ 	destination = [stage2_blazer1,stage2_blazer2,stage2_blazer3,stage2_blazer4,stage2_blazer5,stage2_blazer6,stage2_blazer7,stage2_blazer8,stage2_blazer9,stage2_blazer10]
+}
+
+{
+NpcSpawn : name = [2stage_blackblazer] 
+ 	class = [blackblazer]
+ 	level = [10]
+ 	npcname = [2stage_blackblazer1,2stage_blackblazer2,2stage_blackblazer3,2stage_blackblazer4,2stage_blackblazer5]
+ 	destination = [stage2_blackblazer1,stage2_blackblazer2,stage2_blackblazer3,stage2_blackblazer4,stage2_blackblazer5]
+}
+
+// 용병 + 용병마
+{
+Trigger : name = [stage2_ston_spawn]
+ 	execution = [spawn npc]
+	target = [2stage_ston1,2stage_ston2] 
+ 	linkswitch = [stage2_blazer_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [2stage_ston1] 
+ 	class = [StoneSoldier]
+ 	level = [10]
+ 	npcname = [2stage_blazer1,2stage_blazer2,2stage_blazer3,2stage_blazer4,2stage_blazer5,2stage_blazer6,2stage_blazer7,2stage_blazer8,2stage_blazer9,2stage_blazer10]
+ 	destination = [stage2_blazer1,stage2_blazer2,stage2_blazer3,stage2_blazer4,stage2_blazer5,stage2_blazer6,stage2_blazer7,stage2_blazer8,stage2_blazer9,stage2_blazer10]
+}
+
+{
+NpcSpawn : name = [2stage_ston2] 
+ 	class = [StoneHorse2]
+ 	level = [10]
+ 	npcname = [2stage_blackblazer1,2stage_blackblazer2,2stage_blackblazer3,2stage_blackblazer4,2stage_blackblazer5]
+ 	destination = [stage2_blackblazer1,stage2_blackblazer2,stage2_blackblazer3,stage2_blackblazer4,stage2_blackblazer5]
+}
+{  
+Switch : name = [stage2_blazer_die]
+ 	 condition = [death] 
+ 	 target = [2stage_blazer1,2stage_blazer2,2stage_blazer3,2stage_blazer4,2stage_blazer5,2stage_blazer6,2stage_blazer7,2stage_blazer8,2stage_blazer9,2stage_blazer10,2stage_blackblazer1,2stage_blackblazer2,2stage_blackblazer3,2stage_blackblazer4,2stage_blackblazer5]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door02_open] 
+}
+
+{
+Trigger : name = [door02_open]
+ 	execution = [open door]
+	target = [gate_07b,gate_08c,a_door3]
+	linkswitch = [room3-enter] 
+	linktrigger = [msg_13]
+}
+//////////////// 3Room Start
+{ 
+Switch : name = [room3-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room5]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door02_close] // 이 스위치가 작동시킬 트리거.
+}
+{
+Trigger : name = [door02_close]
+	delaytime = [3]
+ 	execution = [close door]
+	target = [gate_07b,gate_08c,a_door3]
+	linktrigger = [msg_06,stage3_1mop_spawn]
+}
+
+{
+Trigger : name = [stage3_1mop_spawn]
+	delaytime = [5]
+ 	execution = [spawn npc]
+	target = [3stage_1mop_spawn] 
+ 	linkswitch = [stage3_1mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [3stage_1mop_spawn]
+ 	class = [blackicewind]
+ 	level = [10]
+ 	npcname = [3stage_blackicewind1,3stage_blackicewind2,3stage_blackicewind3,3stage_blackicewind4,3stage_blackicewind5,3stage_blackicewind6,3stage_blackicewind7,3stage_blackicewind8]
+ 	destination = [stage3_DesertHound1,stage3_DesertHound2,stage3_DesertHound3,stage3_DesertHound4,stage3_DesertHound5,stage3_DesertHound6,stage3_DesertHound7,stage3_DesertHound8]
+}
+
+{  
+Switch : name = [stage3_1mop_die]
+ 	 condition = [death] 
+ 	 target = [3stage_blackicewind1,3stage_blackicewind2,3stage_blackicewind3,3stage_blackicewind4,3stage_blackicewind5,3stage_blackicewind6,3stage_blackicewind7,3stage_blackicewind8]
+ 	 linkswitch = [] 
+ 	 linktrigger = [stage3_2mop_spawn] 
+}
+
+{
+Trigger : name = [stage3_2mop_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [3stage_2mop_spawn] 
+ 	linkswitch = [stage3_2mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [3stage_2mop_spawn]
+ 	class = [northsoulhuman]
+ 	level = [10]
+ 	npcname = [3stage_northsoulhuman1,3stage_northsoulhuman2,3stage_northsoulhuman3,3stage_northsoulhuman4,3stage_northsoulhuman5,3stage_northsoulhuman6,3stage_northsoulhuman7,3stage_northsoulhuman8]
+ 	destination = [stage3_DesertHound1,stage3_DesertHound2,stage3_DesertHound3,stage3_DesertHound4,stage3_DesertHound5,stage3_DesertHound6,stage3_DesertHound7,stage3_DesertHound8]
+}
+
+{  
+Switch : name = [stage3_2mop_die]
+ 	 condition = [death] 
+ 	 target = [3stage_northsoulhuman1,3stage_northsoulhuman2,3stage_northsoulhuman3,3stage_northsoulhuman4,3stage_northsoulhuman5,3stage_northsoulhuman6,3stage_northsoulhuman7,3stage_northsoulhuman8]
+ 	 linkswitch = [] 
+ 	 linktrigger = [stage3_3mop_spawn] 
+}
+
+{
+Trigger : name = [stage3_3mop_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [3stage_3mop_spawn] 
+ 	linkswitch = [stage3_3mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [3stage_3mop_spawn]
+ 	class = [DesertHound]
+ 	level = [10]
+ 	npcname = [3stage_DesertHound1,3stage_DesertHound2,3stage_DesertHound3,3stage_DesertHound4,3stage_DesertHound5,3stage_DesertHound6,3stage_DesertHound7,3stage_DesertHound8]
+ 	destination = [stage3_DesertHound1,stage3_DesertHound2,stage3_DesertHound3,stage3_DesertHound4,stage3_DesertHound5,stage3_DesertHound6,stage3_DesertHound7,stage3_DesertHound8]
+}
+
+{  
+Switch : name = [stage3_3mop_die]
+ 	 condition = [death] 
+ 	 target = [3stage_DesertHound1,3stage_DesertHound2,3stage_DesertHound3,3stage_DesertHound4,3stage_DesertHound5,3stage_DesertHound6,3stage_DesertHound7,3stage_DesertHound8]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_08,stage3_4mop_spawn] 
+}
+
+{
+Trigger : name = [stage3_4mop_spawn]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [3stage_4mop_spawn1,3stage_4mop_spawn2,3stage_4mop_spawn3,3stage_4mop_spawn4, 3stage_4mop_left_spawn, 3stage_4mop_right_spawn,3stage_4mop_mid_spawn] 
+ 	linkswitch = [stage3_4mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [3stage_4mop_spawn1]
+ 	class = [PirateCaptain]
+ 	level = [10]
+ 	npcname = [3stage_A1,3stage_A2,3stage_A3,3stage_A4, 3stage_A5]
+ 	destination = [stage3_A1, stage3_A2,stage3_A3,stage3_A4,stage3_A5]
+}
+{
+NpcSpawn : name = [3stage_4mop_spawn2]
+ 	class = [Goblin]
+ 	level = [10]
+ 	npcname = [3stage_B1,3stage_B2,3stage_B3,3stage_B4, 3stage_B5]
+ 	destination = [stage3_B1, stage3_B2,stage3_B3,stage3_B4,stage3_B5]
+}
+{
+NpcSpawn : name = [3stage_4mop_spawn3]
+ 	class = [Medusa]
+ 	level = [10]
+ 	npcname = [3stage_C1,3stage_C2,3stage_C3,3stage_C4, 3stage_C5]
+ 	destination = [stage3_C1, stage3_C2,stage3_C3,stage3_C4,stage3_C5]
+}
+{
+NpcSpawn : name = [3stage_4mop_spawn4]
+ 	class = [Succubus1]
+ 	level = [10]
+ 	npcname = [3stage_D1,3stage_D2,3stage_D3,3stage_D4,3stage_D5]
+ 	destination = [stage3_D1,stage3_D2,stage3_D3,stage3_D4,stage3_D5]
+}
+{
+NpcSpawn : name = [3stage_4mop_left_spawn]
+ 	class = [soulcannon]
+ 	level = [10]
+ 	npcname = [left1,left2,left3]
+ 	destination = [stage3_left_1,stage3_left_2,stage3_left_3]
+}
+{
+NpcSpawn : name = [3stage_4mop_right_spawn]
+ 	class = [greensoulcannon]
+ 	level = [10]
+ 	npcname = [right1,right2,right3]
+ 	destination = [stage3_right_1,stage3_right_2,stage3_right_3]
+}
+{
+NpcSpawn : name = [3stage_4mop_mid_spawn]
+ 	class = [blacktaurus]
+ 	level = [10]
+ 	npcname = [mid1,mid2,mid3,mid4,mid5,mid6,mid7,mid8]
+ 	destination = [stage3_DesertHound1,stage3_DesertHound2,stage3_DesertHound3,stage3_DesertHound4,stage3_DesertHound5,stage3_DesertHound6,stage3_DesertHound7,stage3_DesertHound8]
+}
+{  
+Switch : name = [stage3_4mop_die]
+ 	 condition = [death] 
+ 	 target = [3stage_A1,3stage_A2,3stage_A3,3stage_A4, 3stage_A5,3stage_B1,3stage_B2,3stage_B3,3stage_B4,3stage_B5,3stage_C1,3stage_C2,3stage_C3,3stage_C4, 3stage_C5,
+		   3stage_D1,3stage_D2,3stage_D3,3stage_D4,3stage_D5, left1,left2,left3, right1,right2,right3,mid1,mid2,mid3,mid4,mid5,mid6,mid7,mid8]
+ 	 linkswitch = [Random5] 
+ 	 linktrigger = [msg_09] 
+}
+// 중간 보스 랜덤
+
+{  
+Switch : name = [Random5]
+ 	 condition = [random] 
+ 	 target = [stage3_boss_spawn1,stage3_boss_spawn2]
+	 number = [1]
+ 	 linkswitch = [] 
+ 	 linktrigger = [] 
+}
+
+{
+Trigger : name = [stage3_boss_spawn1]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage3_boss1_1,stage3_boss2_1,stage3_boss3_1,stage3_Gargoyle_1] 
+ 	linkswitch = [stage3_boss_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [stage3_boss1_1]
+	varset = [dropitem, marked as boss]
+ 	class = [SkeletonSamuraiBoss]
+ 	level = [10]
+ 	npcname = [3stage_king1]
+ 	destination = [stage3_king1]
+}
+{
+NpcSpawn : name = [stage3_boss2_1]
+	varset = [marked as boss]
+ 	class = [OldStoneSoldierKing]
+ 	level = [10]
+ 	npcname = [3stage_king2]
+ 	destination = [stage3_king2]
+}
+{
+NpcSpawn : name = [stage3_boss3_1]
+	varset = [dropitem, marked as boss]
+ 	class = [SkeletonSamuraiBossYellow]
+ 	level = [10]
+ 	npcname = [3stage_king3]
+ 	destination = [stage3_king3] 
+}
+{
+NpcSpawn : name = [stage3_Gargoyle_1]
+ 	class = [Gargoyle]
+ 	level = [10]
+ 	npcname = [3stage_Gargoyle1,3stage_Gargoyle2,3stage_Gargoyle3,3stage_Gargoyle4,3stage_Gargoyle5,3stage_Gargoyle6,3stage_Gargoyle7,3stage_Gargoyle83stage_Gargoyle9,3stage_Gargoyle10,3stage_Gargoyle11,3stage_Gargoyle12]
+ 	destination = [stage3_Gargoyle1,stage3_Gargoyle2,stage3_Gargoyle3,stage3_Gargoyle4,stage3_Gargoyle5,stage3_Gargoyle6,stage3_Gargoyle7,stage3_Gargoyle8,stage3_Gargoyle9,stage3_Gargoyle10,stage3_Gargoyle11,stage3_Gargoyle12]  // 대사 쳐야함
+}
+
+{
+Trigger : name = [stage3_boss_spawn2]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [stage3_boss1_2,stage3_boss2_2,stage3_boss3_2,stage3_Gargoyle_2] 
+ 	linkswitch = [stage3_boss_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [stage3_boss1_2]
+	varset = [marked as boss]
+ 	class = [SkeletonSamuraiBoss]
+ 	level = [10]
+ 	npcname = [3stage_king1]
+ 	destination = [stage3_king1]
+}
+{
+NpcSpawn : name = [stage3_boss2_2]
+	varset = [dropitem, marked as boss]
+ 	class = [SkeletonMusketeer2]
+ 	level = [10]
+ 	npcname = [3stage_king2]
+ 	destination = [stage3_king2]
+}
+{
+NpcSpawn : name = [stage3_boss3_2]
+	varset = [marked as boss]
+ 	class = [SkeletonSamuraiBossYellow]
+ 	level = [10]
+ 	npcname = [3stage_king3]
+ 	destination = [stage3_king3] 
+}
+{
+NpcSpawn : name = [stage3_Gargoyle_2]
+ 	class = [firebird2]
+ 	level = [10]
+ 	npcname = [3stage_Gargoyle1,3stage_Gargoyle2,3stage_Gargoyle3,3stage_Gargoyle4,3stage_Gargoyle5,3stage_Gargoyle6,3stage_Gargoyle7,3stage_Gargoyle83stage_Gargoyle9,3stage_Gargoyle10,3stage_Gargoyle11,3stage_Gargoyle12]
+ 	destination = [stage3_Gargoyle1,stage3_Gargoyle2,stage3_Gargoyle3,stage3_Gargoyle4,stage3_Gargoyle5,stage3_Gargoyle6,stage3_Gargoyle7,stage3_Gargoyle8,stage3_Gargoyle9,stage3_Gargoyle10,stage3_Gargoyle11,stage3_Gargoyle12]  // 대사 쳐야함
+}
+
+{  
+Switch : name = [stage3_boss_die]
+ 	 condition = [death] 
+ 	 target = [3stage_king1,3stage_king2,3stage_king3,3stage_Gargoyle1,3stage_Gargoyle2,3stage_Gargoyle3,3stage_Gargoyle4,3stage_Gargoyle5,3stage_Gargoyle6,3stage_Gargoyle7,3stage_Gargoyle83stage_Gargoyle9,3stage_Gargoyle10,3stage_Gargoyle11,3stage_Gargoyle12]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door03_open1] 
+}
+{
+Trigger : name = [door03_open1]
+ 	execution = [open door]
+	target = [a_door2,gate08a,gate_07c]
+	linkswitch = [room4-enter] 
+	linktrigger = [msg_13]
+}
+
+//////////////// 4Room Start
+
+{ 
+Switch : name = [room4-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room4]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door03_close] // 이 스위치가 작동시킬 트리거.
+}
+{
+Trigger : name = [door03_close]
+	delaytime = [5]
+ 	execution = [close door]
+	target = [a_door2,gate08a,gate_07c]
+	linktrigger = [msg_10,stage4_1mop_spawn]
+}
+{
+Trigger : name = [stage4_1mop_spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [4stage_1mop_spawn] 
+ 	linkswitch = [stage4_1mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [4stage_1mop_spawn]
+ 	class = [icebluetaurus]
+ 	level = [10]
+ 	npcname = [4stage_icetaurus1,4stage_icetaurus2,4stage_icetaurus3,4stage_icetaurus4,4stage_icetaurus5]
+ 	destination = [stage4_icetaurus1,stage4_icetaurus2,stage4_icetaurus3,stage4_icetaurus4,stage4_icetaurus5]
+}
+{  
+Switch : name = [stage4_1mop_die]
+ 	 condition = [death] 
+ 	 target = [4stage_icetaurus1,4stage_icetaurus2,4stage_icetaurus3,4stage_icetaurus4]
+ 	 linkswitch = [] 
+ 	 linktrigger = [stage4_2mop_spawn] 
+}
+{
+Trigger : name = [stage4_2mop_spawn]
+ 	execution = [spawn npc]
+	target = [4stage_2mop_spawn1,4stage_2mop_spawn2] 
+ 	linkswitch = [stage4_2mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [4stage_2mop_spawn1]
+ 	class = [White_Demolistion]
+ 	level = [10]
+ 	npcname = [4stage_white1,4stage_white2,4stage_white3,4stage_white4,4stage_white5]
+ 	destination = [stage4_whhite1,stage4_whhite2,stage4_white3,stage4_white4,stage4_white5]
+}
+
+{
+NpcSpawn : name = [4stage_2mop_spawn2]
+ 	class = [yeti]
+ 	level = [10]
+ 	npcname = [4stage_yeti1,4stage_yeti2,4stage_yeti3,4stage_yeti4,4stage_yeti5,4stage_yeti_no1,4stage_yeti_no2]
+ 	destination = [stage4_yeti1,stage4_yeti2,stage4_yeti3,stage4_yeti4,stage4_yeti5,stage4_yeti_no1,stage4_yeti_no2]
+}
+
+{  
+Switch : name = [stage4_2mop_die]
+ 	 condition = [death] 
+ 	 target = [4stage_white1,4stage_white2,4stage_white3,4stage_white4,4stage_white5,4stage_yeti1,4stage_yeti2,4stage_yeti3,4stage_yeti4,4stage_yeti5,4stage_yeti_no1,4stage_yeti_no2]
+ 	 linkswitch = [] 
+ 	 linktrigger = [door04_open] 
+}
+
+{
+Trigger : name = [door04_open]
+ 	execution = [open door]
+	target = [gate_05,gate_03b,gate03b,gate_05b]
+	linkswitch = [room5-enter] 
+	linktrigger = [msg_13]
+}
+
+
+
+//////////////// 5Room Start
+
+{ 
+Switch : name = [room5-enter] // 플레이어가 다 들어왔는지 확인
+ 	 condition = [entered] 
+
+ 	 target = [room3]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [door04_close] // 이 스위치가 작동시킬 트리거.
+}
+{
+Trigger : name = [door04_close]
+	delaytime = [3]
+ 	execution = [close door]
+	target = [gate_05,gate_03b,gate03b,gate_05b]
+	linktrigger = [msg_11,stage5_1mop_spawn]
+}
+{
+Trigger : name = [stage5_1mop_spawn]
+ 	execution = [spawn npc]
+	target = [5stage_1mop_spawn1,5stage_1mop_spawn2] 
+ 	linkswitch = [stage5_1mop_die] 
+ 	linktrigger = []
+}
+// 팬져들
+{
+NpcSpawn : name = [5stage_1mop_spawn1]
+ 	class = [assaultpanzer]
+ 	level = [10]
+ 	npcname = [5stage_mon1,5stage_mon2,5stage_mon3,5stage_mon4,5stage_mon5]
+ 	destination = [stage5_mon1,stage5_mon2,stage5_mon3,stage5_mon4,stage5_mon5,stage5_mon6]
+}
+
+{
+NpcSpawn : name = [5stage_1mop_spawn2]
+ 	class = [blackpanzer]
+ 	level = [10]
+ 	npcname = [5stage_mon7,5stage_mon8,5stage_mon9,5stage_mon10,5stage_mon11,5stage_mon12]
+ 	destination = [stage5_mon7,stage5_mon8,stage5_mon9,stage5_mon10,stage5_mon11,stage5_mon12]
+}
+{  
+Switch : name = [stage5_1mop_die]
+ 	 condition = [death] 
+ 	 target = [5stage_mon1,5stage_mon2,5stage_mon3,5stage_mon4,5stage_mon5,5stage_mon7,5stage_mon8,5stage_mon9,5stage_mon10,5stage_mon11,5stage_mon12]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_16, stage5_2mop_spawn] 
+}
+{
+Trigger : name = [stage5_2mop_spawn]
+ 	execution = [spawn npc]
+	target = [5stage_2mop_spawn1,5stage_2mop_spawn2,5stage_2mop_spawn3] 
+ 	linkswitch = [stage5_2mop_die] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [5stage_2mop_spawn1]
+ 	class = [blacktaurus]
+ 	level = [10]
+ 	npcname = [5stage_2mon1,5stage_2mon2,5stage_2mon3,5stage_2mon4,5stage_2mon5]
+ 	destination = [stage5_mon1,stage5_mon2,stage5_mon3,stage5_mon4,stage5_mon5,stage5_mon6]
+}
+{
+NpcSpawn : name = [5stage_2mop_spawn2]
+ 	class = [StoneHorse2]
+ 	level = [10]
+ 	npcname = [5stage_2mon7,5stage_2mon8,5stage_2mon9,5stage_2mon10,5stage_2mon11,5stage_2mon12]
+ 	destination = [stage5_mon7,stage5_mon8,stage5_mon9,stage5_mon10,stage5_mon11,stage5_mon12]
+}
+{
+NpcSpawn : name = [5stage_2mop_spawn3]
+ 	class = [Gargoyle]
+ 	level = [10]
+ 	npcname = [5stage_mon13,5stage_mon14,5stage_mon15]
+ 	destination = [stage5_mon13,stage5_mon14,stage5_mon15]
+}
+{  
+Switch : name = [stage5_2mop_die]
+ 	 condition = [death] 
+ 	 target = [5stage_2mon1,5stage_2mon2,5stage_2mon3,5stage_2mon4,5stage_2mon5,5stage_2mon7,5stage_2mon8,5stage_2mon9,5stage_2mon10,5stage_2mon11,5stage_2mon12,
+		       5stage_mon13,5stage_mon14,5stage_mon15]
+ 	 linkswitch = [] 
+ 	 linktrigger = [msg_15] 
+}
+// 보스 4마리, 나왔던 애들 변경해서 재소환
+{
+Trigger : name = [stage5_boss_spawn]
+ 	execution = [spawn npc]
+	target = [5stage_3mop_spawn1,5stage_3mop_spawn2,5stage_3mop_spawn3,5stage_boss1,5stage_boss2,5stage_boss3,5stage_boss4,5stage_dragon] 
+ 	linkswitch = [last_kill] 
+ 	linktrigger = []
+}
+{
+NpcSpawn : name = [5stage_3mop_spawn1]
+ 	class = [StoneSoldier]
+ 	level = [10]
+ 	npcname = [5stage_3mon1,5stage_3mon2,5stage_3mon3,5stage_3mon4,5stage_3mon5]
+ 	destination = [stage5_mon1,stage5_mon2,stage5_mon3,stage5_mon4,stage5_mon5,stage5_mon6]
+}
+{
+NpcSpawn : name = [5stage_3mop_spawn2]
+ 	class = [StoneHorse]
+ 	level = [10]
+ 	npcname = [5stage_3mon7,5stage_3mon8,5stage_3mon9,5stage_3mon10,5stage_3mon11,5stage_3mon12]
+ 	destination = [stage5_mon7,stage5_mon8,stage5_mon9,stage5_mon10,stage5_mon11,stage5_mon12]
+}
+{
+NpcSpawn : name = [5stage_3mop_spawn3]
+ 	class = [SkeletonMusketeer2]
+ 	level = [10]
+ 	npcname = [5stage_3mon13,5stage_3mon14,5stage_3mon15]
+ 	destination = [stage5_mon13,stage5_mon14,stage5_mon15]
+}
+// 보스
+{
+NpcSpawn : name = [5stage_boss1]
+	varset = [dropitem, marked as boss]
+ 	class = [westsoulhumanking]
+ 	level = [10]
+ 	npcname = [stage5_boss1]
+ 	destination = [stage5_king1]
+}
+{
+NpcSpawn : name = [5stage_boss2]
+	varset = [dropitem, marked as boss]
+ 	class = [eastsoulhumanking]
+ 	level = [10]
+ 	npcname = [stage5_boss2]
+ 	destination = [stage5_king2]
+}
+{
+NpcSpawn : name = [5stage_boss3]
+	varset = [dropitem, marked as boss]
+ 	class = [northsoulhumanking]
+ 	level = [10]
+ 	npcname = [stage5_boss3]
+ 	destination = [stage5_king3]
+}
+{
+NpcSpawn : name = [5stage_boss4]
+	varset = [dropitem, marked as boss]
+ 	class = [southsoulhumanking]
+ 	level = [10]
+ 	npcname = [stage5_boss4]
+ 	destination = [stage5_king4]
+}
+{
+NpcSpawn : name = [5stage_dragon]
+ 	class = [dragon]
+ 	level = [10]
+ 	npcname = [5stage_dragon1,5stage_dragon2,5stage_dragon3,5stage_dragon4,5stage_dragon5]
+ 	destination = [stage5_dragon1,stage5_dragon2,stage5_dragon3,stage5_dragon4,stage5_dragon5]
+}
+{ 
+Switch : name = [last_kill]
+ 	 delaytime = [1]
+ 	 condition = [eliminate]
+
+ 	 target = [room3]
+ 	 linkswitch = []
+ 	 linktrigger = [msg_12]
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////
+
+//메시지
+
+{
+Trigger : name = [msg_00]
+ 	execution = [show popupmsg]
+ 	target =[msg_00]
+ 	linkswitch = [Random1]
+ 	linktrigger = [] //  
+}
+{
+Trigger : name = [msg_01]
+ 	execution = [show popupmsg]
+ 	target =[msg_01]
+ 	linkswitch = [Random2]
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_02]
+ 	execution = [show popupmsg]
+ 	target =[msg_02]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_03]
+ 	execution = [show popupmsg]
+ 	target =[msg_03]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_04]
+ 	execution = [show popupmsg]
+ 	target =[msg_04]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_05]
+ 	execution = [show popupmsg]
+ 	target =[msg_05]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_06]
+ 	execution = [show popupmsg]
+ 	target =[msg_06]
+ 	linkswitch = []
+ 	linktrigger = [msg_07]
+}
+{
+Trigger : name = [msg_07]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_07]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_08]
+ 	execution = [show popupmsg]
+ 	target =[msg_08]
+ 	linkswitch = []
+ 	linktrigger = [stage3_1mop_spawn]
+}
+{
+Trigger : name = [msg_09]
+ 	execution = [show popupmsg]
+ 	target =[msg_09]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_10]
+ 	execution = [show popupmsg]
+ 	target =[msg_10]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_11]
+ 	execution = [show popupmsg]
+ 	target =[msg_11]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_12]
+ 	execution = [show popupmsg]
+ 	target =[msg_12]
+ 	linkswitch = []
+ 	linktrigger = [msg_14]
+}
+{
+Trigger : name = [msg_13]
+ 	execution = [show popupmsg]
+ 	target =[msg_13]
+ 	linkswitch = []
+ 	linktrigger = []
+}
+{
+Trigger : name = [msg_14]
+	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[msg_14]
+ 	linkswitch = []
+ 	linktrigger = [win]
+}
+{
+Trigger : name = [msg_15]
+ 	execution = [show popupmsg]
+ 	target =[msg_15]
+ 	linkswitch = []
+ 	linktrigger = [stage5_boss_spawn]
+}
+
+//////// 메시지
+{
+popupmessage : 	name = [msg_00]
+		messagestyle = [stage start]
+		message = [This is where evil ghosts that were idolized in those days|were placed. Defeat all evil ghosts and their|subordinates.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_01]
+		messagestyle = [notice]
+		message = [GreenSoulCannon: Invader has appeared.|Penzer Corps~ Defeat invaders now!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_02]
+		messagestyle = [notice]
+		message = [BlackTaurus: Our brothers have died. Defeat invaders!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_03]
+		messagestyle = [notice]
+		message = [Goblin: AbraCatabra~ AbraCatabra. Invaders! Defeat defeat!]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [msg_04]
+		messagestyle = [notice]
+		message = [Goblin: I will defeat you at the risk of my life.|White and Black corps! Come and defeat invaders!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_05]
+		messagestyle = [notice]
+		message = [Goblin: Ugh, how angry... Evil corps.. Revenge for me.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_06]
+		messagestyle = [warning]
+		message = [I don't like dismal atmosphere here. ]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_07]
+		messagestyle = [notice]
+		message = [Intermdiate Boss: Invader?.. Fight against my corps.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_08]
+		messagestyle = [notice]
+		message = [Intermdiate Boss: You've endured 3 attacks..|Rise up corps! Defeat him!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_09]
+		messagestyle = [notice]
+		message = [Intermdiate Boss: How great.. Let me deal with you now.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_10]
+		messagestyle = [warning]
+		message = [Boss: Rise up corps at the Ice region! Defeat the invader!]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_11]
+		messagestyle = [notice]
+		message = [Boss: You've come a long way. Great! Rise up elite corps.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_12]
+		messagestyle = [stage clear]
+		message = [Boss: How angry…]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_13]
+		messagestyle = [notice]
+		message = [The door has opened. Enter.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_14]
+		messagestyle = [notice]
+		message = [Defeated all evil ghosts. Good job.]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [msg_15]
+		messagestyle = [warning]
+		message = [Evil ghosts appeared.]
+		duration = [4.2]
+}
+//////////////////////////////////////////////////////////////////////////
+
+//마커
+
+{
+Marker : name = [stage2_bp_mon15]
+position = [-83.50,4.38,58.00]
+angle = [75.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon16]
+position = [-84.50,4.32,60.50]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon17]
+position = [-84.50,4.14,25.50]
+angle = [135.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon17]
+position = [-85.50,4.27,62.50]
+angle = [45.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon13]
+position = [-82.00,4.49,54.00]
+angle = [90.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon18]
+position = [-86.50,4.37,65.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon16]
+position = [-85.50,4.16,23.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon14]
+position = [-82.50,4.43,56.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon5]
+position = [120.00,15.50,8.50]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak1]
+position = [-3.00,4.35,75.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak2]
+position = [-13.00,4.11,76.00]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak3]
+position = [-14.00,4.00,72.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak4]
+position = [-5.00,4.33,73.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak5]
+position = [4.00,4.59,86.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak6]
+position = [3.00,4.46,82.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak7]
+position = [1.00,4.32,82.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak8]
+position = [4.00,4.57,81.00]
+angle = [130.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak9]
+position = [1.00,4.39,79.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_nak10]
+position = [-10.00,4.19,79.00]
+angle = [240.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer1]
+position = [-4.50,4.05,52.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_tarus]
+position = [-0.25,4.10,48.75]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer2]
+position = [-2.75,4.06,52.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer3]
+position = [-0.75,4.15,52.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer4]
+position = [1.25,4.30,52.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer5]
+position = [3.50,4.42,52.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer10]
+position = [3.50,4.50,54.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer9]
+position = [1.25,4.37,54.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer8]
+position = [-0.75,4.21,54.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer7]
+position = [-2.75,4.06,54.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer6]
+position = [-4.50,4.05,53.75]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_tarus2]
+position = [-3.50,4.01,49.50]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer11]
+position = [-5.00,4.04,55.75]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer12]
+position = [-3.25,4.12,56.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer13]
+position = [-1.25,4.27,56.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer14]
+position = [0.75,4.40,56.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_panzer15]
+position = [3.00,4.54,56.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_blackta2]
+position = [-25.50,4.10,64.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_blackta1]
+position = [-25.75,4.01,69.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta2]
+position = [-21.75,4.01,68.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta1]
+position = [-21.75,4.17,71.75]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta4]
+position = [-22.00,4.48,62.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta3]
+position = [-22.00,4.03,65.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta5]
+position = [-19.50,4.08,71.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta6]
+position = [-19.50,4.03,67.75]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta7]
+position = [-19.75,4.13,64.75]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage_redta8]
+position = [-19.75,4.68,61.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem2]
+position = [-120.00,4.95,55.50]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem3]
+position = [-127.25,5.34,48.00]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem4]
+position = [-123.50,4.59,35.25]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem5]
+position = [-111.75,4.06,33.25]
+angle = [165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem1]
+position = [-105.75,4.10,57.75]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Golem6]
+position = [-102.00,4.10,44.25]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Goblin1]
+position = [-114.00,4.47,49.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Goblin3]
+position = [-113.75,4.43,45.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_Goblin2]
+position = [-111.50,4.30,46.75]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer5]
+position = [-62.00,4.00,5.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer4]
+position = [-63.50,4.16,3.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer3]
+position = [-65.25,4.16,0.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer2]
+position = [-67.25,4.13,-2.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer1]
+position = [-69.25,4.10,-4.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer6]
+position = [-71.50,4.11,-2.75]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer7]
+position = [-69.50,4.14,-0.25]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer8]
+position = [-67.50,4.16,2.25]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer9]
+position = [-65.75,4.19,4.75]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blazer10]
+position = [-64.25,4.28,6.75]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blackblazer1]
+position = [-67.50,10.50,-6.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blackblazer2]
+position = [-65.50,10.50,-4.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blackblazer3]
+position = [-63.50,10.50,-1.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blackblazer4]
+position = [-62.00,10.50,1.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_blackblazer5]
+position = [-60.50,11.00,3.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon6]
+position = [108.38,15.50,8.25]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon4]
+position = [123.50,15.50,-1.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_king1]
+position = [17.75,8.00,-4.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_king2]
+position = [17.75,8.01,0.25]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_king3]
+position = [17.25,8.01,4.25]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle1]
+position = [14.00,14.00,-26.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle2]
+position = [17.00,14.00,-22.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle3]
+position = [19.50,14.00,-16.50]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle4]
+position = [22.00,14.00,-12.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle5]
+position = [22.50,14.00,-6.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle6]
+position = [22.50,14.00,-2.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle7]
+position = [22.50,14.00,2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle8]
+position = [22.50,14.00,5.50]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle9]
+position = [22.00,14.00,12.00]
+angle = [-285.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle10]
+position = [20.00,14.00,17.00]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle11]
+position = [16.50,14.00,21.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Gargoyle12]
+position = [14.00,14.00,25.00]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound5]
+position = [6.50,8.01,4.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound6]
+position = [6.50,8.01,2.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound7]
+position = [6.50,8.01,-0.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound8]
+position = [6.50,8.01,-3.25]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound1]
+position = [3.13,8.01,3.75]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound2]
+position = [3.13,8.01,1.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound3]
+position = [3.25,8.01,-1.13]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_DesertHound4]
+position = [3.38,8.01,-3.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_B3]
+position = [-13.38,0.00,-18.63]
+angle = [15.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_B1]
+position = [-15.63,0.00,-17.13]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_B5]
+position = [-12.00,0.00,-21.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_B2]
+position = [-15.50,0.00,-21.25]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_B4]
+position = [-11.13,0.00,-16.88]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_D2]
+position = [17.88,0.00,-19.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_D3]
+position = [15.25,0.00,-17.13]
+angle = [345.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_D1]
+position = [20.88,0.00,-17.88]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_D4]
+position = [14.88,0.00,-21.25]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_D5]
+position = [11.88,0.00,-23.13]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_right_1]
+position = [3.50,4.13,-11.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_right_2]
+position = [-0.38,4.00,-11.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_right_3]
+position = [-4.38,4.00,-11.25]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_left_1]
+position = [4.50,4.00,11.50]
+angle = [-195.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_left_2]
+position = [0.50,4.00,11.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_left_3]
+position = [-3.50,4.00,11.50]
+angle = [-165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_C2]
+position = [12.00,0.00,19.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_C1]
+position = [13.50,0.01,17.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_C4]
+position = [16.50,0.01,19.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_C5]
+position = [18.00,0.01,18.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_C3]
+position = [14.00,0.01,21.00]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_A1]
+position = [-17.50,0.01,19.50]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_A2]
+position = [-15.00,0.01,18.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_A4]
+position = [-19.50,0.01,17.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_A5]
+position = [-18.00,0.01,15.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_A3]
+position = [-13.50,0.01,16.50]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage3_Eventmon]
+position = [0.00,8.01,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_white3]
+position = [9.00,25.00,-96.50]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_white4]
+position = [21.50,20.00,-100.00]
+angle = [165.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_white5]
+position = [37.00,25.00,-90.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stag4_start]
+position = [29.00,4.63,-76.00]
+angle = [-270.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_whhite2]
+position = [-2.00,25.00,-85.00]
+angle = [255.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_whhite1]
+position = [-6.00,25.00,-70.50]
+angle = [285.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti1]
+position = [71.00,4.50,-88.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti2]
+position = [74.00,4.33,-84.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti3]
+position = [57.50,11.24,-92.50]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti_no1]
+position = [79.00,12.89,-103.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti_no2]
+position = [86.50,12.12,-99.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti4]
+position = [60.00,8.08,-86.50]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_yeti5]
+position = [66.50,4.49,-81.50]
+angle = [120.00,10.00,5.00]
+}
+
+{
+Marker : name = [stage4_icetaurus2]
+position = [56.50,4.39,-72.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_icetaurus1]
+position = [57.00,4.94,-77.50]
+angle = [-270.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_icetaurus3]
+position = [55.50,4.40,-67.00]
+angle = [-285.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage4_icetaurus4]
+position = [62.00,4.15,-62.00]
+angle = [45.00,0.00,-10.00]
+}
+
+{
+Marker : name = [stage4_icetaurus5]
+position = [65.00,4.01,-54.50]
+angle = [15.00,2.50,-17.50]
+}
+
+{
+Marker : name = [stage4_Eventmon]
+position = [71.75,4.50,-86.25]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon1]
+position = [89.50,5.71,-12.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon2]
+position = [89.25,5.51,-10.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon3]
+position = [88.75,5.40,-8.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon4]
+position = [88.50,5.39,-7.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon5]
+position = [88.25,5.44,-4.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon6]
+position = [88.00,5.49,-3.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon7]
+position = [87.50,5.87,-13.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon8]
+position = [87.25,5.73,-11.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon9]
+position = [86.75,5.45,-9.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon10]
+position = [86.50,5.22,-8.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon11]
+position = [86.25,5.27,-5.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon12]
+position = [86.00,5.31,-4.00]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon13]
+position = [97.50,5.43,-15.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon14]
+position = [97.25,6.36,-7.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_mon15]
+position = [97.75,5.92,-0.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_king1]
+position = [111.00,4.46,-13.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_king2]
+position = [110.75,4.67,-9.75]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_king3]
+position = [110.50,4.85,-6.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_king4]
+position = [110.25,4.91,-3.25]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon1]
+position = [110.75,15.50,-27.25]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon2]
+position = [119.00,15.50,-21.50]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_dragon3]
+position = [123.00,15.50,-12.25]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage5_Eventmon]
+position = [60.38,4.63,-1.75]
+angle = [-15.00,0.00,0.00]
+}
+{
+Marker : name = [stage2_bp_mon1]
+position = [-77.25,4.41,56.75]
+angle = [90.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon2]
+position = [-78.00,4.35,58.75]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon3]
+position = [-79.00,4.30,60.75]
+angle = [75.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon4]
+position = [-80.00,4.28,63.00]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon5]
+position = [-81.00,4.36,65.00]
+angle = [45.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon6]
+position = [-82.00,4.42,68.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_B_mon1]
+position = [-73.00,4.36,58.50]
+angle = [90.00,5.00,0.00]
+}
+
+{
+Marker : name = [Stage2_W_mon4]
+position = [-78.00,4.21,22.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_B_mon2]
+position = [-75.00,4.27,62.50]
+angle = [75.00,5.00,0.00]
+}
+
+{
+Marker : name = [Stage2_W_mon3]
+position = [-80.00,4.15,18.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_B_mon3]
+position = [-77.00,4.38,66.50]
+angle = [45.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_B_mon4]
+position = [-78.50,4.53,70.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon8]
+position = [-80.00,4.39,57.50]
+angle = [75.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon9]
+position = [-81.00,4.34,59.50]
+angle = [75.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon7]
+position = [-79.25,4.44,55.50]
+angle = [90.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon10]
+position = [-82.00,4.28,61.75]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon11]
+position = [-83.00,4.30,63.75]
+angle = [45.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_bp_mon12]
+position = [-84.00,4.42,66.75]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon7]
+position = [-87.00,4.06,16.00]
+angle = [150.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon8]
+position = [-86.00,4.10,18.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon9]
+position = [-85.00,4.11,20.00]
+angle = [135.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon12]
+position = [-82.00,4.04,26.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon10]
+position = [-84.00,4.09,22.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon11]
+position = [-83.00,4.00,24.00]
+angle = [135.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon1]
+position = [-85.50,4.03,14.00]
+angle = [150.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon2]
+position = [-84.50,4.05,16.00]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon3]
+position = [-83.50,4.03,18.00]
+angle = [135.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon4]
+position = [-82.50,4.01,20.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon5]
+position = [-81.50,4.04,22.00]
+angle = [135.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon6]
+position = [-80.50,4.07,24.00]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Stage2_W_mon1]
+position = [-84.00,4.04,10.00]
+angle = [150.00,5.00,0.00]
+}
+
+{
+Marker : name = [Stage2_W_mon2]
+position = [-82.00,4.09,14.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_G_die1]
+position = [-85.00,4.50,38.50]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_G_die2]
+position = [-85.00,4.44,41.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_G_die3]
+position = [-85.00,4.75,43.50]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon13]
+position = [-88.50,4.09,17.50]
+angle = [150.00,5.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon14]
+position = [-87.50,4.13,19.50]
+angle = [150.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon18]
+position = [-83.50,4.11,27.50]
+angle = [120.00,0.00,0.00]
+}
+
+{
+Marker : name = [stage2_wp_mon15]
+position = [-86.50,4.17,21.50]
+angle = [135.00,5.00,0.00]
+}
+
+

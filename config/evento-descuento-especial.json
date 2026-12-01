@@ -1,0 +1,9 @@
+{
+  // Special discount ("Random special price"). With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: the client sometimes opens (PopUpPercentage in the XML) the special price notice with the items and
+  // prices from specialdiscountevent.xml (op 0x15F); the server charges that price. "limiteDiario" (daily limit): purchases at
+  // the special price per account per day (once the limit is reached, the notice stops appearing).
+  "activo": false,
+  "limiteDiario": 1,
+  "ventanas": []
+}

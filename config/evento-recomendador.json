@@ -1,0 +1,13 @@
+{
+  // Recommender bonus. With "activo": false it does NOTHING. Reloaded automatically on save (no restart).
+  // When on: on entering the lobby the client offers to register the name of whoever recommended you ("You can get more bonus
+  // when you regist recommender"). Once registered (only once per account, referral table) the new player gets
+  // "regaloNuevo" (new player gift) and the recommender gets "regaloRecomendador" (recommender gift), both by mail (Post).
+  // "nivelMaximo" (max level): only characters up to that level can register (0 = no limit).
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas). No windows = always, while active.
+  "activo": false,
+  "nivelMaximo": 10,
+  "regaloNuevo": [],
+  "regaloRecomendador": [],
+  "ventanas": []
+}

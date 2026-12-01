@@ -1,0 +1,1160 @@
+{
+Stage : type = [Stage]
+	mapid = [58]
+	name = [Boss Stage 1 - Dungeon of Hell (level 2)]	// 신규 크리쳐 보스 스테이지
+        comment = [Skeleton Bosses and other creatures have|appeared in the Yorkaid Dungeon. Protect the|Yorkaid and defeat them!]
+	objective = [--]
+        map = [LevelsSV\alcon\alcon.wld]
+//	minimap = [LevelsSV\StageB\StageB_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\alcon\alcon_Thumnail.tex] //(_str_tbn )
+	time_limit = [480]
+	goal = [time attack]
+
+	rankvar = [ class = S | value = 220 | gold = 504 | exp = 432 | multi = 4.0]
+	rankvar = [ class = A | value = 270 | gold = 315 | exp = 270 | multi = 2.5]
+	rankvar = [ class = B | value = 300 | gold = 252 | exp = 216 | multi = 2.0]
+	rankvar = [ class = C | value = 330 | gold = 189 | exp = 162 | multi = 1.5]
+	rankvar = [ class = D | value = 480 | gold = 126 | exp = 108 | multi = 1.0]
+
+	player_min_number = [1]
+	player_max_number = [3]
+
+	player_low_level = [45]
+	player_high_level = [99]
+//	basicmode = [1]
+
+//	minimapcoordUL = [-224, -224] // 왼쪽위
+//	minimapcoordBR = [0, 0] // 오른쪽아래
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+popupmessage : name = [Msg_1]
+	       messagestyle = [notice]
+	       message = [The mission to protect Yorkaid Dungeon will begin shortly.]
+	       duration = [3.0]
+}
+
+{
+popupmessage : name = [Msg_2]
+		messagestyle = [notice]
+		message = [Mission:|Defeat the two Skeleton Bosses in the Hell Fortress.|You will fail the mission if you or your team mate dies.]
+		duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_3]
+			   messagestyle = [notice]
+			   message = [Enter through the steps.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_4]
+			   messagestyle = [warning]
+			   message = [The battle will begin shortly. Get ready.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_5]
+			   messagestyle = [notice]
+			   message = [Creatures have appeared.]
+			   duration = [4.0]
+}
+
+{
+popupmessage : name = [Msg_6]
+			   messagestyle = [notice]
+			   message = [Kill all of the creatures.|Do not leave a single one behind.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_7]
+			   messagestyle = [warning]
+			   message = [More creatures have appeared out of nowhere.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_8]
+			   messagestyle = [notice]
+			   message = [Be careful! These creatures will get stronger in time.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_9]
+			   messagestyle = [notice]
+			   message = [Kill all of the creatures to open the gate.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_10]
+			   messagestyle = [notice]
+			   message = [The gate has opened. More creatures have appeared.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_11]
+			   messagestyle = [notice]
+			   message = [The Warp Point will appear shortly.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_12]
+			   messagestyle = [notice]
+			   message = [The last gate has opened. The Warp Point has opened.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_13]
+			   messagestyle = [warning]
+			   message = [Kill all of the creatures to enter Hell Fortress.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_14]
+			   messagestyle = [warning]
+			   message = [Kill all of the creatures to enter Hell Fortress.]
+			   duration = [2.0]
+}
+
+{
+popupmessage : name = [Msg_15]
+			   messagestyle = [warning]
+			   message = [Be careful! The Bosses are extremely powerful.]
+			   duration = [3.0]
+}
+
+{
+popupmessage : name = [Msg_win]
+			   messagestyle = [notice]
+			   message = [Success! You have defeated all of the creatures and|protect Hell Fortress.]
+			   duration = [4.0]
+}
+
+{
+popupmessage : name = [Msg_lose]
+			   messagestyle = [notice]
+			   message = [You have failed the mission.]
+			   duration = [4.0]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+
+{
+playerlocation : name = [player_1]
+		destination = [room1_player1]
+}
+
+{
+playerlocation : name = [player_2]
+		destination = [room1_player2]
+}
+
+{
+playerlocation : name = [player_3]
+		destination = [room1_player3]
+}
+
+{
+playerlocation : name = [player_4]
+		destination = [room1_player4]
+}
+
+{
+playerlocation : name = [player_5]
+		destination = [room1_player5]
+}
+
+//플레이어 스타트 지점 마커
+
+{
+Marker : name = [room1_player1]
+position = [-66,-5,-22.5]
+angle = [270,0,0]
+}
+
+{
+Marker : name = [room1_player2]
+position = [-66,-5,-25.5]
+angle = [270,0,0]
+}
+
+{
+Marker : name = [room1_player3]
+position = [-66,-5,-20]
+angle = [270, 0, 0]
+}
+
+{
+Marker : name = [room1_player4]
+position = [-68,-5,-22.5]
+angle = [270, 0, 0]
+}
+
+{
+Marker : name = [room1_player5]
+position = [-66,-5,-22.5]
+angle = [270, 0, 0]
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+////////////////// Start /////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+Switch : name = [gamestart]
+	delaytime = [0]			 // 딜레이
+	condition = [start]		 // 게임 시작
+	linkswitch = [part1_s1, lose_s]
+	linktrigger = [Msg_1]
+}
+
+{
+Switch : name = [lose_s]		 // 한명이라도 죽으면 게임 오버 스위치
+		 delaytime = [0]
+		 condition = [deathplayer]
+		 target = [1]
+		 linktrigger = [lose]
+}
+
+// part1
+{
+Switch : name = [part1_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [gate1]
+	 linktrigger = [part1_t1, gate1_open, Msg4] // gate1 open
+}
+
+{
+Trigger : name = [part1_t1]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part1_ns1, part1_ns3]
+	  linkswitch = []
+	  linktrigger = [part1_t2, Msg_5]
+}
+
+{
+Trigger : name = [part1_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part1_ns2]
+	  linkswitch = [part2_s1]
+	  linktrigger = []
+}
+
+{
+Switch : name = [part2_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [touch_field_1]
+	 linktrigger = [part2_t1]
+}
+
+{
+Trigger : name = [part2_t1]
+	  delaytime = [0]
+	  execution = [spawn npc]
+	  target = [part2_ns1, part2_ns3]
+	  linkswitch = []
+	  linktrigger = [part2_t2, Msg_7]
+}
+
+{
+Trigger : name = [part2_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part2_ns2]
+	  linkswitch = [part3_s1]
+	  linktrigger = []
+}
+
+{
+Switch : name = [part3_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [touch_field_2]
+	 linktrigger = [part3_t1]
+}
+
+{
+Trigger : name = [part3_t1]
+	  delaytime = [0]
+	  execution = [spawn npc]
+	  target = [part3_ns1, part3_ns3]
+	  linkswitch = []
+	  linktrigger = [part3_t2, Msg_9]
+}
+
+{
+Trigger : name = [part3_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part3_ns2]
+	  linkswitch = [alldeath_s1]
+	  linktrigger = []
+}
+
+{
+Switch : name = [alldeath_s1]
+	 delaytime = [0]
+	 condition = [death]
+	 number = [0]
+	 target = [part1_ns1, part1_ns2, part1_ns3, part2_ns1, part2_ns2, part2_ns3, part3_ns1, part3_ns2, part3_ns3]
+         linkswitch = [part4_s1]
+	 linktrigger = []
+}
+
+{
+Switch : name = [part4_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [gate2]
+	 linktrigger = [part4_t1, gate2_open, Msg_10]
+}
+
+{
+Trigger : name = [part4_t1]
+	  delaytime = [2]
+	  execution = [spawn npc]
+	  target = [part4_ns1,part4_ns3]
+	  linkswitch = []
+	  linktrigger = [part4_t2]
+}
+
+{
+Trigger : name = [part4_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part4_ns2]
+	  linkswitch = [alldeath_s2]
+	  linktrigger = []
+}
+
+{
+Switch : name = [alldeath_s2]
+	 delaytime = [0]
+	 condition = [death]
+	 number = [9]
+	 target = [part4_npc01, part4_npc02, part4_npc03, part4_npc04, part4_npc05, part4_npc06, part4_npc07, part4_npc08, part4_npc09]
+         linkswitch = [part5_s1]
+	 linktrigger = []
+}
+
+{
+Switch : name = [part5_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [gate3]
+	 linktrigger = [part5_t1, gate3_open, Msg_11]
+}
+
+{
+Trigger : name = [part5_t1]
+	  delaytime = [2]
+	  execution = [spawn npc]
+	  target = [part5_ns1]
+	  linkswitch = []
+	  linktrigger = [part5_t2]
+}
+
+{
+Trigger : name = [part5_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part5_ns2]
+	  linkswitch = [alldeath_s3]
+	  linktrigger = []
+}
+
+{
+Switch : name = [alldeath_s3]
+	 delaytime = [0]
+	 condition = [death]
+	 number = [7]
+	 target = [part5_npc01, part5_npc02, part5_npc03, part5_npc04, part5_npc05, part5_npc06, part5_npc07]
+         linkswitch = [part6_s1]
+	 linktrigger = []
+}
+
+{
+Switch : name = [part6_s1]
+	 delaytime = [0]
+	 condition = [locate]
+	 number = [1]
+	 target = [gate4]
+	 linktrigger = [part6_t1, gate4_open, Msg_12]
+}
+
+{
+Trigger : name = [part6_t1]
+	  delaytime = [2]
+	  execution = [spawn npc]
+	  target = [part6_ns1]
+	  linkswitch = []
+	  linktrigger = [part6_t2, Msg_13]
+}
+
+{
+Trigger : name = [part6_t2]
+	  delaytime = [1]
+	  execution = [spawn npc]
+	  target = [part6_ns2]
+	  linkswitch = [alldeath_s4]
+	  linktrigger = []
+}
+
+{
+Switch : name = [alldeath_s4]
+	 delaytime = [0]
+	 condition = [death]
+	 number = [5]
+	 target = [part6_npc01, part6_npc02, part6_npc03, part6_npc04, part6_npc05]
+         linkswitch = []
+	 linktrigger = [part7_t1]
+}
+
+{
+Trigger : name = [part7_t1]
+		  delaytime = [1]
+		  execution = [warp]
+		  target = [spawn_warp1]
+		  linktrigger = [part7_t2]
+}
+
+{
+Trigger : name = [part7_t2]
+	  delaytime = [4]
+	  execution = [spawn npc]
+	  target = [part7_ns1]
+	  linkswitch = []
+	  linktrigger = [part7_t3, Msg_14]
+}
+
+{
+Trigger : name = [part7_t3]
+	  delaytime = [0]
+	  execution = [spawn npc]
+	  target = [part7_ns2]
+	  linkswitch = [alldeath_s5]
+	  linktrigger = []
+}
+
+{
+Switch : name = [alldeath_s5]
+	 delaytime = [0]
+	 condition = [death]
+	 number = [2]
+	 target = [part7_npc01, part7_npc02]
+         linkswitch = []
+	 linktrigger = [win]
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+////////////////// 크리처 셋팅////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+//Part1
+{
+NpcSpawn : name =        [part1_ns1]
+ 	         class =       [SkeletonSamuraiRed]
+ 	         level =       [4]
+ 	         npcname =     [part1_npc01, part1_npc02, part1_npc03]
+ 	         destination = [part1_m01, part1_m02, part1_m03]
+}
+
+{
+NpcSpawn : name =        [part1_ns2]
+ 	         class =       [SkeletonSamuraiBoss]			 // 사무라이 킹
+ 	         level =       [10]
+ 	         npcname =     [part1_npc04]
+ 	         destination = [part1_m04]
+}
+
+{
+NpcSpawn : name =        [part1_ns3]
+ 	         class =       [icewind]
+ 	         level =       [5]
+ 	         npcname =     [part1_npc05, part1_npc06]
+ 	         destination = [part1_m05, part1_m06]
+}
+
+//Part2
+{
+NpcSpawn : name =        [part2_ns1]
+ 	         class =       [SkeletonMusketeer]
+ 	         level =       [5]
+ 	         npcname =     [part2_npc01, part2_npc02]
+ 	         destination = [part2_m01, part2_m02]
+}
+
+{
+NpcSpawn : name =        [part2_ns2]
+ 	         class =       [SkeletonMusketeer2]			// 조총병 킹
+ 	         level =       [10]
+ 	         npcname =     [part2_npc03]
+ 	         destination = [part2_m03]
+}
+
+{
+NpcSpawn : name =        [part2_ns3]
+ 	         class =       [blackicewind]
+ 	         level =       [6]
+ 	         npcname =     [part2_npc04, part2_npc05, part2_npc06]
+ 	         destination = [part2_m04, part2_m05, part2_m06]
+}
+
+//Part3
+{
+NpcSpawn : name =        [part3_ns1]
+ 	         class =       [SkeletonSamuraiYellow]
+ 	         level =       [7]
+ 	         npcname =     [part3_npc01, part3_npc02, part3_npc03]
+ 	         destination = [part3_m01, part3_m02, part3_m03]
+}
+
+{
+NpcSpawn : name =        [part3_ns2]
+ 	         class =       [SkeletonSamuraiBoss]			// 사무라이 킹
+ 	         level =       [10]
+ 	         npcname =     [part3_npc08, part3_npc09]
+ 	         destination = [part3_m08, part3_m09]
+}
+
+{
+NpcSpawn : name =        [part3_ns3]
+ 	         class =       [SkeletonMusketeer]
+ 	         level =       [7]
+ 	         npcname =     [part3_npc04, part3_npc05, part3_npc06, part3_npc07]
+ 	         destination = [part3_m04, part3_m05, part3_m06, part3_m07]
+}
+
+
+
+//Part4
+{
+NpcSpawn : name =        [part4_ns1]
+ 	         class =       [SkeletonSamuraiRed]
+ 	         level =       [8]
+ 	         npcname =     [part4_npc01, part4_npc02, part4_npc03, part4_npc04]
+ 	         destination = [part4_m01, part4_m02, part4_m03, part4_m04]
+}
+
+{
+NpcSpawn : name =        [part4_ns2]
+ 	         class =       [SkeletonMusketeer2]			// 조총병 킹
+ 	         level =       [10]
+ 	         npcname =     [part4_npc08, part4_npc09]
+ 	         destination = [part4_m08, part4_m09]
+}
+
+{
+NpcSpawn : name =        [part4_ns3]
+ 	         class =       [longbow]
+ 	         level =       [8]
+ 	         npcname =     [part4_npc05, part4_npc06, part4_npc07]
+ 	         destination = [part4_m05, part4_m06, part4_m07]
+}
+
+
+//Part5
+{
+NpcSpawn : name =        [part5_ns1]
+ 	         class =       [SkeletonSamuraiYellow]
+ 	         level =       [9]
+ 	         npcname =     [part5_npc01, part5_npc02, part5_npc03, part5_npc04]
+ 	         destination = [part5_m01, part5_m02, part5_m03, part5_m04]
+}
+
+{
+NpcSpawn : name =        [part5_ns2]
+ 	         class =       [SkeletonSamuraiBoss]				// 사무라이 킹
+ 	         level =       [10]
+ 	         npcname =     [part5_npc05, part5_npc06, part5_npc07]
+ 	         destination = [part5_m05, part5_m06, part5_m07]
+}
+//Part6
+{
+NpcSpawn : name =        [part6_ns1]
+ 	         class =       [SkeletonMusketeer2]				// 조총병 킹
+ 	         level =       [10]
+ 	         npcname =     [part6_npc01, part6_npc02]
+ 	         destination = [part6_m01, part6_m02]
+}
+
+{
+NpcSpawn : name =        [part6_ns2]
+ 	         class =       [SkeletonSamuraiBoss]			// 사무라이 킹
+ 	         level =       [10]
+ 	         npcname =     [part6_npc03, part6_npc04, part6_npc05]
+ 	         destination = [part6_m03, part6_m04, part6_m05]
+}
+//Part7
+{
+NpcSpawn : name =        [part7_ns1]
+ 	         class =       [SkeletonSamuraiBoss]
+ 	         level =       [20]				// 사무라이 킹
+ 	         npcname =     [part7_npc01]
+ 	         destination = [part7_m01]
+                 varset = [marked as boss]
+}
+
+{
+NpcSpawn : name =        [part7_ns2]
+ 	         class =       [SkeletonMusketeer2]			// 조총병 킹
+ 	         level =       [20]
+ 	         npcname =     [part7_npc02]
+ 	         destination = [part7_m02]
+                 varset = [marked as boss]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//워프 지정  //////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+WarpSpawn : name = [spawn_warp1]
+		    delaytime = [1]
+		    source = [Teleport_1]
+		    destination = [Teleport_2]
+}
+
+{
+Marker : name =[Teleport_1]
+		 position = [-34,17.375,30]
+		 angle = [0,0,0]
+}
+
+{
+Marker : name = [Teleport_2]
+		 position = [-36.75,32,-10.625]
+	         angle = [0,0,0]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win lose Trigger  ///////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [0]
+ 	   execution = [win]
+           linktrigger = [Msg_win]
+}
+
+{
+ Trigger : name = [lose]
+ 	   delaytime = [0]
+ 	   execution = [lose]
+           linktrigger = [Msg_lose]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [gate1_open] //1번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_1]
+}
+
+{
+Trigger : name = [gate2_open] //2번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_2]
+}
+
+{
+Trigger : name = [gate3_open] //3번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_3]
+}
+
+{
+Trigger : name = [gate4_open] //4번 철장
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door_4]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//touch_field /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{ 
+Marker : name = [touch_field_1]
+	position = [-13.75, 2.5, -10.5]
+	range = [2]
+	angle = [0,0,0]
+}
+
+{
+Marker : name = [touch_field_2]
+	 position = [-10, 2.75, 6.5]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+
+{
+Marker : name = [touch_field_3]
+	 position = [13.5, 6.75, 0]
+	 range = [2]
+	 angle = [0,0,0]
+} 
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [part1_m01]
+position = [-19.25,0.01,-21.75]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part1_m02]
+position = [-22.00,0.01,-19.75]
+angle = [-90.00,17.50,0.00]
+}
+
+{
+Marker : name = [part1_m03]
+position = [-22.75,0.01,-16.75]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part1_m04]
+position = [-18.75,0.01,-18.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part1_m05]
+position = [-15.00,0.01,-16.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part1_m06]
+position = [-18.00,0.01,-14.25]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part2_m01]
+position = [-12.50,0.15,-4.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part2_m02]
+position = [-9.75,0.18,-2.75]
+angle = [-77.50,-12.50,-2.50]
+}
+
+{
+Marker : name = [part2_m03]
+position = [-12.50,0.19,-1.75]
+angle = [-77.50,-12.50,-2.50]
+}
+
+{
+Marker : name = [part2_m04]
+position = [-16.25,0.20,-1.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part2_m05]
+position = [-10.25,0.27,1.00]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part2_m06]
+position = [-13.25,0.28,1.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m01]
+position = [-4.25,0.95,9.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m02]
+position = [-5.50,1.00,12.00]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m03]
+position = [0.50,1.62,10.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m04]
+position = [0.75,1.68,15.25]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m05]
+position = [3.25,2.09,12.00]
+angle = [-77.50,0.00,0.00]
+}
+
+
+{
+Marker : name = [part3_m06]
+position = [4.25,2.37,8.50]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m07]
+position = [6.00,2.28,13.25]
+angle = [-77.50,-10.00,-2.50]
+}
+
+{
+Marker : name = [part3_m08]
+position = [8.50,3.39,5.75]
+angle = [-77.50,0.00,0.00]
+}
+
+{
+Marker : name = [part3_m09]
+position = [10.00,3.04,10.00]
+angle = [-77.50,10.00,2.50]
+}
+
+{
+Marker : name = [part4_m01]
+position = [5.00,7.55,-7.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m02]
+position = [7.00,7.28,-8.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m03]
+position = [9.00,7.02,-9.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m04]
+position = [10.00,7.05,-11.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m05]
+position = [4.50,8.50,-11.50]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m06]
+position = [2.00,8.71,-10.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m07]
+position = [3.00,8.56,-14.00]
+angle = [-90.00,0.00,0.00]
+}
+
+
+{
+Marker : name = [part4_m08]
+position = [-2.00,9.83,-9.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part4_m09]
+position = [-2.00,9.70,-13.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part5_m01]
+position = [-11.00,11.51,-9.00]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part5_m02]
+position = [-11.00,12.28,-4.00]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part5_m03]
+position = [-15.00,12.24,-7.00]
+angle = [-90.00,40.00,0.00]
+}
+
+
+{
+Marker : name = [part5_m04]
+position = [-16.00,13.07,-3.00]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part5_m05]
+position = [-18.00,14.21,2.00]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part5_m06]
+position = [-21.50,13.93,-1.75]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part5_m07]
+position = [-24.00,15.07,3.00]
+angle = [-90.00,40.00,0.00]
+}
+
+{
+Marker : name = [part6_m01]
+position = [-30.00,16.01,18.00]
+angle = [-90.00,10.00,0.00]
+}
+
+{
+Marker : name = [part6_m02]
+position = [-37.00,16.01,15.00]
+angle = [-90.00,10.00,0.00]
+}
+
+{
+Marker : name = [part6_m03]
+position = [-29.00,16.01,26.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part6_m04]
+position = [-36.00,16.01,24.00]
+angle = [-90.00,10.00,0.00]
+}
+
+{
+Marker : name = [part6_m05]
+position = [-43.00,16.01,21.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part7_m01]
+position = [-41.00,31.97,-25.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [part7_m02]
+position = [-31.00,31.97,-26.00]
+angle = [-90.00,0.00,0.00]
+}
+
+// 게이트 위치 마커
+{
+Marker : name = [gate1] // 첫번째 철문
+         position = [-29, 2.375,-22.75]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate2]
+	 position = [12.25,7.25,-0.75]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate3]
+	 position = [-6.25, 13, -10.75]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+{
+Marker : name = [gate4]
+	 position = [-27.125,18.25,6.25]
+	 range = [3]
+	 angle = [0,0,0]
+}
+
+////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = [Msg_2]
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [4]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = [Msg_3]
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_4]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_5]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_5]
+ 	linktrigger = [Msg_6]
+}
+{
+Trigger : name = [Msg_6]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Msg_6]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_7]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_7]
+ 	linktrigger = [Msg_8]
+}
+{
+Trigger : name = [Msg_8]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Msg_8]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_9]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_9]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_10]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_10]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_11]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_11]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_12]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_12]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_13]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_13]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_14]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_14]
+ 	linktrigger = [Msg_15]
+}
+
+{
+Trigger : name = [Msg_15]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Msg_15]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_win]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_win]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_lose]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_lose]
+ 	linktrigger = []
+}

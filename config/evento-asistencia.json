@@ -1,0 +1,11 @@
+{
+  // Check Attendance Event. With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: the first lobby entry of each day adds a stamp and opens the native window with 8 slots
+  // (op 0x15B); the gift of the stamped slot goes to the mail (Post). At most 8 stamps per "ciclo" (cycle); when "ciclo" changes
+  // (free text, e.g. "november-2026") everyone's stamps go back to zero.
+  // "regalos" (gifts): up to 8 item ids, one per slot (slot without an id = stamp without a gift).
+  "activo": false,
+  "ciclo": "",
+  "regalos": [],
+  "ventanas": []
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RiXGames: player and clan rankings, and your account.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23b83232' d='M32 3 60 20v24L32 61 4 44V20Z'/%3E%3Cpath fill='%23ffd77e' d='M32 16 46 24v16L32 48 18 40V24Z'/%3E%3C/svg%3E">
+  <title>RiXGames</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="shell bar">
+      <a class="brand" href="#/" aria-label="RiXGames, home">
+        <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><path fill="#b83232" d="M32 3 60 20v24L32 61 4 44V20Z"/><path fill="#ffd77e" d="M32 16 46 24v16L32 48 18 40V24Z"/></svg>
+        <span>RiXGames</span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" aria-label="Main">
+        <a href="#/" data-route="">Home</a>
+        <a href="#/ranking" data-route="ranking">Ranking</a>
+        <a href="#/clans" data-route="clans">Clans</a>
+        <a href="#/account" data-route="account" id="navAccount">My account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="view" tabindex="-1"></main>
+  <footer class="shell foot">RiXGames · Accounts are the same as in the game.</footer>
+  <script src="/site.js"></script>
+</body>
+</html>

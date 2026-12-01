@@ -1,0 +1,84 @@
+<!--
+*EffectType(이펙트 타입)
+0 없음
+1 기본 공격력
+2 거리 공격력
+3 특수 공격력
+4 잡기 공격력
+5 크리쳐 파괴력
+6 공격 속도
+7 이동 속도
+//8 추가 크리티컬 데미지	- 추후에 구현
+9 HP 일정량 회복 	- 1이상일경우 1초마다 지속, 전체피 기준 %
+//10 크리티컬 확률 감소	- 추후에 구현
+11 데미지 감쇄율	
+12 무적상태
+13 받은 데미지의 일정 %를 돌려줌 (only 피격시, value는 받은 데미지에서 돌려줄%)
+14 랜덤포션 효과 적용 (상대방 NPC전용.. 나 혹은 아군한테 걸지 말것, Value에 값을 넣으면 데미지 값이 됨)
+
+*Terms(행동 조건)
+0 바로 적용
+1 피격시
+2 타격시
+3 콤보 N 이상시
+
+*Target(적용 대상)
+0 자기 자신
+1 타격/피격시 상대 NPC(어쨋든 유저에게 공격/피격당한놈)
+2 아군(전체)
+
+
+*ID : 적용할 아이템 아이디
+*EffectType : 적용할 효과
+*Terms : 적용 조건
+*Target : 적용 대상
+*Time : 적용시간, 정수 - "1000"이 1초, 0 이면 지속형. HP회복의 경우 0이면 작동 안함.
+*Chance : 발동 확률, 실수
+*Value : 적용될 값
+*DelayTime : 이펙트종료후 딜레이, 정수 - "1000"이 1초
+
+이상한 타입/조건/대상 조합이면.. 어떻게 구동될지 장담 못합니다.-_)
+ex) 받은데미지 감쇠 - 바로 적용 - 자기자신. -> 이러면 어떻게 작동되어야 하는걸까요;;;;
+올바른 예) 받은 데미지 감쇠 - 피격시 - 자기자신(혹은 아군전체)
+
+※굉장히 다용도로. 범용있게 쓰려니 여러가지 조건이 생기고. 각 조건의 조합에 대해 부작용이 있을수 있습니다.
+
+약사와 상의하세요(응?)
+-->
+
+<EffectEquipment>
+<!--  [스테이지] 방어 보석-->
+	<Equipment ItemID = "15121" EffectType1 = "11" Terms1 = "0" Target1 = "0" Time1 = "0" Chance1 = "100" Value1 = "2" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15122" EffectType1 = "11" Terms1 = "0" Target1 = "0" Time1 = "0" Chance1 = "100" Value1 = "3" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15123" EffectType1 = "11" Terms1 = "0" Target1 = "0" Time1 = "0" Chance1 = "100" Value1 = "4" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15124" EffectType1 = "11" Terms1 = "0" Target1 = "0" Time1 = "0" Chance1 = "100" Value1 = "5" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15125" EffectType1 = "11" Terms1 = "0" Target1 = "2" Time1 = "0" Chance1 = "100" Value1 = "5" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+
+<!--  [스테이지] 랜덤 보석-->
+	<Equipment ItemID = "15326" EffectType1 = "14" Terms1 = "2" Target1 = "1" Time1 = "3000" Chance1 = "2" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15327" EffectType1 = "14" Terms1 = "2" Target1 = "1" Time1 = "3000" Chance1 = "3" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15328" EffectType1 = "14" Terms1 = "2" Target1 = "1" Time1 = "3000" Chance1 = "4" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15329" EffectType1 = "14" Terms1 = "2" Target1 = "1" Time1 = "3000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15330" EffectType1 = "14" Terms1 = "2" Target1 = "1" Time1 = "3000" Chance1 = "7" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+
+<!--  [스테이지] 재생 보석-->
+	<Equipment ItemID = "15331" EffectType1 = "9" Terms1 = "1" Target1 = "0" Time1 = "1000" Chance1 = "2" Value1 = "5" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15332" EffectType1 = "9" Terms1 = "1" Target1 = "0" Time1 = "2000" Chance1 = "3" Value1 = "5" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15333" EffectType1 = "9" Terms1 = "1" Target1 = "0" Time1 = "2000" Chance1 = "4" Value1 = "10" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15334" EffectType1 = "9" Terms1 = "1" Target1 = "0" Time1 = "3000" Chance1 = "5" Value1 = "10" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15335" EffectType1 = "9" Terms1 = "1" Target1 = "0" Time1 = "3000" Chance1 = "5" Value1 = "15" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+
+<!--  [스테이지] 무적 보석-->
+	<Equipment ItemID = "15511" EffectType1 = "12" Terms1 = "1" Target1 = "0" Time1 = "1000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15512" EffectType1 = "12" Terms1 = "1" Target1 = "0" Time1 = "2000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15513" EffectType1 = "12" Terms1 = "1" Target1 = "0" Time1 = "3000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15514" EffectType1 = "12" Terms1 = "1" Target1 = "0" Time1 = "4000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15515" EffectType1 = "12" Terms1 = "1" Target1 = "0" Time1 = "5000" Chance1 = "5" Value1 = "0" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+
+<!--  [스테이지] 반격 보석-->
+	<Equipment ItemID = "15516" EffectType1 = "13" Terms1 = "1" Target1 = "1" Time1 = "0" Chance1 = "5" Value1 = "5" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15517" EffectType1 = "13" Terms1 = "1" Target1 = "1" Time1 = "0" Chance1 = "5" Value1 = "10" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15518" EffectType1 = "13" Terms1 = "1" Target1 = "1" Time1 = "0" Chance1 = "5" Value1 = "15" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15519" EffectType1 = "13" Terms1 = "1" Target1 = "1" Time1 = "0" Chance1 = "5" Value1 = "20" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+	<Equipment ItemID = "15520" EffectType1 = "13" Terms1 = "1" Target1 = "1" Time1 = "0" Chance1 = "5" Value1 = "25" DelayTime1 = "0" EffectType2 = "0" Terms2 = "0" Target2 = "0" Time2 = "0" Chance2 = "0" Value2 = "0" DelayTime2 = "0" EffectType3 = "0" Terms3 = "0" Target3 = "0" Time3 = "0" Chance3 = "0" Value3 = "0" DelayTime3 = "0" />
+</EffectEquipment>

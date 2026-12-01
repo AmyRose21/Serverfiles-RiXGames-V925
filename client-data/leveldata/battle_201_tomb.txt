@@ -1,0 +1,25 @@
+{
+Stage : type = [Battle]   //( _en_gametype )
+	name = [The Tomb of the King]  //( _str_name )
+	mapid = [201]  // map id 맵 마다 중복 불가. 배틀맵은 200~255
+	usablemode = [GOLEM,DEATHMATCH,TEAMDEATH,BOSS]
+	
+  comment = [This narrow map has the two enemy camps|laid out at either end and the Gold Golem|in the middle, forming a T. Whichever side|dominates the central area decides the fate|of the game.] //( _str_comment )
+	objective = [Exterminate the enemy or destroy enemy Master Golem] //( _str_objective )
+  map = [LevelsSV\Tomb\tomb.wld]  //( _str_map )
+	minimap = [LevelsSV\Tomb\Tomb_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Tomb\Tomb_Thumnail.tex] //(_str_tbn )
+	time_limit = [600] //(  _uw_timelimit ) 
+		
+	player_min_number = [2] // ( _ub_player_min_count )
+	player_max_number = [10] //( _ub_player_max_count)
+	player_low_level = [0] //( _uw_player_low_level )
+	player_high_level = [99] //( _uw_player_high_level )
+	
+	prize_gold = [1000] // ( _uw_prize_gold )
+	prize_exp = [1000]  // ( _uw_prize_exp )
+	prize_item = [1000] // ( _ul_prize_item )
+
+	minimapcoordUL = [-40, -122] // 왼쪽위
+	minimapcoordBR = [120, 38] // 오른쪽아래
+}

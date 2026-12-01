@@ -1,0 +1,11 @@
+{
+  // Cash shop 1+1 event. With "activo": false it does NOTHING. Reloaded automatically on save (no restart).
+  // When on: the client marks as "1+1" the Cash shop items of type 0..8 and 17 and the equipment catalysts,
+  // and the server delivers twice the units on each Cash purchase of one of those items, for the same price.
+  // "objetos" (items, optional): ids that take part; empty = all the ones the client marks. NOTE: the client marks by type and does not
+  // read this list, so if you limit it, the others will still show "1+1" but only one unit will be given.
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas). No windows = always, while active.
+  "activo": false,
+  "objetos": [],
+  "ventanas": []
+}

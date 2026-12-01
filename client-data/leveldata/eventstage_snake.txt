@@ -1,0 +1,1326 @@
+{
+Stage : type =       [Stage]
+	mapid =      [76]
+	name =       [Event Stage 7 - Snake Temple (Class advanced)] 
+        comment =    [Defeat the angel knight that is guarding the|Snake Temple.]
+
+	objective =  []
+  	map = [LevelsSV\Snake\Snake.wld] 
+	minimap = [LevelsSV\Snake\Snake_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Snake\Snake_Thumnail.tex] //(_str_tbn )
+	      time_limit = [600]
+
+	goal =    [time attack]
+	basicmode = [1]
+	class_up_enter = [1]  // 전승자 전용 조건
+	Dropitem = [1] // 아이템 드랍 아이콘 표시
+
+     rankvar = [ class = S | value = 150 | gold = 4000  | exp = 2000 | multi = 4.0]
+     rankvar = [ class = A | value = 200 | gold = 2500  | exp = 1250 | multi = 2.5]
+     rankvar = [ class = B | value = 300 | gold = 2000  | exp = 1000 | multi = 2.0]
+     rankvar = [ class = C | value = 450 | gold = 1500  | exp = 750  | multi = 1.5]
+     rankvar = [ class = D | value = 600 | gold = 1000  | exp = 500  | multi = 1.0]
+
+	
+	      player_min_number = [1]
+	      player_max_number = [1]
+	      player_low_level =  [1]
+	      player_high_level = [99]
+		
+	      minimapcoordUL = [-128, -128]
+	      minimapcoordBR = [128, 128] 
+	      minimapscale =   [ 42 ]
+
+}
+
+////////////////////////////////////////////////////////////////////////
+//                           popup message                            //
+////////////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name =         [Msg_1]
+		            messagestyle = [stage start]
+		            message =      [Welcome to the Snake Temple.|Defeat the angel knight defending the temple.]
+		            duration =     [6.0]
+}
+{
+popupmessage : 	name =         [Msg_2]
+		            messagestyle = [boss]
+		            message =      [Angel knight has appeared.|Incantation for summoning a monster and|invincibility is being made.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_3]
+		            messagestyle = [warning]
+		            message =      [Angel knight became invincible.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_4]
+		            messagestyle = [notice]
+		            message =      [Angel knight summoned monster.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_5]
+		            messagestyle = [stage clear]
+		            message =      [Invincible status of Angel knight has been lifted.|Now it's a good chance. Defeat monster now!]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =       [Msg_6]
+		            messagestyle = [notice]
+		            message =      [Defeat monster first to lift the invincible status.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_7]
+		            messagestyle = [boss]
+		            message =      [Angel knight has appeared again.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_8]
+		            messagestyle = [notice]
+		            message =      [A incantation to summon much stronger monster|is being made.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_9]
+		            messagestyle = [notice]
+		            message =      [Failed to defeat Angel knight.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_10]
+		            messagestyle = [notice]
+		            message =      [Angel knight is scared and just ran away.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_11]
+		            messagestyle = [warning]
+		            message =      [Angel knight has become invincible again.]
+		            duration =     [4.2] 
+}
+{
+popupmessage : 	name =         [Msg_12]
+		            messagestyle = [notice]
+		            message =      [Angel knight is about to summon evil ghosts.]
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_13]
+		            messagestyle = [notice]
+		            message =      []
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_14]
+		            messagestyle = [notice]
+		            message =      []
+		            duration =     [4.2]
+}
+{
+popupmessage : 	name =         [Msg_15]
+		            messagestyle = [notice]
+		            message =      []
+		            duration =     [4.2]
+}
+
+/////////////////////////////////////////////////////////////////////
+//                          player location                        //
+/////////////////////////////////////////////////////////////////////
+{
+playerlocation : name =        [player_1]
+		             destination = [start]
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////
+//                              game process                         //
+///////////////////////////////////////////////////////////////////////
+{  
+Switch : name = [GameStart]
+	 delaytime = [4]
+ 	 condition = [start]
+ 	 target = []
+ 	 linkswitch = []
+ 	 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear] //  king_Spawn,Gargoyle1_play,Gargoyle2_play 
+}
+{	
+	Trigger : name = [Boss_AngelKnight1_up]
+	delaytime = [6]
+ 	execution = [spawn npc]
+	target = [First_Boss,Gargoyle1,Gargoyle2] 
+ 	linkswitch = []
+ 	linktrigger = [Msg_2] 
+}	
+{	
+	NpcSpawn : name = [First_Boss] // idle 상태의 보스 소환 대사 용. 더미형태
+ 	class = [AngelKnight1]
+ 	level = [30]
+ 	npcname = [Boss_1]
+ 	destination = [Boss_AngelKnight1]
+	varset = [no move, dummy, no damage, marked as boss]
+}
+{	
+	NpcSpawn : name = [Gargoyle1] 
+ 	class = [Gargoyle]
+ 	level = [1]
+ 	npcname = [Gargoyle1]
+ 	destination = [Gargoyle_right]
+	varset = [no move, dummy, no damage]
+}
+{	
+	NpcSpawn : name = [Gargoyle2] 
+ 	class = [Gargoyle]
+ 	level = [1]
+ 	npcname = [Gargoyle2]
+ 	destination = [Gargoyle_left]
+	varset = [no move, dummy, no damage]
+}
+
+//////////////////////////////////////////////////////////////////////
+//                     포지션1 몹 랜덤                              //
+//////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [MopSpawn_position_1]
+	 delaytime = [5]
+ 	 condition = [random]
+	 number = [1]
+ 	 target = [Frist_Spawn1,Frist_Spawn2,Frist_Spawn3,Frist_Spawn4]
+ 	 linkswitch = []
+ 	 linktrigger = []
+}
+{	
+	Trigger : name = [Frist_Spawn1]
+ 	execution = [spawn npc]
+	target = [Frist_Spawn1_npc1,Frist_Spawn1_npc2] 
+ 	linkswitch = [Frist_position1_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn1_npc1]
+ 	class = [White_Demolistion]
+ 	level = [1]
+ 	npcname = [Position1_boss]
+ 	destination = [Up_right_boss]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn1_npc2]
+ 	class = [Black_Demolistion]
+ 	level = [1]
+ 	npcname = [position1_1,position1_2,position1_3,position1_4,position1_5]
+ 	destination = [Up_right_1,Up_right_2,Up_right_3,Up_right_4,Up_right_5]
+}	
+{	
+	Trigger : name = [Frist_Spawn2]
+ 	execution = [spawn npc]
+	target = [Frist_Spawn2_npc1,Frist_Spawn2_npc2] 
+ 	linkswitch = [Frist_position1_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn2_npc1]
+ 	class = [Blackstar]
+ 	level = [1]
+  	npcname = [Position1_boss]
+ 	destination = [Up_right_boss]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn2_npc2]
+ 	class = [Alistar]
+ 	level = [1]
+ 	npcname = [position1_1,position1_2,position1_3,position1_4,position1_5]
+ 	destination = [Up_right_1,Up_right_2,Up_right_3,Up_right_4,Up_right_5]
+}	
+
+
+{	
+	Trigger : name = [Frist_spawn3]
+ 	execution = [spawn npc]
+	target = [Frist_spawn3_npc1,Frist_spawn3_npc2] 
+ 	linkswitch = [Frist_position1_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Frist_spawn3_npc1]
+ 	class = [Medusa]
+ 	level = [1]
+ 	npcname = [Position1_boss]
+ 	destination = [Up_right_boss]
+}	
+{	
+	NpcSpawn : name = [Frist_spawn3_npc2]
+ 	class = [Medusa]
+ 	level = [1]
+ 	npcname = [position1_1,position1_2,position1_3,position1_4,position1_5]
+ 	destination = [Up_right_1,Up_right_2,Up_right_3,Up_right_4,Up_right_5]
+	
+}	
+{	
+	Trigger : name = [Frist_Spawn4]
+ 	execution = [spawn npc]
+	target = [Frist_Spawn4_npc1,Frist_Spawn4_npc2] 
+ 	linkswitch = [Frist_position1_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn4_npc1]
+ 	class = [blackicewind]
+ 	level = [1]
+ 	npcname = [Position1_boss]
+ 	destination = [Up_right_boss]
+}	
+{	
+	NpcSpawn : name = [Frist_Spawn4_npc2]
+ 	class = [icewind]
+ 	level = [1]
+ 	npcname = [position1_1,position1_2,position1_3,position1_4,position1_5]
+ 	destination = [Up_right_1,Up_right_2,Up_right_3,Up_right_4,Up_right_5]
+	
+}	
+{ 	
+	Switch : name = [Frist_position1_die]
+ 	condition = [death]  
+ 	target = [position1_boss,position1_1,position1_2,position1_3,position1_4,position1_5]
+	linkswitch = [MopSpawn_position_2] 
+ 	linktrigger = []
+}	
+
+
+
+//////////////////////////////////////////////////////////////////////
+//                     포지션2 몹 랜덤                              //
+//////////////////////////////////////////////////////////////////////
+
+{  
+Switch : name = [MopSpawn_position_2]
+	 delaytime = [3]
+ 	 condition = [random]
+	 number = [1]
+ 	 target = [Second_Spawn1,Second_Spawn2,Second_Spawn3,Second_Spawn4]
+ 	 linkswitch = []
+ 	 linktrigger = []
+}
+{	
+	Trigger : name = [Second_Spawn1]
+ 	execution = [spawn npc]
+	target = [Second_Spawn1_npc1,Second_Spawn1_npc2] 
+ 	linkswitch = [Second_position2_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn1_npc1]
+ 	class = [blacktaurus]
+ 	level = [1]
+ 	npcname = [position2_boss]
+ 	destination = [down_right_boss]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn1_npc2]
+ 	class = [taurus]
+ 	level = [1]
+ 	npcname = [position2_1,position2_2,position2_3,position2_4,position2_5]
+ 	destination = [down_right_1,down_right_2,down_right_3,down_right_4,down_right_5]
+}	
+{	
+	Trigger : name = [Second_Spawn2]
+ 	execution = [spawn npc]
+	target = [Second_Spawn2_npc1,Second_Spawn2_npc2] 
+ 	linkswitch = [Second_position2_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn2_npc1]
+ 	class = [assaultpanzer]
+ 	level = [1]
+ 	npcname = [position2_boss]
+ 	destination = [down_right_boss]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn2_npc2]
+ 	class = [whitepanzer]
+ 	level = [1]
+ 	npcname = [position2_1,position2_2,position2_3,position2_4,position2_5]
+ 	destination = [down_right_1,down_right_2,down_right_3,down_right_4,down_right_5]
+}	
+{	
+	Trigger : name = [Second_spawn3]
+ 	execution = [spawn npc]
+	target = [Second_spawn3_npc1,Second_spawn3_npc2] 
+ 	linkswitch = [Second_position2_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Second_spawn3_npc1]
+ 	class = [soulcannon]
+ 	level = [1]
+ 	npcname = [position2_boss]
+ 	destination = [down_right_boss]
+}	
+{	
+	NpcSpawn : name = [Second_spawn3_npc2]
+ 	class = [greensoulcannon]
+ 	level = [1]
+ 	npcname = [position2_1,position2_2,position2_3,position2_4,position2_5]
+  	destination = [down_right_1,down_right_2,down_right_3,down_right_4,down_right_5]
+	
+}	
+{	
+	Trigger : name = [Second_Spawn4]
+ 	execution = [spawn npc]
+	target = [Second_Spawn4_npc1,Second_Spawn4_npc2] 
+ 	linkswitch = [Second_position2_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn4_npc1]
+ 	class = [blackcrossbow]
+ 	level = [1]
+ 	npcname = [position2_boss]
+ 	destination = [down_right_boss]
+}	
+{	
+	NpcSpawn : name = [Second_Spawn4_npc2]
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [position2_1,position2_2,position2_3,position2_4,position2_5]
+ 	destination = [down_right_1,down_right_2,down_right_3,down_right_4,down_right_5]
+	
+}	
+{ 	
+	Switch : name = [Second_position2_die]
+ 	condition = [death]  
+ 	target = [position2_boss,position2_1,position2_2,position2_3,position2_4,position2_5]
+	linkswitch = [MopSpawn_position_3] 
+ 	linktrigger = []
+}	
+//////////////////////////////////////////////////////////////////////	
+//                     포지션3 몹 랜덤                              //	
+//////////////////////////////////////////////////////////////////////	
+	
+{  	
+Switch : name = [MopSpawn_position_3]	
+	 delaytime = [3]
+ 	 condition = [random]
+	 number = [1]
+ 	 target = [third_Spawn1,third_Spawn2,third_Spawn3,third_Spawn4]
+ 	 linkswitch = []
+ 	 linktrigger = []
+}	
+{	
+	Trigger : name = [third_Spawn1]
+ 	execution = [spawn npc]
+	target = [third_Spawn1_npc1,third_Spawn1_npc2] 
+ 	linkswitch = [third_position3_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [third_Spawn1_npc1]
+ 	class = [Goblin]
+ 	level = [1]
+ 	npcname = [position3_boss]
+ 	destination = [down_left_boss]
+}	
+{	
+	NpcSpawn : name = [third_Spawn1_npc2]
+ 	class = [Goblin]
+ 	level = [1]
+ 	npcname = [position3_1,position3_2,position3_3,position3_4,position3_5]
+ 	destination = [down_left_1,down_left_2,down_left_3,down_left_4,down_left_5]
+}	
+{	
+	Trigger : name = [third_Spawn2]
+ 	execution = [spawn npc]
+	target = [third_Spawn2_npc1,third_Spawn2_npc2] 
+ 	linkswitch = [third_position3_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [third_Spawn2_npc1]
+ 	class = [OldStoneSoldier]
+ 	level = [1]
+ 	npcname = [position3_boss]
+  	destination = [down_left_boss]
+}	
+{	
+	NpcSpawn : name = [third_Spawn2_npc2]
+ 	class = [StoneSoldier]
+ 	level = [1]
+ 	npcname = [position3_1,position3_2,position3_3,position3_4,position3_5]
+ 	destination = [down_left_1,down_left_2,down_left_3,down_left_4,down_left_5]
+}	
+{	
+	Trigger : name = [third_spawn3]
+ 	execution = [spawn npc]
+	target = [third_spawn3_npc1,third_spawn3_npc2] 
+ 	linkswitch = [third_position3_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [third_spawn3_npc1]
+ 	class = [StoneHorse]
+ 	level = [1]
+ 	npcname = [position3_boss]
+ 	destination = [down_left_boss]
+}	
+{	
+	NpcSpawn : name = [third_spawn3_npc2]
+ 	class = [StoneHorse3]
+ 	level = [1]
+ 	npcname = [position3_1,position3_2,position3_3,position3_4,position3_5]
+ 	destination = [down_left_1,down_left_2,down_left_3,down_left_4,down_left_5]
+	
+}	
+{	
+	Trigger : name = [third_Spawn4]
+ 	execution = [spawn npc]
+	target = [third_Spawn4_npc1,third_Spawn4_npc2] 
+ 	linkswitch = [third_position3_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [third_Spawn4_npc1]
+ 	class = [StoneSoldierKing]
+ 	level = [1]
+ 	npcname = [position3_boss]
+ 	destination = [down_left_boss]
+}	
+{	
+	NpcSpawn : name = [third_Spawn4_npc2]
+ 	class = [StoneSoldier]
+ 	level = [1]
+ 	npcname = [position3_1,position3_2,position3_3,position3_4,position3_5]
+ 	destination = [down_left_1,down_left_2,down_left_3,down_left_4,down_left_5]
+	
+}	
+{ 	
+	Switch : name = [third_position3_die]
+ 	condition = [death]  
+ 	target = [position3_boss,position3_1,position3_2,position3_3,position3_4,position3_5]
+	linkswitch = [MopSpawn_position_4] 
+ 	linktrigger = []
+}	
+//////////////////////////////////////////////////////////////////////	
+//                     포지션4 몹 랜덤                              //	
+//////////////////////////////////////////////////////////////////////	
+	
+{  	
+Switch : name = [MopSpawn_position_4]	
+	 delaytime = [3]
+ 	 condition = [random]
+	 number = [1]
+ 	 target = [four_Spawn1,four_Spawn2,four_Spawn3,four_Spawn4]
+ 	 linkswitch = []
+ 	 linktrigger = []
+}	
+{	
+	Trigger : name = [four_Spawn1]
+ 	execution = [spawn npc]
+	target = [four_Spawn1_npc1,four_Spawn1_npc2] 
+ 	linkswitch = [four_position4_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [four_Spawn1_npc1]
+ 	class = [bluedragon2]
+ 	level = [1]
+ 	npcname = [position4_boss]
+  	destination = [up_left_boss]
+}	
+{	
+	NpcSpawn : name = [four_Spawn1_npc2]
+ 	class = [bluedragon]
+ 	level = [1]
+ 	npcname = [position4_1,position4_2,position4_3,position4_4,position4_5]
+  	destination = [up_left_1,up_left_2,up_left_3,up_left_4,up_left_5]
+}	
+{	
+	Trigger : name = [four_Spawn2]
+ 	execution = [spawn npc]
+	target = [four_Spawn2_npc1,four_Spawn2_npc2] 
+ 	linkswitch = [four_position4_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [four_Spawn2_npc1]
+ 	class = [redicewind]
+ 	level = [1]
+ 	npcname = [position4_boss]
+  	destination = [up_left_boss]
+}	
+{	
+	NpcSpawn : name = [four_Spawn2_npc2]
+ 	class = [icewind]
+ 	level = [1]
+ 	npcname = [position4_1,position4_2,position4_3,position4_4,position4_5]
+ 	destination = [up_left_1,up_left_2,up_left_3,up_left_4,up_left_5]
+}	
+{	
+	Trigger : name = [four_spawn3]
+ 	execution = [spawn npc]
+	target = [four_spawn3_npc1,four_spawn3_npc2] 
+ 	linkswitch = [four_position4_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [four_spawn3_npc1]
+ 	class = [deserthound]
+ 	level = [1]
+ 	npcname = [position4_boss]
+ 	destination = [up_left_boss]
+}	
+{	
+	NpcSpawn : name = [four_spawn3_npc2]
+ 	class = [deserthound]
+ 	level = [1]
+ 	npcname = [position4_1,position4_2,position4_3,position4_4,position4_5]
+ 	destination = [up_left_1,up_left_2,up_left_3,up_left_4,up_left_5]
+	
+}	
+{	
+	Trigger : name = [four_Spawn4]
+ 	execution = [spawn npc]
+	target = [four_Spawn4_npc1,four_Spawn4_npc2] 
+ 	linkswitch = [four_position4_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [four_Spawn4_npc1]
+ 	class = [Medusa]
+ 	level = [1]
+ 	npcname = [position4_boss]
+ 	destination = [up_left_boss]
+}	
+{	
+	NpcSpawn : name = [four_Spawn4_npc2]
+ 	class = [Medusa]
+ 	level = [1]
+ 	npcname = [position4_1,position4_2,position4_3,position4_4,position4_5]
+ 	destination = [up_left_1,up_left_2,up_left_3,up_left_4,up_left_5]
+	
+}	
+{ 	
+	Switch : name = [four_position4_die]
+ 	condition = [death]  
+ 	target = [position4_boss,position4_1,position4_2,position4_3,position4_4,position4_5]
+	linkswitch = [] 
+ 	linktrigger = [Boss_play,Msg_5] // 보스 더미 해제 연결 , 대사 필요 
+}	
+
+//////////////////////////////////////////////////////////////////////	
+//                       엔젤나이트 보스 더미해제 & HP 체크             //	
+//////////////////////////////////////////////////////////////////////	
+
+{
+Trigger : name = [Boss_play]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Boss_1 = normal | damage | move ] // normal , dummy  / damage / no damage
+	 linkswitch = [Boss_HP_Check] 
+	 linktrigger = []
+}
+{ 	
+	Switch : name = [Boss_HP_Check]
+ 	condition = [hp check]  
+ 	target = [Boss_1]
+	number = [60]
+	linkswitch = [] 
+ 	linktrigger = [Boss_immortality]  
+}
+{
+Trigger : name = [Boss_immortality]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Boss_1 = no damage ] 
+	 linkswitch = [] 
+	 linktrigger = [Msg_11] // 사방신 소환 
+}
+
+
+//////////////////////////////////////////////////////////////////////	
+//                          사방신 소수 소환                        //
+//////////////////////////////////////////////////////////////////////	
+
+{	
+	Trigger : name = [Mop_Spawn]
+ 	execution = [spawn npc]
+	target = [Mop1,Mop2,Mop3,Mop4] 
+ 	linkswitch = [Mop_die] 
+ 	linktrigger = [Msg_4]
+}	
+{	
+	NpcSpawn : name = [Mop1]
+ 	class = [westsoulhuman]
+ 	level = [1]
+ 	npcname = [Mop1_1,Mop1_2]
+  	destination = [up_left_1,up_left_2]
+}	
+{	
+	NpcSpawn : name = [Mop2]
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [Mop2_1,Mop2_2]
+ 	destination = [down_left_1,down_left_2]
+	
+}
+{	
+	NpcSpawn : name = [Mop3]
+ 	class = [northsoulhuman]
+ 	level = [1]
+ 	npcname = [Mop3_1,Mop3_2]
+ 	destination = [Up_right_1,Up_right_2]
+}
+{	
+	NpcSpawn : name = [Mop4]
+ 	class = [southsoulhuman]
+ 	level = [1]
+ 	npcname = [Mop4_1,Mop4_2]
+ 	destination = [down_right_1,down_right_2]
+}
+{ 	
+	Switch : name = [Mop_die]
+ 	condition = [death]  
+ 	target = [Mop1_1,Mop1_2,Mop2_1,Mop2_2,Mop3_1,Mop3_2,Mop4_1,Mop4_2]
+	linkswitch = [] 
+ 	linktrigger = [Boss_play2,Msg_5] // 보스 무적 해제
+}
+{
+Trigger : name = [Boss_play2]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Boss_1 =  normal | damage | move ] 
+	 linkswitch = [Boss_1_die] 
+	 linktrigger = [] 
+}
+{ 	
+	Switch : name = [Boss_1_die]
+ 	condition = [death]  
+ 	target = [Boss_1]
+	linkswitch = [] 
+ 	linktrigger = [Boss_AngelKnight12_up] 
+}
+
+//////////////////////////////////////////////////////////////////////	
+//                          엔젤나이트 재소환                           //
+//////////////////////////////////////////////////////////////////////	
+
+{	
+	Trigger : name = [Boss_AngelKnight12_up]
+	delaytime = [2]
+ 	execution = [spawn npc]
+	target = [Second_Boss] 
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_7]
+}	
+{	
+	NpcSpawn : name = [Second_Boss]
+ 	class = [AngelKnight1]
+ 	level = [1]
+ 	npcname = [Boss_2]
+ 	destination = [Boss_AngelKnight1]
+	varset = [no move, dummy, no damage, marked as boss] 
+}
+
+//////////////////////////////////////////////////////////////////////	
+//                      사방신 킹 포함 순차적 소환                  //
+//////////////////////////////////////////////////////////////////////	
+
+{	
+	Trigger : name = [west_Spawn]
+	delaytime = [3]
+ 	execution = [spawn npc]
+	target = [west1,west2] 
+ 	linkswitch = [west_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [west1]
+ 	class = [westsoulhumanking]
+ 	level = [1]
+ 	npcname = [west_Boss]
+  	destination = [Up_left_boss]
+}	
+{	
+	NpcSpawn : name = [west2]
+ 	class = [westsoulhuman]
+ 	level = [1]
+ 	npcname = [west_1,west_2,west_3,west_4]
+ 	destination = [Up_left_1,Up_left_2,Up_left_3,Up_left_4]
+	
+}	
+{ 	
+	Switch : name = [west_die]
+ 	condition = [death]  
+ 	target = [west_boss, west_1,west_2,west_3,west_4]
+	linkswitch = [] 
+ 	linktrigger = [east_Spawn] 
+}	
+{	
+	Trigger : name = [east_Spawn]
+ 	execution = [spawn npc]
+	target = [east1,east2] 
+ 	linkswitch = [east_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [east1]
+ 	class = [eastsoulhumanking]
+ 	level = [1]
+ 	npcname = [east_Boss]
+  	destination = [down_right_boss]
+}	
+{	
+	NpcSpawn : name = [east2]
+ 	class = [eastsoulhuman]
+ 	level = [1]
+ 	npcname = [east_1,east_2,east_3,east_4]
+ 	destination = [down_right_1,down_right_2,down_right_3,down_right_4]
+	
+}	
+{ 	
+	Switch : name = [east_die]
+ 	condition = [death]  
+ 	target = [east_boss, east_1,east_2,east_3,east_4]
+	linkswitch = [] 
+ 	linktrigger = [south_Spawn] 
+}	
+{	
+	Trigger : name = [south_Spawn]
+ 	execution = [spawn npc]
+	target = [south1,south2] 
+ 	linkswitch = [south_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [south1]
+ 	class = [southsoulhumanking]
+ 	level = [1]
+ 	npcname = [south_Boss]
+  	destination = [up_right_boss]
+}	
+{	
+	NpcSpawn : name = [south2]
+ 	class = [southsoulhuman]
+ 	level = [1]
+ 	npcname = [south_1,south_2,south_3,south_4]
+ 	destination = [up_right_1,up_right_2,up_right_3,up_right_4]
+	
+}	
+{ 	
+	Switch : name = [south_die]
+ 	condition = [death]  
+ 	target = [south_boss, south_1,south_2,south_3,south_4]
+	linkswitch = [] 
+ 	linktrigger = [north_Spawn] 
+}	
+{	
+	Trigger : name = [north_Spawn]
+ 	execution = [spawn npc]
+	target = [north1,north2] 
+ 	linkswitch = [north_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [north1]
+ 	class = [northsoulhumanking]
+ 	level = [1]
+ 	npcname = [north_Boss]
+  	destination = [down_left_boss]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [north2]
+ 	class = [northsoulhuman]
+ 	level = [1]
+ 	npcname = [north_1,north_2,north_3,north_4]
+ 	destination = [down_left_1,down_left_2,down_left_3,down_left_4]
+	
+}	
+{ 	
+	Switch : name = [north_die]
+ 	condition = [death]  
+ 	target = [north_boss, north_1,north_2,north_3,north_4]
+	linkswitch = [] 
+ 	linktrigger = [king_Spawn,Gargoyle1_play,Gargoyle2_play] 
+}	
+
+//////////////////////////////////////////////////////////////////////	
+//                가고일 움직이기, 마지막 킹들 소환                 //
+//////////////////////////////////////////////////////////////////////	
+
+{
+Trigger : name = [Gargoyle1_play]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Gargoyle1 = normal | move |  damage ] 
+
+}
+{
+Trigger : name = [Gargoyle2_play]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ Gargoyle2 = normal | move | damage ] 
+
+}	
+{	
+	Trigger : name = [king_Spawn]
+ 	execution = [spawn npc]
+	target = [king_Spawn1,king_Spawn2,kingmop_Spawn1,kingmop_Spawn2] 
+ 	linkswitch = [King_die] 
+ 	linktrigger = []
+}	
+{	
+	NpcSpawn : name = [king_Spawn1]
+ 	class = [SkeletonSamuraiBoss]
+ 	level = [1]
+ 	npcname = [king1]
+  	destination = [Junboss1]
+	varset = [dropitem]
+}	
+{	
+	NpcSpawn : name = [king_Spawn2]
+ 	class = [SkeletonSamuraiBossYellow]
+ 	level = [1]
+ 	npcname = [king2]
+ 	destination = [Junboss3]
+	varset = [dropitem]
+}
+{	
+	NpcSpawn : name = [kingmop_Spawn1]
+ 	class = [SkeletonSamuraiYellow]
+ 	level = [1]
+ 	npcname = [kingmop1,kingmop2,kingmop3]
+  	destination = [mid_left_1,mid_left_2,mid_left_3]
+}	
+{	
+	NpcSpawn : name = [kingmop_Spawn2]
+ 	class = [SkeletonSamuraiRed]
+ 	level = [1]
+ 	npcname = [kingmop4,kingmop5,kingmop6]
+ 	destination = [mid_right_1,mid_right_2,mid_right_3]
+}
+{ 	
+	Switch : name = [King_die]
+ 	condition = [death]  
+ 	target = [Gargoyle1,Gargoyle2,king1,king2,kingmop1,kingmop2,kingmop3,kingmop4,kingmop5,kingmop6]
+	linkswitch = [] 
+ 	linktrigger = [AngelKnight1_kill] 
+}
+{	
+	Trigger : name = [AngelKnight1_kill]
+ 	execution = [kill]
+	target = [Boss_2] 
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_10]
+}	
+
+
+
+
+/////////////////////////////////////////////////////////////////////
+//                          Win Trigger                            //
+/////////////////////////////////////////////////////////////////////
+{
+Trigger : name =      [win]
+ 	        delaytime = [8]
+ 	        execution = [win]
+}
+
+/////////////////////////////////////////////////////////////////////
+//                          lose Trigger                           //
+/////////////////////////////////////////////////////////////////////
+{
+Trigger : name =       [lose]
+ 	        delaytime =  [1]
+ 	        execution =  [lose]
+}
+
+/////////////////////////////////////////////////////////////////////
+//                     Popup Messages process                      //
+/////////////////////////////////////////////////////////////////////
+{	
+Trigger : name =        [Msg_1]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_1]	
+        linkswitch = [] 	
+        linktrigger = [Boss_AngelKnight1_up]	
+}	
+{	
+Trigger : name =        [Msg_2]	
+        delaytime =   []	
+        execution =   [show popupmsg]	
+        target =      [Msg_2]	
+        linkswitch = [] 	
+        linktrigger = [Msg_3]	
+}	
+{	
+Trigger : name =        [Msg_3]	
+        delaytime =   [4]	
+        execution =   [show popupmsg]	
+        target =      [Msg_3]	
+        linkswitch = [MopSpawn_position_1] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_4]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_4]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_5]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_5]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_6]	
+        delaytime =   [3]	
+        execution =   [show popupmsg]	
+        target =      [Msg_6]	
+        linkswitch = [] 	
+        linktrigger = [Mop_Spawn]	
+}	
+{	
+Trigger : name =        [Msg_7]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_7]	
+        linkswitch = [] 	
+        linktrigger = [Msg_8]	
+}	
+{	
+Trigger : name =        [Msg_8]	
+        delaytime =   [3]	
+        execution =   [show popupmsg]	
+        target =      [Msg_8]	
+        linkswitch = [] 	
+        linktrigger = [Msg_12]	
+}	
+{	
+Trigger : name =        [Msg_9]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_9]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_10]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_10]	
+        linkswitch = [] 	
+        linktrigger = [win]	
+}	
+{	
+Trigger : name =        [Msg_11]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_11]	
+        linkswitch = [] 	
+        linktrigger = [Msg_12]	
+}	
+{	
+Trigger : name =        [Msg_12]	
+        delaytime =   [3]	
+        execution =   [show popupmsg]	
+        target =      [Msg_12]	
+        linkswitch = [] 	
+        linktrigger = [west_Spawn]	
+}	
+{	
+Trigger : name =        [Msg_13]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_13]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_14]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_14]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+{	
+Trigger : name =        [Msg_15]	
+        delaytime =   [0]	
+        execution =   [show popupmsg]	
+        target =      [Msg_15]	
+        linkswitch = [] 	
+        linktrigger = []	
+}	
+////////////////////////////////////////////////////////////////////
+//                          marker data                           //
+////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [Start]
+position = [0.00,6.51,-36.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Marker]
+position = [13.88,5.01,-9.00]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Marker]
+position = [11.38,5.01,-9.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Boss_AngelKnight1]
+position = [0.00,7.51,-53.00]
+angle = [180.00,0.00,-5.00]
+}
+
+{
+Marker : name = [Up_right_boss]
+position = [9.00,6.50,-46.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_right_1]
+position = [5.50,6.50,-46.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_right_2]
+position = [7.50,6.50,-45.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_right_3]
+position = [9.50,6.50,-43.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_right_4]
+position = [5.50,6.50,-44.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_right_5]
+position = [7.50,6.50,-42.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_5]
+position = [-7.50,6.50,-42.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_4]
+position = [-9.50,6.50,-44.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_3]
+position = [-5.50,6.50,-43.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_2]
+position = [-7.50,6.50,-45.00]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_boss]
+position = [-9.50,6.50,-46.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Up_left_1]
+position = [-6.00,6.50,-46.50]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_1]
+position = [-9.00,6.51,-30.50]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_boss]
+position = [-8.50,6.51,-28.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_2]
+position = [-7.00,6.51,-31.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_3]
+position = [-5.00,6.50,-29.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_4]
+position = [-9.00,6.51,-32.50]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_left_5]
+position = [-6.50,6.51,-28.50]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_5]
+position = [7.00,6.51,-32.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_4]
+position = [5.00,6.51,-29.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_3]
+position = [9.00,6.51,-31.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_2]
+position = [7.00,6.51,-30.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_1]
+position = [5.00,6.51,-31.50]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Down_right_boss]
+position = [8.00,6.51,-28.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [Junboss2]
+position = [0.00,6.51,-47.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gargoyle_left]
+position = [-14.50,9.51,-37.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gargoyle_right]
+position = [14.50,9.51,-37.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [Junboss3]
+position = [4.50,6.51,-47.50]
+angle = [180.00,0.00,-7.50]
+}
+
+{
+Marker : name = [Junboss1]
+position = [-4.00,6.51,-47.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_left_1]
+position = [-7.50,6.50,-34.00]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_left_2]
+position = [-7.50,6.51,-37.00]
+angle = [-75.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_left_3]
+position = [-7.38,6.51,-40.31]
+angle = [-105.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_right_1]
+position = [7.50,6.50,-34.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_right_2]
+position = [7.50,6.50,-37.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [mid_right_3]
+position = [7.75,6.50,-40.25]
+angle = [90.00,0.00,0.00]
+}
+
+

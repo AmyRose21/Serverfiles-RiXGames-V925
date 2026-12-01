@@ -1,0 +1,10 @@
+{
+  // Super Mode event (powered-up characters). With "activo": false it does NOTHING. Reloaded automatically on save (no restart).
+  // When on: the client opens the notice "Super Mode event is currently on" on entering the lobby and rooms can be created
+  // in Super mode. When off: the notice closes and only Power Users can create Super rooms (original rule).
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas). No windows = always, while active.
+  "activo": false,
+  "ventanas": [
+    // { "nombre": "Super Weekend", "dias": ["saturday", "sunday"], "horas": "18:00-23:59" }
+  ]
+}

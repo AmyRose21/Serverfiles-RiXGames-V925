@@ -1,0 +1,1504 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [49]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Stage 49 - BlackStation (Level 1)] 
+  comment = [Step into this gigantic monument and hear|the endless screams of pain from thousands|of conquered warriors.]
+	objective = [---]
+  map = [LevelsSV\StageH\StageH.wld] 
+	minimap = [LevelsSV\StageH\StageH_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageH\StageH_Thumnail.tex] //(_str_tbn )
+	time_limit = [600]
+	
+	goal = [time attack]
+	basicmode = [1]
+	
+	//      time attack // goalvar 없음.
+  	//butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard   // goalvar -> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.
+	// goalvar = [Sosa] // goal을 달성하기 위한 수치.
+
+	//난이도 최상
+     rankvar = [ class = S | value = 150 | gold = 4000  | exp = 2000 | multi = 4.0]
+     rankvar = [ class = A | value = 200 | gold = 2500  | exp = 1250 | multi = 2.5]
+     rankvar = [ class = B | value = 300 | gold = 2000  | exp = 1000 | multi = 2.0]
+     rankvar = [ class = C | value = 450 | gold = 1500  | exp = 750  | multi = 1.5]
+     rankvar = [ class = D | value = 600 | gold = 1000  | exp = 500  | multi = 1.0]
+
+				
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [4]
+	player_max_number = [4]
+	
+	player_low_level = [35]
+	player_high_level = [99]
+  
+	minimapcoordUL = [-68.0, -100.0] // 왼쪽위
+	minimapcoordBR = [132.0, 100.0] // 오른쪽아래
+        
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Msg_1]
+		messagestyle = [notice]
+		message = [Black Station Series #1. This is the hardest stage!]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_2]
+  messagestyle = [notice]
+	message = [Mission : Defeat all of the black creatures. Good luck!]
+	duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_2_1]
+  messagestyle = [notice]
+	message = [Get HP in the item boxes inside the room.]
+	duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_3]
+  messagestyle = [warning]
+	message = [Caution! The creatures have begun their attack.|Be ready for battle!]
+	duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_3_1]
+  messagestyle = [boss]
+	message = [A Boss has appeared. Be careful!]
+	duration = [12]
+}
+
+{
+popupmessage : 	name = [Msg_fail]
+  messagestyle = [notice]
+	message = [You have failed the mission.]
+	duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_win]
+  messagestyle = [stage clear]
+	message = [Mission accomplished!|You have defeated all of the enemies! ]
+	duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_debug]
+  messagestyle = [notice]
+	message = [Debug Message]
+	duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+
+{
+playerlocation : name = [player_1]
+		destination = [room2_my1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room2_my2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room2_my3]
+}
+{
+playerlocation : name = [player_4]
+		destination = [room2_my4]
+}
+{
+playerlocation : name = [player_5]
+		destination = [room2_my0]
+}
+
+{
+Marker : name = [room2_my0]
+position = [16.13,-31.99,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my1]
+position = [20.25,-31.99,-4.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my2]
+position = [19.97,-31.99,4.14]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my3]
+position = [12.25,-31.99,4.25]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my4]
+position = [12.00,-31.99,-4.00]
+angle = [45.00,0.00,0.00]
+}
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+
+
+{
+Switch : name = [start] //게임 시작하고 약간의 딜레이를 만듬
+ 	 delaytime = [3]
+ 	 condition = [start]
+ 	 linkswitch = []
+ 	 linktrigger = [Msg_1, room1_t1,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//room1////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [room1_t1] // 아군 롱보우 등장
+ 	delaytime = [1] 
+ 	execution = [spawn npc]
+	target = [room2_ns2] // 여러개의 타겟을 지정할수 있음.
+ 	linkswitch = []
+ 	linktrigger = [Msg_1]
+}
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = [Msg_2]
+}
+
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [3]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = [ShowBox1, Msg_2_1]
+}
+
+{
+Trigger : name = [Msg_2_1]
+ 	delaytime = [3]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_2_1]
+ 	linktrigger = [Msg_3]
+}
+
+{
+Trigger : name = [Msg_3_1]
+ 	delaytime = [3]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_3_1]
+ 	linktrigger = [door00_open, door0_open]
+}
+
+{
+Trigger : name = [Msg_debug]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_debug]
+ 	linktrigger = [door00_open, door0_open]
+}
+
+{
+Trigger : name = [Msg_fail]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_fail]
+ 	linktrigger = [door00_open, door0_open]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//room2////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = [door1_open, door2_open, door3_open, door4_open, room2_t3]
+}
+
+
+{
+Trigger : name = [room2_t3]  // 적 1차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_nsa15, room2_ns4, room2_ns4, room2_ns5, room2_ns6] // 16방위 아이스윈드, 4곳에서 펜져 소환.
+ 	linkswitch = [room2_s1] 
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1] 
+ 	       delaytime =   [0]
+ 	       condition =   [death]
+ 	       target =      [room2_npca4r1]//아이스윈드 중 특정 녀석이 죽었는지 체크
+	       linkswitch =  []
+	       linktrigger = [room2_t5]
+}
+
+{
+Trigger : name = [room2_t4]  // 적 2차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_ns7, room2_ns8, room2_ns9, room2_ns10] // 4곳에서 블랙 펜져 추가 소환.
+ 	linkswitch = [room2_s2] 
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2] 
+ 	       delaytime =   [0]
+ 	       condition =   [death]
+ 	       target =      [room2_npc111]//추가 펜져 중 특정 녀석이 죽었는지 체크
+	       linkswitch =  []
+	       linktrigger = [room2_t5]
+}
+
+
+{
+Trigger : name = [room2_t5]  // 적 3차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_ns15] // 16 방위 블랙 블레이져 소환.
+ 	linkswitch = [room2_s3] 
+ 	linktrigger = []
+
+}
+
+{  
+Switch : name =        [room2_s3] 
+ 	       delaytime =   [0]
+ 	       condition =   [death]
+ 	       target =      [room2_npca4r1]//블랙 블레이져 중 특정 녀석이 죽었는지 체크
+	       linkswitch =  []
+	       linktrigger = [room2_t6]
+}
+
+{
+Trigger : name = [room2_t6]  // 적 4차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_ns11, room2_ns12, room2_ns13, room2_ns14] // 크로스 보우 소환.
+ 	linkswitch = [room2_s3_1] 
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3_1] 
+ 	       delaytime =   [0]
+ 	       condition =   [death]
+ 	       target =      [room2_npc211]//크로스보우 중 특정 녀석이 죽었는지 체크
+	       linkswitch =  []
+	       linktrigger = [room2_t7]
+}
+
+{
+Trigger : name = [room2_t7]  // 적 4차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_nsa11, room2_nsa12, room2_nsa13, room2_nsa14] // 블랙 크로스 보우 추가 소환.
+ 	linkswitch = [room2_s3_2] 
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3_2] 
+ 	       delaytime =   [0]
+ 	       condition =   [death]
+ 	       target =      [room2_npca211]//블랙 크로스보우 중 특정 녀석이 죽었는지 체크
+	       linkswitch =  []
+	       linktrigger = [msg_3_1,room2_t9]
+}
+
+{
+Trigger : name = [room2_t8]  // 적 6차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_ns15] // 16방위 블랙 블레이져 소환.
+ 	linkswitch = [room2_s4] 
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s4] 
+ 	       delaytime =   [0]
+ 	       condition =   [eliminate]
+ 	       target =      [room2]
+	       linkswitch =  []
+	       linktrigger = [msg_3_1,room2_t9]
+}
+
+{
+Trigger : name = [room2_t9]  // 적 7차 등장
+ 	delaytime = [5] 
+ 	execution = [spawn npc]
+	target = [room2_ns16, room2_ns17, room2_ns18, room2_ns19] // 최종 보스 소환.
+ 	linkswitch = [room2_end] 
+ 	linktrigger = []
+}
+
+{ 
+Switch : name = [room2_end] //NPC가 모두 죽었는지 확인
+ 	 delaytime = [1]
+ 	 condition = [eliminate]
+ 	 target = [room2]
+ 	 linkswitch = [] // 이 스위치가 작동시킬 스위치
+ 	 linktrigger = [Msg_win, win] // 이 스위치가 작동시킬 트리거. 	  	 
+}
+
+
+// 크리쳐 세팅
+
+{
+NpcSpawn : name = [room2_ns2] //아군 롱보우
+ 	class = [longbow]
+ 	level = [10]
+ 	npcname = [room2_npc1, room2_npc2, room2_npc3, room2_npc4]
+ 	destination = [room2_my5, room2_my6, room2_my7, room2_my8]
+	varset = [friendly]
+}
+
+//적들
+{
+NpcSpawn : name = [room2_ns3] //적 등장
+ 	class = [panzer]
+ 	level = [1]
+ 	npcname = [room2_npc11, room2_npc12, room2_npc13, room2_npc14, room2_npc15]
+ 	destination = [room2_way11, room2_way12, room2_way13, room2_way14, room2_way15]
+}
+
+{
+NpcSpawn : name = [room2_ns4] //적 등장
+ 	class = [panzer]
+ 	level = [1]
+ 	npcname = [room2_npc21, room2_npc22, room2_npc23, room2_npc24, room2_npc25]
+ 	destination = [room2_way21, room2_way22, room2_way23, room2_way24, room2_way25]
+ 	
+}
+
+{
+NpcSpawn : name = [room2_ns5] //적 등장
+ 	class = [panzer]
+ 	level = [1]
+ 	npcname = [room2_npc31, room2_npc32, room2_npc33, room2_npc34, room2_npc35]
+ 	destination = [room2_way31, room2_way32, room2_way33, room2_way34, room2_way35]
+}
+
+{
+NpcSpawn : name = [room2_ns6] //적 등장
+ 	class = [panzer]
+ 	level = [1]
+ 	npcname = [room2_npc41, room2_npc42, room2_npc43, room2_npc44, room2_npc45]
+ 	destination = [room2_way41, room2_way42, room2_way43, room2_way44, room2_way45]
+ 	
+}
+// 2타
+{
+NpcSpawn : name = [room2_ns7] //적 등장
+ 	class = [Blackpanzer]
+ 	level = [1]
+ 	npcname = [room2_npc111, room2_npc112, room2_npc113, room2_npc114, room2_npc115, room2_npc116]
+ 	destination = [room2_way111, room2_way112, room2_way113, room2_way114, room2_way115, room2_way116]
+}
+
+{
+NpcSpawn : name = [room2_ns8] //적 등장
+ 	class = [Blackpanzer]
+ 	level = [1]
+ 	npcname = [room2_npc121, room2_npc122, room2_npc123, room2_npc124, room2_npc125, room2_npc126]
+ 	destination = [room2_way121, room2_way122, room2_way123, room2_way124, room2_way125, room2_way126]
+ 	
+}
+
+{
+NpcSpawn : name = [room2_ns9] //적 등장
+ 	class = [Blackpanzer]
+ 	level = [1]
+ 	npcname = [room2_npc131, room2_npc132, room2_npc133, room2_npc134, room2_npc135, room2_npc136]
+ 	destination = [room2_way131, room2_way132, room2_way133, room2_way134, room2_way135, room2_way136]
+}
+
+{
+NpcSpawn : name = [room2_ns10] //적 등장
+ 	class = [Blackpanzer]
+ 	level = [1]
+ 	npcname = [room2_npc141, room2_npc142, room2_npc143, room2_npc144, room2_npc145, room2_npc146]
+ 	destination = [room2_way141, room2_way142, room2_way143, room2_way144, room2_way145, room2_way146]
+ 	
+}
+// 3타
+
+{
+NpcSpawn : name = [room2_ns15] //블랙 블레이져들 등장
+ 	class = [Blackblazer]
+ 	level = [1]
+ 	npcname = [room2_npc4r1, room2_npc4r2, room2_npc4r3, room2_npc4r4, room2_npc4r5, room2_npc4r6, room2_npc4r7, room2_npc4r8,room2_npcb4r1, room2_npcb4r2, room2_npcb4r3, room2_npcb4r4, room2_npcb4r5, room2_npcb4r6, room2_npcb4r7, room2_npcb4r8]
+ 	destination = [room2_range1, room2_range2, room2_range3, room2_range4, room2_range5, room2_range6, room2_range7, room2_range8,room2_box1,room2_box2,room2_box3,room2_box4,room2_box5,room2_box6,room2_box7,room2_box8]
+}
+{
+NpcSpawn : name = [room2_nsa15] //아이스윈드 등장(sky)
+ 	class = [icewind]
+ 	level = [10]
+ 	npcname = [room2_npca4r1, room2_npca4r2, room2_npca4r3, room2_npca4r4, room2_npca4r5, room2_npca4r6, room2_npca4r7, room2_npca4r8,room2_npcab4r1, room2_npcab4r2, room2_npcab4r3, room2_npcab4r4, room2_npcab4r5, room2_npcab4r6, room2_npcab4r7, room2_npcab4r8]
+ 	destination = [room2_range1, room2_range2, room2_range3, room2_range4, room2_range5, room2_range6, room2_range7, room2_range8,room2_box1,room2_box2,room2_box3,room2_box4,room2_box5,room2_box6,room2_box7,room2_box8]
+}
+
+
+// 4타
+{
+NpcSpawn : name = [room2_ns11] //적 등장
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [room2_npc211, room2_npc212, room2_npc213, room2_npc214]
+ 	destination = [room2_way11, room2_way12, room2_way13, room2_way14]
+}
+
+{
+NpcSpawn : name = [room2_ns12] //적 등장
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [room2_npc221, room2_npc222, room2_npc223, room2_npc224]
+ 	destination = [room2_way21, room2_way22, room2_way23, room2_way24]
+}
+
+{
+NpcSpawn : name = [room2_ns13] //적 등장
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [room2_npc231, room2_npc232, room2_npc233, room2_npc234]
+ 	destination = [room2_way31, room2_way32, room2_way33, room2_way34]
+}
+
+{
+NpcSpawn : name = [room2_ns14] //적 등장
+ 	class = [crossbow]
+ 	level = [1]
+ 	npcname = [room2_npc241, room2_npc242, room2_npc243, room2_npc244]
+ 	destination = [room2_way41, room2_way42, room2_way43, room2_way44]
+}
+
+{
+NpcSpawn : name = [room2_nsa11] //적 등장+a
+ 	class = [Blackcrossbow]
+ 	level = [1]
+ 	npcname = [room2_npca211, room2_npca212, room2_npca213, room2_npca214,room2_npca215, room2_npca216, room2_npca217, room2_npca218]
+ 	destination = [room2_way11, room2_way12, room2_way13, room2_way14,room2_way15, room2_way16, room2_way17, room2_way18]
+}
+
+{
+NpcSpawn : name = [room2_nsa12] //적 등장+a
+ 	class = [Blackcrossbow]
+ 	level = [1]
+ 	npcname = [room2_npca221, room2_npca222, room2_npca223, room2_npca224,room2_npca225, room2_npca226, room2_npca227, room2_npca228]
+ 	destination = [room2_way21, room2_way22, room2_way23, room2_way24,room2_way25, room2_way26, room2_way27, room2_way28]
+}
+
+{
+NpcSpawn : name = [room2_nsa13] //적 등장+a
+ 	class = [Blackcrossbow]
+ 	level = [1]
+ 	npcname = [room2_npca231, room2_npca232, room2_npca233, room2_npca234,room2_npca235, room2_npca236, room2_npca237, room2_npca238]
+ 	destination = [room2_way31, room2_way32, room2_way33, room2_way34,room2_way35, room2_way36, room2_way37, room2_way38]
+}
+
+{
+NpcSpawn : name = [room2_nsa14] //적 등장+a
+ 	class = [Blackcrossbow]
+ 	level = [1]
+ 	npcname = [room2_npca241, room2_npca242, room2_npca243, room2_npca244,room2_npca245, room2_npca246, room2_npca247, room2_npca248]
+ 	destination = [room2_way41, room2_way42, room2_way43, room2_way44,room2_way45, room2_way46, room2_way47, room2_way48]
+}
+
+
+// 5타
+{
+NpcSpawn : name = [room2_ns16] //적 등장
+ 	class = [Blacktaurus]
+ 	level = [99]
+ 	npcname = [room2_npc311]//room2_npc313, room2_npc315, room2_npc317
+ 	destination = [room2_way11]//room2_way13, room2_way15, room2_way17
+ 	varset =      [item, marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns17] //적 등장
+ 	class = [Blacktaurus]
+ 	level = [99]
+ 	npcname = [room2_npc321]//room2_npc323, room2_npc325, room2_npc327
+ 	destination = [room2_way21]//room2_way23, room2_way25, room2_way27
+ 	varset =      [item, marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns18] //적 등장
+ 	class = [Blacktaurus]
+ 	level = [99]
+ 	npcname = [room2_npc331]//room2_npc333, room2_npc335, room2_npc337
+ 	destination = [room2_way31]//room2_way33, room2_way35, room2_way37
+ 	varset =      [item, marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns19] //적 등장
+ 	class = [Blacktaurus]
+ 	level = [99]
+ 	npcname = [room2_npc341]//room2_npc343, room2_npc345, room2_npc347
+ 	destination = [room2_way41]//room2_way43, room2_way45, room2_way47
+ 	varset =      [item, marked as boss]
+}
+
+
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [room2_way11]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way12]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way13]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way14]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way15]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way16]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way17]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way18]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way19]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way21]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way22]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way23]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way24]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way25]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way26]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way27]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way28]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way29]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way31]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way32]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way33]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way34]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way35]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way36]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way37]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way38]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way39]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way41]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way42]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way43]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way44]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way45]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way46]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way47]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way48]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way49]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way111]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way112]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way113]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way114]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way115]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way116]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way117]
+position = [-20.73,-13.92,-37.05]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way118]
+position = [-24.91,-12.05,-37.80]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way119]
+position = [-26.25,-10.13,-41.00]
+angle = [225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way121]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way122]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way123]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way124]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way125]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way126]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way127]
+position = [52.61,-13.86,-37.02]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way128]
+position = [56.53,-11.92,-38.17]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way129]
+position = [58.09,-10.06,-41.16]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way131]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way132]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way133]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way134]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way135]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way136]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way137]
+position = [52.77,-14.00,37.05]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way138]
+position = [56.84,-12.05,37.84]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way139]
+position = [58.44,-10.06,41.14]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way141]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way142]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way143]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way144]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way145]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way146]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way147]
+position = [-20.69,-14.02,36.92]
+angle = [315.25,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way148]
+position = [-25.05,-12.16,37.92]
+angle = [315.50,0.00,0.00]
+}
+
+{
+Marker : name = [room2_way149]
+position = [-26.02,-10.09,41.33]
+angle = [315.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range1]
+position = [-22.38,-31.99,-15.25]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range2]
+position = [0.00,-31.99,-38.00]
+angle = [-150.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range3]
+position = [31.00,-31.99,-37.00]
+angle = [-210.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range4]
+position = [54.00,-31.99,-14.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range5]
+position = [54.00,-31.99,14.50]
+angle = [60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range6]
+position = [31.50,-31.99,36.50]
+angle = [-330.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range7]
+position = [1.00,-31.99,37.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_range8]
+position = [-21.75,-31.99,15.25]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_box1]
+position = [98.75,-9.99,-11.50]
+angle = [180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_box2]
+position = [91.28,-9.99,-11.56]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_box3]
+position = [99.00,-9.99,11.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room1_box4]
+position = [91.25,-9.99,11.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box1]
+position = [-23.50,-32.00,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box2]
+position = [-15.78,-31.99,-30.20]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box3]
+position = [16.13,-31.99,-43.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box4]
+position = [48.13,-31.99,-30.38]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box5]
+position = [61.25,-31.99,0.22]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box6]
+position = [48.50,-31.99,30.88]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box7]
+position = [16.03,-31.99,42.70]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_box8]
+position = [-16.19,-31.99,30.13]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my5]
+position = [24.09,-31.99,0.06]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my6]
+position = [16.03,-31.99,8.03]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my7]
+position = [8.06,-31.99,-0.06]
+angle = [-270.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_my8]
+position = [16.13,-31.99,-7.97]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa1]
+position = [-22.50,-32.00,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa2]
+position = [-13.78,-31.99,-30.20]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa3]
+position = [18.13,-31.99,-43.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa4]
+position = [50.13,-31.99,-30.38]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa5]
+position = [63.25,-31.99,0.22]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa6]
+position = [50.50,-31.99,30.88]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa7]
+position = [18.03,-31.99,42.70]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_boxa8]
+position = [-14.19,-31.99,30.13]
+angle = [-30.00,0.00,0.00]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//door trigger/////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Trigger : name = [door00_open] //위쪽
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door00]
+}
+
+{
+Trigger : name = [door00_close] //위쪽
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door00]
+}
+
+{
+Trigger : name = [door0_open] //아래쪽
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door0]
+}
+
+{
+Trigger : name = [door0_close] //아래쪽
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door0]
+}
+
+
+{
+Trigger : name = [door1_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door1]
+}
+{
+Trigger : name = [door1_close]
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door1]
+}
+
+{
+Trigger : name = [door2_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door2]
+}
+{
+Trigger : name = [door2_close]
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door2]
+}
+
+{
+Trigger : name = [door3_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door3]
+}
+{
+Trigger : name = [door3_close]
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door3]
+}
+
+{
+Trigger : name = [door4_open]
+ 	delaytime = [1]
+ 	execution = [open door]
+	target = [door4]
+}
+{
+Trigger : name = [door4_close]
+ 	delaytime = [1]
+ 	execution = [close door]
+	target = [door4]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//박스아이템 설정  ////////////////////////////////////////////////////////////////
+
+{
+Boxitem : name = [item001]
+ id = [1] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room1_box1] 
+ type = [ cp charger ]
+ property = [ cp = 200 ]
+}
+
+{
+Boxitem : name = [item002]
+ id = [2] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room1_box2] 
+ type = [ cp charger ]
+ property = [ cp = 200 ]
+}
+
+{
+Boxitem : name = [item003]
+ id = [3] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room1_box3] 
+ type = [ cp charger ]
+ property = [ cp = 200 ]
+}
+
+{
+Boxitem : name = [item004]
+ id = [4] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room1_box4] 
+ type = [ cp charger ]
+ property = [ cp = 200 ]
+}
+
+//테스트용
+
+{
+	Trigger : name = [ShowBox1]
+	delaytime = [1]
+	execution = [spawn item]
+	target = [item021, item022, item023, item024, item025, item026, item027, item028]
+}
+
+// 아래쪽 지역 박스 세팅
+
+{
+Boxitem : name = [item021]
+ id = [21] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box1] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item022]
+ id = [22] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box2] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item023]
+ id = [23] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box3] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item024]
+ id = [24] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box4] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item025]
+ id = [25] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box5] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item026]
+ id = [26] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box6] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+{
+Boxitem : name = [item027]
+ id = [27] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box7] 
+ type = [ hp charger ]
+ property = [ hp = 100]
+}
+
+{
+Boxitem : name = [item028]
+ id = [28] // 맵아이템하고도 중복하면 안됨, 절대 중복 되지 않게 조심.
+ destination = [room2_box8] 
+ type = [ hp charger ]
+ property = [ hp = 100 ]
+}
+
+//{
+//	Trigger : name = [ShowBox2]
+//	delaytime = [1]
+//	execution = [spawn item]
+//	target = [item021, item022, item023, item024, item025, item026, item027, item028]
+//}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win lose Trigger  ///////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [1]
+ 	   execution = [win]
+}
+
+{
+ Trigger : name = [lose]
+ 	   delaytime = [1]
+ 	   execution = [lose]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_2_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2_1]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_fail]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_fail]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_3_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3_1]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_win]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_win]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [Msg_debug]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[msg_4]
+ 	linktrigger = []
+}

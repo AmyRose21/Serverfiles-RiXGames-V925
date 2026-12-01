@@ -1,0 +1,21 @@
+// Lobby chat announcements (up to 3). Reloaded on save, no server restart needed.
+//
+// They appear ONLY in the chat (no window) as "[GM] : <text>" (if "remitente" (sender) is not RiXGames, they are signed "[GM] : <sender> - <text>"), to every player:
+// ONCE per character per session: they appear when each character reaches the lobby after being selected (coming back from a room does not repeat them; with "repetirCadaSegundos" it does). Lines already shown cannot be removed from the chat; they stay in its history.
+//   "minutos" (minutes): 0 = permanent (the usual). With a number, only during that many minutes after each player logs in.
+//   "repetirCadaSegundos" (repeat every N seconds): 0 = once per lobby arrival. With a number (15 to 3600) they are also resent every that many seconds.
+// No accents: the client only draws ASCII. 120 characters at most per announcement.
+//
+// Set "habilitado" (enabled): true and only announce events that ARE active (EXP/gold, 100% refining up to a given +,
+// 100% creatures up to a given level, bonus pack...). An announcement with "activo" (active): false is skipped.
+{
+  "habilitado": false,
+  "minutos": 0,
+  "repetirCadaSegundos": 0,
+  "remitente": "",
+  "anuncios": [
+    { "activo": true, "texto": "EXP 150% and Gold 150% Event Active" },
+    { "activo": true, "texto": "Refining with 100% success up to +10" },
+    { "activo": true, "texto": "Creatures with 100% success up to level 5" }
+  ]
+}

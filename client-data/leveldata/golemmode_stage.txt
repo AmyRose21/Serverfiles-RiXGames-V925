@@ -1,0 +1,759 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [78]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Experience Stage - Golem war]
+	comment = [In this stage you can experience golem war|of battle mode. If you don't know|golem war well, you can learn now.]
+	objective = []
+  	map = [LevelsSV\Gravity\Gravity.wld]  //( _str_map )
+	minimap = [LevelsSV\Gravity\Gravity_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\Gravity\Gravity_Thumnail.tex] //(_str_tbn )
+	time_limit = [1000]
+	
+	goal = [time attack]
+	basicmode = [1]
+
+	//      time attack // goalvar 없음.
+        //	butchery // goalvar -> kill count 
+	//	survival // 
+	//	guard // goalvar-> 대상 이름들(여럿 적어도 됨, 죽었나만 체크). 특정 시간까지 호위할 대상 살리기.	
+	// 	goalvar = [Sosa]// goal을 달성하기 위한 수치.
+
+
+	//난이도 상
+	rankvar = [ class = S | value = 210 | gold = 320  | exp = 360 | multi = 4.0]
+	rankvar = [ class = A | value = 240 | gold = 200  | exp = 270 | multi = 3.0]
+	rankvar = [ class = B | value = 300 | gold = 160  | exp = 180 | multi = 2.0]
+	rankvar = [ class = C | value = 390 | gold = 120  | exp = 136  | multi = 1.5]
+ 	rankvar = [ class = D | value = 540 | gold = 80  | exp = 90  | multi = 1.0]
+
+		
+	//스테이지 타입
+	//1-마지막 보스나 마지막 지역의 NPC를 모두 죽이기 (타임어택으로 랭크,시간) -> win trigger가 반드시 존재 해야함.
+	//2-전체 파티원들의 킬수의 합이 특정 킬수를 달성 (파티의 전체 킬수달성,시간) 
+	//3-특정 시간까지 살아남기  (살아남았을때 모든 파티원들의 남은 에너지 비율로 랭크,퍼센트)
+	//4-특정 시간까지 호위할 대상을 살려두기 (호위할 대상의 남은 에너지 비율로 랭크,퍼센트)
+	
+	//클리어하면 아이템 주기
+	//A와 S 랭크에만 존재하며, S를 받는 경우 A랭크의 아이템도 같이 받음
+			
+	player_min_number = [3]
+	player_max_number = [3]
+	
+	player_low_level = [1]
+	player_high_level = [99]
+
+	minimapcoordUL = [-100.0, -100.0] // 왼쪽위
+	minimapcoordBR = [100.0, 100.0] // 오른쪽아래
+        minimapscale = [ 32 ]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+
+{
+	popupmessage : 	name = [Msg_1]
+                        message = [Welcome to the Golem mode experience edition.|Let's learn how to defeat enemy's master golem here.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_2]
+                        message = [First, let us summon master golems.|Friend: Master Golem, Boss: Enemy's Master Golme]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_3]
+                        message = [Defeat enemy's master golem by teaming up.|But, if either master golem or all your team members die, |you lose the game.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_4]
+                        message = [Without a golden sword, you can't make damages to the|golem.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_5]
+                        message = [Golden sword is given to the player that killed|the golden golem.Acquire the golden sword and defeat|the Golem(boss).]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_6]
+                        message = [You can't make damages without a golden sword.|Come again with golden sword.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_7]
+                        message = [Enemy that seeks golden sword appeared.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_8]
+                        message = [Enemy defeated golden golem first.|Go back to protect our master golem.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_9]
+                        message = [Our master golem is being attacked.Defeat the player that|has golden sword while protecting master golem.]
+                        messagestyle = [warning]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_10]
+                        message = [You've defeated a player that has golden sword|and golden golem has appeared again.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+
+{
+	popupmessage : 	name = [Msg_11]
+                        message = [You've defeated golden golem and got the golden sword.|Defeat enemy's master golem. ]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_Gold]
+                        message = [Golden golem is summoned. |Find out the golem with the Target mark and defeat.]
+                        messagestyle = [notice]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_win]
+                        message = [You've defeated enemy's master golem.|Good job. You've mastered golem mode.]
+                        messagestyle = [stage clear]
+                        duration = [4.2]
+}
+{
+	popupmessage : 	name = [Msg_lose]
+                        message = [Master golem died and you lost.|Do not fail to guard your master golem next time.]
+                        messagestyle = [stage fail]
+                        duration = [4.2]
+}
+///////////////////////////////////////////////////////////////////////////////////
+//플레이어 자리잡기////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	playerlocation : name = [player_1]
+                         destination = [player1]
+}
+
+{
+	playerlocation : name = [player_2]
+                         destination = [player2]
+}
+
+{
+	playerlocation : name = [player_3]
+                         destination = [player3]
+}
+
+{
+	Marker : name = [Player3]
+	position = [50.00,0.01,4.00]
+	angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player1]
+	position = [50.00,-0.13,0.00]
+	angle = [90.00,0.00,0.00]
+}
+
+{
+	Marker : name = [Player2]
+	position = [50.00,0.01,-4.00]
+	angle = [90.00,0.00,0.00]
+}
+
+////////////////////////////////////////////////////////////////////////////////////
+//크리쳐 리셋
+{
+Trigger : name = [Cell1_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 0, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell2_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 1, class = none, level = 1 ]
+	linkswitch = []
+}
+{
+Trigger : name = [Cell3_Clear]
+	delaytime = [0.1]
+	execution = [set cell]
+	target = [slot = 2, class = none, level = 1 ]
+	linkswitch = []
+}
+///////////////////////////////////////////////////////////////////////////////////
+///게임 시작///////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////
+
+{
+	Switch : name = [Game_Start] //게임 시작하고 약간의 딜레이를 만듬
+                 delaytime = [4]
+                 condition = [start]
+                 target = []
+                 linkswitch = []
+                 linktrigger = [Msg_1,Cell1_Clear,Cell2_Clear,Cell3_Clear]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//골렘 소환   /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{	
+	Trigger : name = [BlueGolem_Spawn]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [BlueGolem_Spawn]	
+                  linkswitch = [Blue_die_check] 	
+                  linktrigger = [Msg_3]	
+}	
+{	
+	NpcSpawn : name = [BlueGolem_Spawn]      // 상대 골렘 
+                   class = [golem]	
+                   level = [1]	
+                   npcname = [BlueGolem]	
+                   destination = [Blue_Golem]
+		   varset = [marked as boss,no damage]  
+}
+{	
+	Trigger : name = [RedGolem_Spawn]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [RedGolem_Spawn]	
+                  linkswitch = [Red_HP_Check90,Red_die_check] 	
+                  linktrigger = [Msg_3]	
+}
+{	
+	NpcSpawn : name = [RedGolem_Spawn]     // 우리팀 골렘
+                   class = [Golem]	
+                   level = [5]	
+                   npcname = [RedGolem]	
+                   destination = [Red_Golem]
+	 	   varset = [ friendly, marked as friend ]
+		   	
+}
+{	
+	Trigger : name = [GoldGolem_Spawn]
+                  delaytime = [3]	
+                  execution = [spawn npc]	
+                  target = [GoldGolem_Spawn]	
+                  linkswitch = [Boss_HP_Check90] 	
+                  linktrigger = [Msg_Gold]	
+}
+{	
+	NpcSpawn : name = [GoldGolem_Spawn] 
+                   class = [irongolem]	
+                   level = [20]	
+                   npcname = [GoldGolem]	
+                   destination = [Gold_Golem]
+		   varset = [marked as target]	// 황금 골렘
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 마스터 골렘 HP_Check 내용//////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+{ 	
+	Switch : name = [Red_HP_Check90]
+ 	condition = [hp check]  
+ 	target = [RedGolem]
+	number = [90]
+	linkswitch = [] 
+ 	linktrigger = [Msg_9]  
+}
+{ 	
+	Switch : name = [Red_die_check]
+ 	condition = [death]  
+ 	target = [RedGolem]
+	linkswitch = [] 
+ 	linktrigger = [Msg_lose] 
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 적 마스터 골렘 HP_Check 내용//////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+{ 	
+	Switch : name = [blue_die_check]
+ 	condition = [death]  
+ 	target = [blueGolem]
+	linkswitch = [] 
+ 	linktrigger = [all_kill] 
+}
+{	
+	Trigger : name = [all_kill]
+ 	execution = [kill]
+	target = [BM1,BM2,BM3,M1,M2,M3,M4,M5] 
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_Win]
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 황금골렘 HP_Check 내용/////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+{ 	
+	Switch : name = [Boss_HP_Check90]
+ 	condition = [hp check]  
+ 	target = [GoldGolem]
+	number = [90]
+	linkswitch = [Boss_HP_Check60] 
+ 	linktrigger = [Gold_M_Spawn1]  
+}
+
+{	
+	Trigger : name = [Gold_M_Spawn1]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [Gold_M_up1,Gold_M_up2]	
+                  linkswitch = [] 	
+                  linktrigger = [Msg_7]	
+}
+{	
+	NpcSpawn : name = [Gold_M_up1] 
+                   class = [panzer]	
+                   level = [1]
+                   npcname = [GoldM1]	
+                   destination = [Gold_M1,Gold_M2,Gold_M3,Gold_M4]
+}
+
+{	
+	NpcSpawn : name = [Gold_M_up2] 
+                   class = [panzer]	
+                   level = [1]
+                   npcname = [GoldM2]	
+                   destination = [Gold_M5,Gold_M6,Gold_M7,Gold_M8]
+}
+{ 	
+	Switch : name = [Boss_HP_Check60]
+ 	condition = [hp check]  
+ 	target = [GoldGolem]
+	number = [60]
+	linkswitch = [Boss_HP_Check30] 
+ 	linktrigger = [Gold_M_Spawn2]  
+}
+{	
+	Trigger : name = [Gold_M_Spawn2]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [Gold_M_up3,Gold_M_up4]	
+                  linkswitch = [] 	
+                  linktrigger = [Msg_7]	
+}
+{	
+	NpcSpawn : name = [Gold_M_up3] 
+                   class = [taurus]	
+                   level = [1]
+                   npcname = [GoldM3]	
+                   destination = [Gold_M1,Gold_M2,Gold_M3,Gold_M4]
+}
+{	
+	NpcSpawn : name = [Gold_M_up4] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [GoldM4]	
+                   destination = [Gold_M5,Gold_M6,Gold_M7,Gold_M8]
+}
+{ 	
+	Switch : name = [Boss_HP_Check30]
+ 	condition = [hp check]  
+ 	target = [GoldGolem]
+	number = [30]
+	linkswitch = [] 
+ 	linktrigger = [GoldGolem_kill,R_Mop_Spawn]  
+}
+{	
+	Trigger : name = [GoldGolem_kill]
+ 	execution = [kill]
+	target = [GoldGolem,GoldM1,GoldM2,GoldM3,GoldM4] 
+ 	linkswitch = [] 
+ 	linktrigger = [Msg_8]
+}	
+
+{	
+	Trigger : name = [R_Mop_Spawn]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [R_Mop_up]	
+                  linkswitch = [R_Mop_die] 	
+                  linktrigger = []	
+}
+{	
+	NpcSpawn : name = [R_Mop_up] 
+                   class = [Panzer]	
+                   level = [1]
+                   npcname = [RMop1,RMop2,RMop3,RMop4]	
+                   destination = [R_Mop1,R_Mop2,R_Mop3,R_Mop4]
+}
+
+{ 	
+	Switch : name = [R_Mop_die]
+ 	condition = [death]  
+ 	target = [RMop1,RMop2,RMop3,RMop4]
+	linkswitch = [] 
+ 	linktrigger = [GoldGolem2_Spawn,Msg_10] 
+}
+{	
+	Trigger : name = [GoldGolem2_Spawn]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [GoldGolem2_up]	
+                  linkswitch = [Gold2_die] 	
+                  linktrigger = []	
+}
+{	
+	NpcSpawn : name = [GoldGolem2_up] 
+                   class = [irongolem]	
+                   level = [20]	
+                   npcname = [GoldGolem2]	
+                   destination = [Gold_Golem]
+		   varset = [marked as target]	// 황금 골렘
+}
+{ 	
+	Switch : name = [Gold2_die]
+ 	condition = [death]  
+ 	target = [GoldGolem2]
+	linkswitch = [] 
+ 	linktrigger = [BlueGolem_damage,Msg_11,M_Spawn] 
+}
+// 적 골렘 무적 해제 & 몬스터 소환.
+{
+         Trigger : name = [BlueGolem_damage]	
+ 	 delaytime = [0.1]
+ 	 execution = [set npcstate]
+ 	 target = [ BlueGolem =  normal | damage | move ] 
+	 linkswitch = [] 
+	 linktrigger = [] 
+}
+{	
+	Trigger : name = [M_Spawn]
+                  delaytime = [2]	
+                  execution = [spawn npc]	
+                  target = [M_Spawn_up1,M_Spawn_up2]	
+                  linkswitch = [] 	
+                  linktrigger = []	
+}
+{	
+	NpcSpawn : name = [M_Spawn_up1] 
+                   class = [panzer]	
+                   level = [1]	
+                   npcname = [M1,M2,M3,M4,M5]	
+                   destination = [M_1,M_2,M_3,M_4,M_5]
+}
+{	
+	NpcSpawn : name = [M_Spawn_up2] 
+                   class = [taurus]	
+                   level = [1]	
+                   npcname = [BM1,BM2,BM3]	
+                   destination = [B_Mop1,B_Mop2,B_Mop3]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+Marker : name = [B_Mop3]
+position = [-49.00,0.00,4.00]
+angle = [270.00,0.00,0.00]
+}
+
+
+{
+Marker : name = [Red_Golem]
+position = [40.00,0.00,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [R_Mop1]
+position = [37.00,0.00,5.00]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [R_Mop2]
+position = [37.13,0.01,-4.88]
+angle = [-135.00,0.00,0.00]
+}
+
+{
+Marker : name = [R_Mop4]
+position = [43.00,0.01,-5.00]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [Marker]
+position = [40.75,3.13,12.25]
+angle = [-45.00,0.00,0.00]
+}
+
+{
+Marker : name = [R_Mop3]
+position = [43.00,0.01,5.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Box]
+position = [4.00,17.01,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M7]
+position = [7.50,-32.00,-4.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M8]
+position = [4.00,-31.99,-7.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [M_3]
+position = [-7.00,0.01,6.00]
+angle = [-30.00,0.00,0.00]
+}
+
+{
+Marker : name = [M_4]
+position = [-0.50,0.01,-7.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [M_1]
+position = [2.75,0.01,11.00]
+angle = [30.00,0.00,0.00]
+}
+
+{
+Marker : name = [M_2]
+position = [-2.50,0.01,8.00]
+angle = [-15.00,5.00,-7.50]
+}
+
+{
+Marker : name = [M_5]
+position = [-9.50,0.01,-10.50]
+angle = [-225.00,0.00,0.00]
+}
+
+{
+Marker : name = [Blue_Golem]
+position = [-40.00,0.00,0.00]
+angle = [90.00,0.00,0.00]
+}
+
+{
+Marker : name = [B_Mop2]
+position = [-49.00,0.01,0.00]
+angle = [-90.00,0.00,0.00]
+}
+
+{
+Marker : name = [B_Mop1]
+position = [-49.00,0.00,-4.00]
+angle = [270.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_Golem]
+position = [0.00,-32.00,0.00]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M1]
+position = [-3.00,-31.99,-7.50]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M3]
+position = [-7.50,-31.99,3.00]
+angle = [-60.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M4]
+position = [-3.00,-31.99,7.50]
+angle = [-15.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M5]
+position = [3.00,-32.00,7.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M2]
+position = [-7.50,-32.00,-4.00]
+angle = [-120.00,0.00,0.00]
+}
+
+{
+Marker : name = [Gold_M6]
+position = [7.50,-31.99,3.00]
+angle = [45.00,0.00,0.00]
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win  Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_win]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_win]
+                  linktrigger = [win_process]
+}
+{
+	Trigger : name = [Msg_lose]
+                  delaytime = [1]
+                  execution = [show popupmsg]
+                  target = [Msg_lose]
+                  linktrigger = [lose_process]
+}
+{
+	Trigger : name = [win_process]
+                  delaytime = [6]
+                  execution = [win]
+}
+
+{
+	Trigger : name = [lose_process]
+                  delaytime = [3]
+                  execution = [lose]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+
+{
+	Trigger : name = [Msg_1]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_1]
+                  linktrigger = [Msg_2]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_2]
+                  delaytime = [4]
+                  execution = [show popupmsg]
+                  target = [Msg_2]
+                  linktrigger = [BlueGolem_Spawn,RedGolem_Spawn]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_3]
+                  delaytime = [2]
+                  execution = [show popupmsg]
+                  target = [Msg_3]
+                  linktrigger = [Msg_4]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_4]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_4]
+                  linktrigger = [Msg_5] 
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_5]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_5]
+                  linktrigger = [GoldGolem_Spawn]
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_6]
+                  delaytime = [5]
+                  execution = [show popupmsg]
+                  target = [Msg_6]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_7]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_7]
+                  linktrigger = []
+                  linkswitch = [win_process]
+}
+
+{
+	Trigger : name = [Msg_8]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_8]
+                  linktrigger = []
+                  linkswitch = []
+}
+
+{
+	Trigger : name = [Msg_9]
+                  delaytime = [3]
+                  execution = [show popupmsg]
+                  target = [Msg_9]
+                  linktrigger = []
+                  linkswitch = []
+}
+{
+	Trigger : name = [Msg_10]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_10]
+                  linktrigger = []
+                  linkswitch = []
+}
+{
+	Trigger : name = [Msg_11]
+                  delaytime = [0.1]
+                  execution = [show popupmsg]
+                  target = [Msg_11]
+                  linktrigger = []
+                  linkswitch = []
+}
+{
+	Trigger : name = [Msg_Gold]
+                  delaytime = [2]
+                  execution = [show popupmsg]
+                  target = [Msg_Gold]
+                  linktrigger = []
+                  linkswitch = []
+}

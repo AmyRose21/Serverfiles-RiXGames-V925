@@ -1,0 +1,44 @@
+<!-- 
+FirstMax        - 레벨1 도달 수치, 0~FirstValue, 소수점 입력가능.
+SecondMax   - 레벨 2 도달수치, FirstValue + 1 ~ SecondValue
+ThirdMax       - 레벨3 도달수치, SecondValue +1 ~ ThirdValue
+RageValue     - 일반적으로 데미지 입었을때 게이지 채움. 공식 = (깍인피/전체피)*RageValue  // 전체피는 AP+HP
+DeadBonus    - 사망시 게이지 채움. 공식 = 누적치 + (사망보너스 / 전체피)
+KillPenalty     - 유저를 죽였을경우 패널티(게이지 깍음.) 공식 = (게이지 누적치 * 킬패널티)
+-->
+
+<GaugeSet>
+	<Info FirstMax = "30" SecondMax = "70" ThirdMax = "120" RageValue = "4.0" DeadBonus = "1000" KillPenalty = "0.1"/>
+</GaugeSet>
+
+<!--
+MinLV 효과를 받을 최소 렙.
+MaxLV 효과를 받을 최대 렙.
+Type1 적용 받을 효과 타입(인덱스), 나중에 따로 정의. 4개까지 중첩 가능(Type2, Type3, Type4)
+Value1 적용 받을 효과의 값. 효과타입별로 다름.
+
+Type
+0. 없음
+1. 기본 공격력
+2. 거리 공격력
+3. 특수 공격력
+4. 잡기 공격력
+5. 크리쳐 파괴력
+6. 공격속도
+7. 이동속도
+
+-->
+
+<RageData>
+	<FirstEffect MinLv = "0" MaxLv = "0" Type1 = "1" Value1 = "20.0" Type2 = "2" Value2 = "20.0" Type3 = "3" Value3 = "20.0" Type4 = "4" Value4 = "20.0" />
+	<FirstEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+	<FirstEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+
+	<SecondEffect MinLv = "0" MaxLv = "0" Type1 = "1" Value1 = "30.0" Type2 = "2" Value2 = "30.0" Type3 = "3" Value3 = "30.0" Type4 = "4" Value4 = "30.0" />
+	<SecondEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+	<SecondEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+
+	<ThirdEffect MinLv = "0" MaxLv = "0" Type1 = "6" Value1 = "18" Type2 = "7" Value2 = "2.6" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+	<ThirdEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+	<ThirdEffect MinLv = "0" MaxLv = "0" Type1 = "0" Value1 = "0" Type2 = "0" Value2 = "0" Type3 = "0" Value3 = "0" Type4 = "0" Value4 = "0" />
+</RageData>

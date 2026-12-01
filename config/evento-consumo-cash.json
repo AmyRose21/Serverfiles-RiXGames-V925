@@ -1,0 +1,11 @@
+{
+  // Used cash amount. With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: the cash each account spends in the shop within the "ciclo" (cycle) is added up; when a goal is reached its
+  // "regalo" (gift) goes to the mail and the native notice 1959 is shown ("Used cash amount achieved! ... given to the post.").
+  // Each goal is given only once per cycle; when "ciclo" (free text) changes, everyone starts from zero.
+  // "metas" (goals): [ { "cash": 1000, "regalo": itemId }, ... ]
+  "activo": false,
+  "ciclo": "",
+  "metas": [],
+  "ventanas": []
+}

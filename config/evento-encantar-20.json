@@ -1,0 +1,9 @@
+{
+  // Enchant up to +20 (Can enchant up to lv+20 during the period). With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: on entering the lobby the client receives the period (native notice 1933) and the refinery allows going from +15
+  // to +20 without item 10165; the lobby shows the time left. The end time sent is the end of the
+  // active window (or 30 days if there are no windows). The server always accepts +20; this only lifts the client limit.
+  // When turned off, players who already received it keep it until the end time sent or until they log in again.
+  "activo": false,
+  "ventanas": []
+}

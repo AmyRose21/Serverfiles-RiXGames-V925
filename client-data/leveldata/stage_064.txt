@@ -1,0 +1,1402 @@
+{
+Stage : type = [Stage]   //( _en_gametype )
+	mapid = [64]  // map id 맵 마다 중복 불가. 현재 1~9 사이 숫자만 가능, 빼먹어도 되지만 겹치면 안됨
+	name = [Event Stage 2 - Zadro's Sacrifice (Level 5)] 
+  comment = [This huge building is said to have been built|to commemorate the ancient hero Zadro and|can change form using machines.]
+  objective = []
+  map = [LevelsSV\StageI\StageI.wld] 
+	minimap = [LevelsSV\StageI\StageI_Minimap.tex]  //( _str_minimap )
+	thumbnail = [LevelsSV\StageI\StageI_Thumnail.tex] //(_str_tbn )
+	time_limit = [240]
+
+	goal = [time attack]
+        rankvar = [ class = S | value = 84 | gold = 352  | exp = 768 | multi = 4.0]
+        rankvar = [ class = A | value = 112 | gold = 220  | exp = 480 | multi = 2.5]
+        rankvar = [ class = B | value = 140 | gold = 176  | exp = 384 | multi = 2.0]
+        rankvar = [ class = C | value = 182 | gold = 132  | exp = 288  | multi = 1.5]
+        rankvar = [ class = D | value = 240 | gold = 88  | exp = 192  | multi = 1.0]
+		
+	player_min_number = [1]
+	player_max_number = [2]
+	
+	player_low_level = [24]
+	player_high_level = [35]
+	
+	minimapcoordUL = [-100, -100] // 왼쪽위
+	minimapcoordBR = [100, 100] // 오른쪽아래
+	  minimapscale = [ 25 ]
+
+	stageterm = [44=B]// 스테이지를 진행하기 위한 조건
+	stageterm = [45=B]// 스테이지를 진행하기 위한 조건
+	stageterm = [46=B]// 스테이지를 진행하기 위한 조건
+	stageterm = [47=B]// 스테이지를 진행하기 위한 조건
+	stageterm = [48=B]// 스테이지를 진행하기 위한 조건
+
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages///////////////////////////////////////////////////////////////////
+{
+popupmessage : 	name = [Msg_1]
+		message = [Defeat the Boss and secure the area.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_2]
+		message = [Bosses will summon creatures when attacked.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_3]
+		message = [More creatures will be summoned if the summoned|creatures are attacked.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_4]
+		message = [Use a single powerful attack to defeat the Boss.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_5]
+		message = [The Boss has summoned more creatures.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_6]
+		message = [The Boss has stopped summoning creatures.]
+		messagestyle = [notice]
+		duration = [4.2]
+}
+{
+popupmessage : 	name = [Msg_7]
+		message = [Defeat all of the remaining creatures.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}
+
+{
+popupmessage : 	name = [Msg_win]
+		message = [Stage clear! You have defeated all of the enemies.]
+		messagestyle = [stage clear]
+		duration = [4.2]
+}
+
+// ================================================================================
+//	플레이어 스타트 위치 지정
+// ================================================================================
+{
+playerlocation : name = [player_1]
+		destination = [room2_player1]
+}
+{
+playerlocation : name = [player_2]
+		destination = [room2_player2]
+}
+{
+playerlocation : name = [player_3]
+		destination = [room2_player3]
+}
+
+// ================================================================================
+//	플레이어 스타트 마커
+// ================================================================================
+
+{
+Marker : name = [room2_player1]
+position = [-1.00,0.01,-36.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_player2]
+position = [1.00,0.01,-36.50]
+angle = [0.00,0.00,0.00]
+}
+
+
+// ================================================================================
+//	Room2 플레이 루틴
+// ================================================================================
+
+{  
+Switch : name = [room9_s1] //게임 시작하고 약간의 딜레이를 만듬
+ 	 condition = [start]
+ 	 message = []
+ 	 target = []
+ 	 linkswitch = [lose_s]
+ 	 linktrigger = [room2_t1, room2_t2, room2_t3, msg_1]
+}
+
+{
+Trigger : name = [room2_t1]
+	delaytime = [5]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1]
+ 	linkswitch = [room2_s1b1]
+ 	linktrigger = [msg_2]
+}
+
+{
+Trigger : name = [room2_t2]
+	delaytime = [5]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2]
+ 	linkswitch = [room2_s2b1]
+ 	linktrigger = []
+}
+
+{
+Trigger : name = [room2_t3]
+	delaytime = [5]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3]
+ 	linkswitch = [room2_s3b1, room2_s1]
+ 	linktrigger = []
+}
+
+//{  
+//Switch : name =        [room2_s1b1] 
+//         delaytime =   [0]
+// 	 condition =   [attack check]
+// 	 target =      [room2_npc01]
+// 	 linkswitch =  []
+// 	 linktrigger = [room2_t1b1, Msg_5]
+//}
+
+{  
+Switch : name =        [room2_s1b1] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R |  Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b1, Msg_5]
+}
+
+{
+Trigger : name = [room2_t1b1]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b1]
+ 	linkswitch = [room2_s1b2]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b2] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b2]
+}
+
+{
+Trigger : name = [room2_t1b2]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b2]
+ 	linkswitch = [room2_s1b3]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b3] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b3]
+}
+
+{
+Trigger : name = [room2_t1b3]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b3]
+ 	linkswitch = [room2_s1b4]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b4] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b4]
+}
+
+{
+Trigger : name = [room2_t1b4]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b4]
+ 	linkswitch = [room2_s1b5]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b5] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b5]
+}
+
+{
+Trigger : name = [room2_t1b5]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b5]
+ 	linkswitch = [room2_s1b6]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b6] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b6]
+}
+
+{
+Trigger : name = [room2_t1b6]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b6]
+ 	linkswitch = [room2_s1b7]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b7] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b7]
+}
+
+{
+Trigger : name = [room2_t1b7]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b7]
+ 	linkswitch = [room2_s1b8]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b8] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b8]
+}
+
+{
+Trigger : name = [room2_t1b8]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b8]
+ 	linkswitch = [room2_s1b9]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b9] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b9]
+}
+
+{
+Trigger : name = [room2_t1b9]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b9]
+ 	linkswitch = [room2_s1b10]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b10] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b10]
+}
+
+{
+Trigger : name = [room2_t1b10]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b10]
+ 	linkswitch = [room2_s1b11]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s1b11] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc01 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t1b11]
+}
+
+{
+Trigger : name = [room2_t1b11]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns1b11]
+ 	linkswitch = []
+ 	linktrigger = [msg_6]
+}							// 1번 소환 끝 ;;
+
+{  
+Switch : name =        [room2_s2b1] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  [room2_s1]
+ 	 linktrigger = [room2_t2b1, Msg_5]
+}
+
+{
+Trigger : name = [room2_t2b1]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b2]
+ 	linkswitch = [room2_s2b2]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b2] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b2]
+}
+
+{
+Trigger : name = [room2_t2b2]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b2]
+ 	linkswitch = [room2_s2b3]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b3] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b3]
+}
+
+{
+Trigger : name = [room2_t2b3]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b3]
+ 	linkswitch = [room2_s2b4]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b4] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b4]
+}
+
+{
+Trigger : name = [room2_t2b4]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b4]
+ 	linkswitch = [room2_s2b5]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b5] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b5]
+}
+
+{
+Trigger : name = [room2_t2b5]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b5]
+ 	linkswitch = [room2_s2b6]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b6] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b6]
+}
+
+{
+Trigger : name = [room2_t2b6]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b6]
+ 	linkswitch = [room2_s2b7]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b7] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b7]
+}
+
+{
+Trigger : name = [room2_t2b7]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b7]
+ 	linkswitch = [room2_s2b8]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b8] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b8]
+}
+
+{
+Trigger : name = [room2_t2b8]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b8]
+ 	linkswitch = [room2_s2b9]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b9] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b9]
+}
+
+{
+Trigger : name = [room2_t2b9]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b9]
+ 	linkswitch = [room2_s2b10]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b10] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b10]
+}
+
+{
+Trigger : name = [room2_t2b10]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b10]
+ 	linkswitch = [room2_s2b11]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s2b11] 
+         delaytime =   [0]
+ 	 condition =   [attack check]
+ 	 target =      [room2_npc02]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t2b11]
+}
+
+{
+Trigger : name = [room2_t2b11]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns2b11]
+ 	linkswitch = []
+ 	linktrigger = [msg_6]
+}							// 2번 소환 끝 ;;
+
+{  
+Switch : name =        [room2_s3b1] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  [room2_s1]
+ 	 linktrigger = [room2_t3b1, Msg_5]
+}
+
+{
+Trigger : name = [room2_t3b1]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b1]
+ 	linkswitch = [room2_s3b2]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b2] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b2]
+}
+
+{
+Trigger : name = [room2_t3b2]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b2]
+ 	linkswitch = [room2_s3b3]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b3] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b3]
+}
+
+{
+Trigger : name = [room2_t3b3]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b3]
+ 	linkswitch = [room2_s3b4]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b4] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b4]
+}
+
+{
+Trigger : name = [room2_t3b4]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b4]
+ 	linkswitch = [room2_s3b5]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b5] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b5]
+}
+
+{
+Trigger : name = [room2_t3b5]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b5]
+ 	linkswitch = [room2_s3b6]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b6] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b6]
+}
+
+{
+Trigger : name = [room2_t3b6]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b6]
+ 	linkswitch = [room2_s3b7]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b7] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b7]
+}
+
+{
+Trigger : name = [room2_t3b7]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b7]
+ 	linkswitch = [room2_s3b8]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b8] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b8]
+}
+
+{
+Trigger : name = [room2_t3b8]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b8]
+ 	linkswitch = [room2_s3b9]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b9] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b9]
+}
+
+{
+Trigger : name = [room2_t3b9]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b9]
+ 	linkswitch = [room2_s3b10]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b10] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b10]
+}
+
+{
+Trigger : name = [room2_t3b10]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b10]
+ 	linkswitch = [room2_s3b11]
+ 	linktrigger = []
+}
+
+{  
+Switch : name =        [room2_s3b11] 
+         delaytime =   [0]
+ 	 condition =   [damage check]
+ 	 target =      [room2_npc03 = Sword_Swing_1 | Sword_Swing_2 | Sword_Swing_2_R | Sword_Swing_3 | Sword_Swing_3_R | Sword_Swing_Shoot | Sword_Stab | Sword_Stab_R | Sword_Swing_jumping |Sword_Swing_Invincible | Sword_Swing_Rising | Dagger_Range_Shoot | Dagger_Swing_Rising | Spear_Swing_1 | Spear_Swing_2 | Spear_Swing_2_R | Spear_Swing_3 | Spear_Swing_3_R | Spear_Swing_Shoot | Spear_Stab | Spear_Stab_R | Spear_Swing_jumping |Spear_Swing_Invincible | Spear_Swing_Rising | Dirk_Swing_1 | Dirk_Swing_2 | Dirk_Stab | Dirk_Swing_Shoot | Dirk_Swing_Invincible | Dirk_Swing_Jumping | Dirk_Swing_Rising | Bow_Range_Shoot | Bow_Range_Shoot_R | Bow_Swing_Rising | Crossbow_Range_Shoot | Crossbow_Range_Shoot_R | Crossbow_Swing_Rising | Maul_Swing_1 | Maul_Swing_2 | Maul_Swing_2_R | Maul_Stab | Maul_Stab_R | Maul_Swing_Shoot | Maul_Swing_Invincible | Maul_Swing_Jumping | Maul_Swing_Rising | Axe_Range_Shoot | Axe_Swing_Rising | Fist_Swing_1 | Fist_Swing_2 | Fist_Swing_2_R | Fist_Swing_3 | Fist_Swing_3_R | Fist_Stab | Fist_Stab_R | Fist_Swing_Shoot | Fist_Swing_Invincible | Fist_Swing_Jumping | Fist_Swing_Rising | Wand_Swing_1 | Wand_Swing_2 | Wand_Stab | Wand_Swing_Jumping | Wand_Swing_Rising | Mace_Range_Shoot | Mace_Range_Shoot_R | Mace_Swing_Rising | Scythe_Swing_1 | Scythe_Swing_2 | Scythe_Swing_3 | Scythe_Swing_2_R | Scythe_Swing_3_R | Scythe_Stab | Scythe_Stab_R | Scythe_Swing_Shoot | Scythe_Swing_Jumping | Scythe_Swing_Invincible | Scythe_Swing_Rising | Katana_Swing_1 | Katana_Swing_2 | Katana_Swing_3 | Katana_Swing_4 | Katana_Swing_3_R | Katana_Swing_4_R | Katana_Stab | Katana_Stab_R | Katana_Swing_Shoot | Katana_Swing_Invincible | Katana_Swing_Jumping | katana_Swing_Rising | Shuriken_Range_Shoot | Shuriken_Range_Shoot_R | Chakram_Swing_1 | Chakram_Swing_2 | Chakram_Swing_3 | Chakram_Swing_4 | Chakram_Swing_3_R | Chakram_Swing_4_R | Chakram_Stab | Chakram_Stab_R | Chakram_Swing_Shoot | Chakram_Swing_Invincible | Chakram_Swing_Jumping | Chakram_Swing_Rising]
+ 	 linkswitch =  []
+ 	 linktrigger = [room2_t3b11]
+}
+
+{
+Trigger : name = [room2_t3b11]
+	delaytime = [0]
+ 	execution = [spawn npc]
+ 	target = [room2_ns3b11]
+ 	linkswitch = []
+ 	linktrigger = [msg_6]
+}							// 3번 소환 끝 ;;
+
+{ 
+Switch : name = [room2_s1]
+ 	 delaytime = [0]
+ 	 condition = [eliminate] 
+ 	 target = [room2]
+ 	 linkswitch = []
+ 	 linktrigger = [win]
+}
+
+
+
+//////////////////////////////////////// Win Lose ////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [1]
+ 	   execution = [win]
+}
+
+{
+ Trigger : name = [lose]
+ 	   delaytime = [1]
+ 	   execution = [lose]
+}
+
+//////////////////////////////////////// NPC Spawn ////////////////////////////////////////////
+
+{
+NpcSpawn : name = [room2_ns1]
+ 	class = [irongolem]
+ 	level = [30] 
+ 	npcname = [room2_npc01]
+ 	destination = [room2_b01]
+	varset = [marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns2]
+ 	class = [SkeletonSamuraiBoss]
+ 	level = [20] 
+ 	npcname = [room2_npc02]
+ 	destination = [room2_b02]
+	varset = [marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns3]
+ 	class = [golem]
+ 	level = [30] 
+ 	npcname = [room2_npc03]
+ 	destination = [room2_b03]
+	varset = [marked as boss]
+}
+
+{
+NpcSpawn : name = [room2_ns1b1]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc04]
+ 	destination = [room2_m32]
+}
+
+{
+NpcSpawn : name = [room2_ns1b2]
+ 	class = [crossbow]
+ 	level = [3] 
+ 	npcname = [room2_npc05, room2_npc06]
+ 	destination = [room2_m31, room2_m33]
+}
+
+{
+NpcSpawn : name = [room2_ns1b3]
+ 	class = [blazer]
+ 	level = [4] 
+ 	npcname = [room2_npc07, room2_npc08, room2_npc09]
+ 	destination = [room2_m35, room2_m36, room2_m37]
+}
+
+{
+NpcSpawn : name = [room2_ns1b4]
+ 	class = [longbow]
+ 	level = [3] 
+ 	npcname = [room2_npc10, room2_npc11, room2_npc12]
+ 	destination = [room2_m23, room2_m24, room2_m25]
+}
+
+{
+NpcSpawn : name = [room2_ns1b5]
+ 	class = [icewind]
+ 	level = [4] 
+ 	npcname = [room2_npc13, room2_npc14, room2_npc15]
+ 	destination = [room2_m27, room2_m28, room2_m29]
+}
+
+{
+NpcSpawn : name = [room2_ns1b6]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc16, room2_npc17, room2_npc18, room2_npc19]
+ 	destination = [room2_m13, room2_m14, room2_m15, room2_m16]
+}
+
+{
+NpcSpawn : name = [room2_ns1b7]
+ 	class = [redtaurus]
+ 	level = [3] 
+ 	npcname = [room2_npc20, room2_npc21, room2_npc22, room2_npc23]
+ 	destination = [room2_m07, room2_m08, room2_m09, room2_m10]
+}
+
+{
+NpcSpawn : name = [room2_ns1b8]
+ 	class = [crossbow]
+ 	level = [4] 
+ 	npcname = [room2_npc24, room2_npc25, room2_npc26, room2_npc27]
+ 	destination = [room2_m01, room2_m02, room2_m03, room2_m04]
+}
+
+{
+NpcSpawn : name = [room2_ns1b9]
+ 	class = [StoneHorse]
+ 	level = [3] 
+ 	npcname = [room2_npc28, room2_npc29, room2_npc30, room2_npc31]
+ 	destination = [room2_m19, room2_m20, room2_m21, room2_m22]
+}
+
+{
+NpcSpawn : name = [room2_ns1b10]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc32, room2_npc33, room2_npc34, room2_npc35, room2_npc36, room2_npc37]
+ 	destination = [room2_m05, room2_m06, room2_m11, room2_m12, room2_m17, room2_m18]
+}
+
+{
+NpcSpawn : name = [room2_ns1b11]
+ 	class = [blazer]
+ 	level = [5] 
+ 	npcname = [room2_npc38, room2_npc39, room2_npc40, room2_npc41]
+ 	destination = [room2_m26, room2_m30, room2_m34, room2_m38]
+}
+
+{
+NpcSpawn : name = [room2_ns2b1]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc101]
+ 	destination = [room2_m28]
+}
+
+{
+NpcSpawn : name = [room2_ns2b2]
+ 	class = [crossbow]
+ 	level = [3] 
+ 	npcname = [room2_npc102, room2_npc103]
+ 	destination = [room2_m27, room2_m29]
+}
+
+{
+NpcSpawn : name = [room2_ns2b3]
+ 	class = [blazer]
+ 	level = [4] 
+ 	npcname = [room2_npc104, room2_npc105, room2_npc106]
+ 	destination = [room2_m27, room2_m28, room2_m29]
+}
+
+{
+NpcSpawn : name = [room2_ns2b4]
+ 	class = [longbow]
+ 	level = [3] 
+ 	npcname = [room2_npc107, room2_npc108, room2_npc109]
+ 	destination = [room2_m31, room2_m32, room2_m33]
+}
+
+{
+NpcSpawn : name = [room2_ns2b5]
+ 	class = [icewind]
+ 	level = [4] 
+ 	npcname = [room2_npc110, room2_npc111, room2_npc112]
+ 	destination = [room2_m35, room2_m36, room2_m37]
+}
+
+{
+NpcSpawn : name = [room2_ns2b6]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc113, room2_npc114, room2_npc115, room2_npc116]
+ 	destination = [room2_m01, room2_m02, room2_m03, room2_m04]
+}
+
+{
+NpcSpawn : name = [room2_ns2b7]
+ 	class = [redtaurus]
+ 	level = [3] 
+ 	npcname = [room2_npc117, room2_npc118, room2_npc119, room2_npc120]
+ 	destination = [room2_m19, room2_m20, room2_m21, room2_m22]
+}
+
+{
+NpcSpawn : name = [room2_ns2b8]
+ 	class = [crossbow]
+ 	level = [4] 
+ 	npcname = [room2_npc121, room2_npc122, room2_npc123, room2_npc124]
+ 	destination = [room2_m13, room2_m14, room2_m15, room2_m16]
+}
+
+{
+NpcSpawn : name = [room2_ns2b9]
+ 	class = [StoneHorse]
+ 	level = [3] 
+ 	npcname = [room2_npc125, room2_npc126, room2_npc127, room2_npc128]
+ 	destination = [room2_m07, room2_m08, room2_m09, room2_m10]
+}
+
+{
+NpcSpawn : name = [room2_ns2b10]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc129, room2_npc130, room2_npc131, room2_npc132, room2_npc133, room2_npc134]
+ 	destination = [room2_m05, room2_m06, room2_m11, room2_m12, room2_m17, room2_m18]
+}
+
+{
+NpcSpawn : name = [room2_ns2b11]
+ 	class = [blazer]
+ 	level = [5] 
+ 	npcname = [room2_npc135, room2_npc136, room2_npc137, room2_npc138]
+ 	destination = [room2_m26, room2_m30, room2_m34, room2_m38]
+}
+
+{
+NpcSpawn : name = [room2_ns3b1]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc201]
+ 	destination = [room2_m36]
+}
+
+{
+NpcSpawn : name = [room2_ns3b2]
+ 	class = [crossbow]
+ 	level = [3] 
+ 	npcname = [room2_npc202, room2_npc203]
+ 	destination = [room2_m35, room2_m37]
+}
+
+{
+NpcSpawn : name = [room2_ns3b3]
+ 	class = [blazer]
+ 	level = [4] 
+ 	npcname = [room2_npc204, room2_npc205, room2_npc206]
+ 	destination = [room2_m31, room2_m32, room2_m33]
+}
+
+{
+NpcSpawn : name = [room2_ns3b4]
+ 	class = [longbow]
+ 	level = [3] 
+ 	npcname = [room2_npc207, room2_npc208, room2_npc209]
+ 	destination = [room2_m27, room2_m28, room2_m29]
+}
+
+{
+NpcSpawn : name = [room2_ns3b5]
+ 	class = [icewind]
+ 	level = [4] 
+ 	npcname = [room2_npc210, room2_npc211, room2_npc212]
+ 	destination = [room2_m23, room2_m24, room2_m25]
+}
+
+{
+NpcSpawn : name = [room2_ns3b6]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc213, room2_npc214, room2_npc215, room2_npc216]
+ 	destination = [room2_m07, room2_m08, room2_m09, room2_m10]
+}
+
+{
+NpcSpawn : name = [room2_ns3b7]
+ 	class = [redtaurus]
+ 	level = [3] 
+ 	npcname = [room2_npc217, room2_npc218, room2_npc219, room2_npc220]
+ 	destination = [room2_m01, room2_m02, room2_m03, room2_m04]
+}
+
+{
+NpcSpawn : name = [room2_ns3b8]
+ 	class = [clossbow]
+ 	level = [4] 
+ 	npcname = [room2_npc221, room2_npc222, room2_npc223, room2_npc224]
+ 	destination = [room2_m19, room2_m20, room2_m21, room2_m22]
+}
+
+{
+NpcSpawn : name = [room2_ns3b9]
+ 	class = [StoneHorse]
+ 	level = [3] 
+ 	npcname = [room2_npc225, room2_npc226, room2_npc227, room2_npc228]
+ 	destination = [room2_m13, room2_m14, room2_m15, room2_m16]
+}
+
+{
+NpcSpawn : name = [room2_ns3b10]
+ 	class = [nak]
+ 	level = [5] 
+ 	npcname = [room2_npc229, room2_npc230, room2_npc231, room2_npc232, room2_npc233, room2_npc234]
+ 	destination = [room2_m05, room2_m06, room2_m11, room2_m12, room2_m17, room2_m18]
+}
+
+{
+NpcSpawn : name = [room2_ns3b11]
+ 	class = [blazer]
+ 	level = [5] 
+ 	npcname = [room2_npc235, room2_npc236, room2_npc237, room2_npc238]
+ 	destination = [room2_m26, room2_m30, room2_m34, room2_m38]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Makers      /////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+{
+Marker : name = [room2_b01]
+position = [-4.50,0.01,-61.00]
+angle = [-180.00,0.00,7.50]
+}
+
+{
+Marker : name = [room2_b02]
+position = [0.00,0.01,-61.50]
+angle = [180.00,0.00,5.00]
+}
+
+{
+Marker : name = [room2_b03]
+position = [3.50,0.01,-62.00]
+angle = [-180.00,0.00,10.00]
+}
+
+{
+Marker : name = [room2_m01]
+position = [10.50,0.01,-36.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m02]
+position = [17.00,0.01,-41.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m03]
+position = [22.00,0.01,-47.00]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m04]
+position = [25.50,0.01,-51.50]
+angle = [90.00,-2.50,0.00]
+}
+
+{
+Marker : name = [room2_m05]
+position = [26.00,0.01,-59.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m06]
+position = [26.00,0.01,-67.00]
+angle = [105.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m07]
+position = [24.50,0.01,-72.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m08]
+position = [20.50,0.01,-77.50]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m09]
+position = [15.00,0.01,-83.00]
+angle = [135.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m10]
+position = [10.50,0.01,-87.00]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m11]
+position = [2.50,0.00,-87.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m12]
+position = [-4.50,0.01,-87.50]
+angle = [-180.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m13]
+position = [-10.50,0.01,-86.50]
+angle = [-135.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m14]
+position = [-16.50,0.01,-82.00]
+angle = [-135.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m15]
+position = [-21.50,0.01,-77.00]
+angle = [-135.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m16]
+position = [-25.50,0.01,-72.00]
+angle = [-105.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m17]
+position = [-26.50,0.01,-66.00]
+angle = [-60.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m18]
+position = [-26.50,0.01,-59.00]
+angle = [-60.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m19]
+position = [-25.00,0.01,-52.00]
+angle = [-45.00,-2.50,7.50]
+}
+
+{
+Marker : name = [room2_m20]
+position = [-21.50,0.01,-46.50]
+angle = [-15.00,-2.50,7.50]
+}
+
+{
+Marker : name = [room2_m21]
+position = [-15.50,0.01,-41.00]
+angle = [-15.00,-2.50,7.50]
+}
+
+{
+Marker : name = [room2_m22]
+position = [-10.50,0.01,-36.50]
+angle = [-15.00,-2.50,7.50]
+}
+
+{
+Marker : name = [room2_m23]
+position = [-3.50,0.01,-47.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m24]
+position = [0.50,0.01,-47.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m25]
+position = [4.00,0.01,-47.50]
+angle = [0.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m26]
+position = [7.50,0.01,-53.50]
+angle = [45.00,0.00,0.00]
+}
+
+{
+Marker : name = [room2_m27]
+position = [15.00,0.01,-57.50]
+angle = [120.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m28]
+position = [14.50,0.01,-62.50]
+angle = [120.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m29]
+position = [14.00,0.01,-67.00]
+angle = [120.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m30]
+position = [8.50,0.01,-68.50]
+angle = [135.00,-15.00,7.50]
+}
+
+{
+Marker : name = [room2_m31]
+position = [4.50,0.01,-73.50]
+angle = [-180.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m32]
+position = [0.00,0.01,-74.00]
+angle = [-180.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m33]
+position = [-5.00,0.01,-74.00]
+angle = [-180.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m34]
+position = [-9.00,0.01,-68.00]
+angle = [-150.00,0.00,-2.50]
+}
+
+{
+Marker : name = [room2_m35]
+position = [-15.50,0.01,-67.00]
+angle = [-60.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m36]
+position = [-15.50,0.01,-63.00]
+angle = [-60.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m37]
+position = [-15.50,0.01,-59.50]
+angle = [-60.00,0.00,15.00]
+}
+
+{
+Marker : name = [room2_m38]
+position = [-8.00,0.01,-55.50]
+angle = [-30.00,0.00,-20.00]
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//Win Trigger  ////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////
+
+{
+ Trigger : name = [win]
+ 	   delaytime = [1]
+ 	   execution = [win]
+ 	   linktrigger = [Msg_win]
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////
+//Popup Messages process////////////////////////////////////////////////////
+{
+Trigger : name = [Msg_win]
+ 	delaytime = [1]  	
+ 	execution = [show popupmsg]
+ 	target =[Msg_win]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_1]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_1]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_2]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_2]
+ 	linktrigger = [Msg_3]
+}
+{
+Trigger : name = [Msg_3]
+ 	delaytime = [5]
+ 	execution = [show popupmsg]
+ 	target =[Msg_3]
+ 	linktrigger = [Msg_4]
+}
+{
+Trigger : name = [Msg_4]
+ 	delaytime = [5]
+ 	execution = [show popupmsg]
+ 	target =[Msg_4]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_5]
+ 	delaytime = [0]
+ 	execution = [show popupmsg]
+ 	target =[Msg_5]
+ 	linktrigger = []
+}
+{
+Trigger : name = [Msg_6]
+ 	delaytime = [3]
+ 	execution = [show popupmsg]
+ 	target =[Msg_6]
+ 	linktrigger = [msg_7]
+}
+{
+Trigger : name = [Msg_7]
+ 	delaytime = [2]
+ 	execution = [show popupmsg]
+ 	target =[Msg_7]
+ 	linktrigger = []
+}

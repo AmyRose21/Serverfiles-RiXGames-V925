@@ -1,0 +1,13 @@
+{
+  // Hot Time. With "activo": false it does NOTHING. Reloaded automatically on save (no restart).
+  // It is the ONLY global EXP and gold bonus on the server (the game's own). When on: the client opens the native notice
+  // ">>>! Hot time event is in progress !<<<" in the lobby and the server multiplies the stage/PvP EXP and gold reward
+  // by "exp" and "oro" (gold) (2 = +100%, added to PU/jewels/packs/combo). No chat notices of its own.
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas). No windows = always, while active.
+  "activo": false,
+  "exp": 2,
+  "oro": 2,
+  "ventanas": [
+    // { "nombre": "Night Hot Time", "horas": "20:00-23:00" }
+  ]
+}

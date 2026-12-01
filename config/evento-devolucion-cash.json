@@ -1,0 +1,18 @@
+{
+  // Cash Return Event. With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: between "inicio" (start) and "fin" (end) the cash each account spends in the shop is added up (not gold; with a coupon,
+  // the amount charged). The lobby shows the amount spent and the chat shows the current ranking (native notices 1586/1589).
+  // When "fin" arrives it pays out ONCE per "ciclo" (cycle): rank 1 gets back devolucion[0] % of what they spent, rank 2
+  // devolucion[1] %, etc. (as Cash). For "avisoGanadoresDias" (winner notice days) days after the close, the winners
+  // are shown in the chat on login (1587/1591).
+  // "ciclo": free text, different for each edition (e.g. "november-2026"). Dates "yyyy-mm-dd" or "yyyy-mm-dd hh:mm".
+  // "devolucion" (refund): up to 10 percentages (1..100). "clasificacion" (ranking): ranks shown in the chat (1..50).
+  // No "ventanas" (windows): the period is inicio-fin.
+  "activo": false,
+  "ciclo": "",
+  "inicio": "",
+  "fin": "",
+  "devolucion": [50, 30, 20],
+  "clasificacion": 10,
+  "avisoGanadoresDias": 7
+}

@@ -1,0 +1,13 @@
+{
+  // Daily play reward. With "activo": false it does NOTHING. Reloaded automatically on save (no restart).
+  // When on: the lobby shows the native panel "Play Reward: %d more rounds left" (0xC4[0xE] + op 0x14D). Every
+  // "partidasNecesarias" (rounds needed) finished rounds (stage or PvP) a gift arrives in the mail and the client shows
+  // "Item for the play reward has been given. Check in the post."; at most "maximoDiario" (daily max) gifts per day
+  // (after that: "Today's play reward is done"). "regalos" (gifts): item ids, given in order (1st, 2nd, ... then from the start again).
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas).
+  "activo": false,
+  "partidasNecesarias": 5,
+  "maximoDiario": 1,
+  "regalos": [],
+  "ventanas": []
+}

@@ -1,0 +1,9 @@
+{
+  // Kill count event (kill counter with grades). With "activo": false it does NOTHING. Reloaded automatically on save.
+  // When on: the client counts the PvP kills of each match (deathmatch, team death and golem) and shows the grade
+  // reached according to the client's xml/eventkillcount/eventkillcount.xml (a grade every 30 kills). It is all
+  // client side; the server only sets the 0xC4 flag.
+  // "ventanas" (windows, optional): same as in eventos-horario.json (desde/hasta, dias, horas). No windows = always, while active.
+  "activo": false,
+  "ventanas": []
+}
