@@ -109,7 +109,13 @@ function Set-Environment {
     $env:RAKION_V925_CHARSEL_PRIME_MS = '-1'        # prime viejo DESACTIVADO (abria el inventario en char-select)
     $env:RAKION_V925_CHARSEL_DRESS_MS = '-1'        # vestido viejo DESACTIVADO (el cliente lo rechazaba)
     $env:RAKION_V925_INVENTORY_ACTIVE_SYNC = '1'    # CLAVE: repintado de zona activa (lo exige RepaintActiveZone925)
-    $env:RAKION_V925_LOBBY_AUTO_SYNC = '0'           # v2.1: auto-sync de inventario al entrar al lobby
+    $env:RAKION_V925_LOBBY_AUTO_SYNC = '0'           # v2.1: flash del almacen APAGADO (lo reemplaza el v3.0)
+    $env:RAKION_V925_LOGIN_ACTIVE_SYNC = '1'         # v3.0: sincronizacion FLASHLESS al seleccionar personaje —
+                                                     #       cartera (0xE3/0xF4) + caja completa 0xE7 justo tras el ack
+                                                     #       del 0x14. Con el rix.exe CP1 (2026-12-03) el cliente escribe
+                                                     #       el modelo SIN abrir el almacen: el personaje aparece VESTIDO
+                                                     #       al entrar al canal, sin flash ni dialogo "Move Item".
+                                                     #       Sin CP1 el 0xE7 se descarta en silencio (cero riesgo).
     $env:RAKION_V925_LOBBY_AUTO_SYNC_MS = '250'      # v2.1: espera (ms) tras entrar al lobby antes del ack
     $env:RAKION_V925_LOBBY_AUTO_SYNC_STEP_MS = '900' # v2.1: espera entre ack 0x2C y zona activa 0x31 — NO bajar sin
                                                      #       probar: fuera de estado de inventario el cliente abre el

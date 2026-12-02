@@ -11,6 +11,8 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S12 | 2026-12-03 | v3.0 + CP1 | FLASHLESS login sync: rix.exe patched (0xE7 model-only path) + server v3.0 — character dressed at channel entry, no storage-room flash (§6.8) |
+| S10 | 2026-12-03 | docs v3.1 | Server-entry op map (§6.7) — login→channel→char-select→lobby, verified vs world.log |
 | S9 | 2026-12-03 | docs v3.0 | Golden-rules pack + ONE-TIME full desglosamiento + WORKLOG born (this entry) |
 | S8 | 2026-12-02 | v2.1 | Timed char-select inventory auto-sync; stuck-bug fix |
 | S7 | 2026-12-02 | v2.0 | Inventory auto-sync at char selection (introduced the race bug) |
@@ -20,6 +22,86 @@
 | S3 | 2026-12-02 | v1.1 | Repair of the v1.0 incomplete-fusion production bug |
 | S2 | 2026-12-01 | v1.0 | AmyRose puppet-grip buff (dnlib type-fusion workflow born) |
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
+
+---
+
+## S12 — 2026-12-03: the FLASHLESS login sync — v3.0 server + CP1 client patch
+
+**State at start**: repo HEAD dc1916c (v2.1 binaries live, the user's memory-pack
+commit); LOBBY_AUTO_SYNC already turned 0 upstream by the user (the flash ritual
+rejected); sandbox recycled (MariaDB portable gone; dotnet SDK + ilspycmd
+survived at /home/z/.dotnet).
+
+**User ask**: entering the channel must show the character WITH items/creatures/
+potions "como siempre" (original behavior), no inventory flash, no modal.
+
+**Done**:
+1. Fresh RE pass of rix.exe (the S12 RE toolkit under work/s11/): found the
+   REAL dispatch (router 0x46f850 + jump table 0x470930; the 0x600800 region =
+   the net object's VTABLE — the prior session's table was an accidental alias;
+   CACHE §6.6/§10 corrected). Hunted every model-write path: the op-231 (0xE7)
+   SINK 0x40fa10 is gated on inventory-ish menu states and DROPS the whole
+   snapshot otherwise; op-49/50 sub-ops write model bytes ungated but no
+   ungated full-record write exists → server-only flashless sync impossible →
+   the client patch is the only door.
+2. **CP1 (rix.exe)**: retargeted the sink's rejected-state jne (0x40fa43, 4
+   bytes) into a 49-byte model-only stub at the int3 cave 0x4ebef1: the 0xE7 now
+   writes the inventory MODEL at ANY state without touching any UI. MD5
+   4388881e23b1… → **17f083ef4aa158299723ca378aaaeba2** (size unchanged; diff =
+   exactly 52 bytes in 2 regions; gate+stub+epilogue re-disassembled from the
+   patched file). Patcher preserved: scripts/rix_patch_cp1.py.
+3. **v3.0 (RakionWorldServer.dll)**: fused `LoginActiveSync925` (reflection
+   donor, v2.1 plumbing style) + prepended its hook at EnterChannelLobby before
+   the retained v2.1 hook; Apply sends SendStorageBalances() (wallet) +
+   SendStorageSnapshot925() (whole box 0xE7) right after the char-select ack —
+   the client is still at char-select, the model fills, then the client's own
+   0x2D re-creates the lobby which READS the model → the character enters the
+   channel DRESSED, ZERO flash. Built on the LIVE v2.1 base (f9aa65…); MD5
+   **c3a99f750d21728e8798f4b071bb3e52**.
+4. servidor.ps1: RAKION_V925_LOGIN_ACTIVE_SYNC=1 (new), RAKION_V925_LOBBY_AUTO_SYNC=0
+   (ritual retired; still available as the unpatched-client fallback).
+5. Verification: CP1 byte+disasm proof; Verify30 (30 structural checks, ALL
+   PASS incl. the const-All S4 check); ilspy decompile proof; FuncTest30 10/10
+   scenarios (one process each); module GetTypes 1818 types / 0 loader
+   exceptions. MariaDB smoke boot + UDP E2E NOT run (portable gone — LEARNING
+   S12); user's boot + login = final proof. Rollback: env=0 + git restore.
+6. Docs: CACHE v3.2 (§6.8 + §6.6/§10 corrections + §12 lineage + §9 assets),
+   LEARNING S12 (7 lessons incl. the vtable trap + the fakes-properties re-burn),
+   this entry.
+
+**IN-GAME VALIDATION (user)**: approve the CP1 MD5 (approve-fingerprint
+17f083ef4aa158299723ca378aaaeba2), distribute the patched rix.exe, restart,
+login → the character enters the channel dressed with NO flash; re-select
+re-syncs; unpatched clients keep the old behavior with zero risk.
+
+---
+
+## S10 — 2026-12-03: the server-entry op map (docs v3.1)
+
+**State at start**: HEAD cd4d308 (v2.1 binaries live); memory pack v3.0 in
+ download/ (NOT yet committed at repo root — repo-root copies are still the
+old v2.1 docs; user action pending from S9).
+
+**User question**: exact data of the player-entry flow (channel selection →
+char-select) + can the server load DB info at entry to sync the client, like
+RAKION_V925_INVENTORY_ACTIVE_SYNC does?
+
+**Done**: dotnet SDK + ilspycmd reinstalled (sandbox recycled); ONE decompile
+pass of the live RakionWorldServer.dll (f9aa65…, verified = v2.1); extracted
+the complete entry op map — wire frame format, DispatchAsync chain, op 12
+login payload + the LoadAndLogAsync DB-query list, SendLoginResponse burst
+(char list 0x0C contents, dead op 752/753 confirmed from source, wallet
+0xE3/0xF4 at login), op 14 SuccessUdp, op 1 EnterChannel (pre-assigned
+group), op 20 CharacterSelect → EnterChannelLobby (first line = v2.1 sync).
+Cross-checked every step against world.log 11:57:39→11:57:45. CACHE.md →
+v3.1 (new §6.7); LEARNING.md S10; WORKLOG.md this entry.
+
+**Answer shipped to the user**: the mechanism they describe already exists and
+is live = v2.1 (fires at EVERY character selection; world.log confirms the
+full 5-step sequence). The server loads the whole DB at login and pushes what
+the client can accept at each screen state; inventory data can never be
+delivered earlier than char selection (client screen-gating). Open idea from
+CACHE §8 that WOULD add value: the post-match re-sync.
 
 ---
 

@@ -891,3 +891,130 @@ without re-doing anything already documented.
 - WORKLOG.md — BORN (S1..S9 reconstructed + this session).
 - LEARNING.md — this entry.
 - Zip = ONLY the 3 modified/created files (CACHE.md, LEARNING.md, WORKLOG.md).
+
+---
+
+## Session 2026-12-03 (S10) — the server-entry op map + answering the "sync at server entry" question
+
+### GOAL
+User asked: (1) do we have the exact data of the player-entering flow (channel
+selection → character selection)? (2) can the server load DB info AT ENTRY to
+keep the client synchronized, like RAKION_V925_INVENTORY_ACTIVE_SYNC does?
+
+### WHAT WORKED (keep doing this)
+1. **Consult the dictionary FIRST, then verify the gaps against the source.**
+   CACHE §6.6 held the fragments (op 12 handler 0x408860, 0x0D@+500ms,
+   EnterChannelLobby hook); the gap was the full op map → ONE decompile pass
+   of the live DLL answered it (dotnet SDK 9 reinstall + ilspycmd 8.2.0.7535
+   with DOTNET_ROLL_FORWARD=Major — the §7 recipe, unchanged).
+2. **Cross-check decompiled facts against the production world.log** — every
+   step of the new §6.7 map matches a real logged timestamp (11:57:39.701 →
+   11:57:45.735). Docs and reality agree.
+3. **rg on the 4.6 MB decompiled tree can TIME OUT** — target single files or
+   explicit subdirs with `timeout 60`, never blanket-rg the whole worldsrc/.
+
+### KEY KNOWLEDGE GAINED (now in CACHE §6.7)
+- The server already loads EVERYTHING from the DB at login (wallet, active
+  character, stats, the WHOLE hydrated inventory, ranks) — `LoadAndLogAsync`.
+- Login burst pushes: char list 0x0C (name/class/lvl/stats/win-lose + clan +
+  cash), wallet 0xE3/0xF4, daily/gacha/effects. Equipment op 753 IS sent at
+  login but is DEAD client-side (beyond the 343-op dispatch table).
+- EnterChannel = op 1, a confirmation of the PRE-ASSIGNED channel (no
+  channel-list op in the World). CharacterSelect = op 0x14 → EnterChannelLobby
+  → first line = CharSelectAutoSync925.Apply (the v2.1 sync point).
+- So "load DB + sync client at server entry" ALREADY EXISTS and is LIVE =
+  v2.1 (LOBBY_AUTO_SYNC + INVENTORY_ACTIVE_SYNC), firing at EVERY character
+  selection; production log confirms the full sequence. The only data that
+  CANNOT move earlier than char selection is inventory/box data (client
+  screen-gating, §6.6 RE facts).
+
+### WHAT FAILED / GOTCHAS
+1. First `git clone` into the existing rakion-server/ silently fails (dir
+   not empty) — `git fetch origin main` + `git rev-parse HEAD origin/main`
+   is the correct "always fetch" for an existing clone.
+2. The repo-root CACHE.md/LEARNING.md are the OLD v2.1 commit; the v3.x
+   canonical lives in download/ until the user commits it (WORKLOG S9 next
+   action still open).
+
+### DELIVERED (docs-only — no binary changes)
+- CACHE.md → v3.1: new §6.7 server-entry op map.
+- WORKLOG.md S10 entry; LEARNING.md this entry.
+- Zip = ONLY the 3 memory files.
+
+---
+
+## Session 2026-12-03 (S12) — the FLASHLESS login sync (CP1 + v3.0): re-Re of the client, the code-cave stub, and the vtable trap
+
+**User's ask (verbatim)**: "el RAKION_V925_LOBBY_AUTO_SYNC xq me lanza de una al
+inventario con un mensaje de [screenshot Move Item. Not Invenotry] … no es
+gracioso en lo mas minimo. En el rakion original eso no sucede en si siempre
+simcroniza … cuando entro al canal El personaje deberia mostrar los item su
+estado y todo el pedo … aparece sin nada hasta que entre al inventario."
+→ v2.1's storage-room flash is REJECTED; the character must be dressed at
+channel entry like the original game.
+
+### LESSON 1 (THE BIG ONE) — the "dispatch table" was a VTABLE: re-validate prior RE conclusions
+The prior sessions' op→"handler" map (0x600800 + 92 indexing) accidentally
+produced CORRECT sink addresses (vtable slot 91+N = the per-op sink) but the
+wrong STRUCTURE story: the REAL router is 0x46f850 (ops ≤ 12 special-cased; op-12
+parse at 0x46ef70) + jump table 0x470930 (ops 13..360); the 0x600800 region is
+the net object's vtable (base 0x600804, 436+ slots). Every state gate lives
+inside the SINK vmethods, NOT at the op-handler layer. Consequence: a "0x31 is
+gated on menu state" conclusion built from the WRONG function (0x42b110) could
+have been a different method entirely; ALWAYS re-verify the call chain from the
+real router before trusting a behavioral conclusion (I did, this session:
+op-44 0x4272f0 / op-45 0x4166e0 / op-49 0x4170e0 / op-231 sink 0x40fa10 all
+re-confirmed from 0x46f850's jump table).
+
+### LESSON 2 — the client hard-fact, now at the SINK level
+op 231 (0xE7 box) → sink 0x40fa10: whole body gated on menu state
+{0x19,0x1A,0x1B,0x1D,0x1E,0x21}; at any other state the snapshot is DROPPED.
+op-49/50 sub-op families write small model bytes ungated but NO ungated
+full-record write exists anywhere in the client → a server-only flashless sync
+is IMPOSSIBLE; the rix.exe patch (CP1) is the only door to the ORIGINAL
+"always synced at entry" behavior. Documented in CACHE §6.8 with the full
+corrected dispatch map.
+
+### LESSON 3 — the code-cave stub technique (x86)
+A minimal-behavior-preserving patch: RETARGET an existing conditional branch's
+rel32 (4 bytes) into an int3 cave carrying a stub that replicates only the data
+writes (model records via rep movsd; the 0x39-stride advances esi to the next
+record AUTOMATICALLY after the 56-byte copy — elegant). Gate states keep the
+original path untouched; verify with byte-diff (exactly 2 regions) +
+re-disassembly of gate+stub+epilogue from the PATCHED file.
+
+### LESSON 4 — fakes MUST expose PROPERTIES, not fields (AGAIN)
+FuncTest30's fakes used public FIELDS for Connected/ActiveCharId/Slot → the
+donor's GetProperty returned null → silent _planFailed → "nothing happened".
+The v2.x session had documented EXACTLY this in CACHE §9 ("FakeSession carries
+PROPERTIES for the liveness checks") — I re-burned it by not re-reading §9
+before writing the new harness. RULE: before writing a NEW test harness, re-read
+the old one's gotcha list in CACHE §9.
+
+### LESSON 5 — AssemblyResolve + LoadFrom self-recursion SIGABRTs
+A bare `resolve → Assembly.LoadFrom(file)` handler recurses into itself when a
+sub-dependency is missing → stack overflow → SIGABRT (134). Guard with a
+HashSet-in-progress or return the pre-LoadFrom exception. Also: a FindV30-style
+upward walk misses SIBLING folders (testlayout/) — prefer an explicit path or
+check the sibling.
+
+### LESSON 6 — env-var test batteries need one process per scenario
+The donor reads env ONCE per process (by design). A test loop mutating the env
+inside one process proves nothing; the v2.1 session already said "14 scenarios,
+one process each" — same convention kept (run_functest30.sh).
+
+### LESSON 7 — sandbox reality
+The MariaDB portable + all prior RE tooling died with the recycle; dotnet SDK +
+ilspycmd at /home/z/.dotnet SURVIVED. ilspycmd needs DOTNET_ROLL_FORWARD=Major.
+`dnlib 4.4.0` fetches fine as a NuGet nupkg over plain HTTPS. dnlib gotchas
+this session: FieldDefUser wants a FieldSig (wrap the imported type), ParamDefs
+must NOT be copied manually, ldtoken of arrays yields internal TypeSpecMD →
+handle via `case IType` in the operand mapper, numeric immediates (ldc.i4.s)
+must pass through verbatim, and method SHELLS must ALL be registered before any
+body binding (bodies reference each other).
+
+### NOT RUN (honesty)
+MariaDB smoke boot + live UDP E2E skipped (portable gone; rebuild out of
+budget). Covered instead: full module GetTypes (1818 types, 0 loader
+exceptions), Apply execution against fakes + the real-plan member checks. The
+user's first boot + login is the final proof; rollback = env off + git.

@@ -8,9 +8,13 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-03 (v3.0 — full-repo desglosamiento completed ONCE:
-native client binary dictionary §10, complete file dictionary §11, repo-integrity
-& DLL-lineage map §12; WORKLOG.md born; golden-rules memory pack established)
+**Last updated**: 2026-12-03 (v3.2 — §6.8 added: the FLASHLESS login active-sync
+(v3.0 server + CP1 client patch) that dresses the character at channel entry with
+NO storage-room flash and NO "Move Item" modal — the user's "como en el rakion
+original" ask; §6.6/§10 dispatch-table CORRECTION (the real router is 0x46f850 +
+jump table 0x470930; the 0x600800 region is the net object's vtable whose slots
+hold the per-op SINKS); §12 lineage: v3.0).
+Prior: v3.1 §6.7 server-entry op map; v3.0 full-repo desglosamiento (§10/§11/§12)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client, built 2016-06-29)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -603,6 +607,14 @@ server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
 
 ### 6.6 v2.1 — CharSelectAutoSync925: inventory auto-sync at EVERY server entry (2026-12-02)
 
+> **DISPATCH CORRECTION (S12, 2026-12-03)**: the "client handler addresses" in
+> this section (op44 0x4272f0, op45 0x4164e0/0x4166e0, op49 0x42b110, op12
+> 0x408860…) are the net object's VTABLE SLOTS (see §6.8/§10) — they ARE the
+> per-op sinks (the behavior analyses were right), but the real ROUTER is
+> 0x46f850 + jump table 0x470930 and the state GATES live inside the sinks.
+> v2.1 is now DEFAULT-OFF in servidor.ps1 — superseded by the flashless v3.0
+> (§6.8); keep v2.1 only as the fallback for unpatched clients.
+
 The user's ask (v2.0): items must load at character selection WITHOUT passing
 through the inventory manually every login (the old PRIME opened the inventory
 panel AT char-select — "me manda al puto inventario"; the DRESS never worked —
@@ -758,6 +770,198 @@ exists; the v1.5 AmyRoseEnhancer + its 3 relay hooks are untouched):**
    autenticado", 0 exceptions, process alive — the v1.5 relay hooks still work
    inside the v2.1 DLL.
 
+### 6.7 Server-entry op map — login → channel → char-select → lobby (S10, 2026-12-03)
+
+> Extracted ONCE from the decompiled source (ilspycmd 8.2: ClientSession /
+> WorldServer / WorldHandlers / LoginHandler / CharSelect writers) and
+> cross-checked against live world.log timestamps. This is the dictionary for
+> "cuando el jugador entra al servidor". Frame + op facts:
+
+**Wire frame (TCP 40708, both directions):** `[u16 totalLen][1B unk]
+[cipher([u16 opcode][u16 seq][data])]` — payload decrypted only when
+`Crypto.Enabled && (len-3) % 16 == 0` (Blowfish925 blocks). Sequence rule:
+expected seq = `_clientSeq + 3` (wrap 65000) → mismatch = DISC 2. Pre-login
+exceptions: op 15 = keepalive, op 127 (seq 0, 8 zero bytes) = sequence reset.
+Main dispatch: `ClientSession.DispatchAsync` (login op) → `TryHandle925Connection`
+→ `TryHandleLobbyEntry` → `WorldHandlers.Dispatch` (the op table, `Build()`).
+
+**THE FLOW (client ↔ World):**
+1. **op 12 (0x0C) LOGIN** (only while `!Authenticated`) → `LoginHandler`:
+   payload = [u8 verifyMode][str33 fingerprint][str18 account][str22 credential]
+   [u16 tail] → `OnLoginSuccessAsync` (auth/ban/dup checks) → `LoadAndLogAsync`
+   loads EVERYTHING from the DB: LoadGameInfoAsync (gold/bag/slots/clan),
+   EnsureCashWallet+GetCash, LoadChatState, LoadRefineState, LoadPowerPack,
+   PurgeExpiredInventory, **LoadActiveCharacterAsync** (class/lvl/exp/win-lose-draw/
+   stats[10]/potions/effects), **HydrateInventoryAsync** (the WHOLE item table,
+   e.g. "objetos=2359 box=18"), LoadStageRanks, LogUserConnect.
+   `GroupId = Groups[0]` — the channel is pre-assigned at login.
+2. **`SendLoginResponse` burst (server→client):** 0x0C char list; op 752 char
+   slots; **op 753 equipment per char (Opcode=753, Magic 892483920, 14B header +
+   1325B body — DEAD client-side: beyond the dispatch table, max lobby op 343;
+   the server already TRIES to sync equipment at login, the v925 client ignores
+   it)**; `SendStorageBalances()` = 0xE3 gold + 0xF4 balances (**THE WALLET IS
+   SYNCED AT LOGIN**); PostStamp DailyLimit(3); gacha tickets; lobby effects;
+   limited sale. Scheduled after: 0x0D 117B block at +500 ms (LoginAdditional-
+   DelayPolicy "char-select ya creado"; carries bagCount 1..5, relay/buddy
+   endpoints, refine gauge, stage-level-free marker, ladder flag — connection
+   data, NOT items); char-list relist (RAKION_V925_LOGIN_RELIST_MS); PRIME/DRESS
+   (both disabled, §6.6). 0x0C per-char block: id, name(≤12), gender, win/lose/
+   draw, classRank, auth, totalRank, class×2, level, exp, levelPoint, stats[10]
+   (u16), kills 28B, companion preview. Also clan block + account displayName/
+   power markers/cash/slotCount.
+3. **op 14 (0x0E) SuccessUdp** → `LobbyFrames.Endpoints` (observed/advertised)
+   + GameGuard challenge ("endpoints v925 registrados; confirmación UDP v925
+   enviada").
+4. **op 1 (0x01) EnterChannel** — THE CHANNEL STEP: client confirms entry to the
+   pre-assigned GroupId; server sets lobby status (GM/special channels) and
+   acks op 1. NO channel-list op exists in the World — channel choice happens
+   launcher-side / is pre-assigned.
+5. **op 20 (0x14) CharacterSelect** ([i32 CharacterId]) → `SelectCharacterAsync`
+   (DB) + LoadActiveQuest → ack (status/UserId/fingerprint/questId) + quest sync
+   → `Status=2` → **`EnterChannelLobby`** whose FIRST LINE is
+   `CharSelectAutoSync925.Apply(session)` (§6.6 — the v2.1 inventory auto-sync
+   fires HERE, at EVERY character selection) → channel join + SessionInfo
+   broadcast + ChannelSnapshot (member list) + creature combo + letter state +
+   potion slots.
+
+**What reaches the client, when:** at login = char list + wallet (+ the dead 753);
+at character selection = wallet re-push + full storage box 0xE7 + active-zone
+0x31 + auto-close 0x2D (v2.1). Inventory data can NEVER be delivered earlier
+(client screen-gating, §6.6) — the char-select screen itself only reads the
+0x0C list. Verified against world.log 11:57:39.701→11:57:45.735 (login → burst
+→ 0x0D@+500ms → UDP confirm → auto-sync at char selection, all lines present).
+
+
+### 6.8 v3.0 + CP1 — the FLASHLESS login active-sync (S12, 2026-12-03)
+
+> The user's ask, verbatim: entering the server should show the character WITH
+> its items "como siempre" (like the original Rakion), no storage-room flash, no
+> modal. v2.1's ritual (§6.6) flashed the storage room ~1.3 s and could pop the
+> "Move Item. Not Invenotry" modal — REJECTED. This is the replacement.
+
+**THE CLIENT FACTS (rix.exe RE, all re-verified S12 by disassembly — the CORE
+of the whole feature):**
+- The REAL lobby-protocol router is `0x46f850` (called from the frame consumer
+  0x470ec4 loop): ops ≤ 12 are special-cased (op 12 = login char list — its
+  parse is 0x46ef70, matching the RiX writer field-for-field, NO equipment);
+  op 0xFFFE special; ops 13..360 go through the **jump table at 0x470930**
+  (0x15C entries, one trampoline per op calling the net-object vmethod sink).
+  Dead client ops (trampoline → 0x47092d no-op): 15, 17, 35, 36, 43, 48, 63,
+  64, 76, 77, 86, 91, 94, 96, 100-106, 108-110, 117-119, 121, 122, 125, 127,
+  136, 138-145, 147-149, 152, 157, 167, 169, 173, 177, 186, 210, 225, 241,
+  281-283, 298, 299, 358.
+- The .rdata 0x600800 region (436 dwords) = **the NET OBJECT'S VTABLE
+  (base 0x600804)**: slot 91+N holds the SINK vmethod for lobby op N (this is
+  why the old "+92" table reading produced accidentally-correct sink
+  addresses: old-dump lobby-op N = slot N+91). The net object (global
+  0x685320 == 0x68b698, ctor 0x426570, size 0x255c4) owns everything.
+- **op 231 (0xE7 box snapshot) sink = vtable slot 0x14F → 0x40fa10.** The op-231
+  handler 0x46ca60 parses {u8 count; records of 0x39 (57) B: [slot u8][56 B
+  data]} into a heap array and calls the sink. THE SINK GATE (0x40fa24):
+  menu state [menu+4] ∈ {0x19 Inventory, 0x1A Shop, 0x1B Enchant, 0x1D
+  EventShop, 0x1E, 0x21 LetterBox} → full body (clears 150 UI cells, writes the
+  MODEL records at model+0x92+slot*56 via `rep movsd` of 14 dwords + the
+  active-zone mirror at model+0x1cc+boxIndex*…, updates the UI cells);
+  **ANY OTHER state → the whole snapshot is DROPPED.** This single gate is why
+  items only ever loaded while an inventory-ish screen was current — the
+  client hard-fact behind v2.1's ritual design.
+- The channel lobby = menu state 0x00 (the state helper 0x414f00(menu, 0) is
+  called everywhere; the lobby-creation vmethod = vtable slot 0xE2 → 0x422890,
+  which READS the model — empirical proof: after the manual inventory open, the
+  recreated lobby shows the equipment from the freshly-written model).
+- op 20 (0x14 CharacterSelect) sink = vtable slot 0x72 → 0x463090 (thin: status/
+  u16/u8 → vmethod). Server-side, EnterChannelLobby is called from
+  HandleCharacterSelectAsync (op-20 handler) BEFORE the client's own op-45 leave
+  request → the 0x2D that re-creates the lobby arrives AFTER everything the
+  server pushed during op-20 processing (TCP ordering).
+- op 49 (0x31) real handler = 0x4636d0 (7-byte payload) → sink vtable slot
+  0x8C → 0x4170e0: a ~51-sub-op dispatcher; the sub-ops write small model bytes
+  UNGATED and post refresh window-messages (0x1b8/0x2d4/0x2d5/0x27f/0x4bc) to
+  the CURRENT UI, UI part gated on 0x42fa30 (same 6 states). NO full-record
+  ungated write exists anywhere → a server-only flashless sync is IMPOSSIBLE on
+  this client; the rix.exe patch is the only door (that's why the ORIGINAL
+  server's "always synced" behavior needs the patched client).
+- Wallet ops 227/244 (0xE3/0xF4): parsed UNGATED (that's why the wallet shows at
+  login).
+
+**CP1 — the rix.exe patch (patcher: `scripts/rix_patch_cp1.py`, reproducible):**
+- 2 byte-regions change: (1) the sink's rejected-states branch: `jne 0x40fb1e`
+  at 0x40fa43 is retargeted to a 49-byte stub placed in the int3 cave at
+  0x4ebef1 (79 B, verified all-CC) — 4 rel32 bytes change; (2) the stub itself.
+- The stub = the sink's record loop WITHOUT any UI touch: read count/records
+  from the handler struct, per record: `dest = model + slot*56 + 0x92`, copy 56
+  bytes (`rep movsd` ×14), esi self-advances 0x39 per record, then `jmp
+  0x40fb1e` (the sink epilogue). Inventory-ish states keep the ORIGINAL full
+  path — LetterBox 0x21 still falls through to the full path (only the jne
+  target changed).
+- Net effect: **op 231 (0xE7) now writes the MODEL at ANY menu state**
+  (char-select 0x17, lobby 0x00, transitions) — the UI part still only runs in
+  inventory-ish states. The 0x31/0x2C/0x2D ritual becomes unnecessary.
+- rix.exe MD5 4388881e23b1… (pristine, = git HEAD) →
+  **17f083ef4aa158299723ca378aaaeba2 (CP1)**. Size unchanged; 52 bytes differ in exactly 2 regions
+  (verified byte-diff). MUST be approved on the server (huellas-v925.txt /
+  approve-fingerprint) because EnforceMD5 is on; distribute CP1 to players.
+
+**v3.0 — the server side (RAKION_V925_LOGIN_ACTIVE_SYNC):**
+- New fused type `RakionServer.World.Network.LoginActiveSync925` (5 methods /
+  12 fields incl. the `All` BindingFlags const — constants copied explicitly,
+  S4 lesson applied) + ONE prepended hook at `WorldServer.EnterChannelLobby`:
+  `[ldarg.1; call LoginActiveSync925::Apply]` BEFORE the v2.1 hook (which stays,
+  default-OFF). Base = the LIVE v2.1 (f9aa65…, git 5d132c9) — lineage
+  v3.0 = c3a99f750d21728e8798f4b071bb3e52.
+- Apply(session): guards (session null / env off / Connected / ActiveCharId>0 /
+  plan built) → `SendStorageBalances()` (wallet 0xE3/0xF4, fire-and-forget) +
+  `SendStorageSnapshot925()` (the WHOLE box as 0xE7, up to 120 records) — both
+  via reflection on ClientSession (the proven v2.1 plumbing), then the
+  world.log line "active-sync de login (flashless): cartera=ok, caja 0xE7=ok".
+- Env `RAKION_V925_LOGIN_ACTIVE_SYNC`: default ON; "0"/"off"/"false" = off.
+  Read ONCE per process (restart to change). servidor.ps1 now ships it =1 and
+  RAKION_V925_LOBBY_AUTO_SYNC=0 (the flash ritual retired by default).
+- WHY IT WORKS: at char-select (state 0x17) the 0xE7 lands AFTER the op-20 ack
+  and BEFORE the client's op-45 leave → TCP ordering guarantees the model is
+  written while still at char-select → the 0x2D then re-creates the channel
+  lobby, which reads the model → the character enters the channel DRESSED.
+  Creatures and potion counts ride the same records → all show at entry.
+- Unpatched clients: the gate drops the 0xE7 silently (the sink returns; the
+  handler frees the array — no leak, no crash) → zero risk; those players keep
+  the manual-open ritual (or the admin can re-enable v2.1 for them).
+
+**Verification ladder v3.0/CP1 (all green, 2026-12-03):**
+1. CP1: byte-diff = exactly 52 bytes in 2 regions; post-patch disassembly of
+   the gate + stub + epilogue verified instruction-by-instruction; cave
+   pre-verified all-CC; file size unchanged.
+2. Structural (Verify30, 30 checks): fused type member set incl. const All =
+   60 (Instance|Static|Public|NonPublic) NOT dropped (S4); v2.1 type intact
+   (21 methods); hook order [v3.0][v2.1][ldnull] at EnterChannelLobby; v1.5
+   AmyRoseEnhancer hooks = 3; 0 LoginActiveSyncLib refs.
+3. Decompile proof: ilspycmd renders LoginActiveSync925 exactly as the donor;
+   EnterChannelLobby decompiles with `LoginActiveSync925.Apply(session);
+   CharSelectAutoSync925.Apply(session);`.
+4. Functional battery (FuncTest30, 10 scenarios, one process each — settings
+   load once per process): default-ON (+re-select re-arm), env 0/off/1, null
+   session, dead connection, dead char (silent plan failure isolated per type),
+   plan-fail isolation, swallowed exception, real-plan (all 5 members exist on
+   the REAL ClientSession). ALL PASS.
+5. Module-load proof: `asm.GetTypes()` on v3.0 = 1818 types, 0 loader
+   exceptions (with a recursion-guarded AssemblyResolve resolver — the bare
+   LoadFrom resolver SIGABRTs on missing sub-deps, see LEARNING S12).
+6. NOT run this session: MariaDB smoke boot + live UDP E2E (the portable
+   MariaDB died with the sandbox recycle; rebuilding it was out of session
+   budget). Module load + Apply execution + real-plan above cover the v1.0-class
+   latent-fusion-bug surface; the v1.5 relay hooks are untouched inside the
+   v2.1 base. The user's own boot + first login = the final proof.
+
+**IN-GAME VALIDATION CHECKLIST (user, first run):**
+1. Copy rix.exe (CP1) into the client folder players launch + `./servidor.ps1
+   approve-fingerprint 17f083ef4aa158299723ca378aaaeba2`; restart services.
+2. Login → select the character → the character enters the channel DRESSED
+   (armor/weapon/creatures/potion counts visible, NO storage-room flash, NO
+   modal). world.log shows the flashless line after every "seleccionó el
+   personaje".
+3. Switch characters → re-select → syncs again every time.
+4. Open the inventory manually afterwards → everything must match (same box).
+5. If anything looks off: `RAKION_V925_LOGIN_ACTIVE_SYNC=0` restores the old
+   behavior; restore rix.exe from git for the client side.
 
 ## 7. Useful commands (this sandbox)
 
@@ -809,11 +1013,11 @@ exists; the v1.5 AmyRoseEnhancer + its 3 relay hooks are untouched):**
       change during a game (potions/stage drops) and today it re-syncs only on
       the next char selection or manual open. Skipped in v2.1 to keep scope
       tight; the donor design supports adding a second entry point easily.
-- [ ] If the ~1.3 s inventory flash ever bothers the user, the next step is a
-      rix.exe patch (the client fundamentally cannot accept inventory data
-      outside an inventory-ish menu state — see §6.6 client architecture); NOT
-      needed while the flash is acceptable. Lowering STEP_MS below ~500 ms is
-      NOT recommended without live testing (the stuck bug was this gap at ~2 ms).
+- [x] ~~If the ~1.3 s inventory flash ever bothers the user, the next step is a
+      rix.exe patch~~ — DONE 2026-12-03 (S12): the user REJECTED the flash ("me
+      lanza de una al inventario… no es gracioso en lo mas minimo") → CP1
+      (rix.exe patch) + v3.0 (server) = flashless sync at char-select (§6.8).
+      Lowering v2.1's STEP_MS is now moot — v2.1 is OFF by default.
 
 - [x] ~~v1.2: section-aware LoadSettings + RAKION_WORLD_INI + config/ layout~~
       — DONE (see §6 "How settings are read" + §6.2).
@@ -871,7 +1075,25 @@ exists; the v1.5 AmyRoseEnhancer + its 3 relay hooks are untouched):**
 > asset that must survive goes into the repo or the zip — NEVER trust the
 > sandbox to persist it.
 
-v2.1 (current — work/v20/, everything sandbox-side):
+v3.0 + CP1 (current — work/s12/ + scripts/, sandbox-side):
+- `scripts/rix_patch_cp1.py` — THE reproducible rix.exe CP1 patcher (gate
+  retarget + cave stub; asserts original bytes; prints before/after MD5).
+- `work/s12/Donor/` — the LoginActiveSync925 donor source + csproj (no async
+  state machines / closures / LINQ; reflection-only like the v2.1 donor).
+- `work/s12/Patcher/` — the dnlib fusion patcher (two-pass shells-then-bodies,
+  constants copied explicitly, IMethod/IField/IType operand re-imports,
+  numeric-immediate verbatim pass, prepend-hook at EnterChannelLobby with the
+  v2.1-anchor abort check, deepscan before+after write).
+- `work/s12/Verify30/` — 30-check structural verifier. `work/s12/FuncTest30/`
+  + `run_functest30.sh` — the 10-scenario battery (one process per scenario).
+- `work/s12/testlayout/` — the v30 DLL + the World service deps for the
+  reflection harness (REQUIRES a recursion-guarded AssemblyResolve — a bare
+  LoadFrom resolver SIGABRTs, LEARNING S12).
+- `work/s12/dbg/` — the reflection debug harness (the one that found the
+  fakes-must-be-properties issue). `work/s11/*` — the rix.exe RE toolkit of
+  this session (pe_map/disfn/xref/findptr/findfn2/scanpat/jumptable dumps).
+
+v2.1 (superseded, kept for unpatched-client fallback — work/v20/, sandbox):
 - `work/v20/HelperSource/CharSelectAutoSync925.cs` — the v2.1 helper source
   (DONOR: compile Release → CharSelectAutoSyncLib.dll; csproj identical style
   to the v1.x donors; NO async/closures/LINQ — System.Threading.Timer with
@@ -1017,14 +1239,21 @@ Serious Sam engine (Croteam) heredity: exe + game-logic DLLs + the data tree
 | gameguimp.dll | 35,840 | cd09e6917f76 | Serious Sam GameGUI — in-game settings/console GUI |
 
 - **rix.exe** (no exports — the shell owns everything): boots the engine, owns
-  the lobby protocol (dispatch table .rdata **0x600800**, 436 entries, lobby ops
-  at +92 — §6.6), the menu state machine ([menu+4] states, current screen at
-  [menu+0x1b4]), modals ("Move Item. Not Invenotry" str 0x5fffbc), login +
-  char-select flow, launcher settings (Bin\launcher.json, Bin\RiXLanguage.ini).
-  Known RE anchors: op44 ack 0x4272f0 / op49 move 0x42b110 / op45 leave
-  0x4164e0 / op12 charlist 0x408860 / op231 0x4257d0 / op227 0x4257a0 / modal
-  gate 0x42fa30 / 0x31-record write 0x412ee0 / write-record 0x40e2f0 /
-  UI cell chain 0x5798c0.
+  the lobby protocol (**REAL ROUTER 0x46f850: ops ≤12 special-cased (op-12
+  parse 0x46ef70), ops 13..360 via the jump table 0x470930, one trampoline per
+  op → the net-object vtable slot 91+N SINK** — the .rdata 0x600800 region
+  (436 dwords, vtable base 0x600804) is the NET OBJECT'S VTABLE and the old
+  "+92" table reading was an accidental alias of it, §6.8), the menu state
+  machine ([menu+4] states: lobby=0x00, char-select≈0x17, Inventory 0x19, Shop
+  0x1A, Enchant 0x1B, EventShop 0x1D, 0x1E, LetterBox 0x21, in-game 0x20;
+  current screen at [menu+0x1b4]), modals ("Move Item. Not Invenotry" str
+  0x5fffbc), login + char-select flow, launcher settings (Bin\launcher.json,
+  Bin\RiXLanguage.ini). Corrected RE anchors (S12): op44 sink 0x4272f0 /
+  op49 sink 0x4170e0 (sub-op dispatcher) / op45 sink 0x4166e0 / op12 net-parse
+  0x46ef70 (UI refresh 0x408860 = a vmethod) / op231 handler 0x46ca60 → SINK
+  0x40fa10 (THE state gate) / op227 sink 0x46a810 / op30 ChannelList 0x469080 /
+  modal-state fn 0x42fa30 / UI cell chains 0x5798c0/0x579920.
+  **CP1-patched rix.exe MD5 17f083ef4aa158299723ca378aaaeba2** (§6.8).
 - **entitiesmp.dll** — "the entity" (7,052 exports = the RE map surface; symbol
   names are recoverable straight from the export table):
   - `CPlayer` — grip: HoldAttack @0x3527bd40 / CheckHoldAttack @0x35296880,
@@ -1194,7 +1423,8 @@ The RakionWorldServer.dll lineage (`git show <hash>:services/World/RakionWorldSe
 | dcc1a65 | 12-01 23:47 | d49ec6f844cc | v1.4 reflect window + Diablo ramp |
 | bce8441 | 12-02 00:28 | 0dac520383f8 | v1.5 bead exclusivity gate ← **THE REBUILD BASE** (§6.6) |
 | d464c30 | 12-02 11:05 | 53112b5e0f35 | v2.0 charsel sync (the stuck-bug build) |
-| 5d132c9 → HEAD | 12-02 12:02 | f9aa65e6a423 | v2.1 timed re-arming sync (CURRENT) |
+| 5d132c9 | 12-02 12:02 | f9aa65e6a423 | v2.1 timed re-arming sync ← v3.0's build base |
+| (not committed yet) | 12-03 | c3a99f750d21 | v3.0 LoginActiveSync925 flashless sync + CP1 (§6.8) — CURRENT |
 
 (Interlude: commit 5dace3d "ewe" 12-02 13:28 briefly carried v1.5 bytes again
 (0dac52…); the merge cd4d308 13:29 resolved back to v2.1 — HEAD is v2.1.)
