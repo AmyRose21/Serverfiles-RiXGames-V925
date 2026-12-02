@@ -819,3 +819,75 @@ server (the 10:57 log shows the user re-selected the character and got NO sync
   AUTO_CLOSE=1; old PRIME/DRESS still -1.
 - `CACHE.md` (§6.6 rewritten for v2.1 + §7 mariadb paths + §8/§9) + this entry.
 - Zip carries ONLY: the DLL, servidor.ps1, CACHE.md, LEARNING.md.
+
+---
+
+## Session 2026-12-03 — the golden-rules pack + the ONE-TIME full desglosamiento (docs-only session)
+
+### THE GOLDEN RULES (user law, now standing operating law for EVERY session)
+1. **ALWAYS fetch the repo at the start of every query** — never work from a
+   stale copy, no matter what ("sin importar la circunstancia").
+2. **The zip carries ONLY modified/created files** — nothing intact.
+3. Re-analyze ONLY files that were recently edited (or the ones I edited myself
+   before a pull) — never re-desglosar what CACHE.md already documents.
+4. Investigate fully and keep the record IN THE REPO so future chats know what
+   each thing does — the cache is the safety net for every new session.
+5. **LEARNING.md is the memory**: write down every hit and every miss, keep
+   building on it.
+6. Verify 100 % — test and re-test until certain; after every change, re-open
+   the files I modified and check they are correct (a broken DLL or a half-
+   patched file is worse than no patch).
+7. This is a RAKION server — every detail learned counts.
+8. WORKLOG.md tracks the advance so no section ever loses context (born today).
+9. The breakdown (exe, server DLLs, entity, data tree) is done ONCE and lives
+   in CACHE §10/§11 — future work = observe, compare, done.
+
+### GOAL
+Set up the permanent memory pack + complete the desglosamiento the user asked
+for ("desglosas el exe del juego, los dll del servidor, el entity, etc.")
+without re-doing anything already documented.
+
+### WHAT WORKED (keep doing this)
+1. **Verify the repo BEFORE writing docs**: HEAD MD5 vs documented MD5
+   (f9aa65… = v2.1 ✓), SQL 127 tables ✓, `git diff 5d132c9..HEAD` = empty ✓.
+   Result: docs matched reality exactly — zero drift to repair.
+2. **git history AS an asset**: `git show <hash>:services/World/RakionWorldServer.dll
+   | md5sum` across every commit produced the full lineage map (9 versions,
+   pristine 11fe9d98… @3613034, v1.5 base 0dac52… @bce8441). When the sandbox
+   dies, git history IS the recovery plan — documented in CACHE §12.
+3. **pefile export-table reads identify unknown binaries instantly**:
+   gamemp.dll = GAME_Create/GAME_Destroy/SE_SetGameMPData (Serious Sam GameMP
+   session layer), gameguimp.dll = CGameGUI settings dialogs ("GAME DLL © 1997"
+   Croteam template). The two binaries the cache had NOT yet identified,
+   resolved in seconds from exports alone.
+4. Building the file dictionary from `git ls-files` + an os.walk stats script =
+   complete coverage of 3,278 files in one pass; family-level entries for
+   repetitive families (leveldata/ 217 txt, texturessv/ 2,262 tex) instead of
+   3,278 individual lines — the dictionary stays readable AND complete.
+5. LEARNING.md's session headers + git log timestamps reconstruct the whole
+   project timeline for WORKLOG.md without guessing.
+
+### WHAT FAILED / GOTCHAS (never do this again)
+1. **GitHub REST API rate limit hit from the sandbox IP** (api.github.com
+   returned "rate limit exceeded") — do NOT depend on it; plain
+   `git clone --depth 1` + `git fetch --depth 30` works fine.
+2. **The previous sessions' sandbox assets are GONE** (work/v1x, work/v20,
+   scripts/*.cs|py, the portable MariaDB, the RE caches ins.pkl/iat_map.pkl).
+   Only the repo + git history survived. LESSON: whatever must survive a
+   session goes INTO THE REPO or THE ZIP — the sandbox is scratch space.
+   The dnlib/Roslyn rebuild recipes are in CACHE §5/§9; the DLL bases in §12.
+3. Quick byte-search ".NET detection" heuristics misclassify (RakionAdmin.dll
+   showed native=False→dotnet misread); trust pefile (or the deps.json
+   runtimeconfig) for classification decisions.
+4. `ls` on huge trees floods the context — use `git ls-files` + a stats script
+   and read the SUMMARY, not the listing.
+
+### DELIVERED (docs-only — no binary changes)
+- CACHE.md → v3.0: header/pack rules; §1 tree completed ("datos de rakion"/,
+  gamemp/gameguimp, logs/, the 3 memory files); dangling §10 ref in §6.6
+  fixed; §9 REALITY CHECK (assets lost, what is durable); NEW §10 (native
+  client binary dictionary + RE anchors), §11 (full file dictionary, every
+  folder), §12 (integrity verification + DLL lineage + recovery commands).
+- WORKLOG.md — BORN (S1..S9 reconstructed + this session).
+- LEARNING.md — this entry.
+- Zip = ONLY the 3 modified/created files (CACHE.md, LEARNING.md, WORKLOG.md).

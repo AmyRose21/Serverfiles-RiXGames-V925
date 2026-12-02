@@ -3,10 +3,15 @@
 > **Purpose**: This file is the persistent memory/cache of how this server works.
 > Read this FIRST in any new session before touching anything. Keep it UPDATED
 > every time you learn or change something. This file MUST always ship in the zip.
+>
+> **The memory pack = CACHE.md + LEARNING.md + WORKLOG.md. The zip ALWAYS carries
+> those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-02 (v2.1 — timed inventory auto-sync at EVERY character selection, stuck-bug fix, see §6.6)
-**Client version**: Rakion v925 (Serious Sam engine, native C++ client)
+**Last updated**: 2026-12-03 (v3.0 — full-repo desglosamiento completed ONCE:
+native client binary dictionary §10, complete file dictionary §11, repo-integrity
+& DLL-lineage map §12; WORKLOG.md born; golden-rules memory pack established)
+**Client version**: Rakion v925 (Serious Sam engine, native C++ client, built 2016-06-29)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
 ---
@@ -20,6 +25,10 @@ Serverfiles-RiXGames-V925/
 │                              #  sync env vars — see §6.6 for the v2.0 block)
 ├── servidor.ps1              # PowerShell start script
 ├── estado.runtime.json       # live status published by the panel (online/capacity)
+├── rix.exe                   # ⭐ THE GAME CLIENT exe (native x86, 3.5 MB — §10)
+├── entitiesmp.dll           # ⭐ THE ENTITY dll (7,052 C++ exports — §10)
+├── gamemp.dll                # Serious Sam GameMP (GAME_Create session layer — §10)
+├── gameguimp.dll             # Serious Sam GameGUI (console/settings GUI — §10)
 ├── config/
 │   ├── worldserver.ini       # ⭐ MAIN World config: ports, DB, relay, [AmyRoseGrip]
 │   ├── servidor.json         # DB credentials + panel URLs for Servidor.exe
@@ -45,7 +54,11 @@ Serverfiles-RiXGames-V925/
 │   └── xml/                  # mirrors client XMLs (incl. StageEffectEquipment)
 ├── database/
 │   └── rixgames-base.sql     # ⭐ full schema + seed (127 tables)
-└── Settings/                 # GameServers.ini, Settings.ini (launcher-side)
+├── logs/                     # runtime logs (world.log is the World's own — §11.8)
+├── "datos de rakion"/        # ORIGINAL v925 client data tree (2,879 files — §11.7:
+│                              # datasetup/ + scripts/ + texturessv/ + a zip backup)
+├── Settings/                 # GameServers.ini, Settings.ini (launcher-side)
+└── CACHE.md + LEARNING.md + WORKLOG.md   # the 3-file memory pack (§12 integrity)
 ```
 
 **No C# source in the repo** — everything ships as compiled DLLs. To work on the
@@ -610,8 +623,8 @@ player's own close attempts race the modal). The MANUAL flow NEVER had this
 problem because the server's own repaint is always ≥900 ms after the ack
 (`ActiveZonePaintDelayMs`, env RAKION_V925_ACTIVE_PAINT_DELAY_MS, default 900).
 
-**CLIENT ARCHITECTURE (rix.exe RE, all verified by disassembly — see §10 for the
-tooling):**
+**CLIENT ARCHITECTURE (rix.exe RE, all verified by disassembly — see §9 for the
+tooling and §10 for the client binary dictionary):**
 - The lobby-protocol dispatch is a STATIC table at .rdata **0x600800**, 436
   entries; LOBBY ops are indexed at **+92** (net ops 0..91 first), so wire op
   N (lobby) → table[92+N] and the max lobby op is 343. (v2.0's note said the
@@ -849,6 +862,15 @@ exists; the v1.5 AmyRoseEnhancer + its 3 relay hooks are untouched):**
 
 ## 9. Reusable test assets (sandbox, not shipped)
 
+> **REALITY CHECK (2026-12-03)**: the sandbox `work/` and `scripts/` trees of
+> previous sessions NO LONGER EXIST (sandbox recycled; nothing outside the git
+> repo survived). What IS durable: (a) everything committed to this repo, (b) the
+> git history — the pristine and v1.5-base DLLs are recoverable with `git show`
+> (see §12 lineage map), (c) these docs. The donors/patchers/verifiers below are
+> described precisely enough to be REBUILT (dnlib + Roslyn per §5). RULE: any
+> asset that must survive goes into the repo or the zip — NEVER trust the
+> sandbox to persist it.
+
 v2.1 (current — work/v20/, everything sandbox-side):
 - `work/v20/HelperSource/CharSelectAutoSync925.cs` — the v2.1 helper source
   (DONOR: compile Release → CharSelectAutoSyncLib.dll; csproj identical style
@@ -979,3 +1001,209 @@ v1.1 and earlier (kept for history):
   `find_factory_table.py` (event-id → factory registry in .data),
   `parse_imports.py` (Engine.dll imports — resolves the bound thunks used by
   EntitiesMP code, e.g. CEntity::SendEvent / ~CEntityEvent).
+
+## 10. Native client binaries — the dictionary (desglosamiento of exe + DLLs)
+
+All four are 32-bit x86, GUI subsystem, no .NET, PE TimeDateStamp 0x57733b5b..95
+= **2016-06-29 — the original Rakion v925 client build date**. The client is
+Serious Sam engine (Croteam) heredity: exe + game-logic DLLs + the data tree
+("datos de rakion" = the client's Data folder, §11.7). MD5s verified 2026-12-03.
+
+| File | Bytes | MD5 (12) | What it is |
+|---|---|---|---|
+| rix.exe | 3,703,296 | 4388881e23b1 | THE GAME CLIENT exe (lobby, login, menus, net dispatch) |
+| entitiesmp.dll | 7,195,648 | 775ac542e99f | THE ENTITY dll — 7,052 C++ exports, all game entities |
+| gamemp.dll | 386,560 | 4705a6f83fd5 | Serious Sam GameMP — the CGame session/rules layer |
+| gameguimp.dll | 35,840 | cd09e6917f76 | Serious Sam GameGUI — in-game settings/console GUI |
+
+- **rix.exe** (no exports — the shell owns everything): boots the engine, owns
+  the lobby protocol (dispatch table .rdata **0x600800**, 436 entries, lobby ops
+  at +92 — §6.6), the menu state machine ([menu+4] states, current screen at
+  [menu+0x1b4]), modals ("Move Item. Not Invenotry" str 0x5fffbc), login +
+  char-select flow, launcher settings (Bin\launcher.json, Bin\RiXLanguage.ini).
+  Known RE anchors: op44 ack 0x4272f0 / op49 move 0x42b110 / op45 leave
+  0x4164e0 / op12 charlist 0x408860 / op231 0x4257d0 / op227 0x4257a0 / modal
+  gate 0x42fa30 / 0x31-record write 0x412ee0 / write-record 0x40e2f0 /
+  UI cell chain 0x5798c0.
+- **entitiesmp.dll** — "the entity" (7,052 exports = the RE map surface; symbol
+  names are recoverable straight from the export table):
+  - `CPlayer` — grip: HoldAttack @0x3527bd40 / CheckHoldAttack @0x35296880,
+    mode [CPlayer+0x2c74], entity states [+0x140]/[+0x144]; Bead button +
+    SetBead (EBead 26869785 / ESpawnBead 26869786 — §6.5); ApplyReceiveDamage
+    (PlayerDamage 26279947).
+  - `CNpcBase` — GetNpcData (per-NPC array from Creatures.dat) and
+    CreateNpcWatcher (consumes series F13 = attack/watch speed — §6.4 Diablo
+    ramp); ReadNpcDataFromFile @0x3A9410 (opens DataSetup\Creatures.dat,
+    8316 B blocks = 21 series × 99 levels × u32).
+  - Per-class animators/weapons: CBattleBowAnimator, CBlackSmithAnimator,
+    CBlackSmithWeapon, CBattleBowWeapon… (plus per-class Lua in §11.7 scripts).
+  - `CConst*Data` loaders — one per client XML dataset: achievement, alphabet
+    (collect), clan emblem, creature book, event kill count, item, object
+    tooltip, premium pack, quest, rage gauge (mirrors of §11.6 xml/).
+  - CBullet, CCannonBall (projectiles), CAbuseStr_Filter, CCharName_Filter
+    (chat filters), CBuddyFishingDefense, CCompMessageID, CBeginnersHelpData.
+- **gamemp.dll**: exactly 3 exports — `GAME_Create` / `GAME_Destroy` /
+  `SE_SetGameMPData`. Classic Serious Sam GameMP.dll pattern: rix.exe
+  instantiates the game session via GAME_Create and hands the engine data over
+  SE_SetGameMPData. Match rules/session logic layer.
+- **gameguimp.dll**: 6 exports — `GAMEGUI_Create` +
+  `CGameGUI::OnAudioQuality/OnInvokeConsole/OnPlayerSettings/OnSelectPlayerAndControls/OnVideoQuality`
+  (VS_VERSIONINFO "GAME Dynamic Link Library, © 1997" — the Croteam template
+  name). Only the engine's settings/console dialogs; ALL Rakion-specific UI
+  (lobby, inventory, shop, room) lives inside rix.exe itself.
+
+## 11. Full file dictionary (desglosamiento completo — done ONCE 2026-12-03)
+
+3,278 files / 179.1 MB working tree. The RiXGames custom work = root + config/
++ services/ + Settings/ + database/ + README + the 3 memory files; the two big
+folders (client-data/, "datos de rakion"/) are v925 game data the World and the
+client read. **Consult this table before re-analyzing anything — observe,
+compare, done.**
+
+### 11.1 Root files
+| File | What |
+|---|---|
+| Servidor.exe | .NET 9 x64 GUI control panel (VS: RiXGames LLC 1.0.0.0 "RiXGames-Servidor.exe"). Install (DB provisioning, firewall rules "RiXGames TCP/UDP", scheduled task "RiXGames Server"), Start/Stop all, per-service rows Online/Starting/Offline (3 s refresh), Approve client MD5 button; it shells out to servidor.ps1 |
+| servidor.ps1 | PowerShell service controller: start/stop/restart/status [svc], service order Broker→World→Buddy→Authentication→Panel; exports the DB connection string + RAKION_ITEMS925/CREATURES925 + RAKION_BUDDY_PORTS=8600,8604 + the v2.1 sync env block (§6.6); panel-password; approve-fingerprint [MD5] |
+| rix.exe / entitiesmp.dll / gamemp.dll / gameguimp.dll | see §10 |
+| estado.runtime.json | live status published by the Panel (online, onlinePlayers, capacity 500) — in .gitignore (shipped accidentally? tracked) |
+| README.md | operator manual (install, ports, firewall, GM, Chinese, troubleshooting) |
+| CACHE.md / LEARNING.md / WORKLOG.md | the 3-file memory pack (this) |
+| .gitignore (estado.runtime.json), .gitattributes (LF normalization) | repo hygiene |
+
+### 11.2 config/ (70 files — RiXGames custom, Spanish-named events)
+| File | What |
+|---|---|
+| worldserver.ini | ⭐ MAIN World config — [Server] id/maxuser/maxfield/port/listenIP, [UDP] ports+relay+ForceTunneling+PublicIP, [Gameplay] tick, [AmyRoseGrip] + [AmyRoseBead] (§6), [Broker], [Buddy], [ServerList], [Authentication], [EMail], [MailSender], [Client] EnforceMD5, [GM], [Chat] anti-spam, [Clan], [BotEngine], [Ladder] (off: Port=0), [DB]/[USERDB]/[LOGDB] (MariaDB creds), [Stage] BossBoxChance, [Gacha] prices |
+| servidor.json | DB credentials + AdminPasswordHash (pbkdf2-sha256) + AutenticacionUrl + PanelUrl for Servidor.exe/Panel |
+| huellas-v925.txt | approved client MD5 fingerprints (23 lines, 2026-10-24 → 12-01; re-read on every login; approve-fingerprint appends) |
+| huella-base-v925.txt | the fixed base v925 fingerprint the World signs with |
+| language.json | "original" | "zh" (gb2312) — must match every client's Bin\RiXLanguage.ini |
+| abusestring.txt | chat abuse-filter word list |
+| anuncios-lobby.json | lobby announcements |
+| venta-limitada.json | limited-sale config |
+| eventos-porcentajes.xml | percentage-based event definitions |
+| evento-*.json (24) | the event system (all carry "activo": false ships OFF, hot-reload on save): asistencia, compra-n, consumo-cash, criatura-ronda, descuento-especial, descuento-horario, devolucion-cash, encantar-20, hot-time (global EXP/oro ×N + windows "ventanas"), kill-count, letras, navidad, play-reward, premium-pack, recomendador, sorteo-oro, super-mode, ticket, uno-mas-uno + eventos-horario (shared windows desde/hasta/dias/horas) |
+| presets-eventos/letras-*.json (40) | letter-event reward presets (themed: easter/halloween/navidad/san-valentin/thanksgiving/hot-summer/childrens-day/come-back-home…) |
+| chaos-dungeon.json | Chaos Dungeon (stage 79+, easy/normal/hard): per-rank exp/oro + weighted "objetos" box drops per stage |
+| creature-combo.json | creature-combo bonus (criaturas 8000/8012/8014 → bonos exp/oro + gift item via Post) |
+
+### 11.3 services/ (52 files — the five .NET 9 services)
+Every service folder = apphost exe (156,160 B x64 console) + logic dll +
+RakionServer.Common.dll (shared: IniFile, Log, PacketReader/Writer, Blowfish925)
++ MySqlConnector 2.3.7 + deps.json/runtimeconfig.json. All target net9.0,
+InvariantGlobalization=true.
+
+| Service | Logic DLL | Listens | Role |
+|---|---|---|---|
+| Broker | BrokenServer.dll (the name is literal) | TCP 40706 + IPC UDP 40708 | world-list broker: hands clients the world IP (wan= from Settings/GameServers.ini), IPC channel with World |
+| World | RakionWorldServer.dll ⭐ 3,501,056 B (PATCHED — §6, §12) | TCP+UDP 40708, UDP relay 40709 (+Ladder 40710 if [Ladder] Port>0) | THE GAME SERVER: login, lobby, rooms, shop, enchant, gacha, tunneling (ops 86/87), UDP relay, bot engine, events |
+| Buddy | BuddyServer.dll | TCP+UDP 8600/8604 | friends list, messaging, whispers |
+| Authentication | RakionLauncherWeb.dll | HTTP 18080 (127.0.0.1 default) | launcher login (launcherlogin.php / auth.asp), account creation, launcher tickets (900 s lifetime) |
+| Panel | RakionAdmin.dll | HTTP 18081 (127.0.0.1 ONLY) | web admin panel: service start/stop, approve MD5, event toggles; wwwroot/ (RiXGames logo + css), item_names.tsv (item id → name for logs) |
+
+World.rar + RakionWorldServer.rar = stale backup copies of the service folder
+(can drift from the DLL — never ship them; they are NOT loaded by anything).
+
+### 11.4 Settings/ (2 files)
+- GameServers.ini — the world list the Broker announces: [SERVERS] count,
+  [World1] id/ip(127.0.0.1)/wan(PUBLIC IP)/name/port/ipcport/ladderport(0=off)/
+  version=925. **wan= is THE address players receive** (README).
+- Settings.ini — Broker listen ip/port (0.0.0.0:40706) + IPC (127.0.0.1:40706)
+  + console debug flag.
+
+### 11.5 database/rixgames-base.sql (0.41 MB, 127 tables)
+Creates DB `rakion`: full schema + game catalogs (items, NPCs, stages, quests,
+achievements, levels, enchantments); NO accounts/chars/inventories/mail/logs.
+Table families: accounts (user, usergameinfo, cash, admininfo, ip_ban, cheat_strike),
+characters (characterinfo, characterquest_v925, userstageinfo, useriteminfo,
+useritemsocket, useritemgrade, userrefine), catalogs (iteminfo 4870 rows,
+classinfo, classlevelinfo 594, npcinfo, stageinfo, questdefinition_v925,
+enchant_* (3), achievement* (7), stage_equipment_effect_v925, stage_reward_v925,
+pu_config, power_pack, premium_pack), per-class rankings (swordman/archer/mage/
+ninja/blacksmith/total rankp + clanrankp), social (buddy_* (5), claninfo,
+clanrequest, clanschedule, clanactivity, clan_war_ledger, letter_* (3), referral,
+chat_block, chat_mute, chat_moderation_log), economy + logging (log* ~40 tables,
+*_settlement_ledger (6), buyinfo, cash_event_spend, cash_return_*, couponinfo,
+lotto, nth_purchase, special_discount_*, limitedsalesold), events (attendance,
+play_reward, event_kill_count_v925, event_display_v925, creaturecombogift,
+gachapon via iteminfo 10170-72), ops (localserverstatus, servicestatus, packet,
+fetchapp, fetchfile, pcbangiplist, admin_audit (2), launcher_ticket,
+country_reference, usercount).
+
+### 11.6 client-data/ (251 files — what the WORLD reads at startup)
+Root: items.dat ⭐ (item catalog, env RAKION_ITEMS925, 4945 items loaded),
+creatures.dat ⭐ (NPC stat blocks, env RAKION_CREATURES925, F13 = attack speed
+— §6.4), players.dat + players2.dat (per-class stat curves), zombie.dat,
+creaturelist.txt (NPC id→name; Diablos = blocks 147-150), packagelist.txt,
+abusestring.txt, popupinfo.txt, language.txt, unusablecharname.txt,
+nationcode.txt, supportnation.txt, locale.ini, buddyfishingdefense.txt,
+stage_070.txt, preloadsmc.txt.
+- leveldata/ (217 txt): stage_001-070 (PvE stages), battle_200-230 (PvP maps),
+  clanwar_2xx, chaosdungeon_01-69 + easy/normal/hard, pk_171/pk_172 (Ladder
+  maps!), tutorial_*, eventstage_*, golemmode_stage, levellist.txt (registry).
+- xml/ (17): mirrors of the client XML datasets the World also parses:
+  achievement, alphabet/collectalphabet, creaturebook, clanemblem,
+  eventkillcount, eventnotice, gachaponitemlist, itemcreatueremakedisassemble,
+  objecttooltip, premiumpack, quest, ragegauge, seteffectequipment,
+  specialdiscountevent, stagerewardtable, stageeffectequipment (⭐ the stage-gem
+  doc — §4), tutorialquest.
+
+### 11.7 "datos de rakion"/ (2,879 files — the ORIGINAL v925 client data tree)
+This is the client-side Data folder of the original Rakion v925 (the tree that
+gets packed into the client's Rakion.xfs). Edits here = client-side changes →
+fingerprint approval needed (README "Clients with edited files"). The v1.3/v1.4
+rule: keep client-data/ AND "datos de rakion"/datasetup/ byte-identical.
+
+| Subfolder | Files | What |
+|---|---|---|
+| datasetup/ | 257 | the client's copy of the same data family as client-data/ (items.dat, creatures.dat, players.dat, zombie.dat, leveldata/ 217, xml/ 17, creaturelist.txt, language.txt, eventmessage.txt, unusablecharname.txt, popupinfo.txt, buddyfishingdefense.txt, supportnation.txt, packagelist.txt, locale.ini, preloadsmc.txt) |
+| scripts/ | 359 | Serious Sam engine scripting tree: item/*.lua (per-item behavior: 16001.lua = the ten beads §6.3; per-class weapons swordman/blacksmith/archer/ninja/battlebow subfolders; setitemeffect/*.xml 1-6, npceffect/*.xml), dedicated/ (Serious Sam dedicated-server match flow: defaultcoop + defaultfragmatchse + defaultscorematchse, init/begin/end .ini per stage), commands/ (kick, rkick, list, rlist), menu/ + glsettings/ (per-GPU render presets: 3dfx, ati, nv, mga, s3, pvr…) + addons/ (safemode/extreme) + netsettings/ (56k/isdn/dsl/lan) + customoptions/ (gfx, net-prediction), worldeditorkeys/ (editor binds), gamevariable.ini, game_startup.ini, dedicated_startup.ini, defaultskin.ini, propertylist.ini, *.lua (7 stage scripts) |
+| texturessv/ | 2,262 (131.7 MB) | level textures (.tex) under levels/<levelname>/ (icefield, skyruins, …) — the map texture bank of the v925 data set |
+| datos de rakion.zip | 1 | 659-entry zip snapshot of the pristine datasetup tree (backup of the original client data before edits) |
+
+### 11.8 logs/ (11 files — runtime output, rewritten each run)
+world.log ⭐ = the World's own log (Spanish): login/logout, "huella v925 no
+aprobada" fingerprints, "[shop]" inventory lines, "[udp] datagrama 0x830C
+descartado de endpoint no autenticado", the v2.1 line "[login] auto-sync de
+inventario en el lobby: cartera=ok, ack 0x2C=ok, caja 0xE7=ok, zona activa=ok,
+cierre 0x2D=ok". World/Broker/Buddy/Authentication/Panel .err.log/.out.log =
+stdout/stderr of each service (see .err.log last lines when a service refuses
+to start — README troubleshooting).
+
+## 12. Repo integrity & the DLL lineage map (verified 2026-12-03)
+
+Integrity checks (all PASS):
+- services/World/RakionWorldServer.dll MD5 **f9aa65e6a423503e05a8a5bbe5ea9ea2**
+  = the documented v2.1 build (§6.6) → HEAD ships v2.1.
+- database/rixgames-base.sql = **127 CREATE TABLE** = documented count.
+- Docs freshness: CACHE/LEARNING were last touched in commit 5d132c9 (12:02)
+  and NO repo file changed between there and HEAD (cd4d308 is a no-diff merge)
+  → docs matched reality exactly at session start.
+- Production world.log (shipped) shows the v2.1 success line → v2.1 is LIVE.
+
+The RakionWorldServer.dll lineage (`git show <hash>:services/World/RakionWorldServer.dll | md5sum`):
+
+| Commit | When (2026, -0400) | MD5 | Version |
+|---|---|---|---|
+| 3613034 | 12-01 17:58 | 11fe9d989c9f14cc13eacfd645255f7a | PRISTINE (no patches; 3,497,472 B) |
+| eadb844 | 12-01 18:59 | 92e2e6c3cbb4 | v1.0 grip buff (dead-signature bug §6.1) |
+| 41e7a70 | 12-01 20:01 | a20ef1c95568 | v1.1 fusion repair |
+| 001edcc | 12-01 21:26 | 049744763a07 | v1.2 bead guard + section-aware INI |
+| 5a7f72d | 12-01 22:30 | 9bd1c7ddf955 | v1.3 parry guard + reflect |
+| dcc1a65 | 12-01 23:47 | d49ec6f844cc | v1.4 reflect window + Diablo ramp |
+| bce8441 | 12-02 00:28 | 0dac520383f8 | v1.5 bead exclusivity gate ← **THE REBUILD BASE** (§6.6) |
+| d464c30 | 12-02 11:05 | 53112b5e0f35 | v2.0 charsel sync (the stuck-bug build) |
+| 5d132c9 → HEAD | 12-02 12:02 | f9aa65e6a423 | v2.1 timed re-arming sync (CURRENT) |
+
+(Interlude: commit 5dace3d "ewe" 12-02 13:28 briefly carried v1.5 bytes again
+(0dac52…); the merge cd4d308 13:29 resolved back to v2.1 — HEAD is v2.1.)
+
+Recovery commands (the sandbox work/ trees are GONE — git is the ONLY source):
+```
+git show 3613034:services/World/RakionWorldServer.dll > pristine.dll
+git show bce8441:services/World/RakionWorldServer.dll > v15base.dll   # rebuild base
+```
+Re-verify each extraction against the MD5 column above before patching. The
+pristine is also the rollback for any failed future patch (README: revert with
+git).
