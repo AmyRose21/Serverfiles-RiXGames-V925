@@ -11,7 +11,9 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
-| S12 | 2026-12-03 | v3.0 + CP1 | FLASHLESS login sync: rix.exe patched (0xE7 model-only path) + server v3.0 — character dressed at channel entry, no storage-room flash (§6.8) |
+| S14 | 2026-12-03 | CP1c (client-only) | THE CRASH FIX: CP1b's stub dereferenced the NULL field-state mirror [net+0x25530] at login/lobby → write at 0xF2 → client closed at channel entry; +3 more stub bugs (loop fall-through, stale eax, ecx-zeroed LEA). CP1c rebuilt+EMULATED (unicorn 10/10 incl. the crash scenario; the old exe faults reproduced) — server v3.1 UNCHANGED (§6.10) |
+| S13 | 2026-12-03 | v3.1 + CP1b | THE REAL dress fix: ACTIVE-zone 0xE7 (slots 0x80|celda) writes the equip/creature cells flashless at LOGIN — char-select preview EQUIPPED like the user demands; CP1 stub rewritten (reg-clobber fixed); DRESS/PRIME neutralized |
+| S12 | 2026-12-03 | v3.0 + CP1 | FLASHLESS login sync: rix.exe patched (0xE7 model-only path) + server v3.0 — character dressed at channel entry, no storage-room flash (§6.8) — DESIGN FLAW found in S13: box-only never dresses (see §6.9) |
 | S10 | 2026-12-03 | docs v3.1 | Server-entry op map (§6.7) — login→channel→char-select→lobby, verified vs world.log |
 | S9 | 2026-12-03 | docs v3.0 | Golden-rules pack + ONE-TIME full desglosamiento + WORKLOG born (this entry) |
 | S8 | 2026-12-02 | v2.1 | Timed char-select inventory auto-sync; stuck-bug fix |
@@ -24,6 +26,126 @@
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
 
 ---
+
+## S14 — 2026-12-03: CP1c — the CP1b crash fix (client-only; server v3.1 stays)
+
+**User report**: with v3.1+CP1b deployed, "se cierra solo el rakion apenas
+entro al canal" — the client closes itself at channel entry.
+
+**Root cause (RE + reproduction, full detail in CACHE §6.10):** the shipped
+CP1b stub dereferenced the field-state mirror [net+0x25530] — NULL from the
+net ctor (0x426570, ebx=0) until the player enters a room (assigner
+0x42a2d5) — so at login/lobby its mirror write went to address 0xF2 →
+access violation. Three more stub bugs: the mirror LEA used ecx AFTER rep
+movsd zeroed it (every record hit mirror cell 0); the tail never re-read
+the slot byte (stale eax); a box-only frame's loop end fell through into
+the ACTIVE trampoline (wild write at net+0x25E89 + endless loop) — even a
+plain box 0xE7 was lethal at any non-inventory state.
+
+**Done:**
+1. Fresh disasm of the pristine sink 0x40fa10 (the wire frame = {count,
+   records ptr at +1}; [ebp-0x10] = this+0x2c model) and of the op-49 move
+   handler (0x42b338-0x42b36d: main ACTIVE = vtable[3]()+0xF2+cell*56 —
+   vtable[3] = 0x408830 = lea eax,[ecx+0x241df] ✓; mirror = [ebx+0x25530]
+   unguarded, only safe in-room); the mirror LIFETIME mapped (ctor NULL /
+   room-enter assign).
+2. **CP1c built from the pristine 4388881e** (MD5 →
+   bae5928c657cc4bc2a41e88ffc85c94f): cave 75/79 B (per-record dispatch,
+   box branch, count==0 clean exit, no loop fall-through, ACTIVE mask +
+   cell≤0x16 bounds) + tail 52/54 B (eax carries cell*56 across both LEAs;
+   clean push0xE/pop ecx counts; mirror write ONLY when non-NULL; ebx/esi/
+   edi preserved; epilogue = the original drop target). Byte-diff = 3
+   regions (3+75+52 B), size unchanged. Patcher:
+   scripts/rix_patch_cp1c.py (capstone round-trip self-check inside).
+3. **EXECUTION verification (the missing S13 step):** unicorn battery
+   (work/s14/verify_cp1c_emu.py) — 10/10 scenarios (count=0; box-only;
+   active+NULL mirror = the crash scenario; active+valid mirror; mixed;
+   malformed cells; the REAL 120-box/23-active frames; stack balance +
+   callee-saved + no-stray-writes asserted everywhere). The SAME battery
+   run against the shipped CP1b reproduces every fault (destination 0xF2,
+   cell-0 pileup, box-only crash) = the root-cause proof. The battery
+   itself caught three bugs in my first CP1c build (SIB 0x0A vs 0x02;
+   disp8 0x92 sign-extends; mov cl over dirty ecx → 1038-dword copy).
+4. Server v3.1 UNCHANGED (ee65a0e9…): the frames it sends are correct;
+   CP1c consumes them safely at every state. servidor.ps1 unchanged.
+5. Docs: CACHE v3.4 (§6.10 + §6.9 SUPERSEDED note + lineage row), LEARNING
+   S14, this entry. Delivery zip = ONLY modified/created files: rix.exe
+   (CP1c), rix_patch_cp1c.py, CACHE.md, LEARNING.md, WORKLOG.md.
+
+**IN-GAME VALIDATION (user)**: replace ONLY rix.exe, keep the v3.1 server
+DLL + servidor.ps1 already deployed, `./servidor.ps1 approve-fingerprint
+bae5928c657cc4bc2a41e88ffc85c94f`, restart, login → equipped preview,
+Enter → dressed channel entry, the client STAYS OPEN. Rollback: restore
+rix.exe from git (server untouched).
+
+---
+
+## S13 — 2026-12-03: v3.1 + CP1b — the REAL dress fix (ACTIVE cells flashless)
+
+**User evidence (two screenshots, 17:08 vs 17:13)**: at login the char-select
+preview shows the character UNEQUIPPED (empty slots, base outfit, base stats,
+no creatures); the "correct" screenshot shows it EQUIPPED (4 items, black
+costume, 3 creatures, +HiddenStat, boosted stats). "Failed sigue igual".
+
+**Root-cause hunt (all RE-verified on the pristine client 4388881e...)**:
+1. Production world.log PROOF: the user NEVER deployed v3.0/CP1 (zero
+   flashless lines; the old experimental DRESS at 250 ms was firing instead)
+   AND v3.0's own design was insufficient anyway.
+2. The char-select preview + channel lobby render the ACTIVE cells
+   (net+0x242D1+cell*56, mirror [net+0x25530]+0xF2+cell*56) — NOT the box.
+   v3.0 sent box-only 0xE7 → the char could never look dressed.
+3. Every client writer of the ACTIVE cells (op-49 moves 0x42b110, op-93
+   0x412ee0, the op-231 full body 0x40fa10) is gated on menu state
+   {0x19..0x21} — outside = modal (moves) / drop (others). The R925
+   equipment bridge (op 336, magic 892483922) = dead protocol artifact (the
+   client never sends op-336, does not recognize the magic, 0 raw hits).
+4. The shipped CP1 stub CLOBBERED ebx/esi/edi (callee-saved) — latent crash
+   bug (never exercised: the user never ran it).
+
+**v3.1 + CP1b (both rebuilt from the canonical bases)**:
+- rix.exe CP1b (MD5 4388881e... → 6089985f b4f1db79d40f5790ad74d23f): the
+  op-231 gate-fail path now runs a rewritten stub (cave 0x4ebef1, 60/79 B +
+  .text tail slack 0x5FD5CA, 53/54 B — the only exec slack left in .text):
+  slots with bit7 CLEAR → box cells (model+0x92+slot*56) as CP1; bit7 SET
+  (0x80|cell) → ACTIVE cells (main + mirror, the same two writes the op-49
+  move does). ebx/esi/edi pushed/popped (clobber FIXED). Inventory-ish
+  states keep the original full path. Byte-diff = exactly 110 B in the gate
+  + cave + tail regions; disassembled instruction-by-instruction post-write.
+- Server v3.1 (v2.1 base f9aa65 → MD5 ee65a0e90d30299b09b9fc96f8dce563):
+  LoginActiveSync925 rebuilt with TWO hooks — Apply at EnterChannelLobby
+  (wallet + box + ACTIVE frame) and ApplyAtLogin at the END of
+  SendLoginResponse (box + ACTIVE frame, right after the login burst, while
+  the char-select screen is still being created ~500 ms later → the preview
+  renders EQUIPPED at login). The ACTIVE frame = a 1314-B op-231 with 23
+  records [0x80|cell][56 B] built from ActiveZoneRecord(cell) via
+  reflection; the 56-B record layout is byte-exact WriteStorageRecord
+  (FuncTest31 'serialize' scenario verifies EVERY field offset against the
+  real record: id/level/count/expiry/posted/serial/6 sockets/grade/options/
+  appearance/dye/periodStart/bless). Records are C# records → the reader
+  tries GetField THEN GetProperty (the S12 donor read fields only — would
+  have written all-zero records; caught by the byte-exact test).
+- DRESS + PRIME neutralized IN THE BINARY (ParseDelay → -1 always): the
+  user's old servidor.ps1 (DRESS_MS=250 + EXPERIMENTAL_DRESS=1) made the
+  OLD experimental dress send 0x31 moves at char-select = the
+  "Move Item. Not Invenotry" modal + a client crash (ConnectionReset in
+  world.log 1.2 s after the repaint). Neutralization makes that impossible
+  whatever the env says.
+- servidor.ps1: RAKION_V925_LOGIN_ACTIVE_SYNC=1 (both moments), LOBBY_AUTO_SYNC=0.
+- Verification: FuncTest31 13 scenarios / 27 checks ALL PASS (both hooks,
+  env gating, guards, empty cells → zeroed records, real-plan on the REAL
+  ClientSession, neutralizations, serializer byte-exact, module load 1818
+  types); CP1b post-patch disassembly verified end-to-end; byte-diffs exact.
+  NOT run: MariaDB boot + live UDP E2E (sandbox lost them again) — user's
+  boot = final proof as always.
+
+**IN-GAME VALIDATION (user)**: replace rix.exe AND RakionWorldServer.dll
+(this time BOTH — v3.0 was never deployed), approve
+`./servidor.ps1 approve-fingerprint 6089985fb4f1db79d40f5790ad74d23f`,
+restart. Login → the char-select preview shows AmyRose EQUIPPED (screenshot
+2 state) BEFORE pressing Enter; Enter → the channel entry dressed; world.log
+shows "active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok"
+right after "datos de ingreso enviados". Unpatched clients: both frames
+dropped silently = old behavior, zero risk.
 
 ## S12 — 2026-12-03: the FLASHLESS login sync — v3.0 server + CP1 client patch
 

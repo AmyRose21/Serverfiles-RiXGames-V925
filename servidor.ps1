@@ -110,7 +110,8 @@ function Set-Environment {
     $env:RAKION_V925_CHARSEL_DRESS_MS = '-1'        # vestido viejo DESACTIVADO (el cliente lo rechazaba)
     $env:RAKION_V925_INVENTORY_ACTIVE_SYNC = '1'    # CLAVE: repintado de zona activa (lo exige RepaintActiveZone925)
     $env:RAKION_V925_LOBBY_AUTO_SYNC = '0'           # v2.1: flash del almacen APAGADO (lo reemplaza el v3.0)
-    $env:RAKION_V925_LOGIN_ACTIVE_SYNC = '1'         # v3.0: sincronizacion FLASHLESS al seleccionar personaje —
+    $env:RAKION_V925_LOGIN_ACTIVE_SYNC = '1'         # v3.1: sincronizacion FLASHLESS al LOGIN y al seleccionar
+                                                     # personaje (caja 0xE7 + EQUIPO 0x80|celda via CP1b)
                                                      #       cartera (0xE3/0xF4) + caja completa 0xE7 justo tras el ack
                                                      #       del 0x14. Con el rix.exe CP1 (2026-12-03) el cliente escribe
                                                      #       el modelo SIN abrir el almacen: el personaje aparece VESTIDO

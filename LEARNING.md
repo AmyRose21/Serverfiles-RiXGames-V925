@@ -943,6 +943,93 @@ keep the client synchronized, like RAKION_V925_INVENTORY_ACTIVE_SYNC does?
 
 ---
 
+## Session 2026-12-03 (S14) — the CP1b crash: four bugs in a shipped stub; emulation > disasm
+
+**Context:** user deployed v3.1+CP1b, reported "se cierra solo el rakion
+apenas entro al canal" (the client closes itself at channel entry). The
+server design was right; the client stub was broken. Full detail: CACHE §6.10.
+
+**Lessons:**
+1. **A pointer's LIFETIME is part of its address.** [net+0x25530] (the
+   field-state mirror) is NULL from the ctor until the player enters a
+   room — copying the op-49 handler's deref pattern was correct IN ITS
+   CONTEXT and fatal out of it. Before writing through ANY pointer the
+   client already uses, find ALL its writers (ctor = NULL here) and ask
+   when it becomes valid.
+2. **Disassembly is NOT execution.** S13 verified CP1b
+   "instruction-by-instruction" and shipped it — and it crashed on the
+   FIRST real frame (a box-only frame alone was lethal: loop-end
+   fall-through + ebx wrap). The S14 battery EXECUTES the stub (unicorn,
+   real VAs, fake net/stack/frame, the exact server frames) and caught
+   not only CP1b's bugs but THREE bugs in my own first CP1c build:
+   (a) SIB byte 0x0A = index ECX when the stride carrier was EAX (SIB
+   encodes register NUMBERS: EAX=0 → 0x02);
+   (b) disp8 is SIGNED — 0x92 as disp8 = -0x6E (any disp > 0x7F needs
+   disp32);
+   (c) `mov cl,0xE` over a dirty ecx copies 1038 dwords, not 14 — the
+   count register must be set WHOLE (push imm8; pop reg) or the upper
+   bits survive. Rule: a patch is not "verified" until it has been
+   EXECUTED against every input shape.
+3. **Stubs must be total.** CP1b handled the happy sequence only: the
+   loop end fell into the ACTIVE trampoline; the tail never re-read the
+   slot byte; mixed box/active frames corrupted. CP1c re-dispatches per
+   record, bounds-checks cells, guards the mirror, exits cleanly at
+   count==0 AND after the last record.
+4. **The emulator is now part of the toolkit** (unicorn + capstone in
+   the sandbox; battery at work/s14/verify_cp1c_emu.py — parameterized by
+   exe path so it can run against ANY future rix.exe patch and reproduce /
+   disprove crashes in minutes). Batteries must assert the NEGATIVE too:
+   the OLD broken exe through the SAME battery proved the root cause
+   (fault destination literally 0xF2 — the NULL-mirror address).
+5. **Client-only fixes are cheap when the bug is client-side** — the
+   server v3.1 DLL needed ZERO changes; re-examine the server only when
+   its own bytes/logic are implicated (golden rule 3: re-analyze only
+   what changed).
+
+---
+
+## Session 2026-12-03 (S13) — v3.1+CP1b: the ACTIVE-cell dress fix — four hard lessons
+
+1. **The production log is the FIRST evidence source, not the screenshots.**
+   The world.log proved the user NEVER deployed v3.0/CP1 (zero flashless
+   lines; the old experimental DRESS at 250 ms firing instead) — before any
+   code reading, the deployment state was known. ALWAYS grep the log for
+   the feature's own line before trusting "sigue igual".
+2. **"Which model area does the SCREEN actually read?" must be answered
+   before designing a sync.** v3.0 assumed the lobby/preview read the box
+   records; they read the ACTIVE cells (net+0x242D1, mirror [net+0x25530]).
+   The vtable-slot-3 vmethod (0x408830: lea eax,[ecx+0x241df]) and the
+   op-49 move's two dest writes are the ground truth. Box-only syncs can
+   never dress a character on this client.
+3. **The R925/bridge protocol artifacts (op 336, magics 892483920/922) are
+   DEAD on this client** — zero op-336 traffic in the production log, zero
+   raw magic hits in rix.exe. Reconstructed-protocol code does not imply a
+   living client counterpart. Verify BOTH sides before building on a
+   "native" mechanism.
+4. **The shipped CP1 stub clobbered ebx/esi/edi** (callee-saved) and jumped
+   to the epilogue without restoring — a latent crash that structural
+   checks missed. Register-preservation auditing is mandatory for any
+   hand-written stub that exits through the original epilogue.
+5. **C# records are PROPERTIES, not fields** — a reflection reader that
+   only does GetField on ActiveZone925Frames.Record/ItemGrade reads nulls
+   → all-zero wire records, silently. The byte-exact serializer test (a
+   real record with rich values compared field-by-field against the
+   WriteStorageRecord layout) caught it; the fake-class unit tests could
+   not (fakes used real fields). ALWAYS byte-test against a REAL record.
+6. **A hand-written E9 patcher bug class**: writing the rel32 at the E9's
+   own offset clobbers the opcode — the first CP1b build had the exit jmp
+   destroyed; caught only by re-disassembling the PATCHED file
+   instruction-by-instruction (not by the assembler, which cannot fail).
+7. **Patch-point budget realism**: the only in-file executable slack in
+   rix.exe .text is the 79-B cave (used) + the 54-B tail (vsize-end to
+   SizeOfRawData); the page-rounding slack beyond SizeOfRawData is
+   memory-only zeros and CANNOT be patched through the file. Split-stub
+   designs (cave + tail + jmp trampolines) are the way to fit.
+8. **Old env-switched experimental paths left in a live server are land
+   mines** — the user's old servidor.ps1 re-armed the 250-ms DRESS (0x31
+   moves at char-select = the modal + a client crash). Neutralize retired
+   paths IN THE BINARY when shipping the replacement.
+
 ## Session 2026-12-03 (S12) — the FLASHLESS login sync (CP1 + v3.0): re-Re of the client, the code-cave stub, and the vtable trap
 
 **User's ask (verbatim)**: "el RAKION_V925_LOBBY_AUTO_SYNC xq me lanza de una al
