@@ -432,3 +432,100 @@ HP/reaction improve).
 - NOT shipped (needs verification first): creature speed per level
   (creatures.dat s13 series — next step: RE NpcNak/CEnemyBase stat
   application in entitiesmp.dll).
+
+---
+
+## Session 2026-12-02 (latest) — v1.4: reflect 30 s window, projectile parry, Diablo ramp
+
+### GOAL
+User's four points: (1) "if I distribute the client, everyone gets that parry,
+right?" — architecture confirmation; (2) AmyRose's REFLECT should last "esos
+30 seg" (like the client bead button) and must NOT be something others get
+from the distributed client; (3) the parry bead should also work against
+PROJECTILES ("make the projectile turn against the enemy — damage him, never
+allies or herself"); (4) Diablo attack speed should reach a max of 0.9 at
+Lv99 (all 4 Diablos).
+
+### ANSWERS / FINDINGS
+1. **Client vs server split (the architecture answer)**: a CLIENT change
+   (16001.lua, creatures.dat) applies to EVERYONE who runs the distributed
+   client — and each edited client needs its fingerprint approved
+   (`./servidor.ps1 approve-fingerprint`) or login is rejected. A SERVER
+   change applies per-character ([AmyRoseBead] CharacterName). That is why
+   the 30 s parry WINDOW is client (everyone's beads) but the reflect BUFF is
+   server (only the configured character) — exactly what the user wanted.
+2. **The reflect is now a limited buff**: ReflectWindowMs (default 30000).
+   First parried hit arms it; expiry reverts to normal blocking until the
+   guard is released and re-held (TrackAnimations clears the armed state on
+   any non-guard animation or Attack kind). 0 = v1.3 always-on.
+3. **Projectiles ride the same wire event**: ONE damage class in the client
+   (EPlayerDamage; applied via CPlayer::ApplyReceiveDamage) — melee, arrows,
+   fireballs, shurikens all send PlayerDamage 26279947 with just a different
+   damageType byte @+23 (the beads 16001-16004 = Basic/Range/Special/Grip are
+   that byte). The v1.3 guard was already type-agnostic → projectiles were
+   COVERED; v1.4 adds the proof battery (range-damage scenario, type
+   preserved in the reflect frame, reflect goes to the SHOOTER's session).
+4. **creatures.dat IS live engine data** (the §6.3 doubt resolved):
+   `ReadNpcDataFromFile` → loader @0x3A9410 opens `DataSetup\Creatures.dat`,
+   parses per NPC (stride 8316 = 21 series × 99 levels × u32) into an
+   NPCData array; `CNpcBase::GetNpcData` (1355 call sites) hands entities
+   their per-level stats; the init stat-copy maps series F5-F12+G15 →
+   entity+0x56c-0x58c/+0x7e0. Series F13 (per-level struct +0x44) is the
+   ONLY field consumed outside that copy — read by CNpcBase::CreateNpcWatcher
+   (and NpcSoulCannon4::SetDefaultProperties) as a float for the NPC's
+   targeting/attack watcher, CONSTANT per level for every creature (Diablo
+   2.0, Nak 4.0, CrossBow 5.0...) = the user's "speed never improves".
+   F14 (+0x48) is never read (dead data). Shipped: linear F13 ramp for
+   blocks 147-150 (the 4 Diablos), 2.0 → 0.9 @ Lv99, only those 1568 bytes
+   changed, both copies kept identical, server exp-parse still valid.
+
+### WHAT WORKED (keep doing this)
+1. **capstone xref scanning on the symbolized client**: dump ALL 7052 export
+   names once (`/tmp/exports_all.txt`), then scan .text for `E8` rel32 calls
+   to a target (1355 GetNpcData sites) or `69` imul-by-imm32 (0x84/0x3710)
+   and label each site with the nearest export above it — turned a hopeless
+   "who consumes this field" question into a table.
+2. **String xrefs beat guessing field names**: the stat-name cluster
+   ("MaxCP/Speed/AttackSpeed/AP/HP/CHit/Hit1-4") lives in .rdata; searching
+   .text+.data for the 4-byte addresses of those strings exposed the
+   creature-book parser (a Lua/XML binding with the per-level struct field
+   order) — no hex-dump archaeology needed.
+3. **Args-driven harness reuse**: the v13 Patcher/Verify13/DeepScan are
+   donor- and path-agnostic — v1.4 needed ZERO new infrastructure, only a
+   new donor + a new FuncTest. Keep every tool args-driven.
+4. **Time-based logic tested with tiny windows**: ReflectWindowMs=1 + sleep
+   20 ms proves arm → expire → re-arm deterministically (the v1.3 lesson
+   about AliveMs=1 being untestable applied: 1 ms window + 20 ms sleep is
+   comfortably above harness overhead).
+5. **Edit + validate data files with a script that proves its own blast
+   radius**: the creatures.dat editor asserts the F13 base is exactly 2.0
+   BEFORE editing, re-parses the server's exp curves AFTER, and lists every
+   changed byte to prove nothing outside the 4 Diablo F13 series moved.
+
+### WHAT FAILED (never do this again)
+1. **4 test-expectation bugs again** (INI said AliveMs=5000, CheckSettings
+   expected 2000) — same class as v1.2 lesson #3: when a battery fails only
+   in settings checks, read the scenario INI before touching the helper.
+2. **My first two "function start" heuristics failed** (prologue scan landed
+   in a destructor; padding regions confuse RVA math) — instead of hunting
+   function starts, disassemble the KNOWN call site and read the repeating
+   template directly (call → fld → fstp).
+3. **The automated loader field-map script mislabelled readers** (it grabbed
+   the first call AFTER the lea, which for encrypted fields is the STORE
+   helper, not the file READ) — raw disassembly of the loop beats a clever
+   parser when only 24 fields matter.
+
+### DELIVERED (v1.4)
+- `services/World/RakionWorldServer.dll` — v1.4 (AmyRoseEnhancer + reflect
+  window `_reflectUntil` + `BeadReflectWindowMs`), same 3 anchors
+  (133/36/47), MD5 d49ec6f844cc92e2aa2bca5b9d2f76dc.
+- `config/worldserver.ini` — [AmyRoseBead] ReflectWindowMs=30000 (documented)
+  + projectile semantics documented.
+- `client-data/creatures.dat` + `datos de rakion/datasetup/creatures.dat` —
+  the 4 Diablos' F13 ramp 2.0 → 0.9 @ Lv99 (identical copies).
+- `CACHE.md` (§6.4, §6.3 resolution, §8, §9) + this entry.
+- Verification ladder ALL GREEN: Verify13 donor-set (22 m/25 f + 11 nested),
+  DeepScan 0 hits, FuncTest14 12 scenarios ALL PASS, smoke boot "World
+  listo" 0 exceptions, live UDP E2E (4× descartado, process alive).
+- Zip carries ONLY: the DLL, worldserver.ini, both creatures.dat copies,
+  CACHE.md, LEARNING.md.

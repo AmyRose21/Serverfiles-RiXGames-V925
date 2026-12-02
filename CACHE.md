@@ -5,7 +5,7 @@
 > every time you learn or change something. This file MUST always ship in the zip.
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-02 (v1.3 — bead PARRY guard + reflect + client Lua parry window, see §6.3)
+**Last updated**: 2026-12-02 (v1.4 — reflect 30 s window + projectile parry + Diablo attack-speed ramp, see §6.4)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -214,7 +214,7 @@ attacks in transit (that is the v1.2 bead guard, §6.2).
    `[udp] datagrama 0x830C descartado de endpoint no autenticado` (proves the
    hook path executes without exceptions; the drop is the relay's own security).
 
-## 6. The AmyRose enhancer (what was implemented — v1.3)
+## 6. The AmyRose enhancer (what was implemented — v1.4)
 
 **Feature A — GRIP BUFF (v1.1 behavior, unchanged)**: the character named in
 `[AmyRoseGrip] CharacterName` gets:
@@ -297,9 +297,10 @@ the user's real complaint about the beads was the 0.2 s client parry window
   last-match-wins hazard).
 - Keys: grip `Enabled/CharacterName/DistanceMultiplier (0.1..100)/FanCosine
   (-1..1)`; bead `Enabled/CharacterName/RequireDirection/AliveMs
-  (0..600000)/DamageFactor (0..1)/ReflectPercent (0..1000)`. Defaults:
-  grip 1 / AmyRose / 1.5 / 0.0; bead 1 / AmyRose / RequireDirection=1 /
-  AliveMs=2000 / DamageFactor=0.25 / ReflectPercent=100. Floats parse with
+  (0..600000)/DamageFactor (0..1)/ReflectPercent (0..1000)/ReflectWindowMs
+  (0..600000)`. Defaults: grip 1 / AmyRose / 1.5 / 0.0; bead 1 / AmyRose /
+  RequireDirection=1 / AliveMs=2000 / DamageFactor=0.25 / ReflectPercent=100 /
+  ReflectWindowMs=30000 (v1.4). Floats parse with
   the INVARIANT culture (NumberStyles.Float + InvariantCulture).
 - Settings load once (lazy, cached in a volatile field) — config edits need a
   server restart. `AllowVerticalGrip` remains documentation-only.
@@ -435,20 +436,97 @@ Key wire facts learned (see §3 for formats):
 5. Live E2E: same 5 synthetic datagrams → processed and dropped correctly,
    process alive.
 
-**Creature speed (user's second request — ANALYZED, not shipped)**:
-`client-data/creatures.dat` = 160 creatures × 21 series × 99 u32 (exp curve
-= series s01; server reads ONLY s01 via RAKION_CREATURES925 for level
-validation). Series s13 = a CONSTANT float per creature (uniq=1 over 99
-levels — the user's observation "speed never improves with level"): Nak 4.0,
-Panzer 2.0 (faster), CrossBow 5.0, LongBow 5.5 (turrets barely move),
-IceWind 3.0, Nak2/3/4 = 2.0/3.0/1.0 (upgrades get faster) — consistent with
-a movement PERIOD (lower = faster). NOT shipped blind: unverified whether
-the client engine reads s13 for actual movement (could be creature-book UI
-data; CConstCreatureBookData exists in EntitiesMP.dll) or whether speed lives
-in the compiled Npc* entity classes. NEXT STEP: RE of NpcNak/CEnemyBase
-stat application in entitiesmp.dll (the dis_* scripts + exported mangled
-names make this tractable), then edit creatures.dat series per level
-(server-side parse only validates the exp curve — other series are free).
+**Creature speed (user's second request — ANALYZED, then SHIPPED in v1.4)**:
+see §6.4 below: the client's creatures.dat IS the live engine data
+(`ReadNpcDataFromFile` @EntitiesMP 0x3A9410 opens `DataSetup\Creatures.dat`,
+per-NPC blocks of 8316 B = 21 series × 99 levels × u32; `CNpcBase::GetNpcData`
+returns the per-NPC array — 1355 call sites — and the entity init copies the
+per-level stats out of it). Series F13 (block+13*396, stored at per-level
+struct +0x44) is the ONLY series consumed outside the init stat-copy: read in
+`CNpcBase::CreateNpcWatcher` (+ SoulCannon's SetDefaultProperties) as a float
+and handed to the NPC's targeting/attack watcher — constant per level for
+every creature (Diablo 2.0, Nak 4.0, Panzer 2.0, CrossBow 5.0, LongBow 5.5,
+IceWind 3.0; 0 = use the .ecl class default). That constant IS the "speed
+never improves with level" observation. F14 (+0x48) is NEVER read by the
+engine (dead data / UI only). v1.4 ships a linear F13 ramp for the 4 Diablos
+(see §6.4).
+
+### 6.4 v1.3 → v1.4: reflect 30-second window + projectile parry + Diablo ramp (2026-12-02)
+
+User's asks this round: (1) if I distribute the client, everyone gets the 30 s
+parry window — right? (YES: 16001.lua is client data; but the server guard is
+per-character via [AmyRoseBead] CharacterName, and any edited client needs its
+fingerprint approved with `./servidor.ps1 approve-fingerprint`); (2) AmyRose's
+REFLECT should last "esos 30 seg" like the bead button — not be something
+everyone gets from the client; (3) the parry bead should also work against
+PROJECTILES ("el proyectil se vuelve el contra del enemigo" — damage the
+shooter, never allies or herself); (4) Diablo attack speed should reach a max
+of 0.9 at Lv99 (all 4 Diablos).
+
+**1. ReflectWindowMs (new [AmyRoseBead] key, default 30000)**: with the parry
+ACTIVE (Guard+direction), the FIRST parried hit arms a window lasting
+ReflectWindowMs; while armed, parried hits are reduced (DamageFactor) AND
+reflected (ReflectPercent). When the window EXPIRES the guard goes back to
+blocking normally until she RELEASES the guard and holds Guard+direction
+again — TrackAnimations clears the armed state when the animation leaves the
+guard family (17-26) or an Attack kind arrives, so only a NEW parry session
+re-arms. 0 = always-on (v1.3 behavior). This mirrors the client's 30 s
+BeadButtonLimitTime — but it is enforced by the SERVER, so it is exclusive to
+the configured character (the client change alone gives everyone only the
+bead item's own client-side repel).
+
+**2. Projectile coverage (verified, no code change needed)**: ALL player
+weapon damage — melee, ranged (arrows, bolts, fireballs) and shurikens —
+rides the SAME PlayerDamage event (EntityEvent 33548, EventId 26279947,
+payload 40) the guard already processes: the client has ONE damage event
+class (`EPlayerDamage`; victims apply it via `CPlayer::ApplyReceiveDamage`),
+and the beads' own per-type split (16001 Basic/16002 Range/16003 Special/
+16004 Grip) is just the damageType byte @+23. The v1.3/v1.4 guard is
+type-agnostic (processes any damageType; the reflect frame preserves the
+type). The reflect is delivered through the ATTACKER's own tunnel session —
+for a projectile that is the SHOOTER (the event's authenticated sender), never
+allies, bystanders or the victim herself (victim==attacker is skipped). A
+literal visual "projectile turn-around" (spawning a reflected arrow) would
+need the server to know positions/synthesize a ShootWeapon event — deferred;
+the reflected damage to the shooter achieves the gameplay effect.
+
+**3. Diablo attack-speed ramp (creatures.dat data edit)**: series F13 of NPC
+blocks 147-150 (NpcDiablo1-4 per creaturelist.txt) rewritten from the constant
+2.0 to a linear ramp 2.0 (Lv1) → 1.45 (Lv50) → 0.9 (Lv99) — float bits,
+99 values per NPC. Only F13 of those 4 blocks changed (1568 bytes total),
+file size unchanged (1,388,640 B), the server's exp-curve parse still passes
+(series 1 untouched), and BOTH copies (client-data/ + datos de
+rakion/datasetup/) stay identical. F13 feeds CNpcBase::CreateNpcWatcher —
+high confidence this is the attack/watch timing (constant-per-level for every
+creature = exactly the user's complaint; SoulCannon classes override it in
+their SetDefaultProperties), but IN-GAME CONFIRMATION IS PENDING: if the
+devils' attack cadence does not visibly change with level, the next
+candidate is the .ecl class timing (the watcher param may be the target-scan
+interval instead) — revert with git (the original is in history).
+
+**Verification ladder for v1.4 (all green, 2026-12-02)**:
+1. Structural (Verify13 reused — donor-set comparison): fused type 22
+   methods/25 fields + nested 11 (the +1s are `_reflectUntil` and
+   `BeadReflectWindowMs`); exactly 3 Apply call sites at the SAME indices
+   (133/36/47, same shapes); constants 33548/26279945/26279947/778/783/785;
+   volatile modreq intact; no donor AssemblyRef.
+2. DeepScan: clean (0 hits — the donor row is gone entirely).
+3. Functional battery (work/v14/FuncTest14 + scripts/run_functest14.sh,
+   12 scenarios, one process each): ALL PASS — grip/bead regression
+   batteries unchanged; window-arm (ReflectWindowMs=1: first parried hit
+   arms + reflects, expired hit PASSES THROUGH even while still parrying,
+   release+re-guard re-arms, attack-then-guard re-arms); window-wide (three
+   hits in a row inside 60 s all apply); window-off (v1.3 always-on);
+   range-damage (damageType 2/3/9 — ranged, tunneled, unknown — all reduced
+   + reflected to the shooter with the type preserved); INI matrix
+   (repolayout/legacy/env/sections incl. [Clan] ReflectWindowMs=999999 leak
+   protection; ini-sections also proves [Clan] cannot hijack the window);
+   AliveMs expiry; real-config (the shipped INI parses: win:30000).
+4. Smoke boot (live MariaDB, work/worldtest): "World listo (ServerId=1)",
+   catalogs loaded, 0 exceptions.
+5. Live E2E: 5 synthetic datagrams (2 grip + 2 PlayerDamage + 1 noise) to
+   UDP 40709 → 4× "datagrama 0x830C descartado de endpoint no autenticado",
+   0 exceptions, process alive, clean stop.
 
 ## 7. Useful commands (this sandbox)
 
@@ -476,18 +554,28 @@ names make this tractable), then edit creatures.dat series per level
       always active while Guard+direction is held~~ — DONE in v1.3 on BOTH
       sides: client Lua window 0.2→30 s (everyone) + server-side parry-gated
       reduce/reflect for the configured character (see §6.3).
-- [ ] Creature speed should scale with level (user request, analyzed in
-      §6.3): RE NpcNak/CEnemyBase in entitiesmp.dll to find where movement
-      speed + per-level stats are applied, then decide between editing
-      creatures.dat s13 series per level or another data source. Do NOT
-      ship blind.
-- [ ] In-game validation of v1.3: AmyRose holds Guard+direction → PvP hit
-      → she should take ~25% damage and the ATTACKER's HP should drop by the
-      reflect (100% default) via the op-87 tunnel frame. With plain Guard (no
-      direction) → normal damage. Client bead items (16001-16010) with the
-      30 s Lua window → the item's own repel should work for everyone.
-      If login logs "huella v925 no aprobada", run `./servidor.ps1
-      approve-fingerprint` once.
+- [x] ~~Creature speed should scale with level (user request)~~ — DONE in
+      v1.4 for the 4 Diablos: creatures.dat series F13 (the
+      CNpcBase::CreateNpcWatcher per-level float) ramped 2.0 → 0.9 @ Lv99 (see
+      §6.3/§6.4). Pending in-game confirmation that F13 is the attack cadence
+      (if not: the .ecl class timing is the next candidate; revert with git).
+- [ ] In-game validation of v1.4: AmyRose holds Guard+direction → PvP hit
+      → she takes ~25% damage and the ATTACKER's HP drops by the reflect
+      (100% default) via the op-87 tunnel frame; after 30 s of parrying the
+      buff EXPIRES until she re-holds Guard+direction (ReflectWindowMs);
+      PROJECTILES (arrows, bolts, shurikens) must be reduced + reflected to
+      the SHOOTER exactly like melee. With plain Guard (no direction) →
+      normal damage. Client bead items (16001-16010) with the 30 s Lua window
+      → the item's own repel works for everyone. If login logs "huella v925
+      no aprobada", run `./servidor.ps1 approve-fingerprint` once (the
+      creatures.dat edit changes the client fingerprint too).
+- [ ] Diablo attack-speed in-game check: summon a low-level and a Lv99 devil
+      cell and compare their attack cadence — confirms F13 semantics.
+- [ ] Visual "projectile turn-around" (spawn a reflected arrow/shuriken via
+      a synthesized ShootWeapon 26279943 event) — the server does not track
+      positions today; would need position learning from relayed events
+      first. Deferred; the damage reflect already achieves the gameplay
+      effect.
 - [ ] Pearl (defense gem) 6s version for AmyRose (RECETA B, the STAGE gem —
       different from the beads): clone gem 15199 with `time_ms=6000, terms=1
       (on-hit)` in DB + client XML — needs client .xfs repack + MD5 approval
@@ -499,7 +587,30 @@ names make this tractable), then edit creatures.dat series per level
 
 ## 9. Reusable test assets (sandbox, not shipped)
 
-v1.3 (current — under work/v13/, scripts in repo scripts/):
+v1.4 (current — under work/v14/, scripts in repo scripts/):
+- `work/v14/HelperSource/AmyRoseEnhancer.cs` — the v1.4 helper source (DONOR:
+  compile Release → AmyRoseEnhancerLib.dll; csproj identical to v13's).
+- `work/v14/RakionWorldServer.v14.dll` — the shipped patched DLL (installed
+  as repo services/World/RakionWorldServer.dll, MD5 d49ec6f844cc92e2aa2bca5b9d2f76dc).
+- `work/v14/FuncTest14/Program.cs` + `scripts/run_functest14.sh` — the
+  12-scenario battery (v1.3 regression + window-arm/wide/off + range-damage
+  + INI matrix; FakeSession carries SendMessage/UsesTunneling recorders).
+- `scripts/diablo_attackspeed.py` — the creatures.dat F13 editor + validator
+  (edits the 4 Diablos in both copies, proves only-F13-changed + server-parse
+  still OK; leaves `<file>.orig` backups next to the originals — safe to
+  delete, the true original is in git history).
+- Patcher/Verify13/DeepScan reused AS-IS from work/v13 (all args-driven and
+  donor-agnostic: `dotnet v13/Patcher/.../Patcher.dll <pristine> <donor>
+  <out>`, `dotnet v13/Verify13/.../Verify13.dll <patched> <donor>`, DeepScan
+  `<patched> AmyRoseEnhancerLib`).
+- EntitiesMP.dll RE helpers for creatures.dat (this session):
+  `scripts/dis_npcdata.py` (the Creatures.dat loader dump),
+  `scripts/find_npcdata_consumers.py` (field→offset map + consumers),
+  `scripts/sample_getnpcdata.py`, `scripts/scan_getnpcdata_reads.py`,
+  `scripts/dump_statcopy.py` (the stat-copy table),
+  `scripts/scan_entity_stat_reads.py`.
+
+v1.3 (kept for history — work/v13/, scripts in repo scripts/):
 - `work/v13/HelperSource/AmyRoseEnhancer.cs` — the v1.3 helper source (DONOR:
   compile Release → AmyRoseEnhancerLib.dll; csproj identical to v12's).
 - `work/v13/Patcher/Program.cs` — same donor-agnostic patcher as v1.2 (fuse
