@@ -603,3 +603,115 @@ is exactly what the gate does.
   smoke boot "World listo" 0 exceptions, live UDP E2E (grip + PlayerDamage
   + EBead + ESpawnBead all 0x830C-descartado, process alive).
 - Zip carries ONLY: the DLL, worldserver.ini, CACHE.md, LEARNING.md.
+
+---
+
+## v1.6 — /buff chat verification + inventory prime at server entry + a REAL production bug found (2026-12-02)
+
+### WHY
+Fresh session (sandbox fully recycled — dotnet, tools, the whole work/ harness and
+the portable MariaDB were GONE; only git + the repo survived). The user asked for:
+(1) a chat command/signal to verify whether the buffs recognize the character IN
+ROUNDS (stage/duel) instead of blind testing; (2) the inventory sync to happen at
+server entry (not only when opening the inventory). Golden rules restated by the
+user: always fetch, zip = ONLY modified files, re-analyze only recently-edited
+files, keep CACHE.md + LEARNING.md (in English) updated and ALWAYS in the zip,
+test to the maximum, learn about Rakion.
+
+### WHAT WORKED (keep doing this)
+1. **The CACHE.md golden-rule loop**: fresh-clone → read CACHE first → re-extract
+   the pristine from `git show 3613034:services/World/...` → decompile the shipped
+   v1.5 → rebuild the harness from the documented anchors. The cache alone made a
+   from-zero session tractable (the patcher rebuild cost ~2h including all API
+   discovery, not a day).
+2. **DumpIL (dnlib) diffing pristine vs shipped-v1.5** re-derived every hook
+   position empirically (relay insert BEFORE idx 131; TunnelingAll AFTER stloc.2@33
+   → insert@34; TunnelingOne AFTER stloc.3@44 → insert@45) — no memory needed,
+   the shipped DLL is its own documentation.
+3. **Head-of-method gate pattern** for new hooks: `ldarg.0; call
+   Gate(object); brfalse.s <original first instr>; ret` inserted at index 0 —
+   object-typed gate params make the injected call valid from ANY declaring
+   method, and dnlib's instruction-object branch references make insertion-at-0
+   automatically safe for existing jumps.
+4. **The NEW diagnostic command is itself a debugging tool**: the /buff report
+   lines show live seat-table/anim/parry state — in the FuncTest battery the
+   report made the missing-seat-table state obvious in one glance.
+5. **AppDomain.FirstChanceException** caught the swallowed exception a silent
+   try/catch was hiding (the "Method not found: MemoryExtensions.AsSpan" from the
+   missing GenParamCount) — attach it EARLY when debugging reflection-invoked
+   code with internal catches.
+6. **Logging from fused code without compile-time refs**: resolve
+   `Type.GetType("RakionServer.Common.Log, RakionServer.Common")` + GetMethod by
+   name — keeps the donor free of World/Common references (DeepScan-clean by
+   construction).
+7. **Fake-type reflection tests must reuse ONE fake class per plan**: the fused
+   type caches reflection plans by type — different fake classes per scenario in
+   the SAME process would stale the cache. One class, many instances, works.
+
+### WHAT FAILED (never do this again)
+1. **Fusion lesson #3 — ALWAYS copy `MethodSig.GenParamCount`**: cloning a
+   MethodSig with `new MethodSig(cc)` leaves GenParamCount=0, so every generic
+   method reference (e.g. `MemoryExtensions.AsSpan<T>(T[], int)`) fails at JIT
+   with "Method not found" — INSIDE silent try/catches it manifests as features
+   being selectively dead (dictionary ops worked, ReadU16-based rewrites did
+   not). Symptom fingerprint: "works when invoked directly, dead when invoked
+   through the wrapper".
+2. **A v1.5 production bug was hiding behind a length gate**: `Apply`'s
+   `packet.Length < 8` rejected the TUNNELED 785 animation datagrams (5/7 B) —
+   in ForceTunneling=1 production the guard ENTRY arming never saw them. The
+   old battery tested TrackAnimations directly, bypassing the gate. RULE: test
+   every feature THROUGH the top-level entry (Apply/ChatCommand/LoginPrimeGate),
+   never only the internals.
+3. **dnlib 4.4 API names cost an hour of compile cycles** (again): MethodDef
+   has `.MethodSig` (typed) while `.Signature` is the base CallingConventionSig;
+   GenericVar/GenericMVar (not ...Sig); MemberRef has `.Class`/`.IsFieldRef`/
+   `.MethodSig`/`.FieldSig`; ParameterList is a derived view (add ParamDefs via
+   `method.ParamDefs`, map instruction Parameter operands by index); TypeRefUser
+   for nested types needs `ResolutionScope` set explicitly with a cast;
+   ModuleDef has no `.AssemblyRefs` property (use GetAssemblyRefs() — and the
+   WRITER adds new AssemblyRefUser rows automatically on write).
+4. **MariaDB in the recycled sandbox**: apt 404'd on the indexed
+   mariadb-server-core version — fetch the matching version directly from
+   deb.debian.org pool. The share files install under `usr/share/mariadb` (not
+   mysql) — symlink bin/sbin/share AND usr/share/mysql→mariadb in the extracted
+   rootfs or install-db cannot find fill_help_tables.sql.
+5. **Test-assert arithmetic again**: the reflect frame check counted [u16 54]
+   +54 B body as "54B" — it is 56 total. Write assertions from the WIRE format
+   table, not from a remembered number.
+
+### RAKION-SPECIFIC KNOWLEDGE GAINED (full version in CACHE §6.6)
+- Chat: op 34 channel / op 71 field(round) — text is an ASCII C-string,
+  commands match at offset 0 OR after "Name:" (TryExtractCommand). Private
+  server→player replies: `WorldServer.WhisperSystem` (field chat with own seat
+  in-round, lobby ChannelChat otherwise).
+- Inventory sync: login prime machinery (ScheduleCharSelectInventoryPrime →
+  0x2C ack + 0xE7 snapshot + active-zone repaint incl. potion cells 17-22) was
+  designed exactly for "sync without opening the inventory" but the ORIGINAL
+  code skips it whenever the char-select dress is active — servidor.ps1 sets
+  DRESS_MS=250, so prime never ran. v1.6 sequences them: dress at 250 ms →
+  prime at dress+prime = 1450 ms.
+- Potion quickslots = active-zone cells 17-22 of 23 (`_potionSlot: int[23]`
+  on ClientSession); box = 120 cells; park = 120-148. /buff reports the live
+  count — the direct diagnostic for the "1 open slot in client vs 6 in DB"
+  mismatch.
+- `ScheduleCharSelectInventoryPrime`'s IL starts with the dress check — the
+  head-gate hook therefore changes the skip decision with 4 instructions and
+  zero body rewriting.
+
+### DELIVERED (v1.6)
+- `services/World/RakionWorldServer.dll` — v1.6: AmyRoseEnhancer with
+  ChatCommand (op 34 + 71 head gates) + LoginPrimeGate (head gate on
+  ScheduleCharSelectInventoryPrime; one-shot Timer at dress+prime → internal
+  PrimeCharSelectInventory925 via reflection) + the `<8`→`<5` Apply fix;
+  41 methods / 58 fields + 3 nested (EnhancerSettings/PrimeState/UserSnapshot);
+  6 hooks total; MD5 6503a5ac1c967d65679701db5f453047.
+- No config changes needed (no new INI keys; env vars already set by
+  servidor.ps1).
+- `CACHE.md` (§5 anchors for all 6 hooks, §6.6, §7 MariaDB recipe, §8, §9) +
+  this entry.
+- Verification ladder ALL GREEN: Verify16 (donor sets + 6 hooks + 13 constants
+  + volatile + no donor refs), DeepScan 0 hits, FuncTest16 9/9 scenarios,
+  smoke boot "World listo" 0 exceptions (127-table MariaDB), live UDP E2E
+  (grip + PlayerDamage + EBead + ESpawnBead all 0x830C-descartado, process
+  alive).
+- Zip carries ONLY: the DLL, CACHE.md, LEARNING.md.
