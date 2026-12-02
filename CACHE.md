@@ -5,7 +5,7 @@
 > every time you learn or change something. This file MUST always ship in the zip.
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-02 (v1.6 — /buff chat verification command + inventory prime at server entry + `<8`→`<5` tunnel-anim fix, see §6.6)
+**Last updated**: 2026-12-02 (v2.1 — timed inventory auto-sync at EVERY character selection, stuck-bug fix, see §6.6)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -16,6 +16,8 @@
 ```
 Serverfiles-RiXGames-V925/
 ├── Servidor.exe              # .NET launcher/GUI wrapper (Mono/.Net assembly, x64)
+│                              # (servidor.ps1 is the REAL launcher: it exports the v925
+│                              #  sync env vars — see §6.6 for the v2.0 block)
 ├── servidor.ps1              # PowerShell start script
 ├── estado.runtime.json       # live status published by the panel (online/capacity)
 ├── config/
@@ -201,23 +203,13 @@ attacks in transit (that is the v1.2 bead guard, §6.2).
      `ldloc sender; ldloc arr; call Apply; stloc arr`.
    - IL anchors in THIS build (verify with the inspect tool before each patch):
      * `RelayToField`: packet = **ldarg.2 param**, sender = **stloc.0**, span
-       created via `op_Implicit` at idx 132 → insert 4 instr (`ldloc.0, ldarg.2,
-       call Apply, starg.s packet`) BEFORE pristine idx 131 (the ldarg.2 feeding
-       the 2nd op_Implicit → RelayToUdpPeers). Re-verified this session (v1.6).
-     * `Op_FieldGameTunnelingAll`: `Bytes()` → stloc.2 (array) at pristine idx
-       32/33, user = stloc.0 (from `ldfld HandlerContext::User`) → insert 4
-       instr AFTER the stloc.2 (insertion index 34).
-     * `Op_FieldGameTunnelingOne`: `Bytes()` → stloc.3 at pristine idx 43/44 →
-       insert AFTER the stloc.3 (insertion index 45).
+       created via `op_Implicit` at idx 132 → rewrite the param with `starg.s`
+       BEFORE the first op_Implicit.
+     * `Op_FieldGameTunnelingAll`: `Bytes()` → stloc.2 (array), user = stloc.0
+       (from `ldfld HandlerContext::User`).
+     * `Op_FieldGameTunnelingOne`: `Bytes()` → stloc.3, user = stloc.0.
      * `ProcessBotTelemetry`: ReadOnlySpan param passed through, bot-only → NO
        hook (verified).
-     * v1.6 GATES (head-of-method insertions, anchor = instruction 0):
-       `ClientSession.ScheduleCharSelectInventoryPrime` → `LoginPrimeGate(this)`;
-       `WorldHandlers.Op_FieldChat` + `WorldHandlers.Op_ChannelChat` →
-       `ChatCommand(ctx)`. Gate IL = `ldarg.0; call <gate>(object); brfalse.s
-       <original first instr>; ret; <original body…>` — inserted at index 0;
-       original branch operands reference instruction OBJECTS so insertion
-       before them keeps every original jump landing correctly.
    - Abort without writing if any anchor mismatches (no half-patches).
 4. Verify: reload with dnlib, decompile with ilspycmd, run unit tests against
    the REAL assembly via reflection, then a smoke test with a local MariaDB
@@ -227,7 +219,7 @@ attacks in transit (that is the v1.2 bead guard, §6.2).
    `[udp] datagrama 0x830C descartado de endpoint no autenticado` (proves the
    hook path executes without exceptions; the drop is the relay's own security).
 
-## 6. The AmyRose enhancer (what was implemented — v1.6)
+## 6. The AmyRose enhancer (what was implemented — v1.5)
 
 **Feature A — GRIP BUFF (v1.1 behavior, unchanged)**: the character named in
 `[AmyRoseGrip] CharacterName` gets:
@@ -596,118 +588,163 @@ server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
    PlayerDamage, EBead AND ESpawnBead all traverse the hook path, 0
    exceptions, process alive.
 
-### 6.6 v1.5 → v1.6: /buff chat verification + inventory prime at server entry (2026-12-02)
+### 6.6 v2.1 — CharSelectAutoSync925: inventory auto-sync at EVERY server entry (2026-12-02)
 
-The user's two asks: (1) "a verification/signal in chat or a command to check whether
-the buffs recognize the character IN ROUND (stage/duel) instead of testing blindly";
-(2) "make the inventory sync happen from the moment I enter the server — not only
-when I open the inventory".
+The user's ask (v2.0): items must load at character selection WITHOUT passing
+through the inventory manually every login (the old PRIME opened the inventory
+panel AT char-select — "me manda al puto inventario"; the DRESS never worked —
+see the client facts below). v2.1 fixes the v2.0 STUCK BUG the user hit in-game
+(screenshot: modal "Move Item. Not Invenotry" over the storage-room screen,
+client unusable) and makes the sync fire on EVERY character selection.
 
-**Feature C — `/buff` CHAT COMMAND (hooks 5+6)**: the fused type grew
-`ChatCommand(object ctx)` — a head gate on `WorldHandlers.Op_ChannelChat` (op 34,
-lobby/channel chat) AND `WorldHandlers.Op_FieldChat` (op 71, the chat that works
-INSIDE rounds/stages/duels). It parses the raw ctx.Raw C-string (ASCII, same as
-PacketReader.CString/GameText default) WITHOUT consuming ctx.P, matches the
-command names `/buff /buffs /buffcheck /buffstatus /buffinfo` with the server's own
-TryExtractCommand semantics ("cmd" or "Name: cmd"), and on a match REPLIES through
-`WorldServer.WhisperSystem(session, line)` — the same private-message path
-/addbot uses: op 71 FieldChatFrames.Message(ownSeat, text) when in a round, or
-LobbyFrames.ChannelChat in the lobby. The report lines (ASCII-safe Spanish, sent
-as 6-8 separate chat lines): session/slot/connected; Grip ON/OFF + char + x-mult +
-fan + "RECONOCIDO para ti / no aplica a tu personaje"; Bead ON/OFF + full config;
-**"Reconocimiento en ronda: SI (seat N -> 'Name')"** (the LIVE `_seatNames`
-lookup = exactly the recognition RewriteDamage uses) or "aun no (sin datagramas
-releyados; muevete 1 seg y re-testea)"; Guardia line (live `_lastAnim` 17-26 =
-guardia, parry ACTIVA/inactiva via the same ParryActive logic, `_reflectUntil`
-"ARMADO N ms", last-datagram age from `_lastSeen`); "Pociones activas: X casilla(s)
-con objeto en celdas 17-22" (reflects ClientSession's private `int[23]
-_potionSlot` — THE diagnostic for the 1-vs-6-slot mismatch); "Inventario al
-entrar" (the prime state below). Works for ANY player (open diagnostic on a
-private server); unknown/unauthenticated states fall through to the original
-handler (gate returns false).
+**THE v2.0 BUG (why v2.1 exists — verified from the user's screenshot + RE):**
+v2.0 sent the whole wire sequence in a ~30 ms burst: ack 0x2C → 0xE7 box →
+0x31 repaint → 0x2D close. The op-49 (0x31) move handler is GATED on the
+client's menu state ∈ {0x19 Inventory, ...} — and the state only becomes 0x19
+AFTER the storage-room SCENE finishes loading (async, hundreds of ms). When the
+client was fast (10:57 test session) the race was won; when slow (11:27
+session) the 0x31s hit a non-inventory state → rix.exe 0x42fa30 pops the modal
+"Move Item. Not Invenotry" (string 0x5fffbc) and the player is left in the
+storage room, STUCK (our 0x2D close had already been sent and consumed; the
+player's own close attempts race the modal). The MANUAL flow NEVER had this
+problem because the server's own repaint is always ≥900 ms after the ack
+(`ActiveZonePaintDelayMs`, env RAKION_V925_ACTIVE_PAINT_DELAY_MS, default 900).
 
-**Feature D — INVENTORY PRIME AT SERVER ENTRY (hook 4)**: the server code already
-HAD the machinery — `ClientSession.ScheduleCharSelectInventoryPrime()` skips the
-login prime when the char-select "dress" is active (`RAKION_V925_CHARSEL_DRESS_MS`
-is set in servidor.ps1 to 250 — the "FIX v2" of the disfraz/pociones round), so
-only the 0x2C InventoryEnter (user opens the inventory) ever delivered the full
-inventory: `0x2C ack + SendStorageSnapshot925 (0xE7 box) + _activeZonePaintPending
-→ RepaintActiveZone925` (equipment cells 0-16 AND potion quickslots 17-22 —
-`RAKION_V925_INVENTORY_ACTIVE_SYNC=1` is already set). That is EXACTLY "things
-only appear when I open the inventory" + "1 potion slot vs 6 in DB". The new
-`LoginPrimeGate(object session)` head gate on `ScheduleCharSelectInventoryPrime`:
-when dress >= 0 AND prime >= 0 it CLAIMS the call (original skip branch never
-runs) and schedules a one-shot `System.Threading.Timer` at **dress + prime ms**
-(250+1200 = 1450 ms with the user's env) whose callback re-checks eligibility
-(Connected && Authenticated && ActiveCharId <= 0 && !InField — the user is still
-at char-select) and reflection-invokes the internal `PrimeCharSelectInventory925()`
-= the full 0x2C ack + 0xE7 storage + active-zone repaint WITHOUT opening the
-inventory. Delays are read from the session type's static props
-(`CharSelectDressDelayMs`/`CharSelectInventoryPrimeDelayMs`, i.e. the env vars),
-env-parsed fallback mirrors both ParseDelay policies. Dress OFF → gate returns
-false and the ORIGINAL prime path runs (unchanged). prime < 0 ("off") → original
-skip preserved. No new INI keys; no servidor.ps1 change.
+**CLIENT ARCHITECTURE (rix.exe RE, all verified by disassembly — see §10 for the
+tooling):**
+- The lobby-protocol dispatch is a STATIC table at .rdata **0x600800**, 436
+  entries; LOBBY ops are indexed at **+92** (net ops 0..91 first), so wire op
+  N (lobby) → table[92+N] and the max lobby op is 343. (v2.0's note said the
+  table base was 0x600970 / 0..359 — that was the same table cut at +92; ops
+  12/44/49/231 map identically either way.) Ops 752/753 (S925/P925 char
+  equipment) are still BEYOND the table = dead server code, unchanged.
+- **op 44 (0x2C-ack, handler 0x4272f0):** parses status+signature, then DESTROYS
+  the current screen UI at [menu+0x1b4] (the char-select UI at char-select!) and
+  CREATES the inventory UI (0xda4 bytes) in its place. That is literally "te manda
+  al inventario" — this is what the PRIME did. It is the ONLY client door to
+  inventory data.
+- **op 49 (0x31 move, handler 0x42b110):** gated on the MENU STATE
+  ([menu+4]) ∈ {0x19 Inventory, 0x1A Shop, 0x1B Enchant, 0x1D EventShop,
+  0x1E, 0x21 LetterBox} via 0x42fa30 — outside those the move is REJECTED
+  WITH A MODAL "Move Item. Not Invectory" (rix.exe 0x5fffbc) — the v2.0 bug.
+  The state flips to 0x19 only AFTER the storage scene load completes →
+  NEVER send 0x31s back-to-back with the 0x2C ack; ≥900 ms is the proven window.
+- **op 231/227 net entries (0x4257d0/0x4257a0):** orphan-watchdogs — an
+  unsolicited 0xE7/0xE3 latches an error and REPLIES op 220 (QuestInfo925) /
+  op 217 (LimitedSaleRecount925). The REAL 0xE7 snapshot parse lives in the
+  UI layer (the handler-object arrays at [obj+0x16fc]) — it only exists while
+  an inventory-ish UI is the current screen. (The ack+0xE7-snapshot pair sent
+  back-to-back IS safe — the server's own manual 0x2C handler does exactly
+  that, proven by years of manual flow.)
+- The inventory DATA MODEL is embedded in the net object at **net+0x2c**
+  (records at +0x92+slot*56, 56 B each — same layout as Shop925Writer records)
+  and PERSISTS across screen changes within a session (why the manual
+  "open inventory once" ritual worked for the whole session).
+- **Every client inventory-data write path** (0x31 moves, op 93/0x5D record
+  writes 0x412ee0, the 0x40e2f0 write-record helper) both writes the model AND
+  dereferences UI cell pointers from [menu+0x1b4] (0x5798c0 → [ui+0xc9c]
+  chains) — you CANNOT feed item data to the client while a non-inventory UI is
+  the current screen (garbage pointers → crash). Patching rix.exe would be deep
+  surgery; NOT needed for this feature.
+- **op 45 (0x2D leave-result, handler 0x4164e0):** with an ACTIVE character it
+  closes the current UI and CREATES THE CHANNEL LOBBY (0xc94 bytes, vtable
+  0x626974) — exactly what the manual inventory close does. Without an active
+  character it leaves the UI as-is (that's why the old prime's panel had to be
+  closed manually at char-select). Closing works at ANY time after char
+  selection (v2.1 relies on this).
+- **op 12 (0x0C char list, handler 0x408860):** does NOT create the char-select
+  screen itself — it only refreshes the CURRENT screen at [menu+0x1b4] if one
+  exists AND a data-ready flag ([obj+0x22d34]) is set (the net layer parses the
+  char list; the screen creation happens in the login flow, ~500 ms after the
+  burst — the server already knows: LoginAdditionalDelayPolicy sends the 0x0D
+  block at +500 ms "char-select ya creado").
 
-**Bug fixed — Apply's `< 8` gate silently dropped TUNNELED animation datagrams
-(v1.5 production bug, found by this session's battery)**: tunneled 785 animation
-changes are 5 or 7 bytes; in tunnel-mode production (ForceTunneling=1) they were
-rejected by `Apply`'s length gate before TrackAnimations ever saw them — guard
-ENTRY arming relied only on the 9-byte 783 sync. Lowered to `< 5` (the minimum
-useful action shape); grip/bead/gate checks all use >= 14/19 anyway. FuncTest
-feeds both wire formats through Apply.
+**THE FIX (v2.1 — timed, re-arming, takeover-aware):**
+The client only accepts inventory data while an inventory-ish panel is the
+current screen — v2.1 performs the manual ritual's wire sequence at lobby entry
+WITH the manual flow's pauses, on EVERY character selection:
+1. `SendStorageBalances()` (0xE3/0xF4 — same preamble as the manual 0x2C flow)
+2. `BuildInventoryEnterAck(0)` → SendEncryptedFrame → the client swaps to the
+   inventory UI (menu state 0x19 — data now flows)
+3. `SendStorageSnapshot925()` (0xE7 with the whole box — the proven ack+box pair)
+4. **WAIT STEP_MS (default 900 — the manual flow's proven repaint window)**
+5. `RepaintActiveZone925()` (0xE7 + 0x31 moves — accepted in state 0x19; requires
+   RAKION_V925_INVENTORY_ACTIVE_SYNC=1)
+6. **WAIT CLOSE_MS (default 150)**
+7. `LobbyFrames.InventoryLeaveResult(0)` → SendEncryptedFrame (op 0x2D) →
+   the client closes the panel and re-creates the channel lobby.
+Guards on EVERY step: session dead/Status!=2 → abort silently (also protects
+against the player entering a game room mid-sequence — the 0x31s would hit a
+non-inventory screen); the server's own inventory-UI tracker says the PLAYER
+opened the inventory manually (`_inventoryUiState.IsOpen` via reflection) →
+cancel the rest and let the manual flow own the UI (never close THEIR panel).
+Re-arming: v2.0's dedup (a ConditionalWeakTable entry per session) made the
+sync fire only ONCE per session (the user's 10:57 log proves it: second char
+selection → no sync). v2.1 cancels any pending chain and starts a fresh one on
+EVERY EnterChannelLobby — each character selection re-syncs.
+Thread-safety: one System.Threading.Timer per chain re-armed with
+timer.Change(due, Timeout.Infinite); SendRaw locks _sendLock, PacketCrypto.
+Encrypt locks _gate (unchanged from v1.5/v2.0 analysis).
 
-**Where it lives now**: type `RakionServer.World.Network.AmyRoseEnhancer` —
-41 methods / 58 fields + nested `EnhancerSettings`/`PrimeState`/`UserSnapshot`,
-SIX hooks (3 relay + 3 gates; new gate methods are object-typed so the injected
-`call` is type-safe from any declaring method). Settings unchanged (no new INI
-keys). WhisperSystem/Log are reached via reflection by NAME (Type.GetType /
-GetMethod) so the donor carries no compile-time refs to World/Common types.
+**Where it lives (services/World/RakionWorldServer.dll, built ON the v1.5 base
+from git history (`git show bce8441:services/World/RakionWorldServer.dll`) —
+NOT layered on the shipped v2.0 (the patcher aborts if the type already
+exists; the v1.5 AmyRoseEnhancer + its 3 relay hooks are untouched):**
+- Type `RakionServer.World.Network.CharSelectAutoSync925` fused (21 methods /
+  19 fields + nested SyncSettings 1/5 + RunOwner 1/11; no async state
+  machines, no closures, no LINQ — plain static C# like v1.5).
+- Hook: 2 instructions at the START of `WorldServer.EnterChannelLobby(session)`
+  (the ONLY caller is char selection): `ldarg.1; call CharSelectAutoSync925::
+  Apply(object)` — IDENTICAL to v2.0 (that method is sync, no state machine).
+- MD5 f9aa65e6a423503e05a8a5bbe5ea9ea2.
+- Config (env, read ONCE per process — restart to change; servidor.ps1 sets them):
+  * `RAKION_V925_LOBBY_AUTO_SYNC` = 1 → enable (default OFF in code)
+  * `RAKION_V925_LOBBY_AUTO_SYNC_MS` = delay after lobby entry (default 250,
+    clamp 0..30000)
+  * `RAKION_V925_LOBBY_AUTO_SYNC_STEP_MS` = delay between the 0x2C ack and the
+    0x31 repaint (default 900 = the proven manual window; DO NOT lower without
+    live testing — the v2.0 stuck bug was exactly this gap being ~2 ms)
+  * `RAKION_V925_LOBBY_AUTO_SYNC_CLOSE_MS` = delay between the repaint and the
+    0x2D close (default 150)
+  * `RAKION_V925_LOBBY_AUTO_CLOSE` = 0 → skip the auto 0x2D close (default: send)
+- The OLD mechanisms remain OFF in servidor.ps1: RAKION_V925_CHARSEL_PRIME_MS=-1
+  (the prime opened the inventory AT char-select — the hated behavior) and
+  RAKION_V925_CHARSEL_DRESS_MS=-1 (the dress's 0x31s were always rejected by the
+  client — dead by design). Note ParseDelay(NULL) for PRIME defaults to 1200
+  (ON) — it MUST be set to -1 or 'off' explicitly.
 
-**Verification ladder for v1.6 (all green, 2026-12-02)**:
-1. Structural (`work/v16/Verify16`): fused type member/field name sets EQUAL the
-   donor (41/58 + 3 nested); 13 constants incl. EBead/ESpawnBead/Defanged pinned;
-   6 hooks at the documented indices (relay @131-134 semantics; TunnelingAll
-   @34-37; TunnelingOne @45-48; three head-gates @0-3 with brfalse→orig0);
-   `_settings` keeps the volatile CModReqd wrapper with the LOCAL nested leaf; no
-   AmyRoseEnhancerLib AssemblyRef; assembly-ref rows identical to pristine.
-2. DeepScan (work/v16/DeepScan): CLEAN (0 hits).
-3. Functional battery (`work/v16/FuncTest16` + per-scenario runner, 9 scenarios
-   in one process each because settings/reflection plans are cached): ALL PASS —
-   grip-default (both wire formats 100→150, fan 0, defensive clone, negatives),
-   bead-default (HP/AP x0.25 both formats, reflect frame op-87 [u16 54]+54B=56B
-   total, other-victim passthrough), beadgate-default (fresh press passes,
-   held-too-long defanged, AmyRose exempt), chat-buff (full report content:
-   RECONOCIDO lines, guardia/parry/reflect/potions 6/6, whisper targets the
-   asker), chat-negatives (normal text//buffalo boundary/null not claimed),
-   prime-default (timer fires at dress+prime, InField skip, dress-off and
-   prime-off not claimed, composed-delay timing), ini-repolayout/ini-env/
-   real-config (INI matrix unchanged from v1.5).
-4. Smoke boot (local MariaDB 11.8 on 3307, 127 tables, 4870 iteminfo):
-   "World listo (ServerId=1)", 0 exceptions.
-5. Live E2E (scripts/e2e_v16_udp.py): grip + PlayerDamage + EBead + ESpawnBead
-   datagrams → 4x "datagrama 0x830C descartado de endpoint no autenticado",
-   0 exceptions, process alive (the 5-byte anim + noise get dropped pre-parse by
-   the relay's own validation — also without exceptions).
+**Verification ladder for v2.1 (all green, 2026-12-02):**
+1. Structural (work/v20/Verify20/Verify21.cs, 19 checks): fused type + nested
+   SyncSettings/RunOwner with the donor's member sets; _settings keeps the
+   volatile modreq AND points at the CLONED SyncSettings; the const `All = 60`
+   compared donor-vs-patched (encoded as a permanent check — it caught the real
+   v2.0 latent bug); v1.5 hooks = 3 intact; exactly 1 new hook = ldarg.1; call
+   Apply at EnterChannelLobby[0..1]; ldnull prologue preserved at [2]; 0 donor
+   references.
+2. DeepScan (Patcher mode): 0 references to CharSelectAutoSyncLib, in-memory
+   AND on the written file.
+3. Functional battery (work/v20/FuncTest20/FuncTest21.cs + run_functest21.sh,
+   14 scenarios, one process each): ALL PASS — defaults-disabled, enabled (FULL
+   ORDERED SEQUENCE **WITH THE TIMING ASSERTED**: repaint-gap ≥90 ms and
+   close-gap ≥25 ms with STEP=120/CLOSE=40 — the assertion that would have
+   CAUGHT the v2.0 bug), AUTO_CLOSE=0, dedup (Apply×2 while pending → ONE
+   sequence), **reentry (Apply → full sequence → Apply again → SECOND full
+   sequence — v2.0 failed exactly this)**, deadconn/deadchar/deadstatus,
+   **deadmid (Status!=2 mid-sequence → no repaint, no close)**,
+   **manualopen0 / manualopenmid (player's manual inventory open → nothing /
+   no repaint+no close of THEIR UI)**, fastms (26 ms full sequence at
+   MS=0/STEP=1/CLOSE=1), plan-missing fake, realplan (every member EXISTS on
+   the real ClientSession/LobbyFrames/InventoryUiState/Log with compatible
+   signatures — including the NEW `_inventoryUiState` field + `IsOpen`).
+4. Smoke boot (work/v20/worldtest, MariaDB 11.8.9 portable on :3307, 128
+   tables): "World listo (ServerId=1)", all catalogs, 0 exceptions. NOTE: the
+   server reads ./worldserver.ini from the CWD (NOT config/) — copy it to the
+   worldtest root or the boot silently uses DB defaults.
+5. Live E2E (work/v20/e2e_v20_udp.py): 5 datagrams (grip/PlayerDamage/EBead/
+   noise/grip) to UDP 40709 → 5× "datagrama 0x830C descartado de endpoint no
+   autenticado", 0 exceptions, process alive — the v1.5 relay hooks still work
+   inside the v2.1 DLL.
 
-**Chat protocol knowledge (this session)**: client chat arrives as op 34
-(channel) / op 71 (field/round); the text is a C-string (ASCII) that may be
-"Name: message" — commands match at offset 0 OR after the colon+space
-(WorldHandlers.TryExtractCommand). Server→client private replies:
-`WhisperSystem(ClientSession, string)` (field chat with own seat if in a round,
-else lobby channel chat). Server logging from the fused type:
-`Type.GetType("RakionServer.Common.Log, RakionServer.Common")` + `Info/Ok(cat,
-fmt, args)` by name (the donor carries no direct Common refs).
-
-**Inventory sync knowledge (this session)**: char-select state sync = login
-charlist 0x0C/0x0D + equipment per char (CharacterEquipment925Writer) + DRESS
-(RAKION_V925_CHARSEL_DRESS_MS, paints zone cells < 17 at ~250 ms, 0xE7 parqueo +
-0x31 moves) XOR PRIME (0x2C ack + 0xE7 snapshot + zone repaint incl. potions —
-mutually exclusive in the ORIGINAL code). The v1.6 gate makes them sequential:
-dress paints, then prime delivers the full inventory ~1.2 s later. Potion
-quickslots = active-zone cells 17-22 (`ActiveZone925Frames`: 23 active cells,
-PotionCellFirst=17; box = 120 cells; park cells 120-148). 0x2C/0x2D/0xB2 =
-InventoryEnter/Leave/bag-sort ops. `_potionSlot: int[23]` on ClientSession
-(private field) = the live quickslot state the /buff report reads.
 
 ## 7. Useful commands (this sandbox)
 
@@ -719,34 +756,51 @@ InventoryEnter/Leave/bag-sort ops. `_potionSlot: int[23]` on ClientSession
 #   (latest needs SDK 10; run with DOTNET_ROLL_FORWARD=Major if it targets .NET 6)
 # decompile:      ilspycmd -p -o out --nested-directories RakionWorldServer.dll
 # run world:      RAKION_ITEMS925=<repo>/client-data/items.dat dotnet RakionWorldServer.dll
-# mariadb (v1.6 session, Debian 13 sandbox): apt-get download mariadb-server-core
-#   mariadb-client-core mariadb-common liburing2 libaio1t64 libncurses6 libtinfo6
-#   (fetch the matching mariadb-server-core + mariadb-server from deb.debian.org
-#   pool/main/m/mariadb if apt 404s) → dpkg -x all into work/mariadb10_root/rootfs
-#   → ln -sfn usr/bin bin; ln -sfn usr/sbin sbin; ln -sfn usr/share share;
-#   ln -sfn mariadb rootfs/usr/share/mysql (share files live under mariadb/);
-#   ln -sf libaio.so.1t64 …/libaio.so.1
-#   rootfs/usr/bin/mariadb-install-db --basedir=$PWD/rootfs
-#     --datadir=$PWD/mariadb_data --auth-root-authentication-method=normal
-#   start:  ( LD_LIBRARY_PATH=$PWD/rootfs/usr/lib/x86_64-linux-gnu \
-#             rootfs/usr/sbin/mariadbd --basedir=$PWD/rootfs --datadir=$PWD/mariadb_data \
-#             --socket=$PWD/mariadb_run/mariadb.sock --port=3307 \
-#             --skip-grant-tables --skip-ssl > mariadbd.log 2>&1 & )
-#   client: rootfs/usr/bin/mariadb --socket=$PWD/mariadb_run/mariadb.sock --skip-ssl -u root rakion
-#   NOTE: the sandbox reaps background processes BETWEEN tool calls sometimes —
-#   when in doubt, start mariadbd + import + smoke-boot the World in ONE command.
+# mariadb start:  ( LD_LIBRARY_PATH=work/mdb/root/usr/lib/x86_64-linux-gnu:work/mdb/root/usr/lib/x86_64-linux-gnu/mariadb \
+#                   nohup work/mdb/root/usr/sbin/mariadbd --basedir=work/mdb/root \
+#                   --datadir=work/mdb/data --socket=work/mariadb_run/mariadb.sock \
+#                   --port=3307 --skip-grant-tables --skip-ssl > work/mariadbd.log 2>&1 & )
+# mariadb client: work/mdb/root/usr/bin/mariadb --skip-ssl --socket=work/mariadb_run/mariadb.sock -u root rakion
 # wire test: send UDP datagram to 127.0.0.1:40709 (see §3.1 layout; route must be 1..4/6..7)
-# IL dump:  work/tools/DumpIL (dnlib) — DumpIL <dll> <TypeFilter> <MethodFilter>
 ```
 
 ## 8. Open TODOs / next ideas
 
-- [x] ~~v1.6 user ask: "/buff verification command in chat instead of blind
-      testing"~~ — DONE (see §6.6 Feature C; works in channel AND in-round chat).
-- [x] ~~v1.6 user ask: "inventory sync from server entry, not only when opening
-      the inventory"~~ — DONE (see §6.6 Feature D; dress 250 ms → prime 1450 ms).
-- [x] ~~v1.6: Apply's `< 8` gate dropped tunneled 5/7-byte 785 animation
-      datagrams (v1.5 production bug)~~ — FIXED (`< 5`, see §6.6).
+- [x] ~~Items/inventory must load at the character selection without the user
+      passing through the inventory every login ("no que me mande al puto
+      inventario")~~ — DONE in v2.0/v2.1: CharSelectAutoSync925 (see §6.6)
+      performs the manual ritual's wire sequence automatically at EVERY
+      character selection with the manual flow's pauses and auto-closes the
+      panel (~1.3 s flash, zero user action). The old PRIME (panel opens AT
+      char-select) and DRESS (client-rejected 0x31s) are off.
+- [x] ~~v2.0 STUCK BUG: at lobby entry the client popped the modal "Move Item.
+      Not Invenotry" over the storage room and the player could not leave or
+      do anything (user screenshot 2026-12-02 11:27)~~ — FIXED in v2.1: the
+      0x31 repaint frames were sent ~2 ms after the 0x2C ack, before the
+      client's storage scene finished loading (menu state not yet 0x19). v2.1
+      waits STEP_MS=900 ms between the ack and the repaint (the manual flow's
+      proven window) + CLOSE_MS=150 ms before the 0x2D close (see §6.6).
+- [ ] In-game validation of v2.1: login → select the character → the client
+      enters the lobby, shows the storage room for ~1.3 s WITHOUT any dialog
+      and returns to the lobby on its own; re-select the character (or switch
+      characters) → the sync must fire AGAIN; the character shows the equipment
+      and the potion quickslots WITHOUT opening the inventory; verify in
+      world.log: "[login] [N] auto-sync de inventario en el lobby: cartera=ok,
+      ack 0x2C=ok, caja 0xE7=ok, zona activa=ok, cierre 0x2D=ok" after EVERY
+      "seleccionó el personaje" line. If "(inventario abierto por el jugador)"
+      appears, the player manually opened the inventory first — the auto-sync
+      correctly stood down. If the panel ever STAYS open (cierre=no): close it
+      manually (the sync already happened) and report it.
+- [ ] OPTIONAL (not requested): fire the same sync when returning from a game
+      to the lobby (hook ClientSession.BeginFieldExit) — the player's data can
+      change during a game (potions/stage drops) and today it re-syncs only on
+      the next char selection or manual open. Skipped in v2.1 to keep scope
+      tight; the donor design supports adding a second entry point easily.
+- [ ] If the ~1.3 s inventory flash ever bothers the user, the next step is a
+      rix.exe patch (the client fundamentally cannot accept inventory data
+      outside an inventory-ish menu state — see §6.6 client architecture); NOT
+      needed while the flash is acceptable. Lowering STEP_MS below ~500 ms is
+      NOT recommended without live testing (the stuck bug was this gap at ~2 ms).
 
 - [x] ~~v1.2: section-aware LoadSettings + RAKION_WORLD_INI + config/ layout~~
       — DONE (see §6 "How settings are read" + §6.2).
@@ -777,16 +831,6 @@ InventoryEnter/Leave/bag-sort ops. `_potionSlot: int[23]` on ClientSession
       repel + server guard keep working (exempt). If his repel still works
       after 0.2 s, check [AmyRoseBead] OthersParryLimitMs in worldserver.ini
       (200 = vanilla, 0 = dead bead for others, -1 = gate off).
-- [ ] In-game validation of v1.6 (both features): (a) after login, stay at
-      char-select WITHOUT opening the inventory → world.log must show
-      "[prime] inventario al entrar OK" at ~1.45 s and the client should show
-      the items/potion slots; then type `/buff` in CHANNEL chat and in a
-      ROUND (stage/duel) — the report lines must appear as chat lines (see
-      §6.6 for the exact wording; with a moved character "Reconocimiento en
-      ronda: SI ..."); (b) the potion count line must show 6/6 when the DB has
-      6 quickslots filled. If /buff shows nothing, check that chat op 34/71
-      reaches the server (moderation log lines) — the gate consumes ONLY
-      /buff* commands.
 - [ ] Diablo attack-speed in-game check: summon a low-level and a Lv99 devil
       cell and compare their attack cadence — confirms F13 semantics.
 - [ ] Visual "projectile turn-around" (spawn a reflected arrow/shuriken via
@@ -805,37 +849,57 @@ InventoryEnter/Leave/bag-sort ops. `_potionSlot: int[23]` on ClientSession
 
 ## 9. Reusable test assets (sandbox, not shipped)
 
-v1.6 (current — under work/v16/; NOTE: the sandbox recycles wiped the v12-v15
-harnesses — they were rebuilt this session from the git pristine + this CACHE):
-- `work/v16/HelperSource/AmyRoseEnhancer.cs` + csproj — the v1.6 helper source
-  (DONOR: compile Release → AmyRoseEnhancerLib.dll; no async/await, no lambdas/
-  closures — only static methods + explicit state objects so the fusion stays
-  state-machine-free; v1.5 behavior + ChatCommand/LoginPrimeGate/PrimeTimer/
-  SnapshotUser/BuildStatusReport/Whisper/ReadCString/CommandNameMatches and the
-  `< 8` → `< 5` fix in Apply).
-- `work/v16/Patcher/Program.cs` — the REBUILT donor-agnostic fusion patcher
-  (type shells FIRST so cross-references rebind, then fields/methods/bodies;
-  foreign refs re-owned manually by name+scope identity; CorLibTypeSig mapped by
-  element type; **copy MethodSig.GenParamCount — see LEARNING v1.6 lesson**;
-  6 hook injections with anchor validation). Usage:
-  `dotnet Patcher/bin/Release/net9.0/Patcher.dll <pristine> <donor> <out>`.
-- `work/v16/Verify16` — structural verifier (donor-set comparison + 6 hooks +
-  constants + volatile + no donor refs).
-- `work/v16/DeepScan` — rebuilt exhaustive dead-scope scanner (0 hits = clean).
-- `work/v16/FuncTest16/Program.cs` — the 9-scenario battery (one process per
-  scenario; includes debug-apply + FirstChanceException tracing).
-- `scripts/e2e_v16_udp.py` — live UDP E2E sender (grip/damage/EBead/ESpawnBead/
-  5-byte tunneled anim/noise).
-- `work/tools/DumpIL` — dnlib IL dumper used to re-derive + re-verify all hook
-  anchors against BOTH the pristine and the shipped v1.5 DLL.
-- `work/worldtest/` — smoke-boot dir (services/World copies + v1.6 DLL +
-  worldserver.ini pointing at the local MariaDB 3307).
-- The TRUE pristine (3,497,472 B) = `git show 3613034:services/World/
-  RakionWorldServer.dll > RakionWorldServer.pristine.dll` (recoverable from git
-  ANY time — never trust "the previous commit's DLL").
+v2.1 (current — work/v20/, everything sandbox-side):
+- `work/v20/HelperSource/CharSelectAutoSync925.cs` — the v2.1 helper source
+  (DONOR: compile Release → CharSelectAutoSyncLib.dll; csproj identical style
+  to the v1.x donors; NO async/closures/LINQ — System.Threading.Timer with
+  timer.Change re-arm instead). 21 methods / 19 fields + nested SyncSettings(5) /
+  RunOwner(11). Multi-step chain: ack+box back-to-back (proven pair) → wait
+  STEP_MS → repaint → wait CLOSE_MS → close, with per-step liveness +
+  manual-open-takeover guards.
+- `work/v20/RakionWorldServer.v15base.dll` — the pristine v1.5 base extracted
+  from git history (`git show bce8441:services/World/RakionWorldServer.dll`)
+  — ALWAYS rebuild on this base, NOT on the shipped DLL (the patcher aborts
+  when the fused type already exists).
+- `work/v20/RakionWorldServer.v21.dll` — the shipped patched DLL (installed as
+  repo services/World/RakionWorldServer.dll, MD5 f9aa65e6a423503e05a8a5bbe5ea9ea2).
+- `work/v20/Patcher/Patcher.cs` — the patcher (logic unchanged from v2.0;
+  args-driven `<target> <donor> <out>` fuses the donor root (the type with
+  public static Apply(object)) + hooks EnterChannelLobby; `--deepscan <dll>
+  <asm>`). Lessons baked in: TypeDef-vs-TypeRef self detection (a donor
+  module's OWN sig/type references are TypeDefs, not TypeRefs — check BOTH),
+  sig trees rebuilt for Class/ValueType/SZArray/Array/Pinned/ByRef/Ptr/
+  GenericInst/CModReqd/CModOpt, ITypeDefOrRef operands (isinst etc.), field
+  Constants MUST be copied explicitly (FieldDefUser drops them silently!),
+  shells before members (parent fields reference nested types),
+  abort-without-write on any anchor mismatch, deepscan before AND after write.
+- `work/v20/Verify20/Verify21.cs` — 19-check structural verifier (donor name
+  sets incl. SyncSettings/RunOwner, volatile modreq, cloned-nested leaf,
+  const All=60 donor-vs-patched, v1.5 hooks = 3, the new hook shape at
+  EnterChannelLobby[0..2], 0 donor refs).
+- `work/v20/FuncTest20/FuncTest21.cs` + `run_functest21.sh` — 14-scenario
+  battery (fakes MUST use PROPERTIES for the liveness checks, not fields;
+  the enabled scenario ASSERTS THE TIMING: repaint-gap ≥90 ms with STEP=120 —
+  the v2.0 bug had gap ~2 ms; reentry fires a SECOND sequence).
+- `work/v20/e2e_v20_udp.py` — UDP E2E probe (grip/PlayerDamage/EBead/noise).
+- `work/v20/worldtest/` — smoke-boot layout (DLL + deps on :3307 + worldserver.ini
+  COPIED TO THE ROOT — the server reads ./worldserver.ini from the CWD, not
+  config/; boot21.sh exports the full v2.1 env set).
+- `work/v20/v21test/` — FuncTest target layout (v2.1 DLL + deps).
+- `work/mdb/` — the portable MariaDB 11.8.9 root (was work/mariadb10_root in
+  the v2.0 session): start with
+  `LD_LIBRARY_PATH=work/mdb/root/usr/lib/x86_64-linux-gnu:work/mdb/root/usr/lib/x86_64-linux-gnu/mariadb
+  work/mdb/root/usr/sbin/mariadbd --basedir=work/mdb/root --datadir=work/mdb/data
+  --socket=work/mariadb_run/mariadb.sock --port=3307 --skip-grant-tables --skip-ssl`
+  (the CLI needs --skip-ssl too; WAIT for 'ready for connections' before
+  booting the World server — InnoDB recovery can take ~15 s).
+- Client RE tooling this session (work/re/): strrefs.py (string→VA→xref),
+  disfn.py (fn-start + disasm), sweep.py (capstone sweep that RESTARTS after
+  bad bytes — a plain disasm stops at the first data blob!), ins.pkl (743K
+  instructions), iat_map.pkl (rix.exe import table names — resolves
+  Engine.dll imports like GetGlobalFieldInfo/IsObserver/CPrintF).
 
-v1.5 (lost with the recycled sandbox — recover the donor by decompiling the
-shipped v1.5 DLL's AmyRoseEnhancer type, as this session did for v1.6):
+v1.5 (current — under work/v15/, scripts in repo scripts/):
 - `work/v15/HelperSource/AmyRoseEnhancer.cs` — the v1.5 helper source (DONOR:
   compile Release → AmyRoseEnhancerLib.dll; csproj identical to v13/v14's).
 - `work/v15/RakionWorldServer.v15.dll` — the shipped patched DLL (installed
