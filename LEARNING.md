@@ -720,3 +720,102 @@ lobby). ~300 ms flash, zero user action, no client patch, no fingerprint change.
   ON — it must be -1 or 'off' explicitly).
 - `CACHE.md` (§6.6 + client-architecture knowledge + §8/§9) + this entry.
 - Zip carries ONLY: the DLL, servidor.ps1, CACHE.md, LEARNING.md.
+
+## Session 2026-12-02 (v2.1) — the STUCK BUG fix: never race the client's scene load
+
+### GOAL
+User reported (with a screenshot): "al entrar con el personaje salta el tema de
+la tienda, me manda ese mensaje y de ahí no puedo salir ni hacer absolutamente
+nada" — at lobby entry the client showed the storage room with a MODAL
+"Move Item. Not Invenotry" (sic) dialog and the player was completely stuck.
+Same session also asked: the sync protocol must run when you actually ENTER the
+server (the 10:57 log shows the user re-selected the character and got NO sync
+— v2.0's once-per-session dedup).
+
+### THE DIAGNOSIS (screenshot VLM + RE + world.log timeline)
+1. The screenshot message "Move Item. Not Invenotry" IS the rix.exe 0x5fffbc
+   string of the op-49 (0x31 move) state gate (0x42fa30): a 0x31 arriving while
+   the menu state ∉ {0x19 Inventory, 0x1A Shop, 0x1B Enchant, 0x1D EventShop,
+   0x1E, 0x21 LetterBox} pops a modal dialog. v2.0 sent the 0x31 repaint frames
+   ~2 ms after the 0x2C ack — the client's menu state only becomes 0x19 AFTER
+   the storage-room SCENE finishes loading (async, hundreds of ms). Fast client
+   (10:57 session) won the race; slow client (11:27 session) got the modal +
+   stuck (our 0x2D close was already consumed; the player's close attempts fight
+   the modal). A "sent ok" server log is NOT client-side proof of acceptance.
+2. The manual flow NEVER had this problem: the server's own repaint is always
+   ≥900 ms after the ack (`ActiveZonePaintDelayMs`, env
+   RAKION_V925_ACTIVE_PAINT_DELAY_MS, default 900). The ack+0xE7-snapshot pair
+   back-to-back IS proven safe (the server's own manual 0x2C handler sends
+   exactly that pair).
+3. The 10:57 log's second char selection (10:57:47) had NO auto-sync line —
+   the v2.0 ConditionalWeakTable dedup fired once per SESSION, not per entry.
+   (The user's flow at 10:57 — enter, leave, re-enter, leave, exit — was them
+   hunting exactly this.)
+
+### THE FIX (v2.1 — timed, re-arming, takeover-aware)
+- Multi-step chain with the manual flow's pauses: balances → ack 0x2C → box
+  0xE7 (the proven pair) → WAIT STEP_MS (default 900) → repaint 0xE7/0x31 →
+  WAIT CLOSE_MS (default 150) → close 0x2D. All steps re-check SessionAlive
+  (dead OR Status!=2 → abort — also protects the player entering a game room
+  mid-chain) and ServerUiOpen (the PLAYER opened the inventory manually via
+  `_inventoryUiState.IsOpen` reflection → stand down, never close THEIR panel).
+- Re-arming guard: every EnterChannelLobby CANCELS any pending chain and starts
+  a fresh one (CWT<object,object> holding the current RunOwner + a lock) — the
+  sync now fires on EVERY character selection. One System.Threading.Timer per
+  chain, re-armed with timer.Change(due, Timeout.Infinite), InCallback
+  re-entrancy flag.
+- REBUILT ON THE v1.5 BASE from git history
+  (`git show bce8441:services/World/RakionWorldServer.dll`), NOT layered on the
+  shipped v2.0 (the patcher aborts when the fused type already exists). The
+  patcher itself needed ZERO logic changes — only the donor changed.
+
+### WHAT WORKED (keep doing this)
+1. **The user's screenshot + world.log timeline beat any static analysis.**
+   VLM on the screenshot gave the exact dialog text; matching it to the v2.0 RE
+   note ("Move item. Not Invectory", rix.exe 0x5fffbc) identified the failing op
+   in minutes. ALWAYS ask for (or read) screenshots with the vision model.
+2. **Mimic the OBSERVED working flow's timing, not just its frame order.** The
+   manual flow's ≥900 ms ack→repaint gap was sitting in the code all along
+   (ActiveZonePaintDelayMs). When replaying a client flow, copy the PAUSES too.
+3. **Encode the bug as a regression assertion**: FuncTest21's "enabled" scenario
+   now measures the repaint-gap (≥90 ms with STEP=120) — the v2.0 code would
+   FAIL this test (gap 0-2 ms). Timing properties deserve assertions, not just
+   order properties.
+4. git history as the pristine base for rebuilds; smoke boot with the FULL env
+   set (boot21.sh); re-run the whole ladder after ANY change (19/19 + 14/14 +
+   boot + UDP E2E all green before shipping).
+
+### WHAT FAILED (never do this again)
+1. **Sending state-gated client frames back-to-back with the frame that creates
+   the state.** The client's UI creation is ASYNC (scene load); wire order is
+   NOT processing order. The 10:57 "success" was LUCK (fast client) — a race
+   that happened to win once is not a verified behavior.
+2. v2.0's once-per-session dedup was a latent UX bug — dedup should be per
+   ENTRY (cancel+replace), not per session lifetime.
+3. Sandbox recycled again: the dotnet SDK died (reinstall: `curl -sSL
+   https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 9.0
+   --install-dir /home/z/.dotnet`) and MariaDB moved to work/mdb/ (root+data
+   split, needs `--skip-ssl` on the CLI too, and ~15 s InnoDB recovery before
+   the World server can connect — wait for "ready for connections").
+4. The World server reads ./worldserver.ini from the CWD (NOT ./config/) — a
+   missing ini silently falls back to DB defaults (localhost:3306) and the boot
+   fails with "Unable to connect to any of the specified MySQL hosts". Copy the
+   ini to the worldtest root before booting.
+5. Dispatch-table detail CORRECTED (v2.0's note was off): the table base is
+   .rdata 0x600800 with 436 entries; LOBBY ops index at +92 (net ops 0..91
+   first) → max lobby op 343. Wire ops 12/44/49/231 map identically either way;
+   ops 752/753 (S925/P925) are still dead code. The table's base address NEVER
+   appears as an immediate in .text (accessed via a computed base — don't
+   bother hunting xrefs by immediate).
+
+### DELIVERED (v2.1)
+- `services/World/RakionWorldServer.dll` — v2.1: CharSelectAutoSync925 fused
+  (21 methods/19 fields + nested SyncSettings 1/5 + RunOwner 1/11) + the SAME
+  single hook (ldarg.1; call Apply) at WorldServer.EnterChannelLobby; the v1.5
+  AmyRoseEnhancer + its 3 relay hooks UNTOUCHED. Built on the v1.5 base from
+  git history. MD5 f9aa65e6a423503e05a8a5bbe5ea9ea2.
+- `servidor.ps1` — the "FIX v4" env block: RAKION_V925_LOBBY_AUTO_SYNC=1,
+  _MS=250, _STEP_MS=900 (with a DO-NOT-LOWER warning), _CLOSE_MS=150,
+  AUTO_CLOSE=1; old PRIME/DRESS still -1.
+- `CACHE.md` (§6.6 rewritten for v2.1 + §7 mariadb paths + §8/§9) + this entry.
+- Zip carries ONLY: the DLL, servidor.ps1, CACHE.md, LEARNING.md.

@@ -91,19 +91,31 @@ function Set-Environment {
 
     $buddyPort = [int](Get-IniValue (Join-Path $Config 'worldserver.ini') 'Buddy' 'Port' '8600')
     $env:RAKION_BUDDY_PORTS = "$buddyPort,$($buddyPort + 4)"
-    # FIX v3 — sincronizacion automatica de inventario en el lobby (v2.0, CharSelectAutoSync925
-    # fusionado en RakionWorldServer.dll). Al seleccionar personaje, el servidor repite la
-    # secuencia exacta del flujo manual (cartera 0xE3/0xF4 + ack 0x2C + caja 0xE7 + zona
-    # activa 0xE7/0x31 + cierre 0x2D): el cliente pasa unos 300 ms por el inventario, vuelve
-    # solo al lobby y queda sincronizado SIN que nadie tenga que abrir el inventario.
-    # Los mecanismos viejos quedan apagados (el prime abria el panel en el char-select y el
-    # "vestido" nunca funciono: el cliente rechaza los 0x31 fuera de un panel de inventario).
+    # FIX v4 — sincronizacion automatica de inventario al entrar al servidor (v2.1,
+    # CharSelectAutoSync925 fusionado en RakionWorldServer.dll). Al seleccionar
+    # personaje — en CADA seleccion, no solo la primera — el servidor repite la
+    # secuencia del flujo manual con SUS PAUSAS (cartera 0xE3/0xF4 + ack 0x2C +
+    # caja 0xE7 ... 900 ms ... zona activa 0xE7/0x31 ... 150 ms ... cierre 0x2D):
+    # el cliente pasa ~1.3 s por el inventario, vuelve solo al lobby y queda
+    # sincronizado SIN abrir el inventario a mano.
+    # v2.1 corrige el bug del v2.0 ("Move Item. Not Invenotry" con el cliente
+    # atascado): los 0x31 se enviaban 2 ms despues del ack 0x2C, antes de que el
+    # cliente terminara de abrir su pantalla de inventario; ahora esperan
+    # STEP_MS (900 ms = la ventana probada del flujo manual). Si el jugador abre
+    # el inventario a mano, el auto-sync se cancela y no le toca su UI.
+    # Los mecanismos viejos quedan apagados (el prime abria el panel en el
+    # char-select y el "vestido" nunca funciono: el cliente rechaza los 0x31
+    # fuera de un panel de inventario).
     $env:RAKION_V925_CHARSEL_PRIME_MS = '-1'        # prime viejo DESACTIVADO (abria el inventario en char-select)
     $env:RAKION_V925_CHARSEL_DRESS_MS = '-1'        # vestido viejo DESACTIVADO (el cliente lo rechazaba)
     $env:RAKION_V925_INVENTORY_ACTIVE_SYNC = '1'    # CLAVE: repintado de zona activa (lo exige RepaintActiveZone925)
-    $env:RAKION_V925_LOBBY_AUTO_SYNC = '1'           # v2.0: auto-sync de inventario al entrar al lobby
-    $env:RAKION_V925_LOBBY_AUTO_SYNC_MS = '250'      # v2.0: espera (ms) tras entrar al lobby antes de sincronizar
-    $env:RAKION_V925_LOBBY_AUTO_CLOSE = '1'          # v2.0: cerrar el panel solo (0x2D) y volver al lobby; '0' lo deja abierto
+    $env:RAKION_V925_LOBBY_AUTO_SYNC = '1'           # v2.1: auto-sync de inventario al entrar al lobby
+    $env:RAKION_V925_LOBBY_AUTO_SYNC_MS = '250'      # v2.1: espera (ms) tras entrar al lobby antes del ack
+    $env:RAKION_V925_LOBBY_AUTO_SYNC_STEP_MS = '900' # v2.1: espera entre ack 0x2C y zona activa 0x31 — NO bajar sin
+                                                     #       probar: fuera de estado de inventario el cliente abre el
+                                                     #       dialogo "Move Item. Not Invenotry" y se atasca
+    $env:RAKION_V925_LOBBY_AUTO_SYNC_CLOSE_MS = '150' # v2.1: espera entre la zona activa y el cierre 0x2D
+    $env:RAKION_V925_LOBBY_AUTO_CLOSE = '1'          # v2.1: cerrar el panel solo (0x2D) y volver al lobby; '0' lo deja abierto
     $env:RAKION_ITEMS925 = Join-Path $Datos 'items.dat'
     $env:RAKION_CREATURES925 = Join-Path $Datos 'creatures.dat'
     $env:RAKION_WORLD_INI = Join-Path $Config 'worldserver.ini'
