@@ -91,16 +91,19 @@ function Set-Environment {
 
     $buddyPort = [int](Get-IniValue (Join-Path $Config 'worldserver.ini') 'Buddy' 'Port' '8600')
     $env:RAKION_BUDDY_PORTS = "$buddyPort,$($buddyPort + 4)"
-    # FIX v2 disfraz/pociones (análisis IL del RakionWorldServer.dll):
-    # El servidor NUNCA enviaba la zona activa (equipo+quickslots) al cliente porque
-    # estas 5 variables estaban apagadas. RepaintActiveZone925 exige ACTIVE_SYNC=1,
-    # y sin ese repintado el cliente no ve el disfraz ni las casillas de pociones al cargar.
-    $env:RAKION_V925_CHARSEL_DRESS_MS = '250'        # vestir char-select a los 250 ms
-    $env:RAKION_V925_CHARSEL_PRIME_MS = '1200'       # priming de inventario (default del código)
-    $env:RAKION_V925_CHARSEL_MOVE_SWAP = '1'         # vestido con movimientos 0x31 espejo
-    $env:RAKION_V925_CHARSEL_EXPERIMENTAL_DRESS = '1' # pintar zona activa en char-select
-    $env:RAKION_V925_INVENTORY_ACTIVE_SYNC = '1'     # CLAVE: repintar zona activa del inventario
-    # RAKION_V925_ACTIVE_PAINT_CELLS sin definir = todas las celdas permitidas
+    # FIX v3 — sincronizacion automatica de inventario en el lobby (v2.0, CharSelectAutoSync925
+    # fusionado en RakionWorldServer.dll). Al seleccionar personaje, el servidor repite la
+    # secuencia exacta del flujo manual (cartera 0xE3/0xF4 + ack 0x2C + caja 0xE7 + zona
+    # activa 0xE7/0x31 + cierre 0x2D): el cliente pasa unos 300 ms por el inventario, vuelve
+    # solo al lobby y queda sincronizado SIN que nadie tenga que abrir el inventario.
+    # Los mecanismos viejos quedan apagados (el prime abria el panel en el char-select y el
+    # "vestido" nunca funciono: el cliente rechaza los 0x31 fuera de un panel de inventario).
+    $env:RAKION_V925_CHARSEL_PRIME_MS = '-1'        # prime viejo DESACTIVADO (abria el inventario en char-select)
+    $env:RAKION_V925_CHARSEL_DRESS_MS = '-1'        # vestido viejo DESACTIVADO (el cliente lo rechazaba)
+    $env:RAKION_V925_INVENTORY_ACTIVE_SYNC = '1'    # CLAVE: repintado de zona activa (lo exige RepaintActiveZone925)
+    $env:RAKION_V925_LOBBY_AUTO_SYNC = '1'           # v2.0: auto-sync de inventario al entrar al lobby
+    $env:RAKION_V925_LOBBY_AUTO_SYNC_MS = '250'      # v2.0: espera (ms) tras entrar al lobby antes de sincronizar
+    $env:RAKION_V925_LOBBY_AUTO_CLOSE = '1'          # v2.0: cerrar el panel solo (0x2D) y volver al lobby; '0' lo deja abierto
     $env:RAKION_ITEMS925 = Join-Path $Datos 'items.dat'
     $env:RAKION_CREATURES925 = Join-Path $Datos 'creatures.dat'
     $env:RAKION_WORLD_INI = Join-Path $Config 'worldserver.ini'

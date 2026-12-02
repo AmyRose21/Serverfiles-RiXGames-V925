@@ -603,3 +603,120 @@ is exactly what the gate does.
   smoke boot "World listo" 0 exceptions, live UDP E2E (grip + PlayerDamage
   + EBead + ESpawnBead all 0x830C-descartado, process alive).
 - Zip carries ONLY: the DLL, worldserver.ini, CACHE.md, LEARNING.md.
+
+---
+
+## Session 2026-12-02 (latest) — v2.0: inventory auto-sync at char selection (the "no ir al inventario" fix)
+
+### GOAL
+User: "arreglar el sistema de sincronización para que los items y demás puedan
+cargarse en la selección de personaje — no que me mande al puto inventario —
+los datos ya sincronizan cuando entro al inventario pero quiero que sincronicen
+en la selección de personaje, para no pasar por el inventario cada que inicio."
+The repo already had TWO failed attempts (the PRIME opens the inventory panel AT
+char-select; the DRESS sends 0xE7+0x31 that the client silently rejects).
+
+### WHAT I FOUND (the client RE that explains EVERYTHING)
+1. **rix.exe has a STATIC lobby-op dispatch table at .rdata 0x600970** indexed by
+   wire op (0..359). Verified by content-matching ops 12/44/49 to their known
+   handlers. This is now the fastest way to answer "how does the client handle
+   op X" — dump table[X] and disassemble.
+2. **op 44 (0x2C-ack) is the ONLY door to inventory data** — its handler
+   (0x4272f0) parses the signature, DESTROYS the current screen object at
+   [menu+0x1b4] and CREATES the inventory UI (0xda4 bytes) there. That is
+   literally "te manda al inventario" — the PRIME's behavior, by design.
+3. **ALL inventory-data write paths are gated on the menu state** ∈ {0x19
+   Inventory, 0x1A Shop, 0x1B Enchant, 0x1D EventShop, 0x1E, 0x21 LetterBox}
+   ("Move item. Not Invectory"): op-49 moves (0x42b110 via 0x42fa30), op-93
+   record writes (0x412ee0), and the 0x40e2f0 write-record helper ALL ALSO
+   dereference UI cell pointers from [menu+0x1b4] (0x5798c0 → [ui+0xc9c]
+   chains, uiCell+0x1cc writes) — feeding item data while a non-inventory UI
+   is the current screen would write through garbage pointers. The REAL 0xE7
+   snapshot parse lives in the UI layer (handler-object arrays at [obj+0x16fc]);
+   the net-table entries for 231/227 are orphan-watchdogs that reply ops 220/217.
+4. **The inventory DATA MODEL is embedded in the net object at net+0x2c**
+   (records at +0x92+slot*56, the same 56-B layout as the server's
+   Shop925Writer) and PERSISTS across screen changes within a session — that's
+   why the manual "open the inventory once" ritual fixed the whole session.
+5. **The 0x0C char list carries NO equipment** in our reimplementation (the
+   7-slot CharacterPreview is computed but never sent; ops 752/753 that could
+   carry gear are BEYOND the client's dispatch table = dead server code).
+6. **op 45 (0x2D leave-result, 0x4164e0):** WITH an active character it closes
+   the current UI and CREATES THE CHANNEL LOBBY (0xc94, vtable 0x626974) — the
+   same visual as the manual inventory close. Without one it leaves the UI
+   as-is (why the primed panel at char-select had to be closed manually).
+
+### THE DESIGN DECISION
+A server-only fix at the CHAR-SELECT SCREEN is impossible (the client will not
+process inventory frames there, and a rix.exe patch is deep surgery). But the
+client ALREADY accepts the full manual ritual sequence at the LOBBY (with an
+active character) — so v2.0 performs that exact wire sequence automatically at
+lobby entry: balances → 0x2C-ack (panel opens) → 0xE7 snapshot → active-zone
+repaint (0xE7+0x31, accepted in menu state 0x19) → 0x2D (auto-close back to the
+lobby). ~300 ms flash, zero user action, no client patch, no fingerprint change.
+
+### WHAT WORKED (keep doing this)
+1. **Answer protocol questions from the CLIENT binary before designing server
+   patches.** The dispatch-table discovery (0x600970) turned "why doesn't the
+   dress work" into 30 minutes of reading instead of another failed experiment.
+2. **The log is a goldmine**: world.log already contained the full manual
+   ritual sequence AND both failed mechanisms' trace lines — reconstruct the
+   working wire sequence from the log before REing anything.
+3. **Hook a SYNC method** (WorldServer.EnterChannelLobby — called exactly once
+   per character selection) instead of an async one (HandleCharacterSelectAsync
+   is a state machine — messy to hook). The helper delays via
+   System.Threading.Timer, so hooking at method entry is safe even though the
+   method sets Status=2 INSIDE.
+4. **Thread-safety is verifiable from the decomp**: SendRaw locks _sendLock,
+   PacketCrypto.Encrypt locks _gate — the timer-thread sends are safe.
+5. **The FuncTest 'realplan' scenario** (validate every reflected member EXISTS
+   on the real ClientSession/LobbyFrames/Log with compatible signatures) is a
+   cheap guard against silent dead features — keep it in every future battery.
+6. **The full ladder again ALL GREEN**: Verify20 17/17 + DeepScan 0 + FuncTest20
+   10/10 + smoke boot (MariaDB 11.8.9 portable, 127 tables) + live UDP E2E.
+
+### WHAT FAILED (never do this again)
+1. **FieldDefUser DROPS field Constants silently** — my v2.0 patcher cloned the
+   donor's `const BindingFlags All = 60` field WITHOUT `f.Constant` → the
+   patched DLL had All=0 → the reflection plan would find NOTHING → the whole
+   feature dead with zero errors (v1.0-class latent bug). CAUGHT by comparing
+   donor vs patched constant values in a throwaway check, then encoded in
+   Verify20. RULE: copy Constants explicitly, and VERIFY donor-vs-patched
+   const values in every future patcher.
+2. **A donor module's OWN type references are TypeDefs, not TypeRefs** — my
+   first self-detection only handled TypeRef leaves (scope → donor AssemblyRef)
+   → sig leaves carrying donor TypeDefs crashed the writer
+   (GetRid KeyNotFoundException). RULE: detect self BOTH ways
+   (TypeRef via scope chain AND TypeDef via .Module == donor).
+3. **Type operands need rebinding too**: `state as TimerOwner` compiles to
+   isinst with an inline TYPE operand — MapOperand must handle ITypeDefOrRef
+   or the write crashes the same way.
+4. **Nested-type shells BEFORE members**: the root's fields reference the
+   nested SyncSettings; cloning members first leaves the clone unresolvable.
+   Phase order: shells (whole tree) → members → bodies.
+5. **FakeSessions need PROPERTIES, not fields**: the liveness checks
+   (GetProperty) silently skip null properties — fields made the dead-session
+   tests vacuously pass the WRONG way (the sequence fired anyway). Test fakes
+   must mirror the real shape (properties + the exact member names).
+6. **Test waits must target the FULL sequence length**, not a mid-sequence
+   marker: spinning until "repaint" raced the final leave frame; spin until the
+   expected final log count (6 entries) or sleep after the marker.
+7. **capstone's linear sweep STOPS at the first undecodable byte** —
+   sweep.py must restart after bad bytes (743K instructions vs ~thousands with
+   the naive sweep).
+8. Minor: apt on this Debian 13 sandbox 404s on some exact package versions —
+   list the pool directory (curl the pool index) and download by exact file
+   name; MariaDB 11.8.9 (trixie native) imports the v925 schema fine.
+
+### DELIVERED (v2.0)
+- `services/World/RakionWorldServer.dll` — v2.0: CharSelectAutoSync925 fused
+  (13 methods/15 fields + nested SyncSettings/TimerOwner) + hook
+  `ldarg.1; call Apply` at the start of WorldServer.EnterChannelLobby; the
+  v1.5 AmyRoseEnhancer + its 3 relay hooks UNTOUCHED (verified).
+  MD5 53112b5e0f3522b095f8b628a580fba5.
+- `servidor.ps1` — the "FIX v3" env block: RAKION_V925_LOBBY_AUTO_SYNC=1,
+  RAKION_V925_LOBBY_AUTO_SYNC_MS=250, RAKION_V925_LOBBY_AUTO_CLOSE=1;
+  old PRIME/DRESS disabled (both -1; NOTE: unset PRIME_MS defaults to 1200 =
+  ON — it must be -1 or 'off' explicitly).
+- `CACHE.md` (§6.6 + client-architecture knowledge + §8/§9) + this entry.
+- Zip carries ONLY: the DLL, servidor.ps1, CACHE.md, LEARNING.md.

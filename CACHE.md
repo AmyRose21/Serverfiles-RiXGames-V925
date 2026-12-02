@@ -5,7 +5,7 @@
 > every time you learn or change something. This file MUST always ship in the zip.
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-02 (v1.4 — reflect 30 s window + projectile parry + Diablo attack-speed ramp, see §6.4)
+**Last updated**: 2026-12-02 (v2.0 — lobby inventory auto-sync via CharSelectAutoSync925, see §6.6)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -16,6 +16,8 @@
 ```
 Serverfiles-RiXGames-V925/
 ├── Servidor.exe              # .NET launcher/GUI wrapper (Mono/.Net assembly, x64)
+│                              # (servidor.ps1 is the REAL launcher: it exports the v925
+│                              #  sync env vars — see §6.6 for the v2.0 block)
 ├── servidor.ps1              # PowerShell start script
 ├── estado.runtime.json       # live status published by the panel (online/capacity)
 ├── config/
@@ -586,6 +588,124 @@ server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
    PlayerDamage, EBead AND ESpawnBead all traverse the hook path, 0
    exceptions, process alive.
 
+### 6.6 v2.0 — CharSelectAutoSync925: lobby inventory auto-sync (2026-12-02)
+
+The user's ask: items must load at the character selection WITHOUT passing through
+the inventory manually every login (the old PRIME opened the inventory panel AT
+char-select — "me manda al puto inventario"; the DRESS never worked — see the client
+facts below).
+
+**CLIENT ARCHITECTURE (rix.exe RE, all verified by disassembly — see §10 for the
+tooling):**
+- The lobby-protocol dispatch is a STATIC table at rix.exe .rdata **0x600970**,
+  indexed by wire op (0..359): table[op] = handler. Verified by content match on
+  ops 12 (char list parser), 44 (0x2C inventory-ack) and 49 (0x31 MoveItem).
+- **op 44 (0x2C-ack, handler 0x4272f0):** parses status+signature, then DESTROYS
+  the current screen UI at [menu+0x1b4] (the char-select UI at char-select!) and
+  CREATES the inventory UI (0xda4 bytes) in its place. That is literally "te manda
+  al inventario" — this is what the PRIME did. It is the ONLY client door to
+  inventory data.
+- **op 49 (0x31 move, handler 0x42b110):** gated on the MENU STATE
+  ([menu+4]) ∈ {0x19 Inventory, 0x1A Shop, 0x1B Enchant, 0x1D EventShop,
+  0x1E, 0x21 LetterBox} via 0x42fa30 — at char-select/lobby the moves are
+  REJECTED ("Move item. Not Invectory" string, rix.exe 0x5fffbc).
+- **op 231/227 net entries (0x4257d0/0x4257a0):** orphan-watchdogs — an
+  unsolicited 0xE7/0xE3 latches an error and REPLIES op 220 (QuestInfo925) /
+  op 217 (LimitedSaleRecount925). The REAL 0xE7 snapshot parse lives in the
+  UI layer (the handler-object arrays at [obj+0x16fc]) — it only exists while
+  an inventory-ish UI is the current screen.
+- The inventory DATA MODEL is embedded in the net object at **net+0x2c**
+  (records at +0x92+slot*56, 56 B each — same layout as Shop925Writer records)
+  and PERSISTS across screen changes within a session (why the manual
+  "open inventory once" ritual worked for the whole session).
+- **Every client inventory-data write path** (0x31 moves, op 93/0x5D record
+  writes 0x412ee0, the 0x40e2f0 write-record helper) both writes the model AND
+  dereferences UI cell pointers from [menu+0x1b4] (0x5798c0 → [ui+0xc9c]
+  chains) — you CANNOT feed item data to the client while a non-inventory UI is
+  the current screen (garbage pointers → crash). Patching rix.exe would be deep
+  surgery; NOT needed for this feature.
+- **DEAD SERVER CODE confirmed:** ops 752/753 (CharacterSlots925Writer /
+  CharacterEquipment925Writer, magics "S925"/"P925") are BEYOND the client's
+  dispatch table (0..359) — the client ignores them entirely.
+- **op 45 (0x2D leave-result, handler 0x4164e0):** with an ACTIVE character it
+  closes the current UI and CREATES THE CHANNEL LOBBY (0xc94 bytes, vtable
+  0x626974) — exactly what the manual inventory close does. Without an active
+  character it leaves the UI as-is (that's why the old prime's panel had to be
+  closed manually at char-select).
+
+**THE FIX (v2.0):** the client only accepts inventory data while an inventory-ish
+panel is the current screen — so the server now performs the EXACT frame sequence
+of the user's manual ritual AUTOMATICALLY right after the character is selected
+(lobby entry), then closes the panel server-side. Net effect: a ~300 ms inventory
+flash right after entering the lobby, everything synced (box + active zone in the
+client's model), no manual step, no client patch, no fingerprint change.
+
+**Where it lives (services/World/RakionWorldServer.dll, built ON TOP of v1.5 —
+the AmyRoseEnhancer and its 3 relay hooks are untouched):**
+- Type `RakionServer.World.Network.CharSelectAutoSync925` FUSED into the
+  assembly (13 methods/15 fields + nested SyncSettings 1/3 + TimerOwner 1/3;
+  no async state machines, no closures, no LINQ — plain static C# like v1.5).
+- Hook: 2 instructions at the START of `WorldServer.EnterChannelLobby(session)`
+  (the ONLY caller is char selection): `ldarg.1; call CharSelectAutoSync925::
+  Apply(object)`. That method is sync (no state machine) — verified before
+  patching. EnterChannelLobby runs ONCE per character selection.
+- `Apply` → dedup (ConditionalWeakTable per session) → System.Threading.Timer
+  (default 250 ms, NO Task/async in the donor) → `Fire`:
+  1. `SendStorageBalances()` (0xE3/0xF4 — same preamble as the manual 0x2C flow)
+  2. `BuildInventoryEnterAck(0)` → SendEncryptedFrame → the client swaps to the
+     inventory UI (menu state 0x19 — data now flows)
+  3. `SendStorageSnapshot925()` (0xE7 with the whole box — parsed by the new UI)
+  4. `RepaintActiveZone925()` (0xE7 + 0x31 moves for cells 0..22 — accepted in
+     state 0x19; requires RAKION_V925_INVENTORY_ACTIVE_SYNC=1)
+  5. `LobbyFrames.InventoryLeaveResult(0)` → SendEncryptedFrame (op 0x2D) →
+     the client closes the panel and re-creates the channel lobby.
+  All by reflection (cached plan, tolerant of missing members — a missing member
+  = that step skipped, never a crash; the whole chain is wrapped in try/catch).
+  Thread-safety verified: SendRaw locks _sendLock and PacketCrypto.Encrypt locks
+  _gate — the timer thread sending concurrently with the session threads is safe
+  (the v1.5 helper already sends from relay threads).
+- Config (env, read ONCE per process — restart to change; servidor.ps1 sets them):
+  * `RAKION_V925_LOBBY_AUTO_SYNC` = 1 → enable (default OFF in code)
+  * `RAKION_V925_LOBBY_AUTO_SYNC_MS` = delay after lobby entry (default 250,
+    clamp 0..30000)
+  * `RAKION_V925_LOBBY_AUTO_CLOSE` = 0 → skip the auto 0x2D close (default: send;
+    if the close ever fails the panel just stays open — the sync still happened,
+    the user closes it manually = the old prime behavior as fallback)
+- The OLD mechanisms are now OFF in servidor.ps1: RAKION_V925_CHARSEL_PRIME_MS=-1
+  (the prime opened the inventory AT char-select — the hated behavior) and
+  RAKION_V925_CHARSEL_DRESS_MS=-1 (the dress's 0x31s were always rejected by the
+  client — dead by design). Note ParseDelay(NULL) for PRIME defaults to 1200
+  (ON) — it MUST be set to -1 or 'off' explicitly.
+
+**Verification ladder for v2.0 (all green, 2026-12-02):**
+1. Structural (work/v20/Verify20, 17 checks): fused type + nested with the
+   donor's method/field name sets; _settings keeps the volatile modreq AND
+   points at the CLONED SyncSettings; const values carried (CAUGHT A REAL BUG:
+   FieldDefUser without f.Constant silently dropped `All = 60` — the reflection
+   plan would have found nothing and the feature would be dead — the v1.0-class
+   latent bug, caught by comparing donor vs patched constants); v1.5 hooks = 3
+   intact; exactly 1 new hook = ldarg.1; call Apply at EnterChannelLobby[0..1];
+   ldnull prologue preserved at [2]; 0 donor references.
+2. DeepScan (Patcher mode): 0 references to CharSelectAutoSyncLib, in-memory
+   AND on the written file (the donor AssemblyRef is gone).
+3. Functional battery (work/v20/FuncTest20 + run_functest20.sh, 10 scenarios,
+   one process each): ALL PASS — defaults-disabled (no env → nothing),
+   enabled (FULL ORDERED SEQUENCE: balances → ack:0 → send 0x2C → snapshot →
+   repaint → send 0x2D), AUTO_CLOSE=0 (no leave), dedup (Apply×2 → one
+   sequence), dead-session checks (Connected=false / ActiveCharId=0 /
+   Status!=2 → nothing — the fakes needed PROPERTIES, fields made the checks
+   vacuous), MS=0 (fires in 15-25 ms), plan-missing fake (no BuildInventoryEnterAck
+   → nothing sent, no crash), realplan (every member the helper looks up EXISTS
+   on the real ClientSession/LobbyFrames/Log with compatible signatures).
+4. Smoke boot (work/v20/worldtest, MariaDB 11.8.9 portable on :3307, 127 tables
+   imported from database/rixgames-base.sql): "World listo (ServerId=1)",
+   all catalogs, 0 exceptions.
+5. Live E2E (work/v20/e2e_v20_udp.py): 5 datagrams (grip/PlayerDamage/EBead/
+   noise/grip) to UDP 40709 → 5× "datagrama 0x830C descartado de endpoint no
+   autenticado", 0 exceptions, process alive — the v1.5 relay hooks still work
+   inside the v2.0 DLL.
+
+
 ## 7. Useful commands (this sandbox)
 
 ```bash
@@ -605,6 +725,26 @@ server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
 ```
 
 ## 8. Open TODOs / next ideas
+
+- [x] ~~Items/inventory must load at the character selection without the user
+      passing through the inventory every login ("no que me mande al puto
+      inventario")~~ — DONE in v2.0: CharSelectAutoSync925 (see §6.6) performs
+      the manual ritual's exact wire sequence automatically at lobby entry and
+      auto-closes the panel (~300 ms flash, zero user action). The old PRIME
+      (panel opens AT char-select) and DRESS (client-rejected 0x31s) are off.
+- [ ] In-game validation of v2.0: login → select the character → the client
+      enters the lobby, flashes the inventory for ~250-500 ms and returns to
+      the lobby ON ITS OWN; the character shows the equipment and the potion
+      quickslots WITHOUT opening the inventory; verify in world.log:
+      "[login] [N] auto-sync de inventario en el lobby: cartera=ok, ack 0x2C=ok,
+      caja 0xE7=ok, zona activa=ok, cierre 0x2D=ok" right after "seleccionó el
+      personaje". If the panel ever STAYS open (cierre=no): the client ignored
+      the 0x2D — close it manually (the sync already happened) and report it;
+      RAKION_V925_LOBBY_AUTO_CLOSE can turn the auto-close off.
+- [ ] If the ~300 ms inventory flash ever bothers the user, the next step is a
+      rix.exe patch (the client fundamentally cannot accept inventory data
+      outside an inventory-ish menu state — see §6.6 client architecture); NOT
+      needed while the flash is acceptable.
 
 - [x] ~~v1.2: section-aware LoadSettings + RAKION_WORLD_INI + config/ layout~~
       — DONE (see §6 "How settings are read" + §6.2).
@@ -652,6 +792,37 @@ server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
       — FIXED in v1.1, see §6.1.
 
 ## 9. Reusable test assets (sandbox, not shipped)
+
+v2.0 (current — work/v20/, everything sandbox-side):
+- `work/v20/HelperSource/CharSelectAutoSync925.cs` — the v2.0 helper source
+  (DONOR: compile Release → CharSelectAutoSyncLib.dll; csproj identical style to
+  the v1.x donors; NO async/closures/LINQ — System.Threading.Timer instead).
+- `work/v20/RakionWorldServer.v20.dll` — the shipped patched DLL (installed as
+  repo services/World/RakionWorldServer.dll, MD5 53112b5e0f3522b095f8b628a580fba5;
+  built ON TOP of the v1.5 DLL — AmyRoseEnhancer + its 3 hooks untouched).
+- `work/v20/Patcher/Patcher.cs` — the v2.0 patcher (REBUILT from scratch this
+  session — the v1.x patcher was lost with the sandbox): args-driven
+  `<target> <donor> <out>` fuses the donor root (the type with public static
+  Apply(object)) + hooks EnterChannelLobby; also `--deepscan <dll> <asm>`.
+  Lessons baked in: TypeDef-vs-TypeRef self detection (a donor module's OWN
+  sig/type references are TypeDefs, not TypeRefs — check BOTH), sig trees
+  rebuilt for Class/ValueType/SZArray/Array/Pinned/ByRef/Ptr/GenericInst/
+  CModReqd/CModOpt, ITypeDefOrRef operands (isinst etc.), field Constants
+  MUST be copied explicitly (FieldDefUser drops them silently!), shells
+  before members (parent fields reference nested types), abort-without-write
+  on any anchor mismatch, deepscan before AND after write.
+- `work/v20/Verify20/Verify20.cs` — 17-check structural verifier (donor name
+  sets, volatile modreq, cloned-nested leaf, const 60, v1.5 hooks = 3, the new
+  hook shape at EnterChannelLobby[0..2], 0 donor refs).
+- `work/v20/FuncTest20/FuncTest20.cs` + `run_functest20.sh` — 10-scenario
+  battery (fakes MUST use PROPERTIES for the liveness checks, not fields).
+- `work/v20/e2e_v20_udp.py` — UDP E2E probe (grip/PlayerDamage/EBead/noise).
+- `work/v20/worldtest/` — smoke-boot layout (DLL + deps + config on :3307).
+- Client RE tooling this session (work/re/): strrefs.py (string→VA→xref),
+  disfn.py (fn-start + disasm), sweep.py (capstone sweep that RESTARTS after
+  bad bytes — a plain disasm stops at the first data blob!), ins.pkl (743K
+  instructions), iat_map.pkl (rix.exe import table names — resolves
+  Engine.dll imports like GetGlobalFieldInfo/IsObserver/CPrintF).
 
 v1.5 (current — under work/v15/, scripts in repo scripts/):
 - `work/v15/HelperSource/AmyRoseEnhancer.cs` — the v1.5 helper source (DONOR:
