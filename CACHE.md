@@ -5,7 +5,7 @@
 > every time you learn or change something. This file MUST always ship in the zip.
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-01
+**Last updated**: 2026-12-02 (v1.1 — repaired the incomplete type fusion, see §6.1)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -159,6 +159,21 @@ client, so BOTH sides must match (DB + client XML).
      cloned defs). Do NOT use an external satellite DLL: the .NET host will NOT
      lazily resolve it at JIT time even with a deps.json entry (verified by
      E2E test — assembly load exception in production-shaped run).
+   - **REBIND EVERYTHING, not just body operands** (v1.1 lesson, cost a real
+     production bug): after fusing a type, the following must ALL be rebound to
+     the local cloned defs — method RETURN types, method PARAM types, BODY
+     LOCALS, instruction operands (calls/field loads), and **FIELD DECLARATION
+     SIGNATURES** (a field type can hide a leaf TypeRef inside a `modreq`
+     wrapper — `volatile` fields!). One missed signature = FileNotFoundException
+     on the dead satellite at JIT/first-call time = feature silently dead
+     (swallowed by try/catch) or relay crash. dnlib names: modifier classes are
+     `CModReqdSig` / `CModOptSig` (NOT ModReqSig); `MemberRef` implements BOTH
+     `IMethod` and `IField` — disambiguate with `IsFieldRef` BEFORE matching.
+   - Verify with an EXHAUSTIVE scanner (scripts/deepscan_assembly.cs): every
+     TypeRef whose transitive ResolutionScope reaches the dead AssemblyRef, across
+     base types, interfaces, method/property/event/field sigs, locals, generic
+     constraints, custom attrs, and every IL operand shape. The dnlib WRITER
+     then prunes the now-orphan AssemblyRef/TypeRef rows automatically.
    - Inject hooks as 4-instruction sequences right where the byte[] exists:
      `ldloc sender; ldloc arr; call Apply; stloc arr`.
    - IL anchors in THIS build (verify with the inspect tool before each patch):
@@ -179,7 +194,7 @@ client, so BOTH sides must match (DB + client XML).
    `[udp] datagrama 0x830C descartado de endpoint no autenticado` (proves the
    hook path executes without exceptions; the drop is the relay's own security).
 
-## 6. The AmyRose grip buff (what was implemented — v1)
+## 6. The AmyRose grip buff (what was implemented — v1.1)
 
 **Feature**: the character named in `[AmyRoseGrip] CharacterName` gets:
 - **+50% grip range** (`MaximumDistance *= 1.5`) — attacker-authoritative: the
@@ -196,15 +211,77 @@ client, so BOTH sides must match (DB + client XML).
   `services/World/RakionWorldServer.dll` (public static `Apply(sender, packet)`).
 - Hooked at: `UdpGameplay.RelayToField` (param rewrite), `WorldHandlers.
   Op_FieldGameTunnelingAll`, `WorldHandlers.Op_FieldGameTunnelingOne`.
+- Rewriter internals (verified 2026-12-02 by decompilation + live reflection):
+  `Apply` = gatekeeper (null → len≥30 → Enabled → CharName via
+  `GetProperty("CharName")` reflection on the sender, compare with
+  StringComparison 5 = OrdinalIgnoreCase; whole method wrapped in try/catch
+  that returns the original packet on any failure); `Rewrite` = detects BOTH
+  wire formats (full UDP: EventId@11/PayloadLen@15/len≥35; tunnel:
+  EventId@6/PayloadLen@10), **defensive `Array.Clone()` before writing** (grip
+  packets come back as a NEW array; the original buffer is never mutated),
+  `IsFinite` + `> 0` guards before and after `MaxDistance *= DistanceMultiplier`,
+  then writes `FanCosine` into `Argument`. Non-grip packets and other characters
+  pass through with the SAME array reference, zero copies. Never throws.
 - Settings: `[AmyRoseGrip]` section of `config/worldserver.ini`
-  (`Enabled`, `CharacterName`, `DistanceMultiplier`, `FanCosine`). The helper
-  parses the INI itself (lazy, cached, fault-tolerant; falls back to defaults
-  Enabled=1/AmyRose/1.5/0.0 if the section is missing).
-- Non-grip packets and other characters pass through untouched (same array
-  reference, zero copies). Never throws.
+  (`Enabled`, `CharacterName`, `DistanceMultiplier`, `FanCosine`).
 
-**Test artifacts** (in work/patcher, not shipped): unit test suite (14 checks,
-all pass), smoke test server, synthetic datagram sender.
+**How settings are REALLY read (verified 2026-12-02 — important)**:
+- The fused helper parses the INI ITSELF: `Path.Combine(
+  Environment.CurrentDirectory, "worldserver.ini")` — **CWD only, no config/
+  subfolder, no fallback paths**.
+- servidor.ps1 starts every service with `WorkingDirectory = $Here` (repo
+  root) → in production the helper does NOT find `config/worldserver.ini` →
+  it silently runs on its **hardcoded defaults: Enabled=1, CharacterName=
+  "AmyRose", DistanceMultiplier=1.5, FanCosine=0.0** — which today coincide
+  with the INI values, so the buff works, but **editing `[AmyRoseGrip]` in
+  config/worldserver.ini currently has NO effect** in production.
+- The mini-parser is **section-agnostic and LAST-match-wins** (section headers
+  `[...]` are skipped, not tracked; a later `Enabled=` in ANY section overrides
+  an earlier one). In the shipped INI the last `Enabled=` is [Clan]'s `=1`, so
+  the effective values still come out right today — but any later section
+  reusing a key name would silently hijack the setting.
+- `AllowVerticalGrip` in the INI is **documentation only** — NOT parsed by any
+  code; vertical gripping comes from `FanCosine <= 0` (wide fan).
+- Workaround today: put a `worldserver.ini` (or a copy with ONLY the
+  `[AmyRoseGrip]` keys, to avoid key collisions) in the server's CWD.
+  Proper fix (v1.2 TODO §8): section-aware parse + honor `RAKION_WORLD_INI`.
+
+### 6.1 v1.0 → v1.1: the incomplete-fusion repair (2026-12-02)
+
+The v1.0 DLL (commit eadb844) had a **latent production bug** the previous
+session's tests missed: the type fusion rebound body operands but left method
+signatures (returns/params/locals) and the `_settings` field declaration
+(inside the `volatile` modreq wrapper) pointing at TypeRefs scoped to the
+abandoned external `RakionGripHelper` satellite. Consequence: the first call
+to `Apply` threw `FileNotFoundException('RakionGripHelper')` at JIT time — for
+real traffic it surfaces inside Apply's try/catch, so the buff was 100% dead in
+production with zero log output (the v1.0 smoke/E2E never actually exercised
+the hook: lobby traffic never reaches RelayToField, and the
+unauthenticated-datagram drop is the relay's own early security check).
+
+Fix (v1.1, `scripts/repair_grip_patch.cs`): rebound 15 references (2
+signature-returns, 1 signature-param, 2 locals, 9 field/call operands, 1
+field-declaration sig preserving the `IsVolatile` modreq) to the local cloned
+types, module-wide. dnlib pruned the now-orphan `RakionGripHelper`
+AssemblyRef + TypeRef rows on write.
+
+**Verification ladder for v1.1 (all green, 2026-12-02)**:
+1. Structural (`scripts/verify_grip_patch.cs`): fused type, exactly 3 hooks,
+   constants 33548 + 26279945, signatures all-local.
+2. `scripts/deepscan_assembly.cs`: ZERO references into the dead scope, and
+   the dead AssemblyRef row is gone from the written DLL.
+3. Functional reflection battery (`scripts/functest_grip.cs`): Apply executes
+   the full chain and rewrites bytes — full-UDP: MaxDistance 100→150,
+   Argument 0.7071→0.0; tunnel: same; original buffer untouched (defensive
+   clone); negative cases (other char, other EventId, short packet, null
+   sender) pass through; verified BOTH with defaults (no INI in CWD) and with
+   the real `config/worldserver.ini` copied to CWD.
+4. Smoke boot (full local MariaDB, 127 tables, 4870 iteminfo rows):
+   "World listo (ServerId=1)", 4945 items, 300 quests — identical to the
+   previous session's baseline.
+5. Live E2E: 5 synthetic grip datagrams to UDP 40709 → all processed
+   ("datagrama 0x830C descartado de endpoint no autenticado" ×5), relay and
+   process stay alive.
 
 ## 7. Useful commands (this sandbox)
 
@@ -219,12 +296,38 @@ all pass), smoke test server, synthetic datagram sender.
 
 ## 8. Open TODOs / next ideas
 
+- [ ] **v1.2 (recommended next)**: make `LoadSettings` section-aware
+      (`[AmyRoseGrip]` only, first-match-wins) and honor `RAKION_WORLD_INI` /
+      the INI-path argument, so `config/worldserver.ini` edits actually take
+      effect in production (today the helper runs on hardcoded defaults —
+      see §6 "How settings are REALLY read").
 - [ ] Pearl (defense gem) 6s version for AmyRose (RECETA B in
       download/investigacion_mecanicas_rakion.sql §9): clone gem 15199 with
       `time_ms=6000, terms=1(on-hit)` in DB + client XML — needs client .xfs
       repack + MD5 approval (huellas-v925.txt) or EnforceMD5=0.
 - [ ] Puppet-grip "teleport" variant (MaximumDistance=999) — one config value
       away; test how the victim anim looks at long range first.
-- [ ] The `[AmyRoseGrip]` INI section is currently only read by the injected
-      helper (WorldConfig.cs was patched in the decompiled tree but that tree
-      does not compile; the INI parse lives in the fused type).
+- [x] ~~v1.0 fusion left dead signature references (buff dead in production)~~
+      — FIXED in v1.1, see §6.1.
+
+## 9. Reusable test assets (sandbox, not shipped)
+
+- `scripts/verify_grip_patch.cs` — structural verifier (dnlib): fused type,
+  hooks, constants, signature diagnosis, full IL dumps.
+- `scripts/repair_grip_patch.cs` — the v1.1 signature-rebind repair patcher
+  (`dotnet run -- <src.dll> <dst.dll>`; requires the dnlib project in
+  work/verify/RepairPatch).
+- `scripts/functest_grip.cs` — reflection battery: executes the real chain
+  (Apply → get_Current → Rewrite) against the real DLL; both wire formats,
+  negative cases, defaults-vs-INI scenarios; prints the loaded MD5.
+- `scripts/deepscan_assembly.cs` — exhaustive dead-scope reference scanner
+  (run it after ANY future dnlib patch; zero [HIT] = clean).
+- `scripts/run_world_test*.sh` — detached World launcher for smoke/E2E boots
+  (NOTE: do NOT use `setsid` in this sandbox — detached sessions get silently
+  reaped ~15-40s in; use the plain `( cmd & )` subshell style instead).
+- Portable MariaDB without root (work/mariadb10_root): `apt download` the debs
+  → `dpkg -x` → symlink `bin`/`sbin`/`share/mysql` to the tarball layout →
+  `mariadb-install-db` → `mariadbd --skip-grant-tables --port=3307` (client
+  needs `--skip-ssl`; extract liburing2 + libaio1t64 (symlink
+  `libaio.so.1` → `libaio.so.1t64`) + libncurses6 alongside; use the
+  glibc-compatible Debian 12 build, not sid/trixie+1 ones).

@@ -139,3 +139,112 @@ server relay so it works even when attacker/victim simulations disagree.
 - `CACHE.md` / `LEARNING.md` (this pair).
 - Pending (not forgotten, needs client-side work): pearl 6s (RECETA B), see
   CACHE.md §8.
+
+---
+
+## Session 2026-12-02 — handoff verification of v1 → found + fixed a REAL latent bug (v1.1)
+
+### GOAL
+Fresh session: re-clone the repo (golden rule #1), verify the shipped v1 grip
+patch end-to-end (golden rule #6), update CACHE/LEARNING.
+
+### WHAT I FOUND (the important part)
+
+The v1.0 DLL shipped in commit eadb844 could NOT execute the grip chain:
+`Apply` threw `FileNotFoundException('RakionGripHelper')` at first call. Root
+cause: the type fusion rebound BODY operands but left METHOD SIGNATURES
+(return types, param types, locals) and the `_settings` FIELD DECLARATION
+(leaf TypeRef inside the `volatile` modreq wrapper) pointing at TypeRefs
+scoped to the dead external satellite. The v1.0 tests passed because they
+never exercised the real chain in the real assembly: the E2E datagram drop
+happens in the relay's early auth check and lobby traffic never reaches
+`RelayToField`. Fixed with a module-wide signature rebind patcher (v1.1) and
+verified through 5 levels (structural, deepscan, reflection battery, smoke
+boot with live MariaDB, live UDP E2E) — see CACHE.md §6.1.
+
+### WHAT WORKED (keep doing this)
+
+1. **Verify handoffs functionally, not structurally.** Byte scans + IL dumps
+   all looked "clean-ish", but the FIRST functional reflection test
+   (`LoadSettings.Invoke`) exposed the dead-assembly load instantly. For any
+   injected code, ALWAYS run the real chain via reflection against the real
+   assembly before calling a patch shipped.
+2. **Invoke in PRODUCTION ORDER.** Testing `Apply` first (as the hooks call
+   it), then the internals, pinpointed which stage threw.
+3. **Stage-by-stage diagnosis.** GetCharName ✓ / get_Current ✗ localized the
+   bug to one method immediately.
+4. **Baseline before attribution.** First E2E "died right after the
+   datagrams" — looked like a datagram crash. Baseline run WITHOUT datagrams
+   also died → the killer was `setsid` (sandbox silently reaps detached
+   sessions ~15-40s in), NOT my code. Plain `( cmd & )` subshell launches
+   survive. ALWAYS re-run the no-action baseline before blaming the action.
+5. **dnlib writer prunes orphan metadata.** After rebinding all references,
+   the dead AssemblyRef/TypeRef rows disappeared on write — no manual
+   metadata table surgery needed.
+6. **Portable MariaDB without root works well** (apt download + dpkg -x, see
+   CACHE.md §9) — full 127-table import in 0.1s, identical boot to baseline.
+
+### WHAT FAILED (never do this again)
+
+1. **Shipping a fused type without scanning signatures + field decls.**
+   dnlib fusion guides focus on body operand rebinding; that is NOT enough.
+   Required: sig rets, sig params, locals, field decl sigs (incl. modreq
+   wrappers), plus the body operands. Then run the exhaustive scanner
+   (`scripts/deepscan_assembly.cs` — it checks base types, interfaces,
+   property/event sigs, generic constraints, custom attrs, every operand
+   shape).
+2. **My first scan missed nested-scope refs.** A TypeRef scoped by ANOTHER
+   TypeRef (nested types!) does NOT match "DeclaringType.ResolutionScope is
+   AssemblyRef" — must walk the scope chain TRANSITIVELY. Same for field sigs
+   inside modreq wrappers: `ToTypeDefOrRef()` digs through the modreq and
+   resolves by name, HIDING the bad leaf ref — walk the TypeSig tree
+   (`sig.Next`) and compare leaf TypeRefs by identity instead.
+3. **dnlib API names cost me three compile cycles:** modifier sig classes are
+   `CModReqdSig`/`CModOptSig` (not ModReqSig); `MemberRef` implements BOTH
+   `IMethod` and `IField` (disambiguate with `IsFieldRef` FIRST, else field
+   loads match as method calls); `MemberRef.FieldType` doesn't exist
+   (`FieldSig?.Type`).
+4. **Hex↔decimal from memory is STILL a trap** (2nd session in a row): the
+   old chat notes said "26279945 = 0x01920209" — WRONG (that's 26345993);
+   26279945 = **0x01910009**. The user corrected me mid-session that the
+   EventId bug "was already solved" — and they were right: the DECIMAL in the
+   shipped artifacts was always correct. Compute hex from decimal with code,
+   always.
+5. **`&` precedence in Bash tool commands**: `A && B & C` backgrounds the
+   whole `A && B` chain and runs `C` immediately in the OLD cwd — broke my
+   launcher twice. Use a launcher script + `( script & )` subshell.
+
+### RAKION-SPECIFIC KNOWLEDGE GAINED (see CACHE.md §6 for the full version)
+
+- The fused helper reads settings from `CWD/worldserver.ini` ONLY; production
+  CWD is the repo root (servidor.ps1 `WorkingDirectory=$Here`), so the
+  `[AmyRoseGrip]` section in `config/worldserver.ini` is DECORATIVE — the
+  helper silently uses hardcoded defaults (which today match: 1.5 / 0.0 /
+  AmyRose / enabled).
+- The INI mini-parser is section-agnostic and LAST-match-wins — keys must be
+  globally unique; `Enabled=` appears 6x in worldserver.ini and today's last
+  one ([Clan]=1) coincidentally keeps the buff enabled.
+- `AllowVerticalGrip` is parsed nowhere — vertical gripping comes from
+  `FanCosine <= 0`.
+- `Rewrite` is defensively CLONING (`Array.Clone()`) before writing grip
+  packets — the original buffer is never mutated (my "in-place" expectation
+  was wrong; the hooks consume the RETURN value, so this is correct).
+- The relay's unauthenticated-datagram drop happens EARLY (before the grip
+  hook matters for unauthenticated senders) — a UDP probe E2E proves the
+  datagram path runs without exceptions, but only a REAL in-game session (or
+  the reflection battery) proves the rewrite semantics.
+
+### DELIVERED THIS SESSION (v1.1)
+
+- `services/World/RakionWorldServer.dll` — REPAIRED: 15 signature/field
+  references rebound to the local fused types; dead RakionGripHelper
+  AssemblyRef pruned by the writer. Verified: structural + deepscan + full
+  reflection battery (both wire formats, negative cases, defaults AND real
+  INI) + smoke boot (127-table MariaDB, "World listo") + live UDP E2E
+  (5 datagrams processed, process alive).
+- `CACHE.md` — §5 rewritten (complete rebind checklist), §6 corrected and
+  extended (real settings behavior, defensive clone), new §6.1 (bug +
+  fix + verification ladder), §8/§9 updated (v1.2 TODO, test assets).
+- `LEARNING.md` — this entry.
+- Zip contains ONLY: the repaired DLL + CACHE.md + LEARNING.md (golden
+  rule #2).
