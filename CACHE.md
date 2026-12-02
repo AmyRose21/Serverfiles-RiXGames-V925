@@ -5,7 +5,7 @@
 > every time you learn or change something. This file MUST always ship in the zip.
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-02 (v1.1 — repaired the incomplete type fusion, see §6.1)
+**Last updated**: 2026-12-02 (v1.2 — bead guard + configurable INI path, see §6.2)
 **Client version**: Rakion v925 (Serious Sam engine, native C++ client)
 **Server stack**: .NET 9 (C#), MariaDB/MySQL, TCP+UDP gameplay relay
 
@@ -142,10 +142,28 @@ rows), `stage_equipment_effect_v925` (stage gem effects), `enchant_catalyzer`,
 type 16, effect 11 (damage reduction), field `time_ms` is MILLISECONDS
 (1000 = 1s; current value 0 = lasts one hit-frame). Others: 15326-30 Random,
 15331-35 HP-regen (type 9), 15511-15 Unbeatable (type 12 = INVINCIBLE,
-1000-5000ms), 15516-20 Counter (type 13). Full doc in the Korean comment of
-`client-data/xml/.../StageEffectEquipment.xml`. Client reads the same data via
-`ReadStageEffectItemDataFromFile` (EntitiesMP.dll) from the .xfs inside the
-client, so BOTH sides must match (DB + client XML).
+1000-5000ms), 15516-20 Counter (type 13 = reflect % of received damage).
+Full doc in the Korean comment of `client-data/xml/.../StageEffectEquipment.xml`.
+Client reads the same data via `ReadStageEffectItemDataFromFile` (EntitiesMP.dll)
+from the .xfs inside the client, so BOTH sides must match (DB + client XML).
+
+**Beads ("perlas de protección", 16001-16010)**: iteminfo type 17, cash shop
+(1000/600). From `client-data/items.dat` (names live client-side):
+16001 Basic attack Bead, 16002 Range attack Bead, 16003 Special attack Bead,
+16004 Grip attack Bead, 16005 Cell destruction, 16006 Max energy, 16007 Max
+armor, 16008 Attack speed, 16009 Move speed, 16010 Max cell point.
+"Can repel any attacks by clicking keys Guard + Enemy direction (must get the
+correct timing)" — a timed parry. Client: `CPlayer::Bead()` (button),
+`CPlayer::SetBead(attacker, DamageType)` (on hit: computes the repel vector,
+sends `EBead` event id 0x019A0019 = 26961497 back TO THE ATTACKER,
+`ESpawnBead` = 26961498; both 8-byte objects = EMPTY wire payload — the
+repel power/animation is computed locally by each client from its own item
+data). Client Lua: `scripts/item/16001..16010.lua` (`BeadButtonLimitTime=0.2`).
+The per-hit damage the ATTACKER's client computes for the victim rides in the
+**PlayerDamage** EntityEvent (id 26279947, payload 40: victimSeat u32,
+damageType u8, motionType u8, reserved u16, HP f32 @+8, AP f32 @+12, 2 vectors)
+and the victim applies those values from the packet — so the SERVER can weaken
+attacks in transit (that is the v1.2 bead guard, §6.2).
 
 ## 5. How to patch RakionWorldServer.dll (proven workflow)
 
@@ -194,9 +212,10 @@ client, so BOTH sides must match (DB + client XML).
    `[udp] datagrama 0x830C descartado de endpoint no autenticado` (proves the
    hook path executes without exceptions; the drop is the relay's own security).
 
-## 6. The AmyRose grip buff (what was implemented — v1.1)
+## 6. The AmyRose enhancer (what was implemented — v1.2)
 
-**Feature**: the character named in `[AmyRoseGrip] CharacterName` gets:
+**Feature A — GRIP BUFF (v1.1 behavior, unchanged)**: the character named in
+`[AmyRoseGrip] CharacterName` gets:
 - **+50% grip range** (`MaximumDistance *= 1.5`) — attacker-authoritative: the
   victim validates with the boosted value, so the grip connects even under
   desync (this is the "puppet grip" effect: if it looked in range on AmyRose's
@@ -206,45 +225,59 @@ client, so BOTH sides must match (DB + client XML).
 - **Vertical grip** works because the victim's distance check is already 3D and
   the fan at 0° cos accepts targets above the attacker (jump case).
 
-**Where it lives**:
-- Type `RakionServer.World.Network.GripRequestRewriter` FUSED inside
-  `services/World/RakionWorldServer.dll` (public static `Apply(sender, packet)`).
-- Hooked at: `UdpGameplay.RelayToField` (param rewrite), `WorldHandlers.
-  Op_FieldGameTunnelingAll`, `WorldHandlers.Op_FieldGameTunnelingOne`.
-- Rewriter internals (verified 2026-12-02 by decompilation + live reflection):
-  `Apply` = gatekeeper (null → len≥30 → Enabled → CharName via
-  `GetProperty("CharName")` reflection on the sender, compare with
-  StringComparison 5 = OrdinalIgnoreCase; whole method wrapped in try/catch
-  that returns the original packet on any failure); `Rewrite` = detects BOTH
-  wire formats (full UDP: EventId@11/PayloadLen@15/len≥35; tunnel:
-  EventId@6/PayloadLen@10), **defensive `Array.Clone()` before writing** (grip
-  packets come back as a NEW array; the original buffer is never mutated),
-  `IsFinite` + `> 0` guards before and after `MaxDistance *= DistanceMultiplier`,
-  then writes `FanCosine` into `Argument`. Non-grip packets and other characters
-  pass through with the SAME array reference, zero copies. Never throws.
-- Settings: `[AmyRoseGrip]` section of `config/worldserver.ini`
-  (`Enabled`, `CharacterName`, `DistanceMultiplier`, `FanCosine`).
+**Feature B — BEAD GUARD (new in v1.2)**: attacks against the character named
+in `[AmyRoseBead] CharacterName` are weakened in transit, as if her bead
+(protection pearl) repelled the attack:
+- Matches EntityEvent type 33548, **EventId 26279947 (PlayerDamage)**,
+  PayloadLength 40 — on both wire formats (full-UDP: total 59, HP@27/AP@31;
+  tunnel: total 54, HP@22/AP@26).
+- The victim is resolved by an authenticated `(FieldId, FieldSeat) ->
+  CharName` table the helper learns from every session that relays traffic
+  (via reflection on the session object — `ClientSession.CharName` is a
+  property but **`FieldSeat` is a FIELD**, `FieldId` is a property; each is
+  resolved as either). Never trusts packet bytes, and requires payload
+  PlayerId == primaryEntitySeat (malformed passes through).
+- HP and AP damage are multiplied by `[AmyRoseBead] DamageFactor`
+  (default 0.25 = keeps 25%; 0 = fully repelled; 1 = off). The victim's client
+  applies the damage FROM THE PACKET (same trust model as the grip), and the
+  server itself ignores PlayerDamage contents (TryParsePlayerDamage exists
+  but is never called), so nothing desyncs. Stage/NPC damage events are not
+  touched.
 
-**How settings are REALLY read (verified 2026-12-02 — important)**:
-- The fused helper parses the INI ITSELF: `Path.Combine(
-  Environment.CurrentDirectory, "worldserver.ini")` — **CWD only, no config/
-  subfolder, no fallback paths**.
-- servidor.ps1 starts every service with `WorkingDirectory = $Here` (repo
-  root) → in production the helper does NOT find `config/worldserver.ini` →
-  it silently runs on its **hardcoded defaults: Enabled=1, CharacterName=
-  "AmyRose", DistanceMultiplier=1.5, FanCosine=0.0** — which today coincide
-  with the INI values, so the buff works, but **editing `[AmyRoseGrip]` in
-  config/worldserver.ini currently has NO effect** in production.
-- The mini-parser is **section-agnostic and LAST-match-wins** (section headers
-  `[...]` are skipped, not tracked; a later `Enabled=` in ANY section overrides
-  an earlier one). In the shipped INI the last `Enabled=` is [Clan]'s `=1`, so
-  the effective values still come out right today — but any later section
-  reusing a key name would silently hijack the setting.
-- `AllowVerticalGrip` in the INI is **documentation only** — NOT parsed by any
-  code; vertical gripping comes from `FanCosine <= 0` (wide fan).
-- Workaround today: put a `worldserver.ini` (or a copy with ONLY the
-  `[AmyRoseGrip]` keys, to avoid key collisions) in the server's CWD.
-  Proper fix (v1.2 TODO §8): section-aware parse + honor `RAKION_WORLD_INI`.
+**Where it lives**:
+- Type `RakionServer.World.Network.AmyRoseEnhancer` FUSED inside
+  `services/World/RakionWorldServer.dll` (public static `Apply(sender, packet)`
+  — replaces v1.1's GripRequestRewriter; 14 methods + nested
+  `EnhancerSettings` (7 readonly fields)).
+- Hooked at the SAME three points as v1.1 (verified anchor positions):
+  `UdpGameplay.RelayToField` (insert @131, call @133, rewrite param with
+  `starg.s packet` before the op_Implicit feeding RelayToUdpPeers),
+  `WorldHandlers.Op_FieldGameTunnelingAll` (after `Bytes()`/stloc.2, call @36),
+  `WorldHandlers.Op_FieldGameTunnelingOne` (after `Bytes()`/stloc.3, call @47).
+- `Apply` = gatekeeper: null/short guard (len < 8), settings gate, resolve
+  session (cached reflection plan per type), learn seat table, then per-feature
+  gates: grip rewrite if sender == grip char; damage rewrite if the packet's
+  victim seat maps to the bead char. Whole method wrapped in try/catch that
+  returns the original packet. `Rewrite*` defensively `Array.Clone()` before
+  writing; non-matching packets return the SAME array reference, zero copies.
+
+**How settings are read (v1.2 — FIXED, was the v1.1 CWD trap)**:
+- INI resolution order (first EXISTING file wins):
+  1. `$RAKION_WORLD_INI` env var
+  2. `CWD/worldserver.ini` (legacy)
+  3. `CWD/config/worldserver.ini`  ← the production repo layout (THIS is the fix)
+  4. `<assembly dir>/worldserver.ini` (services/World)
+  5. `<assembly dir>/../../config/worldserver.ini` (services/World → repo config)
+- Parsing is **SECTION-AWARE**: `[AmyRoseGrip]` keys only affect grip,
+  `[AmyRoseBead]` keys only affect the bead guard, and **first-match-wins per
+  key** — a later `Enabled=` in `[Clan]` (or duplicate keys in a repeated
+  section) can no longer hijack or disable anything (that was the v1.1
+  last-match-wins hazard).
+- Keys: grip `Enabled/CharacterName/DistanceMultiplier (0.1..100)/FanCosine
+  (-1..1)`; bead `Enabled/CharacterName/DamageFactor (0..1)`. Defaults:
+  1 / AmyRose / 1.5 / 0.0 and 1 / AmyRose / 0.25.
+- Settings load once (lazy, cached in a volatile field) — config edits need a
+  server restart. `AllowVerticalGrip` remains documentation-only.
 
 ### 6.1 v1.0 → v1.1: the incomplete-fusion repair (2026-12-02)
 
@@ -283,45 +316,121 @@ AssemblyRef + TypeRef rows on write.
    ("datagrama 0x830C descartado de endpoint no autenticado" ×5), relay and
    process stay alive.
 
+### 6.2 v1.1 → v1.2: bead guard + configurable INI (2026-12-02)
+
+Rebuilt from the PRISTINE DLL (git commit 3613034, 3,497,472 bytes) with a new
+donor (`AmyRoseEnhancerLib`, work/verify/v12/HelperSource) fused by the v1.2
+patcher (work/verify/v12/Patcher). The v1.1 fused type GripRequestRewriter is
+GONE — replaced by AmyRoseEnhancer (grip + bead + new INI loader).
+
+**Fusion lesson #2 (found by the FuncTest12 battery, NOT by structure checks)**:
+importing system types through dnlib's `Importer` + `.ToTypeSig()` breaks VALUE
+TYPES — `ConcurrentDictionary<(int,byte), string>` produced
+`TypeLoadException: System.ValueTuple`2 ... value type mismatch` (ToTypeSig()
+defaults to CLASS flavor). The v1.0-proven approach is minimal-touch: carry
+system/foreign sigs + operands over AS-IS (donor and target share the same
+corelib identity; dnlib emits the extra AssemblyRef rows) and rebind ONLY the
+donor-SELF references (sig trees are rebuilt only where they contain a
+donor-self leaf — SigContainsSelf check in the patcher).
+
+**Verification ladder for v1.2 (all green, 2026-12-02)**:
+1. Structural (`work/verify/v12/Verify12`): fused type (14 methods, 14 fields
+   incl. 5 consts) + nested settings (7 fields); exactly 3 Apply call sites at
+   the same anchor positions as v1.1 (RelayToField call @133 with starg.s back
+   into the packet param; TunnelingAll call @36, TunnelingOne call @47, both
+   ldloc.0/ldloc.N/call/stloc.N); constants 33548/26279945/26279947 present;
+   `_settings` keeps the `volatile` modreq and its leaf type is the LOCAL
+   nested def; no donor AssemblyRef in the written module.
+2. `scripts/deepscan_assembly.cs` (target `AmyRoseEnhancerLib`): clean.
+3. Functional reflection battery (`work/verify/v12/FuncTest12` +
+   `scripts/run_functest12.sh`, 7 scenarios, one process each because settings
+   are cached): ALL PASS —
+   - grip-default: both wire formats 100→150, fan→0.0, defensive clone,
+     negatives (other char, noise, short, null sender, zero range, garbage).
+   - bead-default: HP 100→25 / AP 50→12.5 both formats, original untouched,
+     zero damage stays zero, other-victim/malformed/wrong-EventId/wrong-length
+     passthrough, seat-collision across FieldIds passthrough, grip+bead
+     coexistence.
+   - ini-repolayout: CWD/config/worldserver.ini READ (the v1.2 fix).
+   - ini-legacy: CWD/worldserver.ini wins over CWD/config/worldserver.ini.
+   - ini-env: $RAKION_WORLD_INI honored.
+   - ini-sections: [Clan] Enabled=0 does NOT disable; [Clan]
+     DistanceMultiplier=99/CharacterName=Hacker ignored; duplicate keys
+     first-match-wins; [AmyRoseBead] CharacterName=Perla redirects the guard.
+   - real-config: repo root as CWD reads the real config/worldserver.ini.
+4. Smoke boot (full local MariaDB, 127 tables): "World listo (ServerId=1)",
+   same catalog counts as the v1.1 baseline.
+5. Live E2E: 5 synthetic datagrams to UDP 40709 (grip, PlayerDamage, noise,
+   grip, PlayerDamage) → all processed ("datagrama 0x830C descartado de
+   endpoint no autenticado"), relay and process stay alive.
+
 ## 7. Useful commands (this sandbox)
 
 ```bash
-# dotnet SDK 9+10 installed at /home/z/.dotnet (export PATH=/home/z/.dotnet:$PATH)
-# ilspycmd: /home/z/.dotnet/tools/ilspycmd
+# dotnet SDK 9 installed at /home/z/.dotnet (export PATH=/home/z/.dotnet:$PATH
+# and export DOTNET_ROOT=/home/z/.dotnet — the ilspycmd apphost needs it)
+# ilspycmd install (the tools dir does NOT survive sandbox recycling):
+#   dotnet tool install -g ilspycmd --version 8.2.0.7535
+#   (latest needs SDK 10; run with DOTNET_ROLL_FORWARD=Major if it targets .NET 6)
 # decompile:      ilspycmd -p -o out --nested-directories RakionWorldServer.dll
 # run world:      RAKION_ITEMS925=<repo>/client-data/items.dat dotnet RakionWorldServer.dll
-# mariadb (socket): work/mariadb_root/usr/bin/mariadb --socket=work/mariadb_run/mariadb.sock -u root rakion
+# mariadb start:  ( LD_LIBRARY_PATH=work/mariadb10_root/usr/lib/x86_64-linux-gnu:work/mariadb10_root/x86_64-linux-gnu \
+#                   nohup work/mariadb10_root/usr/sbin/mariadbd --basedir=work/mariadb10_root \
+#                   --datadir=work/mariadb_data --socket=work/mariadb_run/mariadb.sock \
+#                   --port=3307 --skip-grant-tables --skip-ssl > work/mariadbd.log 2>&1 & )
+# mariadb client: work/mariadb10_root/usr/bin/mariadb --socket=work/mariadb_run/mariadb.sock -u root rakion
 # wire test: send UDP datagram to 127.0.0.1:40709 (see §3.1 layout; route must be 1..4/6..7)
 ```
 
 ## 8. Open TODOs / next ideas
 
-- [ ] **v1.2 (recommended next)**: make `LoadSettings` section-aware
-      (`[AmyRoseGrip]` only, first-match-wins) and honor `RAKION_WORLD_INI` /
-      the INI-path argument, so `config/worldserver.ini` edits actually take
-      effect in production (today the helper runs on hardcoded defaults —
-      see §6 "How settings are REALLY read").
-- [ ] Pearl (defense gem) 6s version for AmyRose (RECETA B in
-      download/investigacion_mecanicas_rakion.sql §9): clone gem 15199 with
-      `time_ms=6000, terms=1(on-hit)` in DB + client XML — needs client .xfs
-      repack + MD5 approval (huellas-v925.txt) or EnforceMD5=0.
+- [x] ~~v1.2: section-aware LoadSettings + RAKION_WORLD_INI + config/ layout~~
+      — DONE (see §6 "How settings are read" + §6.2).
+- [x] ~~Bead (protection pearl) more powerful for AmyRose, configurable~~
+      — DONE in v1.2 as the server-side bead guard (§6 Feature B). NOTE: the
+      IN-GAME parry knockback itself (EBead, empty payload) can NOT be boosted
+      server-side — each client computes it locally from its item data.
+- [ ] Pearl (defense gem) 6s version for AmyRose (RECETA B, the STAGE gem —
+      different from the beads): clone gem 15199 with `time_ms=6000, terms=1
+      (on-hit)` in DB + client XML — needs client .xfs repack + MD5 approval
+      (huellas-v925.txt) or EnforceMD5=0.
 - [ ] Puppet-grip "teleport" variant (MaximumDistance=999) — one config value
       away; test how the victim anim looks at long range first.
+- [ ] In-game validation of v1.2 (like the 18:21 real session for v1.1):
+      AmyRose grips at range (grip) + takes a PvP hit and checks her HP bar
+      (should drop ~4x slower with the default 0.25 DamageFactor).
 - [x] ~~v1.0 fusion left dead signature references (buff dead in production)~~
       — FIXED in v1.1, see §6.1.
 
 ## 9. Reusable test assets (sandbox, not shipped)
 
-- `scripts/verify_grip_patch.cs` — structural verifier (dnlib): fused type,
+v1.2 (current — under work/verify/v12/, scripts in repo scripts/):
+- `work/verify/v12/HelperSource/AmyRoseEnhancer.cs` — the v1.2 helper source
+  (the DONOR: compile with `dotnet build -c Release` → AmyRoseEnhancerLib.dll).
+- `work/verify/v12/Patcher/Program.cs` — the v1.2 patcher (fuse from pristine +
+  inject 3 hooks with structural anchors; aborts on any anchor mismatch):
+  `dotnet run -c Release -- <pristine.dll> <donor.dll> <out.dll>`
+  (pristine extract: `git show 3613034:services/World/RakionWorldServer.dll`).
+- `work/verify/v12/Verify12/Program.cs` — v1.2 structural verifier (type, 3
+  hooks at exact indices, constants, volatile modreq, no donor refs).
+- `work/verify/v12/FuncTest12/Program.cs` + `scripts/run_functest12.sh` — the
+  7-scenario reflection battery (grip/bead/INI matrix).
+- `work/verify/v12/HookDiff/Program.cs` — IL diff pristine vs patched (how the
+  v1.1 hook positions were recovered for the v1.2 patcher).
+- `scripts/e2e_v12_udp.py` — synthetic UDP E2E sender (grip + PlayerDamage +
+  noise to 40709).
+
+v1.1 and earlier (kept for history):
+- `scripts/verify_grip_patch.cs` — v1.x structural verifier (dnlib): fused type,
   hooks, constants, signature diagnosis, full IL dumps.
 - `scripts/repair_grip_patch.cs` — the v1.1 signature-rebind repair patcher
   (`dotnet run -- <src.dll> <dst.dll>`; requires the dnlib project in
   work/verify/RepairPatch).
-- `scripts/functest_grip.cs` — reflection battery: executes the real chain
-  (Apply → get_Current → Rewrite) against the real DLL; both wire formats,
-  negative cases, defaults-vs-INI scenarios; prints the loaded MD5.
+- `scripts/functest_grip.cs` — v1.1 reflection battery (superseded by
+  FuncTest12, kept as reference).
 - `scripts/deepscan_assembly.cs` — exhaustive dead-scope reference scanner
-  (run it after ANY future dnlib patch; zero [HIT] = clean).
+  (run it after ANY future dnlib patch; zero [HIT] = clean; v1.2 run:
+  `dotnet run -- <dll> AmyRoseEnhancerLib`).
 - `scripts/run_world_test*.sh` — detached World launcher for smoke/E2E boots
   (NOTE: do NOT use `setsid` in this sandbox — detached sessions get silently
   reaped ~15-40s in; use the plain `( cmd & )` subshell style instead).
@@ -331,3 +440,8 @@ AssemblyRef + TypeRef rows on write.
   needs `--skip-ssl`; extract liburing2 + libaio1t64 (symlink
   `libaio.so.1` → `libaio.so.1t64`) + libncurses6 alongside; use the
   glibc-compatible Debian 12 build, not sid/trixie+1 ones).
+- EntitiesMP.dll (client) reverse-engineering helpers in scripts/:
+  `pe_exports.py` (export RVAs), `dis_*.py` (capstone disassembly),
+  `find_factory_table.py` (event-id → factory registry in .data),
+  `parse_imports.py` (Engine.dll imports — resolves the bound thunks used by
+  EntitiesMP code, e.g. CEntity::SendEvent / ~CEntityEvent).

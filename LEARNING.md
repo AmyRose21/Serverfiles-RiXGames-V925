@@ -248,3 +248,88 @@ boot with live MariaDB, live UDP E2E) — see CACHE.md §6.1.
 - `LEARNING.md` — this entry.
 - Zip contains ONLY: the repaired DLL + CACHE.md + LEARNING.md (golden
   rule #2).
+
+---
+
+## Session 2026-12-02 (later) — the bead guard (v1.2): reverse-engineering EBead, fusion lesson #2
+
+### GOAL
+User asks: (1) the "perla" is the BEAD that repels other players' attacks —
+make it more powerful for AmyRose (the standing rule), configurable; (2) the
+v1.1 CWD/INI trap ("I don't even know where that cwd is") must become
+configurable. User supplied the key clue: `16001.lua` (BeadButtonLimitTime).
+
+### WHAT I FOUND (the investigation)
+- The beads are items 16001-16010 (iteminfo type 17, cash shop; names live in
+  items.dat client-side): 16001-04 = Basic/Range/Special/Grip attack Bead
+  ("Can repel any attacks by clicking keys Guard + Enemy direction — must get
+  the correct timing" = a timed parry), 16005-10 = stat beads.
+- EntitiesMP.dll: `CPlayer::Bead()` (button), `CPlayer::SetBead(attacker,
+  DamageType)` (on hit → sends `EBead` id 0x019A0019=26961497 to the ATTACKER),
+  `ESpawnBead` =26961498; event registry table in .data pairs (id, factory).
+- **EBead has an EMPTY wire payload**: GetSizeOf()=8 = [vtable 4][base event
+  id u32 4], zero own fields. The "float stored at object+4" in SetBead was a
+  compiler stack temp written BEFORE the ctor — the base ctor overwrites +4
+  with the event id. Corollary: wire payload = GetSizeOf() − 8 for every
+  CEntityEvent subclass (grip request: 24−8=16 ✓ server-verified).
+- Therefore the parry knockback CANNOT be boosted server-side (each client
+  computes it locally from its own items.dat). The boostable thing on the wire
+  is **PlayerDamage** (EventId 26279947, payload 40: victimSeat/damageType/
+  motionType/reserved/HP@+8/AP@+12/2 vectors) — the attacker's client sends
+  it and the victim's client APPLIES those values from the packet (same trust
+  model as the grip). v1.2 bead guard = multiply HP/AP for the configured
+  character. `TryParsePlayerDamage` exists in the server but is NEVER called
+  → rewriting is invisible to the server itself.
+- PE import-table parsing of EntitiesMP.dll resolved the bound thunks
+  (`call [0x354be2a0]` = `CEntity::SendEvent(CEntityEvent const&, int)` etc.)
+  — Engine.dll exports them by name. Static analysis of this client needs
+  that trick when the real code lives in another module.
+- ClientSession (C#): CharName/FieldId are PROPERTIES but **FieldSeat is a
+  FIELD** — reflection plans must try both (`GetProperty` AND `GetField`).
+
+### WHAT FAILED (never do this again)
+1. **Fusion lesson #2 — dnlib Importer + ToTypeSig() breaks value types.** My
+   v1.2 patcher "improved" on the v1.0 approach by importing every system
+   type: `Importer.Import(tdr).ToTypeSig()` produced a CLASS sig for
+   `System.ValueTuple`2` → `TypeLoadException ... value type mismatch` at
+   first Apply JIT. The v1.0-proven approach is MINIMAL-TOUCH: carry
+   system/foreign sigs and operands over AS-IS (donor and target share the
+   same corelib identity) and rebind ONLY donor-SELF references, rebuilding a
+   sig tree ONLY if it contains a donor-self leaf (SigContainsSelf guard).
+   AGAIN: functional reflection tests catch this, structure checks do not.
+2. **Anchor matching must accept short opcode forms**: `stloc.2`/`ldloc.1` are
+   `Stloc_2`/`Ldloc_1` opcodes with NULL operands — my first anchor checker
+   required `Stloc`+Local operand and failed. Handle every form.
+3. **Test expectations are code too** — 3 of my first FuncTest12 failures were
+   bugs in the TEST (wrong reference compared; hardcoded 150 where the mode
+   multiplies by 2.0; zero-MaxDist grip still rewrites the fan into a clone —
+   that is v1.1 semantics, not a passthrough).
+4. Sandbox again lost `/home/z/.dotnet/tools` (reinstall ilspycmd 8.2.0.7535,
+   and it needs `DOTNET_ROOT` exported; the latest tool version wants SDK 10).
+
+### WHAT WORKED (keep doing this)
+1. **The user's clue unblocked the whole session**: 16001.lua → items.dat
+   names → EntitiesMP classes → event ids. Ask for/share client files —
+   they answer questions static analysis of the server never could.
+2. **Diff the pristine vs patched DLL to recover hook positions** (HookDiff):
+   the v1.2 patcher re-injected at the EXACT v1.1 positions (verified equal
+   by the structural checker) instead of trusting old notes.
+3. **Rebuild from pristine (git initial commit) instead of stacking patches**
+   on the v1.1 DLL — one clean fusion, one clean anchor validation, no
+   legacy type left behind.
+4. Process-isolated scenario tests for process-cached settings (one mode per
+   process; the runner script asserts each exit code).
+5. The full ladder again ALL GREEN: structure (21 checks), deepscan, 7-scenario
+   FuncTest12, smoke boot (127-table MariaDB), live UDP E2E.
+
+### DELIVERED (v1.2)
+- `services/World/RakionWorldServer.dll` — rebuilt: `AmyRoseEnhancer`
+  (grip buff v1.1 semantics + bead guard) fused, same 3 hooks at identical
+  positions; MD5 049744763a0714e465bba5bfb2c6c119.
+- `config/worldserver.ini` — new `[AmyRoseBead]` section (Enabled /
+  CharacterName / DamageFactor=0.25); settings NOW section-aware,
+  first-match-wins, and resolved from $RAKION_WORLD_INI → CWD/worldserver.ini
+  → CWD/config/worldserver.ini → assembly dir → ../../config/ (the production
+  layout finally reads the real config).
+- `CACHE.md` (§4 beads, §6/6.2 v1.2, §7 MariaDB/ilspycmd commands, §8/§9) and
+  this entry. Zip contains ONLY: the DLL, the INI, CACHE.md, LEARNING.md.
