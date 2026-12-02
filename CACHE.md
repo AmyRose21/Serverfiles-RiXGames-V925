@@ -155,8 +155,11 @@ armor, 16008 Attack speed, 16009 Move speed, 16010 Max cell point.
 "Can repel any attacks by clicking keys Guard + Enemy direction (must get the
 correct timing)" — a timed parry. Client: `CPlayer::Bead()` (button),
 `CPlayer::SetBead(attacker, DamageType)` (on hit: computes the repel vector,
-sends `EBead` event id 0x019A0019 = 26961497 back TO THE ATTACKER,
-`ESpawnBead` = 26961498; both 8-byte objects = EMPTY wire payload — the
+sends `EBead` event id 0x019A0019 = 26869785 back TO THE ATTACKER,
+`ESpawnBead` = 26869786 (0x019A001A; both decimals CORRECTED in v1.5 — the
+old notes said 26961497/26961498, a bad hand conversion); both 8-byte
+objects = EMPTY wire payload (GetSizeOf 8 = the id+len header only; the
+payloadLen on the wire is 0, total packet 19 B full / 14 B tunneled) — the
 repel power/animation is computed locally by each client from its own item
 data). Client Lua: `scripts/item/16001.lua` (ONE file for all ten beads;
 `BeadButtonLimitTime=0.2` original = the "instantes" parry window — raised to
@@ -214,7 +217,7 @@ attacks in transit (that is the v1.2 bead guard, §6.2).
    `[udp] datagrama 0x830C descartado de endpoint no autenticado` (proves the
    hook path executes without exceptions; the drop is the relay's own security).
 
-## 6. The AmyRose enhancer (what was implemented — v1.4)
+## 6. The AmyRose enhancer (what was implemented — v1.5)
 
 **Feature A — GRIP BUFF (v1.1 behavior, unchanged)**: the character named in
 `[AmyRoseGrip] CharacterName` gets:
@@ -528,6 +531,61 @@ interval instead) — revert with git (the original is in history).
    UDP 40709 → 4× "datagrama 0x830C descartado de endpoint no autenticado",
    0 exceptions, process alive, clean stop.
 
+### 6.5 v1.4 → v1.5: server-enforced bead exclusivity (2026-12-02)
+
+The user's follow-up on the distributed client: with BeadButtonLimitTime=30 in
+16001.lua ANY player holds the vanilla bead parry stance for 30 s ("si toco a
+este me parreará siempre") — the original design was "los 30 seg únicamente
+para Amy". Client-side exclusivity is IMPOSSIBLE in principle: 16001.lua is a
+plain text file anyone can edit, and a client DLL injector would leak the same
+way. Only the SERVER knows who is really who (authenticated session), so v1.5
+adds the gate THERE (user explicitly chose server validation over a "special
+9999999999-time bead item": an item-side window is still client data and the
+numbers never even transit the server).
+
+**OthersParryLimitMs (new [AmyRoseBead] key, default 200)**: the vanilla bead
+repel rides EBead (26869785) / ESpawnBead (26869786) — EntityEvents 33548
+with payloadLen 0 (full 19 B / tunneled 14 B). TrackAnimations now timestamps
+each sender's guard-family ENTRY (kind=0 change into 17-26 from non-guard, or
+a trusted 783 sync entering the family; family-internal moves do NOT re-arm
+— `_guardArmedAt`). RewriteBeadGate, for every sender EXCEPT
+[AmyRoseBead] CharacterName: if the EBead/ESpawnBead does not arrive within
+OthersParryLimitMs of that press, the packet is DEFANGED — EventId rewritten
+to 0xFFFFFFFF (no client event class matches the id → every receiving client
+silently discards it; same length, every other byte identical → nothing can
+choke; idempotent across the 3 hook sites). 200 = the original 0.2 s game
+(timed bead still works for everyone with skill); 0 = the vanilla bead NEVER
+works for others; -1 = gate OFF (v1.4 behavior). The configured character is
+always exempt (her client bead AND her server-side v1.3/v1.4 guard both stay
+fully hers; the gate also denies senders with unknown sessions). The v1.3/v1.4
+server guard (reduce+reflect) is UNTOUCHED by the gate — it is PlayerDamage
+(26279947/40), a different event; FuncTest15 proves both coexist.
+
+**Verification ladder for v1.5 (all green, 2026-12-02)**:
+1. Structural (work/v15/Verify15): fused type 24 methods/29 fields + nested
+   12 (the +2 methods are RewriteBeadGate+Defang; +4 fields are EBead/
+   ESpawnBead/Defanged constants + `_guardArmedAt`); exactly 3 Apply call
+   sites at the SAME indices (133/36/47); constants incl. 26869785/26869786;
+   volatile modreq intact; no donor AssemblyRef.
+2. DeepScan: clean (0 hits).
+3. Functional battery (work/v15/FuncTest15 + scripts/run_functest15.sh, 16
+   scenarios, one process each): ALL PASS — the v1.4 regressions (grip, bead,
+   window-arm/wide/off, range-damage, ini-repolayout/legacy/env/sections/
+   alivems, real-config with the shipped OthersParryLimitMs=200) + the new
+   gate battery: beadgate-def (no-guard denied both formats; fresh press
+   passes; held-too-long denied; family move does NOT re-arm; re-press
+   re-arms; sync entry arms; AmyRose exempt even past the limit and with no
+   guard; defang stable through Apply; EBead id with payload!=0 untouched;
+   unknown session denied; her parry STILL reduces+reflects while the gate is
+   active — coexistence), beadgate-off (-1), beadgate-dead (0), beadgate-ini
+   (1500), ini-sections (the exemption follows CharacterName=Perla; [Clan]
+   OthersParryLimitMs=999999 does not leak).
+4. Smoke boot (live MariaDB, work/worldtest, boot-v15.out): "World listo
+   (ServerId=1)", 0 exceptions.
+5. Live E2E (scripts/e2e_v15_udp.py): 4× "0x830C descartado" — grip,
+   PlayerDamage, EBead AND ESpawnBead all traverse the hook path, 0
+   exceptions, process alive.
+
 ## 7. Useful commands (this sandbox)
 
 ```bash
@@ -569,6 +627,14 @@ interval instead) — revert with git (the original is in history).
       → the item's own repel works for everyone. If login logs "huella v925
       no aprobada", run `./servidor.ps1 approve-fingerprint` once (the
       creatures.dat edit changes the client fingerprint too).
+- [ ] In-game validation of v1.5 (the gate): another player with the
+      distributed client (30 s Lua window) holds his bead stance → hits land
+      NORMALLY after his first ~0.2 s (his EBead/ESpawnBead is defanged — no
+      repel damage/animation on your side); re-pressing Guard+direction lets
+      him parry ONE timed hit again (the original game); AmyRose's own bead
+      repel + server guard keep working (exempt). If his repel still works
+      after 0.2 s, check [AmyRoseBead] OthersParryLimitMs in worldserver.ini
+      (200 = vanilla, 0 = dead bead for others, -1 = gate off).
 - [ ] Diablo attack-speed in-game check: summon a low-level and a Lv99 devil
       cell and compare their attack cadence — confirms F13 semantics.
 - [ ] Visual "projectile turn-around" (spawn a reflected arrow/shuriken via
@@ -587,7 +653,23 @@ interval instead) — revert with git (the original is in history).
 
 ## 9. Reusable test assets (sandbox, not shipped)
 
-v1.4 (current — under work/v14/, scripts in repo scripts/):
+v1.5 (current — under work/v15/, scripts in repo scripts/):
+- `work/v15/HelperSource/AmyRoseEnhancer.cs` — the v1.5 helper source (DONOR:
+  compile Release → AmyRoseEnhancerLib.dll; csproj identical to v13/v14's).
+- `work/v15/RakionWorldServer.v15.dll` — the shipped patched DLL (installed
+  as repo services/World/RakionWorldServer.dll; built from the SAME pristine
+  as v1.2-v1.4, so the 3 hook anchors stay at the same indices).
+- `work/v15/Verify15/Program.cs` — v1.5 structural verifier (donor-set
+  comparison + the new EBead/ESpawnBead constants + `_guardArmedAt`).
+- `work/v15/FuncTest15/Program.cs` + `scripts/run_functest15.sh` — the
+  16-scenario battery (v1.4 regressions + gate default/off/dead/ini +
+  exemption-follows-CharacterName + [Clan] OthersParryLimitMs leak check).
+- `scripts/e2e_v15_udp.py` — live UDP E2E sender incl. EBead/ESpawnBead.
+- `scripts/find_table_start.py` — walks the client event registry table
+  ([id][factory] pairs in .data; THE source for EBead=0x019A0019=26869785 /
+  ESpawnBead=0x019A001A=26869786).
+
+v1.4 (kept for history — under work/v14/, scripts in repo scripts/):
 - `work/v14/HelperSource/AmyRoseEnhancer.cs` — the v1.4 helper source (DONOR:
   compile Release → AmyRoseEnhancerLib.dll; csproj identical to v13's).
 - `work/v14/RakionWorldServer.v14.dll` — the shipped patched DLL (installed

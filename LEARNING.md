@@ -265,8 +265,9 @@ configurable. User supplied the key clue: `16001.lua` (BeadButtonLimitTime).
   ("Can repel any attacks by clicking keys Guard + Enemy direction — must get
   the correct timing" = a timed parry), 16005-10 = stat beads.
 - EntitiesMP.dll: `CPlayer::Bead()` (button), `CPlayer::SetBead(attacker,
-  DamageType)` (on hit → sends `EBead` id 0x019A0019=26961497 to the ATTACKER),
-  `ESpawnBead` =26961498; event registry table in .data pairs (id, factory).
+  DamageType)` (on hit → sends `EBead` id 0x019A0019=26869785 to the ATTACKER),
+  `ESpawnBead` =26869786 (decimals corrected in v1.5; old notes had
+  26961497/26961498); event registry table in .data pairs (id, factory).
 - **EBead has an EMPTY wire payload**: GetSizeOf()=8 = [vtable 4][base event
   id u32 4], zero own fields. The "float stored at object+4" in SetBead was a
   compiler stack temp written BEFORE the ctor — the base ctor overwrites +4
@@ -529,3 +530,76 @@ Lv99 (all 4 Diablos).
   listo" 0 exceptions, live UDP E2E (4× descartado, process alive).
 - Zip carries ONLY: the DLL, worldserver.ini, both creatures.dat copies,
   CACHE.md, LEARNING.md.
+
+---
+
+## v1.5 — server-enforced bead exclusivity (2026-12-02)
+
+### WHY
+The user realized the v1.3 client-side fix (16001.lua
+BeadButtonLimitTime 0.2 → 30.0, shipped in the DISTRIBUTED client) gives
+EVERY player a 30 s vanilla bead stance ("si toco a este me parreará
+siempre"); the design was always "los 30 seg únicamente para Amy". They
+asked: server validation, or a special 9999999999-time bead item / client
+DLL injector? Server validation WINS: 16001.lua is a plain text file any
+player can edit (client-side exclusivity is impossible in principle), and
+the vanilla repel numbers never even transit the server (EBead/ESpawnBead
+have EMPTY payloads) — the server can only PASS or KILL the event, which
+is exactly what the gate does.
+
+### LEARNED (keep doing this)
+1. **The event registry table in .data is the authority for wire ids**:
+   [id u32][factory ptr u32] pairs (scripts/find_table_start.py walks it;
+   EBead=0x019A0019=26869785 @factory RVA 0x26AAB0, ESpawnBead=0x019A001A
+   =26869786 @0x26AB20). The OLD notes' decimal 26961497 was a bad hand
+   conversion of the same hex — ALWAYS re-derive decimals from the binary,
+   never trust a hand-converted constant (Verify15 now pins both).
+2. **GetSizeOf() includes the 8-byte [EventId][len] wire header**: ERequest-
+   HoldAttack GetSizeOf=0x18 ↔ server payloadLen 16; EBead/ESpawnBead
+   GetSizeOf=8 ⇒ wire payloadLen 0 (packet 19 B full / 14 B tunneled). The
+   server codec's `packet.Length == 19 + num` exact-length rule confirms it.
+3. **vtable adjacency proves shared transport**: EHoldAttack/EBead/
+   ESpawnBead vtables sit in the same .rdata block (0x50A330/0x50A380/
+   0x50A394) — same base class, same send machinery as the grip events we
+   already relayed, so EBead rides EntityEvent 33548 without new plumbing.
+4. **Defang > drop**: rewriting the EventId to 0xFFFFFFFF (unknown to every
+   client event factory) keeps the packet length and every other byte
+   identical — nothing downstream can choke, the relay needs no drop path,
+   and re-running Apply on a defanged packet is a no-op (idempotent across
+   the 3 hook sites).
+5. **Deny-by-default for unknown senders**: the gate defangs EBeads from
+   sessions with no name/FieldId — an unauthenticated source can never keep
+   a vanilla bead alive.
+6. **Time-based gate = the vanilla skill**: arm the window on guard-family
+   ENTRY (kind=0 change into 17-26, or trusted 783 sync entering the
+   family), do NOT re-arm on family-internal moves (holding ≠ re-pressing).
+   200 ms default = the original 0.2 s game, re-press = a fresh timed
+   parry, exactly like pre-mod Rakion.
+
+### WHAT FAILED (never do this again)
+1. **Test-state bleed**: one battery check assumed "no guard" but an
+   EARLIER section had left Amy guarding within AliveMs (2000 ms) — the
+   "passthrough" assertion failed in exactly the 3 gate modes (and passed
+   with the gate off, which misdirected suspicion to the gate). Fix the
+   assertion source: either reset the state (ANIM_STAND) or assert BOTH
+   sides (still-guarding reduces + releases passes). The accidental check
+   was actually a FREE coexistence proof: gate active AND her v1.3/v1.4
+   server guard still reduces + reflects.
+2. **Graceful SIGINT shutdown needs the stdin holder gone**: `sleep 60 |
+   dotnet ...` keeps stdin open — SIGINT within the window does not stop
+   the process in time; verify with pgrep and force-kill the leftover
+   before starting another E2E (a live leftover silently eats port 40709).
+
+### DELIVERED (v1.5)
+- `services/World/RakionWorldServer.dll` — v1.5 (AmyRoseEnhancer + gate:
+  `RewriteBeadGate`/`Defang`, `_guardArmedAt`, `EBeadEventId`/
+  `ESpawnBeadEventId`/`DefangedEventId`, setting `BeadOthersParryLimitMs`),
+  same 3 anchors (133/36/47), donor 24 methods/29 fields + 12 nested.
+- `config/worldserver.ini` — [AmyRoseBead] OthersParryLimitMs=200
+  (documented: 200=vanilla, 0=dead for others, -1=gate off).
+- `CACHE.md` (§4 decimal fix, §6 header, §6.5, §8, §9) + this entry.
+- Verification ladder ALL GREEN: Verify15 (incl. EBead/ESpawnBead constants
+  + `_guardArmedAt`), DeepScan 0 hits, FuncTest15 16 scenarios ALL PASS,
+  smoke boot "World listo" 0 exceptions, live UDP E2E (grip + PlayerDamage
+  + EBead + ESpawnBead all 0x830C-descartado, process alive).
+- Zip carries ONLY: the DLL, worldserver.ini, CACHE.md, LEARNING.md.
