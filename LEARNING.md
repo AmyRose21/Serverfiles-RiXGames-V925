@@ -333,3 +333,102 @@ configurable. User supplied the key clue: `16001.lua` (BeadButtonLimitTime).
   layout finally reads the real config).
 - `CACHE.md` (§4 beads, §6/6.2 v1.2, §7 MariaDB/ilspycmd commands, §8/§9) and
   this entry. Zip contains ONLY: the DLL, the INI, CACHE.md, LEARNING.md.
+
+---
+
+## Session 2026-12-02 (later still) — v1.3: the bead PARRY (the user's real ask) + reflect
+
+### GOAL
+User clarified what the bead complaint really was: "cuando ejecuto la defensa
+para ejecutar el bead solo dura unos instantes" — the CLIENT parry window
+(Guard + enemy direction, "must get the correct timing") is too short. They
+want it ALWAYS ACTIVE while Guard+direction is HELD (Shift alone = normal
+block). Second request: creature speed should improve with level (today only
+HP/reaction improve).
+
+### WHAT I FOUND
+1. **The parry window is client Lua, one loose file**: `scripts/item/16001.lua`
+   — ONE file holding all ten Bead16001..16010 tables with
+   `BeadButtonLimitTime = 0.2` (0.2 SECONDS = "unos instantes"). items.dat's
+   10 bead records all reference `Scripts\item\16001.lua`. Fix = plain text
+   edit (raised to 30.0). The client is OURS (rix.exe + entitiesmp.dll + the
+   whole `datos de rakion` folder ship from this repo) — no binary patching.
+2. **The server can SEE the guard state**: relayed action datagrams carry the
+   current normal animation — type 785 (animation change; full 10/12 B:
+   [6]=seat [8]=kind [9]=anim; tunneled 5/7 B: [2]=seat [3]=kind [4]=anim,
+   literally `{0x0311, seat, kind, anim}` per Tunnel925Bodies), type 783
+   periodic sync (AnimatorValue @ [10]/[5] IS the current animation — proven
+   by BotMovement.SynthesizeKeystate writing Stand=1), type 778 moves
+   (keep-alive only). PlayerNormalAnimation: 17 Guard, 18 StruckGuard,
+   19-26 Guard+direction — exactly the "Shift only" vs "Guard+direction"
+   distinction the user described.
+3. **Reflect injection is safe and cheap**: the tunnel body carries NO
+   sequence, and ClientSession.SendMessage(87, [u16 len][body]) is the same
+   call the relay itself makes (SendBotGameplay uses it from the UDP thread).
+   The synthesized PlayerDamage (victim↔attacker seats swapped, payload
+   victimId = attacker seat, HP/AP = reflect%) is byte-identical in shape to
+   what a real bead repel produces — the attacker's client MUST apply it
+   (that's how the real item works).
+4. **creatures.dat structure**: 160 creatures × 21 series × 99 u32; s01 =
+   the exp curve (the ONLY series the server reads, via RAKION_CREATURES925);
+   s13 = a CONSTANT float per creature over all 99 levels (Nak 4.0, Panzer
+   2.0, CrossBow 5.0, LongBow 5.5, IceWind 3.0, Nak2/3/4 = 2.0/3.0/1.0) —
+   consistent with a movement period (lower = faster). This IS the "speed
+   never improves with level" observation. NOT shipped: unverified whether
+   the engine reads s13 for real movement or it is creature-book UI data
+   (CConstCreatureBookData exists in EntitiesMP.dll).
+5. The earlier "16001" hot tip resolved fully: 16001 = the Basic attack Bead
+   item (client items.dat tooltip "the 25% damage to creature, Probability
+   5%" + the shared Lua). DB iteminfo has 16001-16010 (type 17) but NO
+   stage_equipment_effect rows — the beads' effect is 100% client-side
+   (that's why the server-side path needed its own implementation).
+
+### WHAT WORKED (keep doing this)
+1. **Asking "what did the user actually mean" before building**: the v1.2
+   flat reduction was NOT the ask — the ask was the WINDOW. A 5-line
+   clarification beats shipping the wrong feature twice.
+2. **The harness clone**: copying work/verify/v12 → work/v13 (HelperSource +
+   donor-agnostic Patcher + Verify + FuncTest) made the v1.3 build a ~1h
+   exercise instead of a day. Keep the harness donor-agnostic (it fuses
+   WHATEVER AmyRoseEnhancer the donor DLL contains).
+3. **Donor-comparison verification** (Verify13 compares the fused type's
+   method/field NAME SETS against the donor) instead of hardcoded counts —
+   robust against adding methods; catches missing/duplicated members.
+4. **FakeSession grew SendMessage + UsesTunneling recorders** — the reflect
+   path (op 87 frame) is now asserted field-by-field, not just "no crash".
+5. **Conservative state machine for the guard tracking**: 785-Normal is
+   authoritative; 783-sync is trusted ONLY for the guard family 17-26 (a
+   stray "Stand" sync cannot clear a known guard state); Attack kind CLEARS
+   (guard is released to attack); StruckGuard (18) keeps the parry alive so
+   multi-hit combos don't drop the parry mid-combo.
+
+### WHAT FAILED (never do this again)
+1. **AliveMs=1 is untestable via reflection** (invoke overhead alone exceeds
+   1 ms): the first "fresh" case failed. Test time-based logic with a
+   threshold comfortably above the harness overhead (150 ms + 250 ms sleep).
+2. **The pristine DLL is NOT in git history** — the repo's committed DLLs
+   (eadb844 etc.) are dnlib-rewritten artifacts; the TRUE pristine
+   (3,497,472 B, the one whose RelayToField matches the patcher anchors)
+   lives at `work/v12/RakionWorldServer.pristine.dll` (extracted from commit
+   3613034). NEVER assume "the previous commit's DLL" is the pristine.
+3. Background `nohup` processes do not survive between Bash tool calls in
+   this sandbox (the decomp died twice) — run long jobs in the FOREGROUND
+   with a timeout, or list/decompile single types (`ilspycmd -l c`, `-t Foo`).
+
+### DELIVERED (v1.3)
+- `services/World/RakionWorldServer.dll` — rebuilt: AmyRoseEnhancer v1.3
+  (grip + PARRY-GATED bead: guard-state tracking from 785/783/778 datagrams,
+  DamageFactor reduce + ReflectPercent reflect-injection via op 87 while
+  Guard+direction is held) fused at the same 3 anchors.
+- `config/worldserver.ini` — `[AmyRoseBead]` v1.3 keys: Enabled /
+  CharacterName / RequireDirection / AliveMs / DamageFactor / ReflectPercent.
+- `datos de rakion/scripts/item/16001.lua` — BeadButtonLimitTime 0.2 → 30.0
+  ×10 (client-side parry window for EVERYONE's beads).
+- `CACHE.md` (§4/§6/§6.3/§8/§9) + this entry. Zip contains ONLY the 5 files.
+- Verification ladder ALL GREEN: Verify13 (donor-set + 3 hooks @133/36/47 +
+  constants + volatile + no donor refs), DeepScan clean, FuncTest13 8
+  scenarios ALL PASS (~100 checks incl. field-by-field reflect frames),
+  smoke boot "World listo" 0 exceptions, live UDP E2E 5 datagrams processed.
+- NOT shipped (needs verification first): creature speed per level
+  (creatures.dat s13 series — next step: RE NpcNak/CEnemyBase stat
+  application in entitiesmp.dll).

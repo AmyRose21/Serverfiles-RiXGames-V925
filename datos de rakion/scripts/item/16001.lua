@@ -1,50 +1,50 @@
---º¸È£±¸½½
+--ÂºÂ¸ÃˆÂ£Â±Â¸Â½Â½
 Bead16001 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16002 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16003 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16004 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16005 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16006 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16007 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16008 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16009 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
 
 Bead16010 = 
 {
-	BeadButtonLimitTime = 0.2,
+        BeadButtonLimitTime = 30.0,
 }
