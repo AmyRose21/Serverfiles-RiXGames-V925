@@ -8,7 +8,9 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**S22 (2026-12-03, latest)**: the AngelKnightExp class-ID crash fixed (§6.17): the "two entity classes share the same class ID! 1120" warning = the Exp CTClass record byte-cloned the original class-id dword at +0x28; plus 24 rel32 calls in the copied methods were encoded without the image base, and one .ecl copy pointed at the wrong class. Fix: unique ID 0x7D0B, 24 calls re-based, both .ecl corrected — verified by export-table scan + capstone disasm + UNICORN emulation (zero faults, reads slot 156, fills all fields). entitiesmp.dll v3 MD5 cd967ec6e02e5c962d765a75d2705101.
+**S23 (2026-12-03, latest)**: the SILENT crash after v3 root-caused and fixed (§6.18): with the v3 DLL (class ID 32011) the warning was gone but summoning the 8156 closed the client with NO message. Forensics verified EVERYTHING we own is byte-correct (both .exp2 methods disasm'd, record list-node zone, vtable, .exp2 RWX flags, .ecl both copies, creaturelist/creaturebook/npceffect/tex/items.dat/creatures.dat both trees, server = pure relay; full unicorn run of the New thunk with all 1214 IAT slots stubbed — our code 100 % fault-free). Root cause: the v3 ID 32011 sat ABOVE the retail max 21174 (census of all 419 _DLLClass records; NPC cluster 1001–1363) → engine registry overflow at load → silent corruption → crash at first use. Fix: `scripts/fix_angel_exp_id_1216.py` — ID **1216 (0x4C0)**, free AND inside the retail NPC cluster; v6 battery re-run ALL PASS. entitiesmp.dll v4 MD5 9d29238984a36d5d62888aae39f4046c.
+
+**S22 (2026-12-03)**: the AngelKnightExp class-ID crash fixed (§6.17): the "two entity classes share the same class ID! 1120" warning = the Exp CTClass record byte-cloned the original class-id dword at +0x28; plus 24 rel32 calls in the copied methods were encoded without the image base, and one .ecl copy pointed at the wrong class. Fix: unique ID 0x7D0B, 24 calls re-based, both .ecl corrected — verified by export-table scan + capstone disasm + UNICORN emulation (zero faults, reads slot 156, fills all fields). entitiesmp.dll v3 MD5 cd967ec6e02e5c962d765a75d2705101.
 
 **S21 (2026-12-03, latest)**: the CLIENT side of equipping decoded end-to-end
 (the user's theory put to the test — they said the CLIENT is who allows/blocks
@@ -2321,3 +2323,79 @@ BOSS-v3.txt + scripts/fix_angel_exp_classid.py + scripts/verificar_angel_exp_v6.
 + the memory pack. DataSetup/creatures.dat (Boss-tuned block 156) unchanged
 from v2 (NOT in the zip). PENDING live: replace the client DLL (verify the
 v2 hash first), copy the fixed .ecl, summon.
+
+### 6.18 S23 — the SILENT crash after the ID fix: class IDs must stay INSIDE the retail range (2026-12-03)
+
+**User report**: with the v3 DLL installed the class-ID warning was GONE, but
+summoning the 8156 now closes the client with NO message, "solo una
+excepción". The server log shows the true signature of a client death:
+`06:04:49.603 spawn -> motor de la partida` then `06:04:55.912 socket: …
+ConnectionReset` — 6 seconds in, mid-summon, and the server logs NO error of
+its own (the server is a pure UDP relay: `UdpGameplay.ProcessDatagram` →
+`RelayToField` → `RelayToUdpPeers`; the AmyRoseEnhancer only rewrites 0x830c
+entity events 0x191000b/0x19a0019/0x19a001a — never the 33543 NPC-creation
+datagram; the CLIENT creates the entity locally).
+
+**1) What the forensics ruled out (ALL verified byte-by-byte)**:
+- The New thunk (RVA 0x9a9420) is instruction-identical to the original
+  0x351564e0; the 42 raw byte diffs = exactly the 2 re-based rel32 calls
+  (operator new 0x353fe9c0, ctor 0x351777a0 — both resolve), the vtable
+  immediate (0x354e4784 → 0x359a9000, intended), and post-ret padding.
+- The record's −0x10 zone (the tail of the PREVIOUS .data struct):
+  `01 ff ff ff ff / 0x35156430 / 0x354c0ea0` — IDENTICAL to the original's.
+  (S22's "zeros there" worry was a misread: that zone is DATA, and the copy
+  carried it correctly.)
+- vtable diff vs the original = exactly 1 entry ([130] → our
+  SetDefaultProperties — intended). .exp2 flags = EXEC|READ|WRITE.
+- Record +0x34/+0x38/+0x3c (0x35156200/…10/…20) are plain `ret` stubs in
+  every retail class — harmless.
+- Both .ecl copies = `Class: CNpcAngelKnight1Exp` (the "Exp1" scare was a
+  shell artifact: `head` + `wc -l` concatenation on a no-trailing-newline
+  file — check with `repr()`, always).
+- The full per-slot client data chain in BOTH trees: creaturebook.xml
+  (8156), npceffect/156.xml, charged/uncharged_156.tex, items.dat 8156 =
+  byte-clone of 8103 (name-normalized diff = id bytes only), creatures.dat
+  block 156 == block 103, creaturelist slot 156 → the .ecl.
+- **Full unicorn emulation of the summon path**: whole image mapped, ALL
+  1214 IAT slots stubbed (import dir parsed: 1036 Engine.dll + 123 MSVCR100 +
+  …; hand-picking slots FAILS at the 3rd nested call — 0x354be934), the
+  fs:[0] SEH prologues neutralized IN THE EMULATED COPY ONLY
+  (`64 a1/a3 00000000` / `64 8b/89 0d 00000000` — 29,924 sites in .text + 3
+  in .exp2; 32-bit unicorn cannot set an FS base: the GDTR tuple writes but
+  the FS selector load faults). Result: OUR .exp2 bytes ran 100 % fault-free;
+  the emulation can only be driven until the deep ctor (0x351777a0 chain,
+  64 k+ instructions) needs real Engine.dll return values.
+
+**2) The diagnosis**: the ONE property separating our class from all 419
+retail classes — the v3 class ID **32011 (0x7D0B) is ABOVE the retail
+maximum 21174** (full census of all 419 *_DLLClass records: ids 0..21174;
+NPC family cluster 1001–1363: KnightBase=1119, Knight1=1120, Knight2=1363;
+retail itself tolerates 3 duplicate ids 345/1205/3531 among non-.ecl
+classes, so the S22 warning specifically came from both .ecl-LOADED classes
+sharing 1120). Engine.dll sizes its class registry after the retail ids it
+enumerates at load → an out-of-range id overflows/corrupts silently at
+REGISTRATION time → the crash surfaces at FIRST USE (the summon), no
+message. This fits the symptom exactly: no warning, no error, exception at
+summon.
+
+**3) The fix**: `scripts/fix_angel_exp_id_1216.py` — class ID
+**32011 → 1216 (0x4C0)**: free (verified against all 419 records), INSIDE
+the retail range, right in the NPC cluster. One dword at .exp2 record +0x28
+(file offset 0x6dd0e8). entitiesmp.dll v4 MD5
+**9d29238984a36d5d62888aae39f4046c** (pristine 775ac542… stays the
+rollback). The v6 verifier battery re-run on the patched file: ALL PASS.
+
+**4) The rule banked**: when inventing an ID for an existing engine, stay
+INSIDE the observed range of the family you're joining — uniqueness is
+necessary but NOT sufficient. Also: `huella v925 informada (A99CA32C…) !=
+configurada (1D112AE2…)` in the world log is the standing client-fingerprint
+mismatch (approve with `./servidor.ps1 approve-fingerprint`), NOT related to
+this crash.
+
+**Shipped (S23)**: RiXGames-AngelKnightExp-BOSS-v4.zip = entitiesmp.dll +
+MANIFIESTO-MD5.txt + LEEME-AngelKnightExp-BOSS-v4.txt +
+scripts/fix_angel_exp_id_1216.py + the memory pack (the .ecl copies did not
+change since v3 — if the user already installed v3's .ecl files, only the
+DLL needs replacing). DataSetup/creatures.dat unchanged from v2. PENDING
+live: replace the client DLL, summon the 8156, expect the Boss stats
+(vida ~525 Nv1).

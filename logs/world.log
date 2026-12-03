@@ -434,16 +434,18 @@
 06:03:54.758 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
 06:03:54.763 [OK  ] [login] [1] personaje activo='AmyRose' id=1 class=4 lvl=06:03:55.428 [INFO] [buddy] [127.0.0.1] conectado en :8600
 06:03:55.482 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
-06:03:55.930 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:51728 via :8600
-06:04:04.385 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+06:03:55.930 [INFO] [buddy-presence] accou06:46:29.992 [OK  ] [web] login OK user=1
+06:47:33.607 [OK  ] [web] login OK user=1
+0.1] desconectado account='1'
 06:04:06.206 [INFO] [buddy] [127.0.0.1] conectado en :8600
 06:04:06.217 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
 06:04:06.433 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:50598 via :8600
 06:04:55.914 [INFO] [buddy] [127.0.0.1] desconectado account='1'
-17 [OK  ] [event] Devolución de cash: apagado
-06:03:54.923 [OK  ] [event] Creature Combo: criaturas 8000/8012/8014, regalo 'combo-nak-2' (1 objeto(s))
-06:03:54.928 [OK  ] [event] Premium Pack: apagado
-06:03:54.935 [OK  ] [login] [1] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+06:47:26.407 [INFO] [buddy] [127.0.0.1] conectado en :8600
+06:47:26.442 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+06:47:26.910 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:57651 via :8600
+06:47:29.534 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+0x0D 117B
 06:03:54.945 [INFO] [login] [1] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
 06:03:54.949 [INFO] [login] [1] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
 06:03:54.954 [INFO] [event] [1] estado de letras: puntos 12490, letras 0x0
@@ -518,3 +520,36 @@
 06:04:55.920 [INFO] [field] field 1 'Lets have some fun' liberado (vacío)
 06:04:55.921 [INFO] [channel] [2] salió del canal 0, slot local 0
 06:04:55.925 [INFO] [world] [2] sesión cerrada ('1') — 0/500 online
+06:47:25.415 [INFO] [client] [3] conectado de 127.0.0.1
+06:47:25.656 [INFO] [login] [3] login verifyMode=0
+06:47:25.657 [WARN] [integrity] [3] huella v925 no aprobada: AA0AA4BE99CC8DDDD2B1803DC0A97C1F (configurada 0073B6E498F8F715B1EFF010DEFA8CCF); el cliente cerrará al seleccionar personaje. Si editaste tu XFS: .\servidor.ps1 aprobar-huella
+06:47:25.680 [INFO] [shop] [3] PU ATIVO -> bônus xp×1.5 gold×1
+06:47:25.841 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+06:47:25.842 [OK  ] [login] [3] personaje activo='AmyRose' id=1 class=4 lvl=30 objetos=2327 box=19 (+9 no-gear ocultos)
+06:47:25.862 [OK  ] [login] [3] '1' autenticado (char='AmyRose', gold=54842, cash=12300) — 1/500 online
+06:47:25.863 [INFO] [character] [3] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+06:47:25.865 [INFO] [login] [3] bloque 0x0D 117B se enviará a los 500 ms
+06:47:25.867 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=54842 + 0xF4 oro=54842 cash=12300 rcash=0
+06:47:25.871 [OK  ] [login] [3] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+06:47:25.872 [INFO] [login] [3] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+06:47:25.873 [INFO] [login] [3] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+06:47:25.873 [INFO] [event] [3] estado de letras: puntos 12490, letras 0x0
+06:47:25.875 [INFO] [event] [3] estado de letras: puntos 12490, letras 0x0
+06:47:25.880 [INFO] [login] [3] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+06:47:26.374 [INFO] [event] [3] estado de letras: puntos 12490, letras 0x0
+06:47:26.376 [OK  ] [login] [3] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+06:47:26.407 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2364
+06:47:26.412 [OK  ] [login] [3] confirmación de ingreso v925 enviada (retardo 0 ms)
+06:47:26.421 [OK  ] [login] [3] endpoints v925 registrados; confirmación de ingreso programada
+06:47:26.904 [OK  ] [login] [3] confirmación UDP v925 enviada
+06:47:29.137 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+06:47:29.178 [OK  ] [character] [3] seleccionó el personaje 'AmyRose' id=1 class=4 lvl=30 objetos=2327 box=28
+06:47:29.181 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=54842 + 0xF4 oro=54842 cash=12300 rcash=0
+06:47:29.181 [INFO] [login] [3] active-sync flashless v3.1: cartera=ok, caja 0xE7=ok, equipo activo=ok — vestido al entrar
+06:47:29.182 [INFO] [channel] [3] entró al canal 0, slot local 0
+06:47:29.184 [INFO] [shop] [3] zona activa v925: repintado programado en 900 ms
+06:47:29.185 [INFO] [event] [3] estado de letras: puntos 12490, letras 0x0
+06:47:29.186 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=54842 + 0xF4 oro=54842 cash=12300 rcash=0
+06:47:29.525 [WARN] [client] [3] socket: Se ha forzado la interrupción de una conexión existente por el host remoto. (ConnectionReset)
+06:47:29.535 [INFO] [channel] [3] salió del canal 0, slot local 0
+06:47:29.541 [INFO] [world] [3] sesión cerrada ('1') — 0/500 online

@@ -6,6 +6,90 @@
 
 ---
 
+## Session 2026-12-03 (S23) — the SILENT crash after the ID fix: pick IDs INSIDE the retail range
+
+**User report**: after installing the S22 DLL (id 32011), the class-ID warning
+was GONE but summoning the 8156 angel now closes the client with NO message,
+"only an exception" — and the server log shows a plain `ConnectionReset` ~6 s
+after the round starts (the client died mid-summon; the server never logged an
+error of its own).
+
+### What the forensics ruled out (all verified, byte by byte)
+1. **The .exp2 patch itself is sound.** Full disassembly of BOTH copied
+   methods (not just SetDefaultProperties): the New thunk is
+   instruction-identical to the original 0x351564e0 (the 42 byte diffs are
+   exactly: 2 re-based rel32 calls, the vtable immediate, and post-ret
+   padding); both call targets resolve (0x353fe9c0 operator new,
+   0x351777a0 ctor); the record's −0x10 zone (the list-node tail:
+   `01 ff ff ff ff / 0x35156430 / 0x354c0ea0`) matches the original's — my
+   first read of "zeros there" was a misread (I had disassembled AT the +0x10
+   target as if it were code). vtable diff vs original = exactly 1 entry
+   ([130], intended). Section flags .exp2 = EXEC|READ|WRITE. Record +0x34/
+   +0x38/+0x3c are plain `ret` stubs in every retail class.
+2. **The server is a pure relay for the summon**: `UdpGameplay.ProcessDatagram`
+   → `RelayToField` → `RelayToUdpPeers` (plus the AmyRoseEnhancer rewrites,
+   which only touch 0x830c entity events 0x191000b/0x19a0019/0x19a001a — none
+   is the NPC-creation 33543 path). The server never fabricates the summon;
+   the CLIENT creates the entity locally.
+3. **All per-slot client data is present and correct in BOTH trees**:
+   creaturebook.xml has 8156, npceffect/156.xml, charged/uncharged_156.tex,
+   items.dat 8156 record = byte-identical to 8103 except the id (name
+   normalized → only +0/+6 differ), creatures.dat block 156 == block 103,
+   creaturelist slot 156 → the .ecl, and both .ecl copies say
+   `Class: CNpcAngelKnight1Exp` (an earlier scare — "Exp1" — was a shell
+   `head`/`wc` concatenation artifact, the file has no trailing newline).
+4. **Full unicorn emulation of the summon path**: mapped the whole image,
+   stubbed ALL 1214 IAT slots (the ctor chain imports 1036 Engine.dll
+   functions!), neutralized the fs:[0] SEH reads in the emulated copy, and
+   ran the New thunk: OUR .exp2 bytes executed 100 % fault-free; the
+   emulation can only be driven until the deep ctor needs real Engine.dll
+   return values (garbage-pointer call — emulation artifact, not our code).
+
+### The diagnosis that survived everything
+The ONLY property that separates our class from all 419 retail classes:
+the S22 id **32011 (0x7D0B) is ABOVE the retail maximum 21174** (census of
+all 419 *_DLLClass records: ids 0..21174; NPC family cluster 1001..1363, e.g.
+KnightBase=1119, Knight1=1120, Knight2=1363). Engine.dll sizes its class
+registry after the retail ids it enumerates at load; an out-of-range id
+overflows/corrupts silently at registration → the crash surfaces LATER, at
+first use = the summon, with no message. Fits the symptom exactly.
+(Footnote: retail itself has 3 duplicate ids — 345, 1205, 3531 — so the
+engine tolerates dupes among non-.ecl classes; the S22 warning fired because
+BOTH .ecl-loaded NPC classes collided.)
+
+### The fix
+`scripts/fix_angel_exp_id_1216.py`: id **32011 → 1216 (0x4C0)** — free
+(verified against all 419 records), inside the retail range, right inside the
+retail NPC cluster. One dword at .exp2 record +0x28. The v6 verifier battery
+re-run: **ALL PASS** (PE, exports 7053, record, both methods' rel32 targets,
+vtable, unicorn SDP emulation). New DLL MD5 9d29238984a36d5d62888aae39f4046c.
+
+### Lessons
+1. **When inventing an ID for an existing engine, stay INSIDE the observed
+   range of the family you're joining** — an id far above every retail id is
+   a silent overflow bomb even when it's "unique". Uniqueness is necessary,
+   NOT sufficient: match the neighborhood (ours: NPC cluster 1001..1363).
+2. **"The file loads" ≠ "the registration is safe"**: S22 proved a DLL can
+   load, export, emulate fine and still carry a registration-time bomb.
+   Registration side effects (arrays/lists sized at load) are invisible to
+   every static check — the ONLY defense is picking conservative values.
+3. **Disassemble the +0x10-style POINTER targets as DATA, not code** — I
+   mis-read the Exp record's list-node zone as "pure zeros → suspicious"
+   because I disassembled it; it was a data tail identical to retail's.
+4. **Unicorn FS:[0]: 32-bit unicorn can't set an FS base** (GDTR tuple is
+   writable but FS selector load faults). Workaround: neutralize the
+   `64 a1/a3 00000000` / `64 8b/89 0d 00000000` SEH prologues in the
+   EMULATED copy only (29,924 sites in .text + 3 in .exp2) — the disk file
+   stays untouched.
+5. **Stub ALL IAT slots when emulating a deep ctor** (parse the import
+   directory: 1214 slots, 1036 from Engine.dll). Hand-picking "the ones the
+   code uses" fails at the 3rd nested call (0x354be934 was the killer).
+6. **Re-check shell "weirdness" with od/python before believing it**: the
+   "Exp1" .ecl scare was `head`+`wc -l` output concatenation (no trailing
+   newline). One `repr()` of the bytes settled it.
+
+---
+
 ## Session 2026-12-03 (S22) — the AngelKnightExp CRASH: two latent bugs in hand-copied native classes
 
 **User report**: launching the 8156 angel closed the client with

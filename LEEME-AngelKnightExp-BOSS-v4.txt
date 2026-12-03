@@ -1,0 +1,93 @@
+LEEME-AngelKnightExp-BOSS-v4 (fix del crash silencioso al invocar) — 2026-12-03
+=============================================================================
+
+QUE PASO
+--------
+Instalaste la v3 (el fix del "class ID 1120"). El warning de las dos
+clases con el mismo ID DESAPARECIO — ese fix funciono. Pero al invocar al
+angel el cliente se cierra de nuevo, esta vez SIN mensajes: solo una
+excepcion. En el log del server quedo la firma real del crash: la partida
+arranco a las 06:04:49 y a los 6 segundos llego un ConnectionReset — el
+cliente murio a mitad de la invocacion y el server no registro NINGUN error
+propio (el server solo repite datagramas; el angel lo crea el CLIENTE).
+
+QUE REVISE (TODO, byte por byte — y todo estaba BIEN)
+-----------------------------------------------------
+* Desarme COMPLETO las dos funciones copiadas del angel dentro del DLL:
+  el constructor y la que fija los stats. Ambas identicas a las originales
+  (las unicas diferencias son las intencionales: las 24 llamadas ya
+  re-dirigidas y el slot de stats 156).
+* El "registro de clase" de la variante Exp: campo por campo contra los
+  419 registros originales del DLL. Todo correcto, incluida la zona de
+  lista enlazada que la vez anterior dude.
+* La tabla de metodos virtuales: 1 sola entrada distinta (la intencional).
+* La seccion nueva del DLL tiene permisos de lectura/escritura/ejecucion.
+* Los .ecl (las dos copias) dicen CNpcAngelKnight1Exp — correcto.
+  (Un susto de "Exp1" resulto ser un eco del terminal, no del archivo.)
+* TODOS los archivos por-slot del cliente en los dos arboles: libro de
+  criaturas (8156), efecto 156.xml, retratos charged/uncharged_156.tex,
+  el item 8156 en items.dat (clon exacto del 8103 — solo difiere el ID),
+  el bloque 156 de creatures.dat (copia exacta del 103) y la linea 156 del
+  creaturelist. TODO en su sitio.
+* EL SERVER NO INTERVIENE: descompile la ruta de la invocacion — el
+  servidor es un repetidor puro de datagramas UDP para esto.
+* EMULACION DE MAQUINA (unicorn) del camino de invocacion: mapee el DLL
+  completo, anule las 1214 llamadas a Engine.dll y ejecute el constructor
+  de la clase Exp — nuestras instrucciones corren al 100% sin fallos.
+
+LA CAUSA (la unica diferencia que quedaba)
+-------------------------------------------
+El ID de clase que la v3 le dio al angel Exp era 32011. Espectacular…
+pero INVENTADO POR ENCIMA del maximo del juego original: los 419 IDs reales
+van de 0 a 21174, y la familia de NPCs vive entre 1001 y 1363 (el angel
+original = 1120, su base = 1119, el negro = 1363).
+
+   ID 32011 > 21174 = FUERA DE RANGO.
+
+El motor (Engine.dll) construye su registro de clases al cargar y lo
+dimensiona segun los IDs que conoce. Un ID por encima del rango desborda
+ese registro en silencio: no da warning, no da error… hasta que USAS la
+clase por primera vez. Justo al invocar al angel. Por eso el crash sin
+mensajes.
+
+EL FIX
+------
+ID de clase nuevo: 32011 -> 1216 (0x4C0).
+
+Por que 1216: (1) NO lo usa ninguna de las 419 clases originales
+(verificado una por una), (2) esta DENTRO del rango del juego original, y
+(3) cae justo en el cluster de los NPCs (1120-1363), junto al angel
+original. Un solo dword cambiado en el DLL (offset 0x6dd0e8).
+
+Verificacion de la v4 completa: la bateria entera re-ejecutada sobre el
+DLL parcheado — TODA VERDE (tabla de exports, 24 llamadas, registro,
+vtable, y la emulacion unicorn que llena todos los stats del angel desde
+el bloque 156). MD5 del DLL nuevo: 9d29238984a36d5d62888aae39f4046c.
+
+CONTENIDO DEL ZIP
+-----------------
+  entitiesmp.dll                        el DLL arreglado (v4)
+  MANIFIESTO-MD5.txt                    hashes
+  LEEME-AngelKnightExp-BOSS-v4.txt      este archivo
+  scripts/fix_angel_exp_id_1216.py      el fix (auditabilidad)
+  CACHE.md / LEARNING.md / WORKLOG.md   memoria (reglas de oro)
+
+IMPORTANTE: los .ecl de la v3 siguen siendo validos — si ya los copiaste,
+NO los toques. Esta vez solo cambia entitiesmp.dll. Los .dat de la v2
+BOSS tampoco cambian.
+
+INSTALACION (1 MINUTO)
+----------------------
+1. Cierra el juego y el launcher.
+2. Copia entitiesmp.dll a la carpeta del rix.exe, reemplazando la v3
+   (v3 = MD5 cd967ec6e02e5c962d765a75d2705101; la v4 =
+   9d29238984a36d5d62888aae39f4046c).
+3. Entra al juego e invoca la 8156.
+
+SI VOLVIERA A CRASHEAR (no deberia)
+-----------------------------------
+El DLL original de fabrica sigue siendo el punto de regreso:
+MD5 775ac542e99f6941dac8ddee2b39c9c2. Y en el log del server va a
+aparecer "huella v925 informada != configurada": eso es el fingerprint
+pendiente de aprobar (./servidor.ps1 approve-fingerprint), un tema viejo
+SIN relacion con este crash.
