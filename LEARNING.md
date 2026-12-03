@@ -6,6 +6,67 @@
 
 ---
 
+## Session 2026-12-03 (S22) — the AngelKnightExp CRASH: two latent bugs in hand-copied native classes
+
+**User report**: launching the 8156 angel closed the client with
+`WARNING: two entity classes share the same class ID! ID is: 1120 /
+Class 1: Classes\NpcAngelKnight1.ecl / Class 2: Classes\NpcAngelKnight1Exp.ecl`.
+
+### What the crash actually was
+The previous session's DLL patch (S21-era "BOSS v2") had built a genuine new
+export class in an appended `.exp2` section — but with TWO defects neither
+test had caught:
+1. The CTClass registration record (at the export address, +0x28) was a
+   byte-copy of CNpcAngelKnight1's, so the **class ID stayed 0x460 (1120)**.
+   The engine registers every class by that ID at load; the second class
+   with the same ID → warning → client closes. (The class ID is NOT the
+   export ordinal — it is a dword in the record: field +0x28, retail
+   KnightBase=1119, Knight1=1120, Knight2=1363… max retail id below 0x8000
+   is 0x6c63.)
+2. **24 rel32 CALL/JMP targets in the two copied methods** (SetDefaultProperties
+   + the New thunk) were encoded WITHOUT the image base: `call 0x15e980`
+   instead of `0x3515e980` (exactly 0x35000000 short). Even without bug 1,
+   the first summon would have jumped to unmapped memory → crash. This is
+   why "the DLL loads fine" was never enough evidence.
+3. (bonus) The `datos de rakion/classes/npcangelknight1exp.ecl` copy still
+   pointed at `CNpcAngelKnight1` — the WRONG class (only the repo-root
+   classes/ copy was updated in the BOSS session).
+
+### The fix
+`scripts/fix_angel_exp_classid.py`: new unique class ID **0x7D0B (32011)**
+(verified absent from all 7052 original records) written at record +0x28, and
+all 24 base-less rel32 targets re-encoded with the 0x35000000 base.
+`scripts/verificar_angel_exp_v6.py`: full battery — PE/sections, export
+table (7053 unique names, ordinals 1:1, addrs resolvable), record decode,
+**and a unicorn EMULATION of the patched SetDefaultProperties** against a
+fake entity + fake NpcData with distinctive floats: runs to `ret` with ZERO
+faults, writes stats-slot 156 and every entity field correctly.
+
+### Lessons
+1. **Copying a native class record? The class ID is a DATA FIELD, not
+   automatic.** Byte-cloning a CTClass record clones its identity; a new
+   class needs a NEW unique +0x28 dword. Check what IDs exist before picking
+   one (scan all records, not a sample).
+2. **rel32 = target − (address of next instruction) − nothing else.** When
+   hand-assembling or copying code into a new section, every branch/call
+   target must be recomputed with the REAL image base. "Same bytes + moved"
+   ≠ "same behavior". A load-time-valid DLL can still be a runtime bomb.
+3. **Disassembly IS the test for native patches.** The bug-2 calls were
+   visible in one `capstone` pass (`call 0x15e980` — a VA below the image
+   base is always wrong). Every future DLL edit must ship with: disasm
+   scan of every copied instruction + an emulation (unicorn) that runs the
+   method with stubbed engine calls and asserts the entity fields.
+4. **unicorn needs a STACK (ESP) and mapped targets.** emu_start without a
+   mapped ESP region faults on the first `push`; deep engine calls
+   (GetFieldInfo chains) must be stubbed with `mov eax,imm; ret` bodies to
+   keep the emulation deterministic.
+5. **Verify BOTH copies of every shipped text file.** The .ecl existed in
+   two trees; only one was updated. For every future edit: grep ALL copies
+   (repo root, client-data, datos de rakion) before declaring done.
+
+
+---
+
 ## Session 2026-12-03 (S21) — the user's architecture hint: listen, verify BOTH sides, and ship the discriminator
 
 **User ask**: calm after frustration, they explained their mental model of the

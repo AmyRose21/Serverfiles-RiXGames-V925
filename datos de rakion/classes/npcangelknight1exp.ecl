@@ -1,2 +1,2 @@
 Package: TFNM Bin\Entities.dll
-Class: CNpcAngelKnight1
+Class: CNpcAngelKnight1Exp

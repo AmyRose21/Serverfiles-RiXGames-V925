@@ -1,0 +1,77 @@
+LEEME-AngelKnightExp-BOSS-v3 (fix del crash "class ID 1120") — 2026-12-03
+==========================================================================
+
+QUE PASO
+--------
+Al lanzar la 8156 el cliente cerro con:
+
+    WARNING: two entity classes share the same class ID! ID is: 1120
+        Class 1: Classes\NpcAngelKnight1.ecl
+        Class 2: Classes\NpcAngelKnight1Exp.ecl
+
+LA CAUSA (dos bugs, ambos mios, ya corregidos)
+----------------------------------------------
+BUG 1 — EL QUE VISTE. Dentro de entitiesmp.dll cada clase tiene un
+"registro de clase" con su ID numerico. El 8103 usa el ID 1120 (0x460).
+Cuando fabrique la clase nueva CNpcAngelKnight1Exp copie ese registro
+byte por byte... y con el copie el ID 1120. Dos clases con el mismo ID
+= el motor se confunde al momento de registrarlas y cierra el cliente.
+   FIX: la clase Exp ahora tiene su PROPIO ID: 32011 (0x7D0B). Verifique
+que ninguno de los otros 7052 IDs originales lo usa. El 8103 y el angel
+negro 8115 quedan intactos.
+
+BUG 2 — UNA BOMBA ESCONDIDA que estallaria justo despues. Las dos
+funciones copiadas de la angel (SetDefaultProperties y el constructor)
+tenian 24 llamadas internas apuntando a direcciones SIN la base del
+modulo (0x3515e980 estaba escrita como 0x15e980). Es decir: aunque el
+cliente hubiera abierto, al INVOCAR al angel el juego saltaria a memoria
+invalida y crashearia igual.   FIX: las 24 llamadas re-codificadas con
+la direccion correcta.
+
+ADEMAS: el .ecl de la carpeta "datos de rakion" apuntaba a la clase
+EQUIVOCADA (CNpcAngelKnight1, la original) en vez de la nueva. Corregido:
+las dos copias del .ecl ahora apuntan a CNpcAngelKnight1Exp.
+
+COMO SE VERIFICO (antes de mandarte esto)
+-----------------------------------------
+* Tabla de exports del DLL re-verificada: 7053 nombres, ninguno
+  repetido, cada ordinal usado una sola vez, todas las direcciones validas.
+* El ID 32011 no colisiona con NINGUNO de los 7052 registros originales.
+* EMULACION de maquina (unicorn): ejecute la funcion SetDefaultProperties
+  parcheada instruccion por instruccion con un angel de prueba — corre
+  completa sin ningun fallo de memoria, lee el bloque 156 del creatures.dat
+  y llena todos los stats del angel correctamente (HP, AP, velocidades...).
+* Todos los objetivos de llamada caen dentro del codigo real del DLL.
+
+CONTENIDO DEL ZIP
+-----------------
+  entitiesmp.dll                          el DLL arreglado (MD5 cd967ec6...)
+  classes/npcangelknight1exp.ecl          apunta a CNpcAngelKnight1Exp (57 B)
+  datos de rakion/classes/npcangelknight1exp.ecl  idem (la copia del servidor)
+  MANIFIESTO-MD5.txt                      hashes para que verifiques
+  CACHE.md / LEARNING.md / WORKLOG.md     memoria (reglas de oro)
+
+IMPORTANTE: si ya instalaste la v2, los .dat/.tex/SQL de la v2 BOSS siguen
+siendo validos — NO los toques. Solo reemplaza entitiesmp.dll y los 2 .ecl.
+
+INSTALACION (2 MINUTOS)
+------------------------
+1. CIERRA el juego y el launcher.
+2. Copia entitiesmp.dll a la carpeta del rix.exe (reemplaza el v2:
+   el v2 tiene MD5 60898ad4d554701d7a7123e8e7604f0c; el nuevo es
+   cd967ec6e02e5c962d765a75d2705101).
+3. Copia npcangelknight1exp.ecl a Classes\ del cliente.
+   (La copia del servidor "datos de rakion/classes/" tambien fue corregida
+   en el repo — si tu carpeta del servidor la tienes aparte, copiala alla
+   tambien.)
+4. Entra al juego e invoca la 8156: debe abrir SIN el warning del
+   class ID y el angel debe pelear con los stats Boss (vida ~525 en Nv1).
+
+SI ALGO SALIERA MAL
+-------------------
+El DLL original de fabrica sigue siendo tu punto de regreso:
+MD5 775ac542e99f6941dac8ddee2b39c9c2. Si el angel abriera pero
+peleara con los stats del angel comun (vida 250 en Nv1), revisa que
+DataSetup/creatures.dat del cliente sea el de la v2 BOSS (MD5
+4d3d0fb7caceea58c215e378f225373a): ese archivo NO viene en este zip
+porque no cambio.

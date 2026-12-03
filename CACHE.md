@@ -8,6 +8,8 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
+**S22 (2026-12-03, latest)**: the AngelKnightExp class-ID crash fixed (§6.17): the "two entity classes share the same class ID! 1120" warning = the Exp CTClass record byte-cloned the original class-id dword at +0x28; plus 24 rel32 calls in the copied methods were encoded without the image base, and one .ecl copy pointed at the wrong class. Fix: unique ID 0x7D0B, 24 calls re-based, both .ecl corrected — verified by export-table scan + capstone disasm + UNICORN emulation (zero faults, reads slot 156, fills all fields). entitiesmp.dll v3 MD5 cd967ec6e02e5c962d765a75d2705101.
+
 **S21 (2026-12-03, latest)**: the CLIENT side of equipping decoded end-to-end
 (the user's theory put to the test — they said the CLIENT is who allows/blocks
 equipping and bet on "the item.dat"): the items.dat parser lives in
@@ -2256,3 +2258,66 @@ numbers are parameters ONLY on OpenElement/AddAttribute/AddContent —
 CloseElement leaves garbage on the eval stack → dnlib refuses to write the
 method ("Error calculating max stack") and if forced the JIT would fail. Audit
 hand-written trees with an open/close stack simulator BEFORE building.
+
+### 6.17 S22 — the AngelKnightExp class-ID crash: the CTClass record decoded + the BOSS v3 fix (2026-12-03)
+
+**User report**: summoning the 8156 closed the client with `WARNING: two
+entity classes share the same class ID! ID is: 1120 — NpcAngelKnight1.ecl vs
+NpcAngelKnight1Exp.ecl`.
+
+**1) THE CTClass RECORD — what an `*_DLLClass` export actually is** (this
+completes §6.11's map): every `CNpcXxx_DLLClass` export points NOT at code
+but at a ~0x50-byte REGISTRATION RECORD in .data (Exp's lives in .exp2 at
+RVA 0x9a94c0):
+```
++0x00/+0x08  list/module anchors (0x3565bb5c, 0x3565bb60, 0x3565bb80)
++0x10        SELF pointer (the record's own VA)
++0x20        -> class-name string ("NpcAngelKnight1" / "NpcAngelKnight1Exp")
++0x24        0x354c0ea0 (engine global, same in all)
++0x28        THE CLASS ID dword  ← the engine registers classes by THIS
++0x2c        0x35633b20 (engine thunk)
++0x30        CODE: the "New" thunk (operator-new 0x39b0 B entity + ctor +
+             installs the class vtable into [esi])
++0x34..      7 more code/data pointers (0x35156200.. = per-class methods)
+```
+Retail class IDs: CNpcBase=1101, KnightBase=1119 (0x45f), **Knight1=1120
+(0x460)**, Knight2=1363 (0x553), the Diablo family 1377-1385, max retail
+id below 0x8000 = 0x6c63. The vtable at the "New" thunk's tail ([esi]=...):
+156 entries for the Knight family; **vtable[130] = SetDefaultProperties**
+(the method that hard-codes the stats slot — `mov [esi+0x38ac], <slot>`:
+0x67=103 Knight1, the Exp copy = 0x9c=156).
+
+**2) The three defects in the S21-era "BOSS v2" DLL** (entitiesmp.dll
+60898ad4…):
+- the Exp record's +0x28 kept the byte-cloned **class ID 1120** → duplicate
+  → the warning + client close;
+- **24 rel32 CALL/JMP targets** in the copied SetDefaultProperties (22) and
+  New thunk (2) were encoded without the image base (`call 0x15e980`
+  instead of `0x3515e980`) — a load-time-valid DLL that would crash on the
+  first summon;
+- the `datos de rakion/classes/npcangelknight1exp.ecl` copy pointed at
+  `CNpcAngelKnight1` (wrong class; only the repo-root copy was right).
+
+**3) The fix (S22)**: `scripts/fix_angel_exp_classid.py` — new unique class
+ID **0x7D0B (32011)** at record +0x28 (verified absent among all 7052
+original records), the 24 calls re-based (+0x35000000), both .ecl copies →
+`CNpcAngelKnight1Exp`. entitiesmp.dll v3 = **cd967ec6e02e5c962d765a75d2705101**
+(pristine 775ac542… stays the rollback).
+
+**4) Verification = `scripts/verificar_angel_exp_v6.py` (ALL PASS)**: PE
+sections; export table 7053 unique names / ordinals 1:1 / addrs resolvable;
+Exp export resolves to the record; the class id collides with none of 7048
+scanned originals; record name = NpcAngelKnight1Exp; capstone scan = zero
+base-less call targets, all targets inside .text; vtable[130] → the Exp
+method with the 0x9c immediate; **unicorn EMULATION** of the patched
+SetDefaultProperties (fake entity + fake NpcData at slot 156 with
+distinctive floats, stubbed engine calls) → runs to `ret` with zero faults,
+writes [0x38ac]=156, [0x618]=1, every float field correct. THE verification
+recipe for every future native-code patch: disasm scan + emulation.
+
+**Shipped (S22)**: RiXGames-AngelKnightExp-BOSS-v3.zip = entitiesmp.dll +
+both npcangelknight1exp.ecl + MANIFIESTO-MD5.txt + LEEME-AngelKnightExp-
+BOSS-v3.txt + scripts/fix_angel_exp_classid.py + scripts/verificar_angel_exp_v6.py
++ the memory pack. DataSetup/creatures.dat (Boss-tuned block 156) unchanged
+from v2 (NOT in the zip). PENDING live: replace the client DLL (verify the
+v2 hash first), copy the fixed .ecl, summon.

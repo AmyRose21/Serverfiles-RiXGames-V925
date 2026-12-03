@@ -11,6 +11,7 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S22 | 2026-12-03 | AngelKnightExp-BOSS-v3 (class-ID crash fix) | THE CRASH ROOT-CAUSED AND FIXED: the "two entity classes share the same class ID! 1120" warning = the Exp CTClass record byte-cloned from CNpcAngelKnight1 kept the original class-id dword at +0x28 (0x460); PLUS 24 rel32 calls in the copied methods were encoded without the image base (0x15e980 instead of 0x3515e980 — would crash on first summon) and the "datos de rakion" .ecl copy pointed at the wrong class. Fix: unique ID 0x7D0B (32011), 24 calls re-based, both .ecl copies corrected; verified by export-table scan + capstone disasm + UNICORN EMULATION of the patched SetDefaultProperties (zero faults, reads slot 156, fills all fields). entitiesmp.dll v3 MD5 cd967ec6… |
 | S21 | 2026-12-03 | AngelKnightExp-v5 (client-side analysis) | THE CLIENT SIDE DECODED (the user's theory put to the test): "the client is what allows/blocks equipping — I'd bet it's the item.dat, not the DB" → decoded the ENTIRE client chain from the binaries: the items.dat parser (?Initialize@CConstItemData, EntitiesMP 0x3a59b0 — full record layout, the reader family 0x3ac460..0x3ac580, the SENTINEL STOP rule the server lacks: u16@0 = 42501 = the last record, the 8-u16 sanitization for creature ids 8000-9000, the level-requirement byte run25[15] the server never reads; CLASS=bB(63) and TYPE=run25[13](8) are the same bytes both sides read) + the equip gates (rix.exe drag gate 0x17a8c0 → expiry → type-switch → link → 0xe200 class/level → the 0x31 move; the login layout validator CheckItemError 0x3a56b0; the equip-fail language strings 445/1510/558/1686/1687) + GetCellType = (id%30000)-8000. PROVEN with the exact client-parser replica (scripts/replica_parser_cliente.py): both repo items.dat copies = 4575 records, 0 dups, exact EOF, the 8156 = record #1418 = byte-clone of the 8103, and the gate chain traced with the real values ACCEPTS it ⇒ the repo files cannot be the blocker. Shipped the DISCRIMINATOR: scripts/diagnostico_cliente_8156.py (runs ON THE USER'S PC against THEIR game folder: parses their items.dat with the client's exact parser, checks the other 6 platform files, MD5-compares with the server's copies, prints PowerShell copy fixes; tested green on the repo tree + red on an empty folder) + LEEME v5 + §6.16. NO server/client data files touched |
 | S20 | 2026-12-03 | AngelKnightExp-v4 (DB verification) | THE DB-STATE VERIFICATION: the user delivered their live DB export (after two failed uploads: structure-only, then a same-name re-export that didn't land — the RAR worked). The dump CONFIRMED S19's fix end-to-end: iteminfo 4,946 rows WITH the 8156 (identical to the 8103), useriteminfo id 2921 = the 8156 in the bag (panel-add 03:29), character healthy — AND the user's last login (00:35-00:42) PREDATES the 8156 entering the inventory ⇒ nothing left to fix, just log in and equip. Mapped useriteminfo's REAL layout from live data (characterid=0 = bag 0..119; characterid≠0 = on-char equipment cells: 0-5 gear, 6 necklace, 7-9 rings, 10-13 types 17/19/20/21, 14-16 pets, 17-22 potions STACKED; sn_type 1=gold/2=cash/3=panel), decoded the 0x31 handler as a CELL SWAP (occupied pet cells never block — the old creature lands in the bag) and documented the DB-side timeline technique (loguserconnect/stage ledger/logbuycashitem/admin_audit). Shipped: scripts/analiza_db.py (read-only dump analyzer with Spanish verdict), LEEME v4, memory pack. NO server/client files touched — the DB proved they're all in place |
 | S19 | 2026-12-03 | AngelKnightExp-v3 (restart fix) | THE STALE-BOOT CLOSURE: the user reported the 8156 still "no inventory image + can't equip" — root cause was NOT the files (25/25 OK) but the PROCESS: the running World was booted 21:35 Dec 2, BEFORE v1 landed (23:21) and before v2 (00:44); its in-memory catalog ("adaptados 4574 / importados 0 / 4945" = pre-v1 items.dat) never had the 8156 ⇒ FindItemDef null ⇒ "0x31 objeto incompatible"; the last login (00:42) also predated v2's .tex so the portrait was never seen. Diagnosed via world.log's 3 catalog lines as a loaded-catalog fingerprint + git timeline + estado.runtime.json. PROVEN LIVE with the real RakionWorldServer.dll + portable MariaDB 11.8.9 seeded WITHOUT the 8156 row: boot imported it ("76 importados; 4946 definiciones") and AUTO-INSERTED the iteminfo row (type 8, Class 63, level 1) — items.dat is authoritative at boot (Catalog925.Apply imports + EnsureItemCatalogAsync upserts; manual INSERT = fallback only). Shipped: scripts/verificar_reinicio_8156.py (user-side verdict from the last boot's 3 lines; tested stale= MAL and imported= BIEN), replica_catalogo925.py (exact Catalog925.Parse port), test_reinicio_8156.sh (the live-proof recipe), portable paths for verificar_8156{,_v2}.py, LEEME v3 (restart-first instructions), memory pack |
@@ -33,6 +34,52 @@
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
 
 ---
+
+## S22 — 2026-12-03: the AngelKnightExp class-ID crash fixed (BOSS v3)
+
+**User report**: launching the 8156 closed the client with `WARNING: two
+entity classes share the same class ID! ID is: 1120 — NpcAngelKnight1.ecl vs
+NpcAngelKnight1Exp.ecl`.
+
+**Root cause (three defects in the previous DLL patch, all mine)**:
+1. The new CNpcAngelKnight1Exp CTClass record (the 7053rd export, in the
+   appended .exp2 section at RVA 0x9a94c0) was byte-cloned from
+   CNpcAngelKnight1's and kept its class ID at +0x28 = 0x460 (1120) → the
+   engine's class registry saw a duplicate → client closed at load.
+2. 24 rel32 CALL/JMP targets inside the two copied methods
+   (SetDefaultProperties @0x9a9270 and the New thunk @0x9a9420) were encoded
+   WITHOUT the image base — `call 0x15e980` instead of `0x3515e980` — a
+   guaranteed crash on first summon had bug 1 not fired first.
+3. The `datos de rakion/classes/npcangelknight1exp.ecl` copy pointed at
+   CNpcAngelKnight1 (the original class) instead of the Exp class.
+
+**Fix** (scripts/fix_angel_exp_classid.py, in-place, idempotent):
+- Class ID → 0x7D0B (32011), verified absent among all 7052 original
+  class-record ids (retail npc ids cluster 0x44d..0x6c63; 0x7D0B is free).
+- All 24 base-less rel32 targets re-encoded with the 0x35000000 base
+  (22 in SetDefaultProperties + 2 in the New thunk).
+- Both .ecl copies now read `Class: CNpcAngelKnight1Exp`.
+- entitiesmp.dll v3 MD5: cd967ec6e02e5c962d765a75d2705101
+  (v2 buggy: 60898ad4d554701d7a7123e8e7604f0c; pristine: 775ac542…).
+
+**Verification** (scripts/verificar_angel_exp_v6.py — ALL PASS):
+PE sections; export table 7053/7053 unique names, ordinals 1:1, addrs
+resolvable; Exp export present + originals intact; class id unique vs 7048
+scanned records; record name NpcAngelKnight1Exp; ZERO base-less call targets;
+all targets inside .text; vtable[130] → the Exp SetDefaultProperties with
+stats slot 0x9c (156); **unicorn emulation of the patched method**: runs to
+ret with zero faults, writes [0x38ac]=156, [0x618]=1 and every float field
+from the fake NpcData correctly (222/333/666/777/111/555/444/888/999).
+
+**Shipped**: RiXGames-AngelKnightExp-BOSS-v3.zip (entitiesmp.dll + both .ecl
++ MANIFIESTO-MD5 + LEEME-AngelKnightExp-BOSS-v3.txt + the 2 scripts + the
+memory files). DataSetup/creatures.dat (the Boss-tuned block 156) unchanged
+from v2 — not in the zip.
+
+**PENDING (user, live)**: replace the client's entitiesmp.dll (verify v2
+hash first), copy the fixed .ecl to the client Classes\, launch, summon the
+8156 — no warning, angel fights with Boss stats (HP ~525 at Lv1).
+
 
 ## S21 — 2026-12-03: the client side of equipping decoded — the 8156 proven clean, the discriminator shipped
 
