@@ -1,0 +1,119 @@
+RiXGames-AngelKnightExp-v5.zip — Entrega de la sesión S21 (2026-12-03)
+ANÁLISIS COMPLETO DEL LADO CLIENTE — Tienes razón en el "quién decide", y te lo probé binario en mano
+================================================================================
+
+TU TEORÍA, PUESTA A PRUEBA (y confirmada a medias)
+--------------------------------------------------
+Me dijiste: el que permite o no equipar es el CLIENTE (el server solo mira
+cosas como el +15), y apostabas a que el problema era el items.dat, no la BD.
+
+Fui y desensamblé TODO el lado cliente: el parser de items.dat está en
+EntitiesMP.dll (?Initialize@CConstItemData, dirección 0x3a59b0) y el "gate"
+de equipar está en rix.exe (0x17a8c0 -> 0xe200). Resultado, con la cadena
+completa instrucción a instrucción:
+
+  1. TU items.dat PARSEA PERFECTO con el parser EXACTO del cliente:
+     4575 registros, cero duplicados, EOF exacto (0x1766a6 de 0x1766a6).
+     El 8156 está en el registro #1418 y es un clon byte a byte del 8103
+     (solo difieren el id, su copia interna y el nombre).
+  2. EL GATE DEL CLIENTE LA ACEPTA:
+       - clase del registro = 63 ("todas las clases") -> se salta el check
+         de clase directamente (0xe22a: cmp al, 0x3f / je).
+       - nivel requerido = 1, tu personaje es 30 -> pasa.
+       - campo "requiere equipar X antes" = 0 -> no hay requisito.
+       - es permanente (limittime 0) -> el check de expiración pasa.
+       - tipo interno del registro = 8 (criatura), idéntico al del 8103.
+       - GetCellType(8156) = (8156 % 30000) - 8000 = 156, slot válido.
+     El cliente MANDA el movimiento (0x31) al server. No hay NINGÚN check
+     del cliente que rechace la 8156 con estos datos.
+  3. La regla escondida del parser (el server no la tiene): el cliente DEJA
+     DE LEER items.dat en el primer id >= 42501 (el u16 de la cabecera).
+     El 42501 es el ÚLTIMO registro del archivo (el "centinela") — y la 8156
+     está 3000 registros antes. Tu registro está bien colocado.
+  4. Los 6 archivos cliente de la plataforma también están perfectos:
+     .ecl idéntico al original, creaturelist 156, bloque 156 de creatures.dat
+     (primario+secundario) = copia del 103, creaturebook, los dos .tex (TVER),
+     npceffect/156.xml.
+
+O SEA: los archivos DEL REPO no pueden ser el problema — el registro 8156
+es irreprochable y el cliente lo acepta tal cual está.
+
+ENTONCES, ¿DÓNDE ESTÁ EL PROBLEMA? (tu apuesta sigue viva)
+----------------------------------------------------------
+En la copia de items.dat (y compañía) que tiene TU CARPETA DEL JUEGO.
+El servidor tiene sus archivos bien; el juego que ejecutas en tu PC lee
+LOS SUYOS. Si alguna vez quedó una copia vieja (o faltó alguno de los 7
+archivos), el cliente no conoce la 8156 y no la deja equipar — exactamente
+el síntoma que ves, y exactamente donde apostabas que estaba.
+
+LO QUE TIENES QUE HACER (2 MINUTOS)
+-----------------------------------
+Corre el diagnóstico nuevo DESDE LA RAÍZ DEL SERVIDOR, apuntando a la
+carpeta del JUEGO (la que tiene DataSetup, Bin, rix.exe):
+
+    python .\scripts\diagnostico_cliente_8156.py "C:\Ruta\A\La\Carpeta\Del\Juego"
+
+  * Parsea TU items.dat con la réplica exacta del parser del cliente y te
+    dice si la 8156 está, si es el clon correcto, y el MD5 comparado con el
+    del servidor.
+  * Revisa los otros 6 archivos (creaturelist, .ecl, creatures.dat,
+    creaturebook, .tex, npceffect).
+  * Si algo falta o está viejo, te imprime EL COMANDO PowerShell exacto
+    para copiarlo desde "datos de rakion" del servidor.
+  * Solo lectura: no toca nada.
+  * Si tu carpeta del juego tiene datasetup.xfs te avisa (por si un parche
+    empaquetado tapara los archivos sueltos).
+
+SI EL DIAGNÓSTICO DICE "TODO PERFECTO"
+--------------------------------------
+Entonces el rechazo viene de la RESPUESTA del server al paquete 0x31
+(la otra mitad del sistema, la que tu server sí controla). En ese caso
+pégame las líneas del intento:
+
+    Select-String -Path .\logs\world.log -Pattern "0x31" | Select -Last 12
+
+Con esas líneas lo cierro al instante: o verás "0x31 move: ... item=8156"
+(fue aceptado y el problema es otro) o un "objeto incompatible con slot
+ activo" (el world que corre no tiene el catálogo nuevo -> hay que
+reiniciarlo y verificar la línea de arranque "4946 definiciones").
+
+PARA TUS PRÓXIMOS ÍTEMS CUSTOM (lo aprendido del binario)
+---------------------------------------------------------
+  * El parser del cliente y el del server leen IGUAL el archivo (114 bytes
+    + 5 strings tras el modelo — verificado byte a byte), PERO usan campos
+    distintos para decidir:
+      - clase: byte B (el server lo llama "Class") — 63 = todas. Coinciden.
+      - tipo: byte 14 de la ristra (el server lo llama "type") — 8 = criatura.
+        Coinciden.
+      - nivel REQUERIDO para el cliente: run25[15] (un byte que el SERVER
+        NI LEE); el "level" del server (byte C) el cliente lo usa solo en
+        un caso límite de nivel empatado.
+  * La cabecera: los 2 primeros bytes del items.dat = el id CENTINELA
+    (42501): el cliente para ahí. Un ítem nuevo debe ir ANTES del centinela
+    y con id < 42501 (la 8156 cumple holgadamente).
+  * Para criaturas (ids 8000-9000) el cliente SANEA 8 campos u16 del
+    registro: >20->0 (x4), >10->0, >30->0 (x2), >1500->0. El clon trae
+    todos a 0, sin problema.
+  * Los mensajes "You cant equip this item." del cliente (strings 445/1510)
+    salen SOLO de: clase incompatible, nivel insuficiente, requisito previo
+    sin equipar, o ítem expirado — ninguno aplica a la 8156.
+
+CONTENIDO DEL ZIP (SOLO archivos nuevos/modificados — nada intacto)
+--------------------------------------------------------------------
+ angelknightexp-v5/
+ ├── LEEME-AngelKnightExp-v5.txt               (este archivo)
+ ├── scripts/diagnostico_cliente_8156.py       (NUEVO: el diagnóstico del cliente)
+ ├── scripts/replica_parser_cliente.py         (NUEVO: la réplica del parser del
+ │                                              cliente para el sandbox — la misma
+ │                                              que lleva dentro el diagnóstico)
+ ├── CACHE.md                                  (§6.16 NUEVO: todo el mapa del lado
+ │                                              cliente: parser, gates, layout)
+ ├── LEARNING.md                               (S21)
+ └── WORKLOG.md                                (S21)
+
+INSTALACIÓN
+-----------
+Copia el CONTENIDO de angelknightexp-v5/ sobre la raíz del servidor
+(fusiona carpetas). No borres nada. El v1, v2, v3 y v4 siguen aplicados.
+No se toca NI UN archivo del servidor ni del cliente en esta entrega:
+solo se añade el diagnóstico y la documentación (regla de oro #2).

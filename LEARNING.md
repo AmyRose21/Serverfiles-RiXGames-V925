@@ -6,6 +6,202 @@
 
 ---
 
+## Session 2026-12-03 (S21) — the user's architecture hint: listen, verify BOTH sides, and ship the discriminator
+
+**User ask**: calm after frustration, they explained their mental model of the
+game: "the problem is CLIENT-side — the client is what allows/blocks equipping,
+the server only checks things like +15; I'd bet it's the item.dat, not the
+database". Not a bug report — a DIRECTION.
+
+### What the hint was worth
+The user was HALF right and the half was decisive: the client DOES own an equip
+gate (rix.exe 0x17a8c0 → 0xe200: class/level/link/expiry → the 0x31 move) — but
+the DATA was provably fine. The S17 clone had only ever been verified against
+the SERVER's parser; S21 built the CLIENT's parser replica (from the
+disassembly) and it turned out the client has THREE rules the server lacks: a
+sentinel STOP id (u16@0 = 42501 = the last record), creature-id field
+sanitization (8 u16s clamped), and a level-requirement byte (run25[15]) the
+server never reads. Any of those could have silently broken a custom item —
+none did for the 8156.
+
+### Lessons
+1. **A user's architecture theory is a SEARCH SPACE, not an answer.** "It's the
+   item.dat" translated to: decode the client parser + the client gates. The
+   DATA being clean then converted their bet into the remaining hypothesis
+   (THEIR game folder's copy) — which is exactly what the shipped diagnostic
+   tests.
+2. **Every custom .dat edit must be verified against BOTH parsers** — the
+   server's walker AND the client's reader. They agree byte-count-wise (114 B +
+   5 strings) but disagree on field MEANING (client level req = run25[15],
+   server level = bC) and the client has the sentinel rule. The replica
+   (scripts/replica_parser_cliente.py) is now part of the workflow.
+3. **When both sides verify clean and the user still sees the failure, ship the
+   DISCRIMINATOR, not another guess**: a script that runs where only the user
+   can run it (their game folder) and answers in one shot which file is stale —
+   with the exact copy command. Same pattern as S19's boot-fingerprint and
+   S20's dump analyzer: turn "I think X" into "run this and we'll know".
+4. The disassembly toolchain is cheap to rebuild (capstone+pefile, ~150 lines)
+   — don't mourn recycled tooling, rebuild it and bank the knowledge in CACHE.
+
+---
+
+## Session 2026-12-03 (S20) — the user's REAL DB dump: the fix CONFIRMED, and "not yet tested" is a real verdict
+
+**User ask**: sent their live DB export ("Error mi db ya esta aca" → first
+attempt was structure-only; "me equivoque esta es.." → the re-export didn't
+land on disk; "n-n.." + a RAR → got it, 868 KB with data). No new bug report —
+the task was: verify the state after S19's restart fix.
+
+### THE VERDICT (and the lesson)
+The DB proved S19's prediction END-TO-END: iteminfo = 4,946 rows including
+the 8156 (identical shape to the 8103), useriteminfo id 2921 = the 8156 in
+the bag, character healthy. **AND the user's last login (00:35–00:42)
+PREDATES the 8156 entering the inventory (03:29) — they never actually saw
+the final state.** Twice in a row now (S19: the .tex landed after the last
+login too) the "bug" was actually "never tested post-fix". Lesson: before
+hunting a NEW root cause, reconstruct what the user could POSSIBLY have seen
+(file times vs session times vs panel-op times) — from the DB alone if the
+log isn't here: loguserconnect + stage_result_settlement_ledger +
+logbuycashitem + admin_audit give the full timeline.
+
+### WHAT I NOW KNOW (add to the permanent toolkit)
+1. **A DB dump is a second catalog-fingerprint source**: `COUNT(iteminfo)`
+   = 4946 (post-import) vs 4945 (pre-restart) + the 8156 row present ⇒ the
+   World restarted, no world.log needed. Cheap and conclusive.
+2. **useriteminfo semantics (from live data, complements S15)**:
+   characterid=0 = the account bag (cells 0..119); characterid≠0 = ON the
+   character, where `slot` = the equipment cell: 0-5 gear, 6 necklace, 7-9
+   rings, 10-13 types 17/19/20/21, 14-16 pets, 17-22 potions STACKED (many
+   rows per slot; the 2,328 "equipped" rows on one char are mostly potion
+   piles). sn_type: 1=gold item, 2=cash purchase, 3=panel add.
+3. **The 0x31 handler SWAPS cells** (reads both, writes dest→src and
+   src→dest, persists, rolls back on persist failure). So occupied pet
+   cells NEVER block equipping — the old creature lands in the bag cell.
+   Failure statuses: 2 persist-failed, 3 empty-source, 4 incompatible,
+   62 malformed.
+4. **Upload delivery traps**: a HeidiSQL structure-only export is 7 KB of
+   comments (check for INSERT INTO before analyzing); a re-upload with the
+   SAME filename may not replace the file on disk (md5 the upload before
+   trusting it); RAR v5 extracts fine with unrar-free 0.3.1.
+
+### WHAT WORKED (keep doing)
+- Parse the dump with Python regex over the INSERT blocks (rows_of/as_dict
+  pattern) — 30 lines, no SQL server needed, read-only by construction.
+- Ship the analyzer as a user-side tool with a SPANISH VERDICT
+  (scripts/analiza_db.py): catalog + 8156 row + char layout + timeline +
+  "just log in and test" conclusion. The user can re-run it on any future
+  export.
+- Verify the server files INDEPENDENTLY even when the DB looks right:
+  re-ran replica_catalogo925.py on both items.dat (server + client) and
+  md5-checked the charged/uncharged_156.tex — the whole chain green.
+
+### MISTAKES / TRAPS
+- My first quick script misread the characterinfo column order (the header
+  has 40 columns; hand-counting misaligns — ALWAYS zip(headers, values)
+  from the INSERT statement, never count by eye). The same bug class bit
+  the admin_audit print (entry_hash vs created_at) — caught by re-running.
+- characterinfo nolevellimit/bonuspack/creatureexppack hold float bits
+  (≈1.088) — semantics UNVERIFIED; noted in CACHE §6.15 as observed-only.
+  Do not "fix" or zero them without reading the writer code first.
+
+---
+
+## Session 2026-12-03 (S19) — the 8156 "still can't equip / no image": the STALE-BOOT trap
+
+**User report**: "the duplicated angel (AngelKnightExp 8156) has no inventory
+image and can't be equipped — the game says it can be equipped, but equipping
+says it can't." (Reported AFTER v1+v2 were committed.)
+
+### THE ROOT CAUSE (and the #1 lesson of this session)
+
+**The running World server had NEVER loaded the new items.dat.** Timeline
+reconstructed from world.log + git (all times America/Caracas):
+- 21:35:33 Dec 2 — LAST boot of the World (catalog: "adaptados 4574, importados
+  0, 4945 definiciones" = the PRE-v1 catalog: 4574 = the file without 8156);
+- 23:21:56 Dec 2 — v1 files applied + committed (items.dat now has 4575 records
+  incl. 8156) — but the server process from 21:35 kept running;
+- 23:44 / 00:31 — the user's equip attempts REJECTED ("0x31 objeto incompatible
+  con slot activo") because the IN-MEMORY catalog predates the file;
+- 00:44:43 Dec 3 — v2 files committed (.tex portraits etc.); estado.runtime.json
+  still shows the 21:35-boot server online — **no restart ever happened**;
+- The user's last login (00:42) also PREDATES v2, so the missing portrait was
+  never re-tested with the .tex files in place.
+
+=> Both symptoms (equip reject + no image) were runtime-state problems, not
+file problems: the files were already correct (verificar_8156_v2.py = 25/25 OK
+on the exact repo state the user pushed).
+
+### WHAT I NOW KNOW (add to the permanent toolkit)
+
+1. **world.log's 3 catalog lines are a FINGERPRINT of what the server actually
+   loaded** — read them BEFORE blaming any data file:
+   - "adaptados para N objetos; M importados del catálogo"
+   - "iteminfo: catálogo v925 sincronizado (K operaciones)"
+   - "catálogo de objetos cargado: N+M(+db-only) definiciones"
+   For this repo: 4574/0/4945 = pre-v1 items.dat; 4575-adapted or 1-imported =
+   the 8156 is in. Compare the LAST boot's numbers against a fresh parse of
+   items.dat (scripts/replica_catalogo925.py = the exact Catalog925.Parse in
+   Python) and you instantly know if the running process is stale.
+2. **The item catalog pipeline (correcting the S18 note)**: ItemDef comes from
+   the DB *and* items.dat — LoadItemDefsCacheAsync: DB rows → Catalog925.Apply
+   overlays items.dat (adapting existing, IMPORTING new) → EnsureItemCatalogAsync
+   = `INSERT ... ON DUPLICATE KEY UPDATE` (batches of 200) over the WHOLE map ⇒
+   **items.dat is authoritative at boot and the iteminfo row is auto-created.**
+   The manual INSERT from the v1/v2 LEEMEs is a fallback, NOT a requirement.
+3. **The equip gate chain (fully re-verified)**: 0x31 → CanPlaceInActiveZone →
+   FindItemDef(8156) — null ⇒ "objeto incompatible"; with the def:
+   EquipmentRules.CanPlace: class bitmask (63 & 1<<4 ✓), ComposeGroup ≤ Advance,
+   level 1 ≤ 30, Type 8 → slots 14-16. Nothing else gates the move.
+4. **A restart is part of the fix, not an afterthought**: any change under
+   client-data/ (items.dat, creatures.dat) needs a World restart to take effect
+   server-side; changes under "datos de rakion/" need a client re-login (and a
+   fingerprint approval if the login warns). The v2 LEEME listed the restart as
+   step 3 — the user skipped it; the next LEEME must make the restart THE
+   headline, with a way to VERIFY it happened (the 3 catalog lines).
+5. Portrait evidence recap (S18, still valid): cells/ has 124 charged+124
+   uncharged pairs for 0..156 (sparse); entitiesmp.dll references
+   `TexturesSV\ui\cells\Summon_1/2/3.tex` + CellNumber.tex; UIToolKit.dll (not
+   in repo) builds charged_/uncharged_ names at runtime.
+
+### WHAT WORKED (keep doing)
+
+- **Reconstruct the timeline FIRST**: git commit times vs boot times vs session
+  times in world.log vs estado.runtime.json's updatedAtUtc. 10 minutes of
+  reading the log proved the "bug" was a stale process.
+- **Live proof in-sandbox**: portable MariaDB (debs unpacked under work/mdb,
+  no root needed: mariadb-server+core+client-core+common, liburing2, libaio1t64,
+  libncurses6; basedir needs bin/ sbin/ share/ symlink farms; ncurses symlink
+  trap: use the real libncurses6 deb, NOT a symlink to the system's libncursesw
+  — the version symbols differ) + dotnet SDK 9 (~/.dotnet) + the REAL
+  RakionWorldServer.dll booted with the REAL items.dat: the boot printed
+  "76 importados; 4946 definiciones" and the 8156 row was AUTO-INSERTED into
+  iteminfo (type 8, Class 63, level 1). The restart fix is PROVEN with the
+  actual binaries, not just by reading code.
+- One Bash call for the whole live test (sandbox kills background processes
+  between calls): start mariadbd → seed → delete the 8156 row (worst case) →
+  boot World → grep the 3 lines → SELECT the row → kill everything.
+- The user-side verifier (scripts/verificar_reinicio_8156.py) decodes the same
+  3 lines and gives a Spanish verdict; tested against BOTH states (stale= MAL,
+  imported= BIEN) before shipping.
+
+### MISTAKES / TRAPS
+
+- **S18's LEEME under-communicated the restart**: it was step 3 of 5 and the
+  user read "verify the DB row FIRST" as the main action. Lesson: when a fix
+  REQUIRES a process restart, put it in the title, explain WHY (in-memory
+  catalog), and give a concrete post-restart check.
+- S18's CACHE note "ItemDef comes from the iteminfo DB TABLE (not items.dat!)"
+  was half-true and nearly sent me down the wrong path (manual SQL focus).
+  Corollary: when a cached conclusion contradicts the code, re-read the code —
+  LoadItemDefsCacheAsync was one grep away.
+- The sandbox recycles: dotnet/MariaDB installs from CACHE §7 do NOT survive;
+  everything must be re-downloadable (they were, quickly — keep the recipes in
+  §7/§6.14 current).
+- Background daemons die between Bash calls (see above) — never assume a
+  process started in call N is alive in call N+1.
+
+---
+
 ## Session 2026-12-03 (S17) — creature-AI semantics + the 8156 experimental clone
 
 **User ask**: "registrar que cosa hace cada cosa (cuál es la de patrulla y

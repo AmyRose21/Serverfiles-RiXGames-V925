@@ -11,6 +11,9 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S21 | 2026-12-03 | AngelKnightExp-v5 (client-side analysis) | THE CLIENT SIDE DECODED (the user's theory put to the test): "the client is what allows/blocks equipping — I'd bet it's the item.dat, not the DB" → decoded the ENTIRE client chain from the binaries: the items.dat parser (?Initialize@CConstItemData, EntitiesMP 0x3a59b0 — full record layout, the reader family 0x3ac460..0x3ac580, the SENTINEL STOP rule the server lacks: u16@0 = 42501 = the last record, the 8-u16 sanitization for creature ids 8000-9000, the level-requirement byte run25[15] the server never reads; CLASS=bB(63) and TYPE=run25[13](8) are the same bytes both sides read) + the equip gates (rix.exe drag gate 0x17a8c0 → expiry → type-switch → link → 0xe200 class/level → the 0x31 move; the login layout validator CheckItemError 0x3a56b0; the equip-fail language strings 445/1510/558/1686/1687) + GetCellType = (id%30000)-8000. PROVEN with the exact client-parser replica (scripts/replica_parser_cliente.py): both repo items.dat copies = 4575 records, 0 dups, exact EOF, the 8156 = record #1418 = byte-clone of the 8103, and the gate chain traced with the real values ACCEPTS it ⇒ the repo files cannot be the blocker. Shipped the DISCRIMINATOR: scripts/diagnostico_cliente_8156.py (runs ON THE USER'S PC against THEIR game folder: parses their items.dat with the client's exact parser, checks the other 6 platform files, MD5-compares with the server's copies, prints PowerShell copy fixes; tested green on the repo tree + red on an empty folder) + LEEME v5 + §6.16. NO server/client data files touched |
+| S20 | 2026-12-03 | AngelKnightExp-v4 (DB verification) | THE DB-STATE VERIFICATION: the user delivered their live DB export (after two failed uploads: structure-only, then a same-name re-export that didn't land — the RAR worked). The dump CONFIRMED S19's fix end-to-end: iteminfo 4,946 rows WITH the 8156 (identical to the 8103), useriteminfo id 2921 = the 8156 in the bag (panel-add 03:29), character healthy — AND the user's last login (00:35-00:42) PREDATES the 8156 entering the inventory ⇒ nothing left to fix, just log in and equip. Mapped useriteminfo's REAL layout from live data (characterid=0 = bag 0..119; characterid≠0 = on-char equipment cells: 0-5 gear, 6 necklace, 7-9 rings, 10-13 types 17/19/20/21, 14-16 pets, 17-22 potions STACKED; sn_type 1=gold/2=cash/3=panel), decoded the 0x31 handler as a CELL SWAP (occupied pet cells never block — the old creature lands in the bag) and documented the DB-side timeline technique (loguserconnect/stage ledger/logbuycashitem/admin_audit). Shipped: scripts/analiza_db.py (read-only dump analyzer with Spanish verdict), LEEME v4, memory pack. NO server/client files touched — the DB proved they're all in place |
+| S19 | 2026-12-03 | AngelKnightExp-v3 (restart fix) | THE STALE-BOOT CLOSURE: the user reported the 8156 still "no inventory image + can't equip" — root cause was NOT the files (25/25 OK) but the PROCESS: the running World was booted 21:35 Dec 2, BEFORE v1 landed (23:21) and before v2 (00:44); its in-memory catalog ("adaptados 4574 / importados 0 / 4945" = pre-v1 items.dat) never had the 8156 ⇒ FindItemDef null ⇒ "0x31 objeto incompatible"; the last login (00:42) also predated v2's .tex so the portrait was never seen. Diagnosed via world.log's 3 catalog lines as a loaded-catalog fingerprint + git timeline + estado.runtime.json. PROVEN LIVE with the real RakionWorldServer.dll + portable MariaDB 11.8.9 seeded WITHOUT the 8156 row: boot imported it ("76 importados; 4946 definiciones") and AUTO-INSERTED the iteminfo row (type 8, Class 63, level 1) — items.dat is authoritative at boot (Catalog925.Apply imports + EnsureItemCatalogAsync upserts; manual INSERT = fallback only). Shipped: scripts/verificar_reinicio_8156.py (user-side verdict from the last boot's 3 lines; tested stale= MAL and imported= BIEN), replica_catalogo925.py (exact Catalog925.Parse port), test_reinicio_8156.sh (the live-proof recipe), portable paths for verificar_8156{,_v2}.py, LEEME v3 (restart-first instructions), memory pack |
 | S18 | 2026-12-03 | AngelKnightExp-v2 (8156 fix) | THE "NO EQUIP / NO PORTRAIT" FIX: root-caused why the 8156 couldn't be equipped and had no portrait — the creature PORTRAIT lives in per-SLOT textures `texturessv/ui/cells/charged_<slot>.tex`/`uncharged_<slot>.tex` (0..155 existed, 156 missing; UIToolKit.dll builds the names at runtime — precedent: the Diablo patch 147-150 shipped portraits with the creatures); + the creaturebook.xml entry + npceffect/156.xml (crown) + the creatures.dat SECONDARY region (103→156, 363 B — Diablo proves it non-blocking, copied for fidelity); decoded the client parsers (?ReadCreatureListFile 0x345FF0 — no slot cap, unterminated last line OK; ?ReadNpcDataFromFile 0x3a9410 — 160 slots, 99 levels, then 11 sub-records per slot from the secondary region) and the SERVER equip gate (HandleInventoryMoveAsync → CanPlaceInActiveZone → FindItemDef from the iteminfo DB row — NULL row ⇒ "0x31 objeto incompatible con slot activo"; with the row: Type 8 → slots 14-16, Class 63 = all-classes bitmask). Fix = scripts/arreglar_8156_v2.py, verify = verificar_8156_v2.py (25 checks OK), zip = RiXGames-AngelKnightExp-v2.zip (incremental) |
 | S17 | 2026-12-03 | creature 8156 + CREATURAS-AI.md + work/s17 dumps | THE AI CATALOG + THE EXPERIMENTAL CREATURE: decoded the creature-AI semantics from entitiesmp.dll (AIR-vs-LAND targeting = the creatures.dat +0x78 flying flag → [ent+0x38d0], attack choice via Active_01 with +0x7c ground/+0x80 sky flags; CNpcWatcher::Watch per-family strategies — LongBow flying-first, BombNak NPC-only; patrol = CEnemyBase-only with markers+tactics 1/2/3; full state tables) — all documented in the NEW root file CREATURAS-AI.md; CREATED creature 8156 "AngelKnightExp" = byte-exact clone of AngelKnight 8103 (new .ecl → same CNpcAngelKnight1 class + creaturelist slot 156 + creatures.dat block 103→156 + items.dat 8156 + iteminfo row), verified with Python replicas of the server's Catalog925/CreatureCurve925 parsers. Rebuilt the S16 dumps as work/s17 (sandbox had recycled them) + the 3 generator scripts now in scripts/ |
 | S16 | 2026-12-03 | docs (CACHE §6.11/§11.7 + dumps) | CREATURE-AI LOCATED: dumped entitiesmp.dll's 7052 exports (CNpcBase 364 methods, CNpcWatcher targeting brain, ~418 classes) + decoded the user-pushed classes/ folder: every .ecl is a 47-byte TEXT redirector (`Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx`) ⇒ behavior-class swap = one text line (47 dead classes flagged). The 4 ranked ways to change creature behavior (creatures.dat / .ecl redirect / DLL patch / NpcSpawn). Pull of the user's 5 commits done stash-safe |
@@ -28,6 +31,176 @@
 | S3 | 2026-12-02 | v1.1 | Repair of the v1.0 incomplete-fusion production bug |
 | S2 | 2026-12-01 | v1.0 | AmyRose puppet-grip buff (dnlib type-fusion workflow born) |
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
+
+---
+
+## S21 — 2026-12-03: the client side of equipping decoded — the 8156 proven clean, the discriminator shipped
+
+**User input**: calm and constructive: "el problema es de cliente no de
+server — el cliente es el que permite o no equipar; el server solo mira
+cosas como el +15; apostaría que es el item.dat, no la base de datos."
+
+**Investigation** (disassembly of the repo's client binaries; toolchain
+rebuilt as /home/z/my-project/scripts/disas_lib.py — capstone+pefile):
+1. WHO reads items.dat in the client = EntitiesMP.dll, `?Initialize@
+   CConstItemData` 0x3a59b0 (found via the 'DataSetup\Items.dat' string @
+   RVA 0x51f7dc → single xref 0x3a59f6). rix.exe imports the whole item DB
+   from EntitiesMP (253 imports: GetItemInfo 0x3a5670, CheckItemError
+   0x3a56b0, GetItemSetupData, GetCellType 0x33d430, GetCreatureStr,
+   Convert_ItemCharClass…).
+2. The client parser's FILE layout decoded read-by-read (the reader family
+   0x3ac460 ReadRaw / byte / u16 / u32 / NUL-string) — matches the server's
+   walker byte-count-wise (114 B + 5 strings after the model string) BUT:
+   the client stops at the first record with id >= the u16 sentinel at file
+   offset 0 (42501 = this file's LAST record); sanitizes 8 u16 fields for
+   creature ids 8000-9000 (>20/10/30/1500 → 0); and reads a LEVEL-REQ byte
+   (run25[15]) the server never uses (server "level" = bC, used by the client
+   only in the level-tie case). CLASS (bB, 63=all) and TYPE (run25[13], 8)
+   are the same bytes both sides read.
+3. The equip gates: drag gate rix.exe 0x17a8c0 (callers 0x17eb6b/0x17f058/
+   0x17fb6b) → expiry pre-check 0xa21a0 ([userItem+7] = limittime) →
+   GetItemInfo → type switch (tables 0x57ac94/0x57ac9c; raw 8 → case 0) →
+   link check ([rec+0xC] → 0x2dc70 IsItemEquipped over the 23 slots) →
+   0xe200 = the class/level gate (ret 5=class, 1=level<run25[15], 2=level
+   tie+class, 4=bA, 6=link) → messages 445/1510/558/1686/1687 → default =
+   THE MOVE vt45(0,src,1,dst) = op 0x31. Plus the login layout validator
+   (0xa780, CheckItemError, msg 1672) and GetCellType = (id%30000)-8000.
+4. THE PROOF: scripts/replica_parser_cliente.py (the exact client parser in
+   Python) → BOTH repo items.dat copies parse to 4575 records / 0 dups /
+   EOF exact; the 8156 = record #1418, byte-clone of the 8103 (only id,
+   int_id, name); the gate chain traced with the real values ACCEPTS it
+   (class 63→skip, level 1≤30, link 0, permanent, slot 156). The .ecl,
+   creaturelist 156, creatures.dat 156 (prim+sec), creaturebook, .tex TVER,
+   npceffect/156.xml all re-verified byte-exact; no .xfs in the client tree.
+   ⇒ the repo files cannot be the blocker.
+
+**Conclusion**: the user's theory (client decides) is CORRECT as
+architecture — but the repo's data is provably clean, so the remaining
+suspects are (a) THE USER'S GAME-FOLDER copy of the 7 client files (their
+bet, relocated) and (b) the live server's 0x31 answer.
+
+**Shipped** (RiXGames-AngelKnightExp-v5.zip — docs/scripts only, rule 2):
+- `scripts/diagnostico_cliente_8156.py` — THE DISCRIMINATOR: runs on the
+  user's PC against their game folder; parses their items.dat with the
+  client's exact parser (embedded replica), checks the other 6 platform
+  files, MD5-compares against the server's "datos de rakion" copies, and
+  prints the exact PowerShell copy commands for anything stale. Read-only.
+  Tested green (repo tree → "TU CLIENTE ESTÁ PERFECTO") and red (empty
+  folder → 8 problems + fixes).
+- `scripts/replica_parser_cliente.py` — the sandbox-side client-parser
+  replica (the verification tool for every future .dat edit).
+- `LEEME-AngelKnightExp-v5.txt` — Spanish: the proof, the 2-minute action,
+  the "if everything is green → paste the world.log 0x31 lines" branch, and
+  the custom-item knowledge (sentinel, class byte, level-req byte,
+  sanitization).
+- CACHE.md §6.16 + header, LEARNING.md S21, WORKLOG S21 (this entry).
+
+**PENDING (user, live)**: 1) run the diagnostic on their game folder;
+2) if red → copy the named files, re-enter the game (approve fingerprint
+once); 3) if green → paste `Select-String -Path .\logs\world.log -Pattern
+"0x31" | Select -Last 12` from the failed attempt → that closes it.
+
+---
+
+## S20 — 2026-12-03: the user's real DB verified — fix CONFIRMED, pending the in-game test
+
+**User input**: the live DB export, delivered in three attempts (structure-
+only export → re-export that didn't land on disk → RAR, which worked). No new
+bug report — implicit ask: "check my DB".
+
+**Analysis** (scripts/analiza_db.py, read-only over the dump):
+1. iteminfo = 4,946 rows INCLUDING 8156 (type 8, Class 63, level 1, shop 2,
+   cash 4000) — identical to the original 8103 ⇒ the World restarted after
+   v1 and the auto-import ran (4946 = post-import, 4945 = pre-restart).
+2. useriteminfo id 2921 = the 8156 in the account bag (cell 13, level 1,
+   sn_type 3, serial 8002921, permanent) — panel-added 03:29 Dec 3.
+3. Character: AmyRose class 4, level 30, exp 37881, advance 1 — healthy;
+   last login 00:35–00:42, last stage 00:53 (exp 28881→37881 = current).
+4. **The last login PREDATES the 8156 entering the inventory** ⇒ the "error"
+   the user feared was simply never re-tested after everything landed.
+5. All 3 pet cells occupied (8147 lv50, 8150 lv35, 8115 lv50) — decoded the
+   0x31 handler: it SWAPS cells, so occupied cells never block equipping.
+6. Independent file re-verification: replica_catalogo925.py OK on both
+   items.dat (server + client, 8156 present), charged/uncharged_156.tex OK.
+
+**Delivered**: RiXGames-AngelKnightExp-v4.zip (angelknightexp-v4/):
+LEEME-AngelKnightExp-v4.txt (verdict + "log in and equip" instructions),
+scripts/analiza_db.py (reusable dump analyzer with Spanish verdict), CACHE.md
+§6.15 (useriteminfo layout map + 0x31 swap semantics + DB-side timeline
+technique), LEARNING.md (S20), WORKLOG.md (this entry). ZERO server/client
+files modified — the DB proved the deployed state is correct.
+
+## S19 — 2026-12-03: the 8156 "still can't equip / no image" = STALE BOOT (the process, not the files)
+
+**User report**: "resuelve la imagen del angel duplicado (AngelKnightExp) —
+no tiene imagen de inventario y no puedo equiparla; el juego dice que si se
+puede equipar pero al equipar me dice que no."
+
+**Investigation** (fetch first per golden rule 1; git unshallowed to full
+history; zero data files touched):
+1. The repo state the user pushed = v1+v2 fully applied —
+   `verificar_8156_v2.py` -> 25/25 OK (run after fixing its stale hardcoded
+   path). So the FILES were never the problem this time.
+2. world.log cross-examined: every equip attempt (sessions [4][6][7], Dec 2
+   23:44 -> Dec 3 00:35) ends in `WARN 0x31 objeto incompatible con slot
+   activo`; the LAST boot = 21:35:33 Dec 2 with catalog lines
+   `adaptados 4574 / importados 0 / 4945 definiciones`.
+3. `scripts/replica_catalogo925.py` (the exact Catalog925.Parse ported to
+   Python) parses the CURRENT client-data/items.dat = **4575 records incl.
+   8156**, and the PRE-v1 git blob = **4574** => the running server booted on
+   the pre-v1 file. Git: v1 applied 23:21:56 (1b1a899), v2 applied 00:44:43
+   (998f5da) — both AFTER the 21:35 boot; estado.runtime.json shows that
+   process still online => **no restart ever loaded the new catalog**.
+4. The user's last login (00:42) also PREDATES v2 => the missing portrait was
+   the v1-only state (no .tex); the v2 portraits were never seen in-game.
+5. Server equip chain re-verified end-to-end in the decomp:
+   HandleInventoryMoveAsync -> CanPlaceInActiveZone -> FindItemDef(8156)=null
+   (not in the stale map) => reject. With the def present:
+   EquipmentRules.CanPlace — Class 63 & (1<<4) OK, ComposeGroup 0 OK, level 1
+   <= 30 OK, Type 8 -> slots 14-16 OK => ACCEPT. No other gate.
+6. LoadItemDefsCacheAsync re-read: the DB map gets items.dat APPLIED over it
+   (adapting + IMPORTING unknown ids) and EnsureItemCatalogAsync =
+   INSERT..ON DUPLICATE KEY UPDATE over the whole map => **the 8156 row
+   self-installs at boot**; the manual INSERT (LEEME v1/v2) is only a
+   fallback. (This corrects CACHE 6.13.5's half-truth.)
+
+**LIVE PROOF (the real binaries, sandbox)**: portable MariaDB 11.8.9 (debs
+unpacked under work/mdb — no root) on :3306; DB rakion + user rixgames; seed
+rixgames-base.sql loaded; **the 8156 row deleted** (simulating the live DB if
+the INSERT was never run); the real services/World/RakionWorldServer.dll
+booted with RAKION_ITEMS925=client-data/items.dat -> boot log:
+`adaptados 4499; 76 importados; catalogo de objetos cargado: 4946
+definiciones` and iteminfo afterwards CONTAINS
+`(8156, type 8, Class 63, level 1, shop 2, gold 0, cash 4000)` —
+auto-inserted. The creature table also loaded (16000 entries = creatures.dat
+curves incl. slot 156). Script: scripts/test_reinicio_8156.sh (one Bash call
+— sandbox daemons die between calls).
+
+**Conclusion**: RESTARTING the World is THE fix; nothing on disk needs to
+change. After restart the 8156 enters the catalog + DB automatically, the
+equip passes, and the v2 portraits (already in place) render.
+
+**Shipped** (RiXGames-AngelKnightExp-v3.zip — docs/scripts only, rule 2):
+- `scripts/verificar_reinicio_8156.py` — user-side: re-checks the data files,
+  decodes the LAST boot's 3 catalog lines, verdict (BIEN = importados>=1 or
+  adaptados>=4575; MAL = 4574/0 "reinicia el World"), lists recent 0x31 moves.
+  Tested against both states (current log -> MAL; the live-proof log -> BIEN).
+- `scripts/replica_catalogo925.py` — the exact server parser in Python
+  (prints per-item fields + silently-skipped records).
+- `scripts/test_reinicio_8156.sh` — the reproducible live-proof recipe.
+- `scripts/verificar_8156.py` + `scripts/verificar_8156_v2.py` — made
+  portable (repo root = script's parent dir or argv[1]; the hardcoded sandbox
+  path from S18 broke them).
+- `LEEME-AngelKnightExp-v3.txt` — Spanish, restart-FIRST instructions with
+  the post-restart checks.
+- CACHE.md 6.14 + header (v3.9), LEARNING.md S19, WORKLOG S19 (this entry).
+
+**PENDING (user, live)**: 1) restart the World; 2) confirm the boot line
+says "importados del catalogo" >= 1 (or run verificar_reinicio_8156.py ->
+BIEN); 3) login (approve the fingerprint once if asked — the .tex are client
+files); 4) equip the 8156 into the creature cell -> the log must show
+`0x31 move: ... item=8156` with NO "incompatible" WARN; the portrait + the
+inventory icon must show the angel.
 
 ---
 
