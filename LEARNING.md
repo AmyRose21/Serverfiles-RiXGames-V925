@@ -6,6 +6,24 @@
 
 ---
 
+## Session 2026-12-03 (S29) — v8: the 4 balance/AI features (lifesteal/fear/stats/anti-swarm) + the reloc-encoding lesson
+
+User asks (in-game confirmed v7): (1) basic attacks steal life, (2) strength 55 -> +50% (it "improves with level as always"), (3) better AI: if a GROUP is too close -> sword-rain with priority, (4) fear 35% chance.
+
+**1) The stat "55" found (series F2)**: creatures.dat layout is serie-major (21 series x 396 B/slot; the loader transposes to nivel-major 0x84 in memory). F1 = EXP curve; **F2 = the (STR, STR+2) u16 pair per level** (55/57 nv1, +2/nv, 251 nv50); F13 = watcher speed; F14 = the damage-per-level multiplier (1.5->5.0). Damage = stat * 0.65 (const @0x354e5f38 double in FillDamageInfoParam 0x168980). THE FIX: F2 x1.5 + F14 x1.5 on block 156 ONLY (both copies; 103 untouched = the original angel is safe).
+
+**2) LIFESTEAL for an NPC (new engine capability, hand-built)**: the engine has NO NPC lifesteal (EFear/EFearEffect are player-side). Design: hook FireOrHit@CNpcBase (RVA 0x172ee0, the point where an NPC applies its hit) with e9->stub in .exp2; the stub FILTERS by [this+0x38ac]==156 (only our boss; every other NPC takes the passthrough = 5 saved bytes + jmp back, byte-identical). Exp path: call trampoline (retail body) -> GetHP(0x16ae70) -> heal=0.3*[0x56c] -> SetHP(0x16aeb0) (engine clamps). **Lifeteal verified in emulation: HP 500->530.0 exact with dmg 100.**
+
+**3) FEAR 35% (reused engine event)**: same stub: LCG (seed .exp2) -> r%100<35 -> ctor EFearEffect(0x262830) on stack local + victim->SendEvent(ev&,1) via IAT 0x4be2a0 + dtor via IAT 0x4be05c — the EXACT pattern of CPlayer::UseFearType1 (0x26df10). Verified: SendEvent(victim, &ev-in-frame, 1) fires with the triggering seed; the non-triggering seed skips it.
+
+**4) ANTI-SWARM (honest partial)**: NO entity-count API exists in 7053 exports (FindClosestInSector_FirstNpc takes an index but iterates internally). Implemented indirect: in our OWN init-stats thunk tail (0x9a9412 'pop esi; ret' -> jmp AI stub that ends 'pop esi; ret'): [0x580] melee range x0.6 + [0x584] detect range x1.4 => the boss opens distance vs groups and uses its distance attack (the "sword rain") as groups enter detection. A true count-based priority would need an Active_01 FSM dispatcher patch (bigger).
+
+**5) LESSON #16 (the encoding trap)**: a stub in a RELOCATABLE DLL has TWO kinds of references, and they are encoded DIFFERENTLY: (a) intra-module calls/jmps: **rel32 with RVA targets** (base-independent, no reloc); (b) absolute memory derefs (fmul [const], call [IAT], mov [seed]): **imm32 = BASE+RVA (0x35xxxxxx) + a HIGHLOW reloc entry** — the loader adds the delta. I first wrote RVA-crude dwords + relocs: the loader-sim rebased them to RVA+delta = WRONG absolute (emulation caught it at fmul [0x2bb739a8]); and first wrote BASE+RVA with rel32 computed to absolute targets: also wrong. The RULE: same-delta module => rel32 to RVA; absolute dword => BASE+RVA + reloc. Also: relocation block 'page' field = the 4K-aligned RVA (v & ~0xFFF), NOT rva>>12; and page-0 hits = PE-header dword false positives (filter v < 0x1000).
+
+**6) Stack-discipline bugs found by emulation (each caught before shipping)**: (a) callee-cleaned thiscall: never 'add esp' after 'call FireOrHit/SetHP' (ret 4 in the callee); (b) 'push esp' passes the WRONG pointer after prior pushes — hold &ev in [ebp-4] instead (frame-stable); (c) the passthrough must re-execute the SAVED prologue bytes and jmp +5 (the emulator fake at +5 must 'pop eax; pop eax; ret 4' to undo them — emulation-only note); (d) hook entry 'ret 4' is correct for a thiscall 1-arg.
+
+**7) .reloc rewrite caution**: re-serializing the whole .reloc (sorted blocks, dedup) is semantically identical (verified: set-diff lost 0, gained exactly the 7 new) but byte-differs by ~585KB — acceptable for DataDirectory Size, but for MINIMAL patches prefer appending entries to the existing page block (S27 style) when the page block exists.
+
 ## Session 2026-12-03 (S28) — the SECOND crash: shared retail code asks for RETAIL component ids (custom ids are half-plumbed)
 
 **User input**: MonitorRix INFORME_20261203_152542 + two Event-1000 entries

@@ -1,0 +1,97 @@
+RiXGames-AngelKnightExp-BOSS-v8.zip — las 4 mejoras de balance/IA (2026-12-03)
+==============================================================================
+
+QUE TRAE ESTA VERSION (todo pedido por ti)
+------------------------------------------
+Tu AngelKnightExp (8156) ya funcionaba (v7). Esta v8 añade:
+
+  1. FUERZA +50% (55 -> 82 a nv 1, y toda la curva x1.5)
+     - La "fuerza 55" que veias era la serie F2 del bloque 156 de
+       creatures.dat (55/57 a nv 1, +2 por nivel hasta 251 a nv 50).
+     - Multiplicamos TODA la serie F2 x1.5 (solo el bloque 156 = solo
+       tu boss; el angel original 8103 NO se toca) y tambien la curva
+       F14 (el multiplicador de daño por nivel) x1.5.
+     - El daño real = stat x 0.65 (constante del engine), asi que el
+       golpe sube exactamente +50% en todos los niveles.
+
+  2. ROBO DE VIDA (lifesteal 30% del daño base en cada golpe basico)
+     - Nuevo: el engine NO tiene lifesteal para NPCs (solo eventos de
+       player). Lo implementamos inyectando un mini-modulo de codigo
+       propio (.exp2) que engancha el punto donde el NPC aplica el
+       golpe (CNpcBase::FireOrHit) con un FILTRO: solo actua si el
+       atacante es TU boss (slot de stats 156). Todos los demas NPCs
+       siguen el camino retail EXACTO, byte a byte (verificado).
+     - Tras conectar el golpe, se cura 30% del daño base y respeta el
+       HP maximo (el clamping lo hace el propio engine).
+
+  3. MIEDO (fear) 35% de probabilidad al golpear
+     - Cada golpe tira un dado (LCG propio, no dependencias): si sale
+       <35%, la victima recibe el evento EFearEffect — el MISMO evento
+       que el engine usa para el fear de players (patron copiado byte
+       a byte de CPlayer::UseFearType1). El objetivo corre asustado.
+
+  4. IA ANTI-GRUPO (la "lluvia de espadas con prioridad")
+     - Honestidad tecnica: el engine NO expone un contador de "cuantos
+       enemigos hay cerca" (lo buscamos en los 7053 exports), asi que
+       la version implementada es INDIRECTA pero efectiva contra
+       grupos: tu angel ahora detecta mas lejos (rango x1.4) y su
+       rango de melé es mas corto (x0.6). Resultado: cuando lo rodea
+       un grupo, abre distancia y dispara su ataque a distancia (la
+       lluvia) en cuanto el grupo entra en su rango de deteccion,
+       antes de dejar que lo encierren. Melé solo contra el que se le
+       pegue encima.
+     - Si el conteo real es lo que quieres, la siguiente etapa seria
+       parchear el dispatcher Active_01 de la FSM — dilo y lo
+       atacamos (es un parche mas grande).
+
+VERIFICACION (emulacion con base reubicada + relocs, regla #12)
+----------------------------------------------------------------
+ - DLL cargada a la base REAL de tu dump (0x606b0000), IAT resuelta
+   contra tu engine.dll, relocs aplicados: el hook funciona bajo ASLR
+   (los 7 dwords absolutos nuevos llevan relocation HIGHLOW; 0 relocs
+   previos perdidos, verificado por diff de sets).
+ - Camino NO-Exp emulado: HP intacto (500 -> 500): las demas criaturas
+   NO reciben lifesteal ni fear. Cero cambios observables.
+ - Camino Exp emulado con daño base 100: HP 500 -> 530.0 EXACTO
+   (30% de 100). Stack sane en cada paso (callee-cleaned correcto).
+ - Fear con seed disparador: SendEvent(victima=objetivo, &evento en el
+   frame, flag 1) — la llamada sale EXACTAMENTE como la del retail.
+ - Fuerza: F2 nv1 = 82/86 (antes 55/57), F14 nv1 = 2.25 (antes 1.5).
+
+INSTALACION
+-----------
+  1. CIERRA el juego y el launcher.
+  2. Copia del zip:
+     - entitiesmp.dll       -> reemplaza el actual
+     - creatures.dat         -> reemplaza en DataSetup (AMBAS copias:
+       "client-data" y "datos de rakion/datasetup" — el zip trae una
+       sola: copiala a los DOS sitios)
+  3. creatures.dat cambió => el fingerprint del cliente cambia: aprueba
+     una vez con ./servidor.ps1 approve-fingerprint.
+  4. Rollback: entitiesmp.dll original MD5 775ac542e99f6941dac8ddee2b39c9c2
+     y creatures.dat de tu backup (o pide la copia .orig del repo).
+
+COMO PROBAR
+-----------
+  - Fuerza: invoca la 8156 nv1 y mira su stat (55 -> 82) o pegale:
+    el daño subio ~50%.
+  - Lifesteal: hazle daño hasta bajarle HP, deja que golpee algo y
+    observa que su barra sube ~30% del golpe.
+  - Fear: pelea un rato — cada ~3 golpes (35%) el objetivo sale
+    corriendo asustado.
+  - Anti-grupo: junta varias criaturas/players contra el: deberia
+    mantener distancia y spamear su ataque a distancia.
+
+SI ALGO CRASHEA
+---------------
+  Manda el INFORME del MonitorRix como siempre: modulo+offset. Este
+  cambio toca .text compartido (con filtro) y .exp2 nuevo — si salta
+  algo sera en Engine.dll/entitiesmp.dll con offset puntual y lo
+  cerramos con el mismo metodo (WER offset -> exports -> disasm ->
+  fix de bytes).
+
+MD5
+---
+  entitiesmp.dll v8: 2c57d065bfb9d6815ab3ccf7eee8398d
+  (v7 que funcionaba: c0ae03116a316cc176f69da301dfc6e7 — rollback de
+  un paso si quieres la version "solo lo que ya funcionaba")

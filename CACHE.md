@@ -8,6 +8,8 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
+**S29 (2026-12-03, latest)**: v8 shipped — the 4 balance/AI features for the CONFIRMED-WORKING boss (user ask: lifesteal, strength +50% ("55 a nv 1"), group->sword-rain priority, fear 35%). (1) The stat 55 = **creatures.dat series F2** (u16 pair (STR, STR+2) per level: 55/57 nv1, +2/nv, 251 nv50; F1=EXP, F13=watcher, F14=damage multiplier; damage = stat*0.65) — FIX: F2 x1.5 + F14 x1.5 on block 156 only, both copies (8103 untouched). (2) LIFESTEAL 30%: hand-built engine capability — e9 hook on CNpcBase::FireOrHit (0x172ee0) -> .exp2 stub FILTERED by [this+0x38ac]==156 (others: passthrough = 5 saved bytes + jmp, byte-identical): trampoline->retail, GetHP, heal=0.3*[0x56c], SetHP (clamps). Emulation: HP 500->530.0 exact. (3) FEAR 35%: same stub, LCG seed in .exp2; <35% -> ctor EFearEffect(0x262830) + victim->SendEvent(ev&,1) via IAT 0x4be2a0 + dtor 0x4be05c — byte-pattern of CPlayer::UseFearType1; verified with triggering seed (SendEvent(victim,&ev,1)) and skipping seed. (4) ANTI-SWARM partial: init-stats thunk tail (0x9a9412) -> AI stub: [0x580] x0.6, [0x584] x1.4 (opens distance, distance-attack priority vs groups; no count API exists). LESSON #16 (the encoding rule): stub refs split TWO ways — rel32 with RVA targets (base-independent) for intra-module calls; BASE+RVA imm32 + HIGHLOW reloc for absolute derefs (const/IAT/seed); reloc page = v & ~0xFFF (NOT >>12), filter page-0 PE-header false positives. Stack-discipline rules: callee-cleaned thiscall (no add esp after call), &ev in [ebp-4] (never push esp), passthrough re-executes saved bytes + jmp +5. v8 MD5 2c57d065bfb9d6815ab3ccf7eee8398d; 7 new relocs, 0 lost (set-diff verified); .reloc full re-serialize = semantic-identical but big byte-diff (prefer S27-style append when the page block exists). PENDING IN-GAME confirmation of all 4 features.
+
 **S28 (2026-12-03, latest — CLOSED IN-GAME ✅)**: user confirmed the entity works in the real game ("Check 100% confirmado. Ya funciona") — first fully working version after 7 sessions (S22-S28). Crash chain fully closed: 0x145587 (S27, vtable reloc) → 0x1421ea (S28, component id) → WORKING. : the SECOND crash closed (§14c): user's MonitorRix INFORME_20261203_152542 + 2 Event-1000s showed Engine.dll+0x1421ea c0000005 at 88.4 s = the summon (the v6 vtable crash did NOT recur — one link further). Decoded with the engine.dll export table: 0x1421d0 = `?SetSkaModel@CEntity` → `?ComponentForTypeAndID@CDLLEntityClass` (0x145950, walks {+0x18 array, +0x1c count, +0x2c chain} matching (type,id)) → NULL → `mov ecx,[eax+0x14]` on NULL. The entity Exp runs the RETAIL Initialize (0x156430: SetPhysics/SetCollision/SetAlive/InitAsSkaModel/**SetSkaModel(0x4600a)**/Jump — shared via the record's 7-thunk trailer) which asks for the model id **0x4600a**; our donor node said 0x4c00a (custom) and the record exposed count=1 → NULL → crash. FIX v7 (2 bytes, MD5 c0ae03116a316cc176f69da301dfc6e7): XCU donor `push 0x4c00a`→`0x4600a` + record+0x1c 1→2 (the array already held both nodes: {3,0x4c001,FreeFall.ecl} @0x3565d414 + {5,id,SMC} @0x3565d42c). VERIFIED: mini-loader at 0x606b0000 with IAT resolved against the real engine exports; engine ctor emulated → nodes {3,0x4c001}/{5,0x4600a} built; walk simulated semantically from the disasm: v7 FOUND nodo[1], v6 NULL (crash reproduced). RULE #15 born: shared retail code hard-codes ids — a clone must register the ids ITS OWN shared code asks for; per-class lookup means repeated ids across classes don't collide. Lesson-set distilled into reusable skill `skills/clonar-clase-entity-dll/SKILL.md` (recon → donor clone → WER-offset crash loop → few-byte fixes → rebased verification → ship) so future entity-clone work does not re-step on these mines.
 
 **S27 (2026-12-03)**: THE CASE CLOSED — the dump arrived and reproduced+fixed the exact crash (§6.20): user's MonitorRix INFORME_20261203_141109 showed Engine.dll fault at RVA 0x145587 (CEntityClass::New+0x17), c0000005 reading 0x359a9028, 87.9 s after launch = the summon moment. Disassembled the USER-UPLOADED engine.dll (repo commit "que", 3,323,392 B, ts 0x57733B19 — matches the dump's module; note commit "ajam" zeroed it, recover via git show). Crash decoded: `mov edx,[esi]; mov eax,[edx+0x28]` with esi=entity, edx=0x359a9000 — the entity was born with vtable = our .exp2's PREFERRED VA. Our New thunk installs the vtable via a raw immediate (RVA 0x9a948c `c7 06 00 90 9a 35`) that has NO .reloc entry; the loader never rebases it; DYNAMICBASE is ON, DLL loaded at 0x606b0000 → dead pointer at the engine's first virtual call. Retail's own immediate (0x156532) HAS a reloc — we cloned the pattern, not the plumbing. FIX v6 (6 bytes, MD5 61eaae2829c425b2ddbd9bcf3255bfa1): 2 HIGHLOW entries appended to the page-0x9a9000 block (offsets 0x426=SEH push, 0x48e=vtable imm), block 364→368, dir 0x93860→0x93864. VERIFIED by simulating the loader at the dump's base 0x606b0000: v5 installs dead vtable 0x359a9000 (crash reproduced), v6 installs 0x61059000 (fixed); unicorn tail-emulation confirms; diff v5→v6 = exactly 6 bytes. RULES BORN: #12 verify every DLL patch at a REBASED base (ASLR blind spot — S23's preferred-base emulation was the false-PASS), #13 dword scans give false positives by overlap (3b f0 74 35 = cmp+je, NOT a pointer — capstone-confirm every reloc target), #14 binary evidence in casual user commits (fetch ALWAYS; "que" carried engine.dll).
@@ -2500,6 +2502,28 @@ ids repeating across classes is fine.
 (model id, S28 closed) → next? The pattern: every link of the shared
 retail code that touches class data we didn't clone faithfully. The
 MonitorRix WER offset + this engine map decode each new one in minutes.
+
+### 14d. v8 mechanics map (S29 — lifesteal/fear/stats/anti-swarm)
+
+**The stat series (creatures.dat, serie-major 21x396)**: F1=EXP curve
+(server reads slot*8316+396), **F2=(STR,STR+2) u16 pair per level** —
+THE "fuerza 55", F5-F12=half-stat pairs (0x41xx mantissas), F13=watcher
+speed (2.0/3.0/5.5), F14=damage-per-level multiplier (1.5->5.0);
+DamageInfo = stat * 0.65 (double @0x354e5f38, FillDamageInfoParam
+0x168980). The loader (0x3a9410) transposes file serie-major ->
+NPCData nivel-major (slot*0x3710 + nivel*0x84 + serie*4).
+
+**The v8 hook map** (all in .exp2 @0x9a9512, 2798-B free hole):
+- FireOrHit hook: e9 @0x172ee0; passthrough = saved 5 bytes (55 8b ec
+  6a ff) + jmp +5; Exp path = trampoline(0x9a9612) -> GetHP(0x16ae70,
+  HP property [this+0x270]) -> heal 0.3*[0x56c] -> SetHP(0x16aeb0) ->
+  LCG(seed @0x9a96f2) -> 35%: EFearEffect ctor 0x262830 + SendEvent IAT
+  0x4be2a0 + dtor IAT 0x4be05c (pattern of UseFearType1 0x26df10).
+- AI stub @0x9a9620 (jmp from init-stats tail 0x9a9412, ends pop esi;
+  ret): [0x580] melee x0.6, [0x584] detect x1.4.
+- Encoding rule (LESSON #16): rel32 -> RVA targets; absolute derefs ->
+  BASE+RVA imm32 + HIGHLOW reloc (7 entries: 0x9a9544/558/568/5a2/5ab,
+  0x9a9628/63a).
 
 ## 15. The class metadata system (S25 — decoded from the XCU thunks)
 
