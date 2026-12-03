@@ -6,6 +6,26 @@
 
 ---
 
+## Session 2026-12-03 (S30) — the v8 regression: multi-tree overwrite + the WRONG series model, both fixed by v9
+
+**User report**: "queria que arreglaras los stats — al aumentar el ataque hizo que el resto de stats bajaran del king exp; necesito que aumenten 100% mas".
+
+**1) THE REGRESSION ROOT-CAUSED (two stacked failures)**:
+- (a) MULTI-TREE OVERWRITE: creatures.dat exists in THREE trees (root DataSetup, client-data, datos de rakion/datasetup). The root DataSetup copy carried the BOSS-TUNED block 156 (HP x2.1, stats x1.8 — the v2 tune the user PLAYED and liked); the other two copies were plain retail. The v8 script built its patched creatures.dat from the CLIENT-DATA copy => the shipped zip OVERWROTE the user's boss-tuned file with retail values. The "attack up, everything else down" report = exactly this. The v8 F2 x1.5 edit never even reached the user's game (it was applied on top of retail, shipped, and replaced the boss file).
+- (b) THE SERIES MODEL WAS WRONG: the documented layout "21 series x u32 (396 B each)" was FALSE. The real loader (0x3a9482..0x3a9974) reads 25 series of MIXED width per level: 17 x 4B + 8 x 2B = 84 B/level (84*99 = 8316 — the old model summed right BY COINCIDENCE, which is why nobody caught it). The old "F-series" offsets were misaligned; only STR (old F2) and the old F14 happened to land on real series.
+
+**2) THE REAL LAYOUT DECODED (disasm, not arithmetic)**: series table in CACHE §14e. Key identifications that the old model got WRONG: HP is a 2-BYTE u16 series (s4, row+0x1c) — the old model read a (250,260) "u16 pair" and thought nv51+ "16544" was a half-float cap zone; it was just the HP u16 continuing to 750..1230. The "F5-F12 half-stat pairs" of the old model were MISALIGNED SPANS of mixed-width data. The damage multiplier (s16, row+0x50, 1.5→4.93→10) is 4B. The flying flag = s22 (2B, row+0x78). Sky/ground attack = s24/s23.
+
+**3) THE v9 FIX (+100% over the boss baseline)**: from the boss-tuned DataSetup base: s2 STR x2 (55→110 nv1), s4 HP x2 (525→1050 nv1 = 4.2x retail), s5/s6/s7/s9/s10/s11 x2 (ranges, base stat, big stats), s16 dmg-mult x2 (1.5→3.0), s17/s18 x2, s8/s12 ÷2 (timers — same direction as the boss tune, which ÷1.8'd them). s9/s12/s13 have LEVEL TRANSITIONS (not constants!) — expected-value checks must derive from the data, not from 'constant' assumptions. Applied to ALL THREE copies; all identical MD5 89d579a97c2867686ccdfbbdba64ac58; block 103 byte-intact; u16 saturation safe (max 39628 < 65535).
+
+**4) LESSONS**:
+1. **RULE #17 — multi-tree files**: when the same file exists in several trees, DIFF ALL COPIES FIRST; build patches from the tree carrying the INTENDED LIVE STATE (the one the user actually plays), and ship the file for every tree it lives in.
+2. **RULE #18 — decode layouts from the loader DISASM**: arithmetic that sums right (21x396=8316) can still be structurally wrong (25 mixed-width series also = 8316). Mixed widths hide behind byte arithmetic. Only the reader loop disassembly is ground truth.
+3. **RULE #19 — expected values must come from the data**: my first verifier marked 5 correct values as FALLO because I assumed series were constant (s9: 60→100 at nv40; s12 declines per level; s13: 180→200 at nv40). Derive expectations by round-tripping the transformation, not by hand-remembered constants.
+4. **A tolerance of 0 breaks exact equality** (abs(x-x) < 0 is False) — use <= for integer comparisons.
+5. **Saturation checks before u16 math**: max-after-multiply must be computed BEFORE writing (HP nv99 5166, s18 nv99 39628 — both < 65535, safe).
+6. **The 'mystery' values in old dumps often mean MISALIGNMENT, not encoding**: "16544" looked like a half-float; it was an HP u16. When a value makes no sense in your model, suspect the MODEL, not the data.
+
 ## Session 2026-12-03 (S29) — v8: the 4 balance/AI features (lifesteal/fear/stats/anti-swarm) + the reloc-encoding lesson
 
 User asks (in-game confirmed v7): (1) basic attacks steal life, (2) strength 55 -> +50% (it "improves with level as always"), (3) better AI: if a GROUP is too close -> sword-rain with priority, (4) fear 35% chance.

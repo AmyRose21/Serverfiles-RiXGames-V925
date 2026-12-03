@@ -8,6 +8,8 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
+**S30 (2026-12-03, LATEST)**: the v8 creatures.dat REGRESSION diagnosed + FIXED with v9 (+100% all stats, see §14e). USER REPORT: "al aumentar el ataque hizo que el resto de stats bajaran del king exp". ROOT CAUSE (2 layers): (1) the v8 zip built its creatures.dat from the client-data copy (block 156 = PLAIN RETAIL) instead of the root DataSetup copy (block 156 = BOSS-TUNED: HP x2.1, stats x1.8 — the v2 tune that WORKED in game) — installing v8 OVERWROTE the boss stats; (2) the old series model "21 x u32" was WRONG: the real loader (0x3a9482..0x3a9974) reads 25 series of MIXED width (17x4B + 8x2B = 84 B/level x 99 = 8316) — decoded completely in §14e with the full series table (s2=STR, s4=HP u16, s5=melee range, s6=base stat [0x56c], s9=detect range, s13=cone, s16=damage mult, s22=flying, s23/s24=ground/sky attack). v9 = boss baseline x2.0 on ALL combat series (STR 55->110, HP 525->1050, dmg mult 1.5->3.0, ranges/  stats x2, timers /2): 3 repo copies identical MD5 89d579a97c2867686ccdfbbdba64ac58, block 103 intact, verified TODO OK by scripts/verifica_v9.py. RULES BORN: #17 multi-tree files: diff ALL copies before building a patch and build from the tree that carries the INTENDED LIVE state; #18 series layouts must be decoded from the loader DISASM, not inferred from arithmetic that happens to sum right (the 21x396 model summed right but was wrong — mixed widths hide in plain sight); #19 after ANY creatures.dat change re-run the loader replica check (verifica_v9.py battery). LEARNING S30 + WORKLOG S30 + DICCIONARIO-HEX updated; zip v9 = creatures.dat (3 copies) + memory pack + LEEME v9.
+
 **S29 (2026-12-03, latest)**: v8 shipped — the 4 balance/AI features for the CONFIRMED-WORKING boss (user ask: lifesteal, strength +50% ("55 a nv 1"), group->sword-rain priority, fear 35%). (1) The stat 55 = **creatures.dat series F2** (u16 pair (STR, STR+2) per level: 55/57 nv1, +2/nv, 251 nv50; F1=EXP, F13=watcher, F14=damage multiplier; damage = stat*0.65) — FIX: F2 x1.5 + F14 x1.5 on block 156 only, both copies (8103 untouched). (2) LIFESTEAL 30%: hand-built engine capability — e9 hook on CNpcBase::FireOrHit (0x172ee0) -> .exp2 stub FILTERED by [this+0x38ac]==156 (others: passthrough = 5 saved bytes + jmp, byte-identical): trampoline->retail, GetHP, heal=0.3*[0x56c], SetHP (clamps). Emulation: HP 500->530.0 exact. (3) FEAR 35%: same stub, LCG seed in .exp2; <35% -> ctor EFearEffect(0x262830) + victim->SendEvent(ev&,1) via IAT 0x4be2a0 + dtor 0x4be05c — byte-pattern of CPlayer::UseFearType1; verified with triggering seed (SendEvent(victim,&ev,1)) and skipping seed. (4) ANTI-SWARM partial: init-stats thunk tail (0x9a9412) -> AI stub: [0x580] x0.6, [0x584] x1.4 (opens distance, distance-attack priority vs groups; no count API exists). LESSON #16 (the encoding rule): stub refs split TWO ways — rel32 with RVA targets (base-independent) for intra-module calls; BASE+RVA imm32 + HIGHLOW reloc for absolute derefs (const/IAT/seed); reloc page = v & ~0xFFF (NOT >>12), filter page-0 PE-header false positives. Stack-discipline rules: callee-cleaned thiscall (no add esp after call), &ev in [ebp-4] (never push esp), passthrough re-executes saved bytes + jmp +5. v8 MD5 2c57d065bfb9d6815ab3ccf7eee8398d; 7 new relocs, 0 lost (set-diff verified); .reloc full re-serialize = semantic-identical but big byte-diff (prefer S27-style append when the page block exists). PENDING IN-GAME confirmation of all 4 features.
 
 **S28 (2026-12-03, latest — CLOSED IN-GAME ✅)**: user confirmed the entity works in the real game ("Check 100% confirmado. Ya funciona") — first fully working version after 7 sessions (S22-S28). Crash chain fully closed: 0x145587 (S27, vtable reloc) → 0x1421ea (S28, component id) → WORKING. : the SECOND crash closed (§14c): user's MonitorRix INFORME_20261203_152542 + 2 Event-1000s showed Engine.dll+0x1421ea c0000005 at 88.4 s = the summon (the v6 vtable crash did NOT recur — one link further). Decoded with the engine.dll export table: 0x1421d0 = `?SetSkaModel@CEntity` → `?ComponentForTypeAndID@CDLLEntityClass` (0x145950, walks {+0x18 array, +0x1c count, +0x2c chain} matching (type,id)) → NULL → `mov ecx,[eax+0x14]` on NULL. The entity Exp runs the RETAIL Initialize (0x156430: SetPhysics/SetCollision/SetAlive/InitAsSkaModel/**SetSkaModel(0x4600a)**/Jump — shared via the record's 7-thunk trailer) which asks for the model id **0x4600a**; our donor node said 0x4c00a (custom) and the record exposed count=1 → NULL → crash. FIX v7 (2 bytes, MD5 c0ae03116a316cc176f69da301dfc6e7): XCU donor `push 0x4c00a`→`0x4600a` + record+0x1c 1→2 (the array already held both nodes: {3,0x4c001,FreeFall.ecl} @0x3565d414 + {5,id,SMC} @0x3565d42c). VERIFIED: mini-loader at 0x606b0000 with IAT resolved against the real engine exports; engine ctor emulated → nodes {3,0x4c001}/{5,0x4600a} built; walk simulated semantically from the disasm: v7 FOUND nodo[1], v6 NULL (crash reproduced). RULE #15 born: shared retail code hard-codes ids — a clone must register the ids ITS OWN shared code asks for; per-class lookup means repeated ids across classes don't collide. Lesson-set distilled into reusable skill `skills/clonar-clase-entity-dll/SKILL.md` (recon → donor clone → WER-offset crash loop → few-byte fixes → rebased verification → ship) so future entity-clone work does not re-step on these mines.
@@ -2558,3 +2560,70 @@ rva > 0x648400 in .data has NO file bytes (zero-built at load). The
 metadata zones (0x3565xxxx) are runtime-only; never "read" them from the
 file (that reads .reloc through a wrong mapping). Reread the PE section
 table from the header; don't trust session-old constant maps.
+
+## 14e. S30 — creatures.dat REAL layout decoded + the v8 regression + the v9 stat fix (2026-12-03)
+
+**THE REAL creatures.dat BLOCK LAYOUT (decoded from the loader disasm
+0x3a9482..0x3a9974 — NOT the old "21 series × u32" model, which was WRONG)**:
+each slot block (8316 B) = 25 series read SEQUENTIALLY, serie-major, MIXED
+widths: 17 series × 4 B + 8 series × 2 B (sum 84 B/level × 99 = 8316 — exact).
+The old "F-series" offsets were misaligned; only F2 (STR) and the old F14
+matched by luck. THE CORRECT TABLE (series index -> width, NPCData row
+offset, consumer):
+
+```
+s0  4B row+0x00 ?          s1  4B row+0x04 = EXP curve (server: slot*8316+396)
+s2  2B row+0x0c = STR       s3  2B row+0x14 = ? (0)
+s4  2B row+0x1c = HP (u16!) retail angel nv1=250, +10/nv to 740 nv50; then
+    nv51+ switch to 750..1230 (level cap zone — the "16544" mystery of the
+    old model was this u16, NOT a half-float)
+s5  4B row+0x24 -> [0x580] melee RANGE (retail 5->20)
+s6  4B row+0x28 -> [0x56c] base stat (3.5->8.4; damage = stat*0.65)
+s7  4B row+0x2c -> [0x574] (120->169)
+s8  4B row+0x30 -> [0x588] (retail const 2.0)
+s9  4B row+0x34 -> [0x584] DETECT range (60, 100 since nv40)
+s10 4B row+0x38 -> [0x570] (4->8.9)
+s11 4B row+0x3c -> [0x578] (140->189)
+s12 4B row+0x40 -> [0x58c] (3.0 declining to ~0.5 — per-level curve)
+s13 4B row+0x44 -> watcher cone (180, 200 since nv40 — GRAD2 clamp 10°)
+s14 2B row+0x48 = 1        s15 4B row+0x4c -> [0x7e0] (3.0)
+s16 4B row+0x50 = damage multiplier per level (1.5->4.93->10 cap)
+s17 2B row+0x54 (80->315)  s18 2B row+0x5c (1600->6304)
+s19 2B row+0x64 (5->2)     s20 4B row+0x6c (100)
+s21 4B row+0x70 (=1!)      s22 2B row+0x78 = FLYING flag
+s23 4B row+0x7c = ground-attack  s24 4B row+0x80 = sky-attack
+```
+Readers: ac520=4B-u32, ac500/ac4a0=2B-u16, ae50/72c0=u32/u16-with-conversion,
+ac560/ac5e0=4B. Secondary region (11 sub-records × 363 B/slot) read at
+0x3394+ slot*0x3710 — same 0x3710 stride as GetNpcData (slot*0x3710 +
+level*0x84 + rowoffset).
+
+**THE v8 REGRESSION (why "el resto de stats bajaron")**: the v8 zip's
+creatures.dat was built from the `client-data` copy whose block 156 = PLAIN
+RETAIL, NOT from the root `DataSetup/creatures.dat` which carried the
+BOSS-TUNED block 156 (HP x2.1, stats x1.8, timers /1.8 — the "BOSS v2"
+tune that shipped in v2 and WORKED in game). Installing the v8 zip OVERWROTE
+the user's boss-tuned DataSetup files => every stat except the (never-applied)
+F2 fell back to retail. The v8 F2 x1.5 edit itself was also silently lost the
+same way. LESSON: when a file exists in MULTIPLE trees, build patches from
+the tree that carries the INTENDED LIVE STATE (here: root DataSetup), and
+diff ALL copies before shipping.
+
+**THE v9 FIX (S30)**: block 156 rebuilt from the boss-tuned baseline +
++100% (x2.0) on ALL combat series: s2 STR 55→110, s4 HP 525→1050 nv1
+(=4.2× retail; nv50 3108; nv99 5166), s5 melee range 9→18, s6 base stat
+6.3→12.6, s7 216→432, s9 detect 108→216, s10 7.2→14.4, s11 252→504,
+s16 dmg-mult 1.5→3.0, s17 144→288, s18 2880→5760; s8 1.111→0.556 and
+s12 1.667→0.833 (÷2, same direction as the proven boss tune — faster).
+Untouched: s0/s1/s3/s13/s14/s15/s19/s20/s21/s22/s23/s24 (EXP curve, cone,
+flying=0, sky-attack flag kept). Applied to the THREE repo copies (root
+DataSetup + client-data + datos de rakion/datasetup) — all now identical,
+MD5 89d579a97c2867686ccdfbbdba64ac58; block 103 byte-identical to retail;
+no other block touched; secondary region intact. Verified by
+scripts/verifica_v9.py (loader replica + exact expectations): TODO OK.
+U16 caps safe: max after x2 = 39628 < 65535.
+
+**Ratios lineage (block 156)**: retail → BOSS v2 (HP x2.1, stats x1.8,
+timers ÷1.8) → v9 (boss x2 on stats / ÷2 on timers) = HP 4.2×, stats 3.6×,
+timers ÷3.6 vs retail. Rollback chain: v9 → boss-tuned (git history of
+DataSetup/creatures.dat) → retail (client-data .orig / git initial).

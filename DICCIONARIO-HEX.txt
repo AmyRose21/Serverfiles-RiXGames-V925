@@ -81,3 +81,31 @@ datasetup/items.dat registro 8xxx (AMBAS) + fila BD iteminfo
 texturessv/ui/cells/charged_<slot>.tex + uncharged_<slot>.tex
 datasetup/xml/creaturebook/creaturebook.xml <Creature ItemID="8xxx"/>
 scripts/item/npceffect/<slot>.xml (solo si la criatura lleva efecto)
+
+--- creatures.dat LAYOUT REAL (S30 — decodificado del disasm del loader 0x3a9482..0x3a9974; corrige el modelo viejo "21 series x u32" que era FALSO) ---
+Bloque por slot: 8316 B = 25 series x 99 niveles, SERIE-MAJOR, ANCHO MIXTO
+(17 series de 4B + 8 series de 2B = 84 B/nivel; 84*99 = 8316 EXACTO).
+Orden secuencial de lectura y destino (fila NPCData = slot*0x3710 + nivel*0x84):
+  s0  4B row+0x00 ?            | s1  4B row+0x04 curva EXP (server: slot*8316+396)
+  s2  2B row+0x0c STR           | s3  2B row+0x14 ? (0)
+  s4  2B row+0x1c HP (u16!)     | s5  4B row+0x24 -> [0x580] rango GOLPE
+  s6  4B row+0x28 -> [0x56c] stat base (daño = stat*0.65)
+  s7  4B row+0x2c -> [0x574]    | s8  4B row+0x30 -> [0x588] (retail const 2.0)
+  s9  4B row+0x34 -> [0x584] rango DETECCION (60->100 nv40)
+  s10 4B row+0x38 -> [0x570]    | s11 4B row+0x3c -> [0x578]
+  s12 4B row+0x40 -> [0x58c] (3.0 -> ~0.5 curva por nivel)
+  s13 4B row+0x44 cono watcher GRADOS (180 -> 200 nv40; clamp 10)
+  s14 2B row+0x48 = 1           | s15 4B row+0x4c -> [0x7e0] (3.0)
+  s16 4B row+0x50 MULTIPLICADOR DE DAÑO por nivel (1.5->4.93->10)
+  s17 2B row+0x54               | s18 2B row+0x5c
+  s19 2B row+0x64               | s20 4B row+0x6c (100)
+  s21 4B row+0x70 (=1)          | s22 2B row+0x78 FLAG VOLADOR
+  s23 4B row+0x7c ground-attack | s24 4B row+0x80 sky-attack
+Readers del loader: ac520/ac560/ac5e0 = 4B u32; ac500/ac4a0 = 2B u16;
+ae50 = 4B conversion; 72c0 = 2B conversion. Region secundaria: 11
+sub-registros de 33..0x33b0 leidos a slot*0x3710 + 0x3394 (mismo stride).
+LINEAJE bloque 156: retail -> BOSS v2 (HP x2.1, stats x1.8, timers /1.8)
+-> v9 S30 (boss x2 stats / timers /2) = HP 4.2x, stats 3.6x retail.
+MD5 v9 de creatures.dat (3 copias identicas): 89d579a97c2867686ccdfbbdba64ac58
+CUIDADO (regla #17): creatures.dat existe en 3 arboles; el DataSetup RAIZ
+es el que lleva el estado VIVO intencionado — difumina ANTES de parchear.
