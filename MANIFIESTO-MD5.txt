@@ -1,20 +1,12 @@
-MANIFIESTO-MD5 — AngelKnightExp-BOSS v5 (S25)
-=============================================
-entitiesmp.dll v5  MD5 9b20bc25a930f6f6542e401ab4c4b446
-  (difiere de la v4 en EXACTAMENTE 11 dwords: 5 en los thunks XCU del
-   donante CNpcBullBase, 3 en el registro Exp, 3 en el registro del toro)
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v7.zip
+----------------------------------------------------------------
+c0ae03116a316cc176f69da301dfc6e7   7,270,400 B  entitiesmp.dll (v7)
 
-LINAJE DEL DLL
-  original (git HEAD)  775ac542…  (pristine)
-  v3 (S22, id 32011)   cd967ec6…  (descartado)
-  v4 (S23, id 1216)   9d29238984a36d5d62888aae39f4046c  (rollback de v5)
-  v5 (S25, metadatos) 9b20bc25a930f6f6542e401ab4c4b446  (ESTA)
+MD5 del entitiesmp.dll ORIGINAL (rollback, no va en el zip):
+775ac542e99f6941dac8ddee2b39c9c2
 
-ARCHIVOS DEL ZIP v5
-  entitiesmp.dll                        (el DLL parchado)
-  LEEME-AngelKnightExp-BOSS-v5.txt       (instalación + qué hacer si falla)
-  MANIFIESTO-MD5.txt                    (este archivo)
-  scripts/fix_angel_exp_metadata_v5.py  (el parche, reproducible)
-  scripts/verificar_donante_v5.py       (emulación de los thunks donantes)
-  CACHE.md / LEARNING.md / WORKLOG.md   (memoria)
-  DICCIONARIO-*.txt (4)                (regla #10, regenerados post-v5)
+MD5 anteriores: v5 9b20bc25.. (bug vtable), v6 61eaae28.. (bug modelo id),
+ambos crasheaban al invocar.
+
+Cambios v7 vs v6: SOLO 2 bytes (id del componente modelo 0x4c00a->0x4600a
+y registro+0x1c 1->2). creatures.dat / .ecl / creaturelist: SIN CAMBIO.

@@ -8,7 +8,11 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**S25 (2026-12-03, latest)**: the summon crash's REAL root cause found + fixed (§6.19): with v4 the 8156 still closed the client (`Exception!!` = Engine.dll's SEH report — that string is NOT in any of our binaries). Root cause: the Exp CTClass record was byte-cloned INCLUDING the three metadata self-pointers (+0x00/+0x08/+0x18 -> AngelKnight1's CTFileName/CEntityProperty/CEntityComponent BSS objects). Census: 418 unique triples / 419 classes — the ONLY duplicate in the whole DLL was our clone; two classes claiming the same metadata objects = double-linked = delayed corruption = exception at first entity creation. Fix v5 (MD5 9b20bc25a930f6f6542e401ab4c4b446, 11 dwords): donor-repurpose the DEAD CNpcBullBase (1187, no .ecl anywhere) — its XCU thunks now construct ANGEL content (FreeFallModel.ecl + AngelKnight.SMC) with class-encoded ids 0x4c001/0x4c00a ((class_id<<8)|kind), our record points at the donor zone (0x3565d3f0/d3f4/d414), the bull record de-fanged. Verified: disasm + unicorn emulation of both thunks (ctor calls land correctly) + v6 battery ALL PASS + triple census 419/419 + diff = exactly the 11 dwords.
+**S28 (2026-12-03, latest)**: the SECOND crash closed (§14c): user's MonitorRix INFORME_20261203_152542 + 2 Event-1000s showed Engine.dll+0x1421ea c0000005 at 88.4 s = the summon (the v6 vtable crash did NOT recur — one link further). Decoded with the engine.dll export table: 0x1421d0 = `?SetSkaModel@CEntity` → `?ComponentForTypeAndID@CDLLEntityClass` (0x145950, walks {+0x18 array, +0x1c count, +0x2c chain} matching (type,id)) → NULL → `mov ecx,[eax+0x14]` on NULL. The entity Exp runs the RETAIL Initialize (0x156430: SetPhysics/SetCollision/SetAlive/InitAsSkaModel/**SetSkaModel(0x4600a)**/Jump — shared via the record's 7-thunk trailer) which asks for the model id **0x4600a**; our donor node said 0x4c00a (custom) and the record exposed count=1 → NULL → crash. FIX v7 (2 bytes, MD5 c0ae03116a316cc176f69da301dfc6e7): XCU donor `push 0x4c00a`→`0x4600a` + record+0x1c 1→2 (the array already held both nodes: {3,0x4c001,FreeFall.ecl} @0x3565d414 + {5,id,SMC} @0x3565d42c). VERIFIED: mini-loader at 0x606b0000 with IAT resolved against the real engine exports; engine ctor emulated → nodes {3,0x4c001}/{5,0x4600a} built; walk simulated semantically from the disasm: v7 FOUND nodo[1], v6 NULL (crash reproduced). RULE #15 born: shared retail code hard-codes ids — a clone must register the ids ITS OWN shared code asks for; per-class lookup means repeated ids across classes don't collide.
+
+**S27 (2026-12-03)**: THE CASE CLOSED — the dump arrived and reproduced+fixed the exact crash (§6.20): user's MonitorRix INFORME_20261203_141109 showed Engine.dll fault at RVA 0x145587 (CEntityClass::New+0x17), c0000005 reading 0x359a9028, 87.9 s after launch = the summon moment. Disassembled the USER-UPLOADED engine.dll (repo commit "que", 3,323,392 B, ts 0x57733B19 — matches the dump's module; note commit "ajam" zeroed it, recover via git show). Crash decoded: `mov edx,[esi]; mov eax,[edx+0x28]` with esi=entity, edx=0x359a9000 — the entity was born with vtable = our .exp2's PREFERRED VA. Our New thunk installs the vtable via a raw immediate (RVA 0x9a948c `c7 06 00 90 9a 35`) that has NO .reloc entry; the loader never rebases it; DYNAMICBASE is ON, DLL loaded at 0x606b0000 → dead pointer at the engine's first virtual call. Retail's own immediate (0x156532) HAS a reloc — we cloned the pattern, not the plumbing. FIX v6 (6 bytes, MD5 61eaae2829c425b2ddbd9bcf3255bfa1): 2 HIGHLOW entries appended to the page-0x9a9000 block (offsets 0x426=SEH push, 0x48e=vtable imm), block 364→368, dir 0x93860→0x93864. VERIFIED by simulating the loader at the dump's base 0x606b0000: v5 installs dead vtable 0x359a9000 (crash reproduced), v6 installs 0x61059000 (fixed); unicorn tail-emulation confirms; diff v5→v6 = exactly 6 bytes. RULES BORN: #12 verify every DLL patch at a REBASED base (ASLR blind spot — S23's preferred-base emulation was the false-PASS), #13 dword scans give false positives by overlap (3b f0 74 35 = cmp+je, NOT a pointer — capstone-confirm every reloc target), #14 binary evidence in casual user commits (fetch ALWAYS; "que" carried engine.dll).
+
+**S25 (2026-12-03)**: the summon crash's REAL root cause found + fixed (§6.19): with v4 the 8156 still closed the client (`Exception!!` = Engine.dll's SEH report — that string is NOT in any of our binaries). Root cause: the Exp CTClass record was byte-cloned INCLUDING the three metadata self-pointers (+0x00/+0x08/+0x18 -> AngelKnight1's CTFileName/CEntityProperty/CEntityComponent BSS objects). Census: 418 unique triples / 419 classes — the ONLY duplicate in the whole DLL was our clone; two classes claiming the same metadata objects = double-linked = delayed corruption = exception at first entity creation. Fix v5 (MD5 9b20bc25a930f6f6542e401ab4c4b446, 11 dwords): donor-repurpose the DEAD CNpcBullBase (1187, no .ecl anywhere) — its XCU thunks now construct ANGEL content (FreeFallModel.ecl + AngelKnight.SMC) with class-encoded ids 0x4c001/0x4c00a ((class_id<<8)|kind), our record points at the donor zone (0x3565d3f0/d3f4/d414), the bull record de-fanged. Verified: disasm + unicorn emulation of both thunks (ctor calls land correctly) + v6 battery ALL PASS + triple census 419/419 + diff = exactly the 11 dwords.
 
 **S24 (2026-12-03)**: RULE #10 born + the control dictionaries shipped (§14): `scripts/generar_diccionarios.py` regenerates 4 machine-extracted TXT dictionaries from the real artifacts — DICCIONARIO-CLASES-DLL.txt (419 clases: ID, export, clase, registro, New thunk, vtable), DICCIONARIO-ECL.txt (491 manifests: Package/Class/slots/ID resuelto; 6 slots con .ecl faltante), DICCIONARIO-ENTIDADES.txt (124 ítems criatura: cadena completa item→slot→.ecl→clase→ID), DICCIONARIO-HEX.txt (almanaque de offsets: registro CTClass, entidad, funciones, .exp2, protocolo). REGLA: tras cualquier cambio de DLL/datos, re-ejecutar el generador (edit → regenerar → zip); nada se teclea a mano. Hallazgos de datos: el 8116 WhiteDestroyer NO tiene línea en creaturelist; 6 slots (42-45 BlackDragon, 79, 83) apuntan a .ecl inexistentes en el árbol del cliente.
 
@@ -2432,6 +2436,70 @@ apuntan a .ecl que NO existen en el árbol del cliente.
 corta backslashes en Linux (split manual), las comparaciones de existencia de
 archivos van en minúsculas (el FS del sandbox es case-sensitive, el del
 usuario no).
+
+## 14b. The Engine.dll map + the ASLR reloc trap (S27 — the crash closed)
+
+**Engine.dll (user-uploaded, commit "que", MD5 ae5791bceb213c43cbde13d3d3dd5261,
+3,323,392 B, ts 0x57733B19 = the dump's faulting module)**:
+ImageBase 0x36000000, SizeOfImage 0x40f000, sections .text(VA 0x1000,
+0x277fb6)/.rdata(0x279000)/.data(0x2fd000)/.tls/.data1/.reloc(0x3f0000),
+export dir RVA 0x2c4a40. `CEntityClass::New` = **RVA 0x145570** (crash site
++0x17 = 0x145587: `mov eax,[edx+0x28]` — engine reads vtable slot +0x28
+right after our thunk returns the entity); `CWorld::CreateNpc_t` = caller
+(engine RVA 0xda0f0 zone). Stack of the crash: EntitiesMP+0x1678db →
+0x27ecbf → 0x27efdb → 0x2976db → 0x299f3f → engine!CPlayerSource::ApplyAction
+→ CSessionState::SessionStateLoop → CNetworkLibrary::MainLoop → gamemp → rix.
+
+**THE mechanism (why every version v2..v5 crashed at the summon)**: our New
+thunk's `mov [esi], <vtable-imm>` (and the SEH `push <handler-imm>`) are raw
+immediates with NO .reloc entry; the Windows loader only rebases listed
+dwords; with DYNAMICBASE the DLL lands ~0x606b0000, the imm still says
+0x359a9000 → entity born with dead vtable → c0000005 at the engine's first
+virtual call. Retail's equivalent immediate (RVA 0x156532) HAS its reloc —
+clone the plumbing, not just the pattern.
+
+**The v6 fix**: 2 HIGHLOW entries in the page-0x9a9000 block (offsets 0x426,
+0x48e), block 364→368 B, dir size 0x93860→0x93864; total diff = 6 bytes;
+MD5 61eaae2829c425b2ddbd9bcf3255bfa1. The .reloc anatomy that allowed it:
+page-0x9a9000 block is the LAST in the dir and ends exactly at the dir end,
+with 9,632 B of section slack after it — grow in place, nothing moves.
+
+**Verification recipe (RULE #12)**: `scripts/verifica_v6_aslr.py` — parse
+.reloc, map all sections at a REBASED base (the dump's 0x606b0000), apply
+every HIGHLOW with real delta, then unicorn-emulate the thunk tail with a
+fake entity: v5 → dead vtable (crash reproduced), v6 → base+0x9a9000 (fixed).
+unicorn 2.x notes: constants are UC_X86_REG_*; neutralize fs:[0] prologues in
+the emulated copy; map a RET stub over the IAT cells the tail calls.
+
+## 14c. The component system (S28 — CEntityComponent decoded, completes §15)
+
+**The FILE record's component plumbing** (the piece S25 was missing):
+- XCU thunks build `CEntityComponent` nodes IN BSS, 0x18 bytes each:
+  `{+0x00 type, +0x04 id, +0x08 file-ptr, +0x0c str-ctor-rc, +0x10 0, +0x14 next}`;
+  engine ctor `??0CEntityComponent@@QAE@W4EntityComponentType@@KKPAD@Z` (0x7d30),
+  called as `push <file>; push 0; push <id>; push <type>; mov ecx,<BSS>; call [IAT]`.
+- FILE record: **+0x18 = the node array, +0x1c = node count**, +0x2c = base-class
+  record (inheritance chain the lookup follows on miss).
+- The HEAP CEntityClass (ctor 0x145ef0 {+0 vtable, +0x14 str, +0x18 NULL,
+  +0x1c 0, +0x20 NULL}) gets +0x20 = the FILE record itself: `Read_t`
+  (0x146190) GetProcAddress's "<Name>_DLLClass" and calls the desc's vtable
+  slot +0x34; ObtainComponents_t (0x1455a0) then walks it.
+- `ComponentForTypeAndID(type, id)` (0x145950): match `nodo[i].id` then
+  re-verify `nodo[i].type`, ObtainWithCheck, return &nodo[i]; miss →
+  +0x2c chain; miss → NULL → the caller crashes (0x1421ea pattern).
+
+**Retail reference thunks**: Knight1 XCU 0x4986e0 registers {5, 0x4600a,
+AngelKnight.SMC} @0x3565bb80; AngelKnightBase XCU 0x4987f0 registers
+{3, 0x45f01, FreeFall.ecl} + {5, 0x45f0a, SMC} @0x3565bc30/48. The
+Initialize (0x156430, shared by Exp via the trailer {1,-1,0x35156430})
+asks 0x4600a — so the Exp's node array (donor zone 0x3565d414, now
+count=2 with ids 0x4c001/0x4600a) answers it. Lookup is PER-CLASS RECORD:
+ids repeating across classes is fine.
+
+**The crash-line so far**: 0x145587 (vtable, S27 closed) → 0x1421ea
+(model id, S28 closed) → next? The pattern: every link of the shared
+retail code that touches class data we didn't clone faithfully. The
+MonitorRix WER offset + this engine map decode each new one in minutes.
 
 ## 15. The class metadata system (S25 — decoded from the XCU thunks)
 

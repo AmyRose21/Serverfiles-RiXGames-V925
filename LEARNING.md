@@ -6,6 +6,169 @@
 
 ---
 
+## Session 2026-12-03 (S28) — the SECOND crash: shared retail code asks for RETAIL component ids (custom ids are half-plumbed)
+
+**User input**: MonitorRix INFORME_20261203_152542 + two Event-1000 entries
+(Engine.dll offset **0x1421ea**, c0000005, 88.4 s = the summon; the dump
+itself failed to analyze — cdb couldn't open the copied .dmp, but the WER
+offsets + module list CSV were enough). NOTE: the v6 crash (0x145587,
+dead vtable) DID NOT happen — v6 worked; this is one link FURTHER.
+
+**1) The crash decoded end-to-end** (all names resolved from the
+user-uploaded engine.dll export table): faulting RVA 0x1421d0 =
+`?SetSkaModel@CEntity@@QAEXJ@Z`:
+```
+mov esi, ecx               ; this = entity
+mov ecx, [esi+0x78]        ; entity's class record (set by CEntityClass::New)
+push eax(arg id); push 5   ; type 5 = MODEL
+call ?ComponentForTypeAndID@CEntityClass (0x146080)
+  -> jmp ?ComponentForTypeAndID@CDLLEntityClass (0x145950)
+     walk [desc+0x18 array, +0x1c count] matching (type,id)
+  -> returns NULL
+cmp [esi+0x7c], 0
+mov ecx, [eax+0x14]        ; <<< CRASH: deref of NULL+0x14
+```
+The entity Exp runs the RETAIL Initialize (RVA 0x156430: SetPhysicsFlags /
+SetCollisionFlags / SetAlive / InitAsSkaModel / **SetSkaModel(0x4600a)** /
+Jump) — shared code through the record's 7-thunk trailer. It asks for the
+model component id **0x4600a** (retail Knight1's id). Our donor-registered
+node said 0x4c00a (v5's "class-encoded" custom id) and the record exposed
+count=1 anyway → NULL → crash.
+
+**2) The component system decoded** (completes S25's §15 map):
+- XCU thunks build `CEntityComponent` nodes **in BSS, 0x18 bytes each**:
+  `{+0 type, +4 id, +8 file, +0xc string-ctor, +0x10 0, +0x14 next}` —
+  the ctor is engine export `??0CEntityComponent@@QAE@W4EntityComponentType@@KKPAD@Z`
+  (0x7d30), called with ecx = BSS destination.
+- The FILE record's +0x18 = **array of nodes**, +0x1c = **count**, +0x2c =
+  next class in the inheritance chain (AngelKnightBase — whose own XCU
+  registers {3, 0x45f01, FreeFall.ecl} + {5, 0x45f0a, SMC} at 0x3565bc30).
+- The HEAP CEntityClass (ctor 0x145ef0: {+0x00 vtable, +0x14 str, +0x18
+  NULL, +0x1c 0, +0x20 NULL}) gets +0x20 = the FILE record itself via
+  `CEntityClass::Read_t` (0x146190) → GetProcAddress("<name>_DLLClass");
+  then ObtainComponents_t (0x1455a0) walks it and Read_t calls the desc's
+  vtable slot +0x34.
+- `ComponentForTypeAndID(type, id)` semantics (0x145950): loop
+  `nodo[i].id == id`, then re-verify `nodo[i].type == type`, then
+  ObtainWithCheck, return &nodo[i]; miss → follow +0x2c chain; miss → NULL.
+
+**3) The v7 fix (2 bytes)**: XCU donor's `push 0x4c00a` → `push 0x4600a`
+(the id the shared Initialize actually asks for) + record Exp +0x1c 1→2
+(the array already holds BOTH nodes contiguously: {3,0x4c001,FreeFall.ecl}
+@0x3565d414 and {5,id,SMC} @0x3565d42c). Diff v6→v7 = exactly
+{0x499a84, 0x6dd0dc}. MD5 c0ae03116a316cc176f69da301dfc6e7.
+
+**4) LESSONS (RULE #15)**: when you clone a class and share its retail
+code (the 7-thunk trailer / Initialize), every id that retail code
+HARD-CODES must exist in YOUR component array. "Class-encoded custom ids"
+(0x4c00a = (class 0x4c0 << 8)|kind) are meaningless if nobody queries
+them — the query side is compiled retail code asking 0x4600a. Cloning a
+class = cloning the ids its own shared code asks for. Also: ComponentForType
+walks the FILE record's own array per class — ids may repeat across classes
+(0x4600a exists in Knight1 AND Exp now) with no collision, because the
+lookup is per-class-record.
+
+**5) Verification methodology notes** (for the next crash):
+- WER offset alone + engine.dll disasm = full crash decode (no .dmp needed).
+- Emulation with the FULL engine mapped + IAT resolved against real
+  exports + stack args laid out as [retaddr, arg1..] (my first attempts
+  mis-set the stack: args must sit at [esp+4..] with a fake retaddr at
+  [esp]); fs:[0] prologues neutralized in the emulated copy only.
+- The engine's deep string-ctor (0x2eef0) needs CRT internals — emulate
+  the ctor only up to the fields you assert, or verify the walk
+  semantically (pure Python from the disasm) once node bytes are proven.
+- modulos_pid9528.csv only captured 6 modules (boot-time snapshot);
+  entitiesmp loads later — don't conclude "DLL not loaded" from its absence.
+
+---
+
+## Session 2026-12-03 (S27) — the dump arrived and CLOSED the case: un-relocated immediates, ASLR, and the verification blind spot
+
+**User input**: the three MonitorRix captures (INFORME.txt + eventos-aplicacion.txt
++ analisis-dump.txt from INFORME_20261203_141109) and "I uploaded the engine dll
+too" (it was in repo commit "que"). The user's own golden rules from S26 applied
+throughout: fetch ALWAYS, zip = only modified files, cache/LEARNING in English,
+100% verify before shipping.
+
+**1) THE CRASH, decoded end-to-end with the REAL engine.dll.** The WER report:
+faulting module Engine.dll at offset 0x145587, exception c0000005 reading
+0x359a9028, 87.9 s after launch — the exact moment of the summon. Disassembly
+of engine.dll RVA 0x145570 (`CEntityClass::New`, recovered from the user's
+commit; timestamp 0x57733B19 = the dump's module, verified):
+```
+0x145585  mov edx, [esi]        ; edx = entity's vtable
+0x145587  mov eax, [edx+0x28]   ; <- CRASH: reads vtable[0xA]
+```
+dump CONTEXT: `esi = 2afd5000` (the fresh entity), `edx = 359a9000`. So the
+entity was born with **vtable = 0x359a9000 — the PREFERRED-VA of our .exp2,
+not the runtime one** (DLL loaded rebased at 0x606b0000 → runtime .exp2 =
+0x61059000). Dead pointer → access violation at the FIRST virtual call the
+engine makes. The whole crash chain, stack and registers, reproduced exactly.
+
+**2) WHY v5 shipped broken and every test said PASS.** Our New thunk
+(RVA 0x9a9420) installs the vtable with a raw immediate:
+`0x9a948c: c7 06 00 90 9a 35   mov [esi], 0x359a9000`. That immediate lives at
+page-0x9a9000 offset 0x48e — **not covered by any .reloc entry**. Windows'
+loader only rebases what .reloc lists. The retail thunk's own immediate
+(0x156532: `mov [esi], 0x354e450c`) DOES have a HIGHLOW entry — verified. We
+cloned the pattern and not the reloc. And the S23 unicorn verification ran at
+the PREFERRED base (0x35000000), where 0x359a9000 is perfectly mapped — the
+emulator literally cannot see ASLR bugs unless you rebase. **LESSON (RULE #12):
+every DLL-patch verification must run the emulation at a REBASED address
+(delta ≠ 0). ASLR is not optional — DYNAMICBASE is set on this PE.**
+
+**3) The false-positive trap, caught 6 bytes before shipping a corruption.**
+The sliding-window dword scan found THREE candidates: 0x426, 0x45b, 0x48e.
+Capstone on the real instruction stream proved 0x45b is `3b f0` (`cmp esi,eax`)
++ `74 35` (`je +0x35`) — two instructions whose bytes form a fake pointer.
+Adding a reloc there would have corrupted the thunk. **LESSON: a dword-scan is
+a HYPOTHESIS engine; capstone disassembly of the actual decoded stream is the
+TRUTH. Confirm every reloc target is a real instruction operand.**
+
+**4) The fix v6 (surgical: 6 bytes total, nothing moves).** The page-0x9a9000
+reloc block is the LAST one in .reloc and ends exactly at the directory end,
+with 9,632 bytes of section slack after it. So: append 2 HIGHLOW entries
+(offsets 0x426 SEH-handler push + 0x48e the vtable), block 364→368 B, dir
+size 0x93860→0x93864. File diff v5→v6 = exactly 6 bytes (2 entries + block
+size + dir size). Exports 7053, record class-id 1216, .exp2 code — untouched.
+
+**5) The verification that actually discriminates** (`scripts/
+verifica_v6_aslr.py`): simulate the Windows loader myself — map all sections,
+apply every HIGHLOW fixup with the dump's real base 0x606b0000 (delta
+0x2b6b0000), then emulate the thunk tail with `esi = fake entity`:
+- v5: entity gets vtable 0x359a9000 — **the crash reproduced**;
+- v6: entity gets v0x61059000 = base+0x9a9000 — **fixed**; SEH handler
+  rebased too. (Emulation notes: neutralize fs:[0] prologues in the emulated
+  copy only; `call 0x3fe9c0` is the deep retail operator-new — emulate the
+  thunk TAIL, not the prologue; unicorn 2.x register constants are
+  `UC_X86_REG_*`, not `UC_REG_*`; write into already-mapped image fails, so
+  guard the SEH write.)
+
+**6) What the zip upload taught (S26-era confusion resolved)**: the zip the
+user sent contained the v2-era DLL (60898ad4) — NOT v5 — but the dump's
+EntitiesMP stack offsets match the family layout; the crash mechanism is
+identical in v2..v5 (the immediate never had a reloc in any version). The
+`engine.dll` the user pushed to the repo came in commit "que" (3,323,392 B,
+MD5 ae5791bc…); commit "ajam" accidentally zeroed it — recovered via
+`git show 2a7d497:engine.dll`. **RULE: verify binary blobs from git history,
+not just working tree; users' "casual" commits (ajam/que/ah) carry the
+evidence.**
+
+**7) The engine.dll facts banked (DICCIONARIO-HEX updated)**: base 0x36000000
+preferred, 6 sections (.text/.rdata/.data/.tls/.data1/.reloc), export dir RVA
+0x2c4a40, `CEntityClass::New` = RVA 0x145570 (its +0x17 fault site = 0x145587),
+`CWorld::CreateNpc_t` calls it with ecx=class-record; the engine's entity
+vtable layout: slot +0x28 = the post-alloc constructor the engine invokes —
+this is what our New-thunk-installed vtable must expose correctly at runtime.
+
+**8) Process wins**: capstone+unicorn pip-installable in this sandbox (no
+system packages needed); objdump section dump gives VMA/rawoff for free; the
+"compare retail vs clone" technique (does RETAIL have a reloc for the same
+pattern?) is the fastest discriminator for "is my clone missing engine
+plumbing" — answer: if retail needs it, the clone needs it too.
+
+---
+
 ## Session 2026-12-03 (S25) — the REAL root cause of the summon crash: the record's METADATA pointers were a clone too
 
 **User report**: with the v4 DLL installed, summoning the 8156 STILL closes
@@ -1804,3 +1967,65 @@ inventory (only the equipped items) and there was no item-level editor (+1..+15)
    index. The world server self-heals at boot; the panel's add now runs the
    same canonical repair inside its transaction (`WHERE item_sn<>8000000+id`
    — a no-op with zero row locks on a healthy DB) before inserting.
+
+---
+
+## Session 2026-12-03 (S26) — when the client's own log is useless: build EXTERNAL eyes (the MonitorRix kit)
+
+**User ask**: v5 STILL closes the client at summon, and "the log only says
+Exception!!" — so: build a monitor that watches EVERYTHING rix.exe does
+and reports WHY it closes.
+
+**Why that was the right call**: the "Exception!!" string lives in the
+client's Engine.dll (not in any repo binary) and its console/log output is
+swallowed before Windows sees it. When the software won't tell you why it
+dies, observe it from OUTSIDE the process — Windows has all the hooks.
+
+**The kit (monitor-rix/)**: MONITOR_RIX.bat (launcher, auto-elevates to
+admin via `net session` check + Start-Process -Verb RunAs) ->
+MonitorRix.ps1 (menu-driven engine, 5 capture layers):
+1. **WER LocalDumps** (HKLM...\LocalDumps\rix.exe, DumpType=2 full):
+   Windows itself writes a full memory dump at death — no external tools
+   needed; option 7 uninstalls it.
+2. **Live watchdog**: waits for rix.exe; at spawn dumps the loaded
+   MODULES with MD5 (proving which entitiesmp.dll is actually in play —
+   v5 = 9b20bc25…, v4 = 9d2923…, v3 = cd967e…; "DLL EN JUEGO" line) —
+   the single most common silent failure is the patch never reaching the
+   client's Bin\.
+3. **Dialog hunter**: EnumWindows/GetForegroundWindow every 600 ms; when
+   an engine MessageBox (#32770 class) appears, EnumChildWindows captures
+   its FULL text (the "Exception!!" with its context) before the process
+   dies.
+4. **Event Log + Report.wer**: on death, pulls Application-log events,
+   copies WER ReportArchive/Queue folders, parses Sig[4/6/7] = faulting
+   module / exception code / offset, and EXPLAINS the code (0xC0000005
+   access violation, 0xC0000374 heap corrupt, 0xE06D7363 C++ throw…).
+   The informe flags whether the culprit is entitiesmp.dll (our patch:
+   RVA known) vs engine.dll (native motor choking on data a class fed
+   it).
+5. **Optional ProcMon/cdb**: full file/registry/net trace or a run-under-
+   cdb with `sxe -c '!analyze -v; g'` so every exception logs its stack
+   WITHOUT stopping the game.
+Output: informes\INFORME_<stamp>\ with INFORME.txt (verdict),
+dialogos-capturados.txt, eventos-aplicacion.txt, reporte-wer.txt,
+modulos_pid*.csv, and the .dmp (+ analisis-dump.txt if cdb exists).
+
+**Lessons**
+1. **PowerShell 5.1 reads .ps1 as UTF-8 ONLY with BOM** — no BOM means
+   the system codepage (cp1252) mangles every accent into garbage.
+   Always emit \xEF\xBB\xBF for .ps1 files with non-ASCII text.
+2. **.bat files must be strictly ASCII** (cmd.exe codepage roulette):
+   an em-dash (0xE2 0x80 0x94) prints as mojibake and can break parsing.
+   Use plain '-'. My linter caught a real one in MONITOR_RIX.bat.
+3. **A bespoke linter pays off when the runtime doesn't exist in the
+   sandbox** (no pwsh here): brace/paren depth counter (character-wise,
+   string-aware — NOT regex, nested parex broke my first attempt),
+   here-string @"/"@ balance, BOM check, ASCII check for .bat, Spanish
+   false-positive handling ('TODO' inside 'TODOS los eventos' — only
+   flag FIXME/XXX, not TODO in Spanish text).
+4. **Watch-Foreground must be non-blocking and silent-safe**: no
+   Read-Host inside the polling loop; wrap EnumWindows in try/catch (a
+   dying process invalidates its window handles mid-enumeration).
+5. **Post-mortem waits 3 s before collecting** so WER finishes writing
+   the dump; the dump is COPIED into the incident folder (LocalDumps
+   keeps up to DumpCount=10 originals).

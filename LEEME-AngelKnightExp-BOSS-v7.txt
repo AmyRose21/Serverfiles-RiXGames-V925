@@ -1,0 +1,90 @@
+RiXGames-AngelKnightExp-BOSS-v7.zip — fix del crash de Engine.dll+0x1421ea (2026-12-03)
+================================================================================
+
+QUE PASO (el crash que capturaste a las 15:25)
+----------------------------------------------
+Tu INFORME_20261203_152542 y los dos eventos 1000 dicen:
+
+  Modulo culpable : Engine.dll en +0x1421ea  (= ?SetSkaModel@CEntity)
+  Excepcion       : 0xc0000005 leyendo [NULL+0x14]
+  Sesion          : viva 88.4 s — murio AL INVOCAR (igual que antes)
+
+LA BUENA NOTICIA: el crash ANTERIOR (la vtable muerta, +0x145587) YA NO
+OCURRIO — la v6 funciono. Este es un crash DISTINTO, un paso MAS ADELANTE
+en la misma invocacion. Progreso real.
+
+EL NUEVO ROOT CAUSE (decodificado al 100% con tu engine.dll)
+-----------------------------------------------------------
+Cuando invocas la 8156, la entidad Exp corre el Initialize RETAIL de
+AngelKnight1 (codigo compartido, RVA 0x156430) que hace entre otras:
+
+    SetSkaModel(0x4600a)   <- "ponme el modelo del AngelKnight"
+
+El engine busca el componente {type=5, id=0x4600a} en el REGISTRO de
+nuestra clase Exp. Nuestro registro traia SOLO 1 componente visible
+(el nodo del donante con id custom 0x4c001) y el nodo del MODELO decia
+id 0x4c00a — que NO es el 0x4600a que el Initialize pide.
+Busqueda -> NULL -> `mov ecx,[eax+0x14]` sobre NULL -> boom en
+Engine.dll+0x1421ea. Exactamente el offset de tu reporte.
+
+Como lo confirma: el retail registra su modelo con id 0x4600a
+(XCU en RVA 0x4986e0: push 0x4600a; push 5; mov ecx, 0x3565bb80) y el
+Initialize retail pide 0x4600a. El donante BullBase fue repurposed en
+v5 con ids custom (0x4c001/0x4c00a) — nadie en el juego pide JAMAS
+0x4c00a. Los ids custom eran la mitad de la plomeria faltante.
+
+EL FIX v7 (2 bytes, cirugia exacta)
+-----------------------------------
+  1. El XCU del donante construye el nodo del MODELO con el id que el
+     Initialize pide: push 0x4c00a -> push 0x4600a (fileoff 0x499a84).
+  2. El registro Exp expone los DOS nodos del array donante (el
+     FreeFallModel {3, 0x4c001} y el modelo {5, 0x4600a}):
+     registro+0x1c: 1 -> 2 (fileoff 0x6dd0dc).
+
+Diff total v6 -> v7: EXACTAMENTE 2 bytes. Exports 7053, registro,
+.ecl, creatures.dat: intactos. MD5 v7:
+c0ae03116a316cc176f69da301dfc6e7
+
+VERIFICACION (emulacion con base reubicada + simulacion del walk)
+-----------------------------------------------------------------
+ - Mini-loader a la base REAL del dump (0x606b0000): IAT resuelta
+   contra los exports de tu engine.dll, fs:[0] neutralizado.
+ - Emulado el ctor real del engine CEntityComponent sobre los BSS del
+   donante: nodo1 queda {3, 0x4c001, FreeFall.ecl}, nodo2 queda
+   {5, 0x4600a, AngelKnight.SMC} — construidos bien bajo ASLR.
+ - Walk semantico de ComponentForTypeAndID (extraido del disasm de
+   0x145950): con v7 el bucle encuentra nodo[1] {5,0x4600a} -> devuelve
+   puntero VALIDO -> SetSkaModel recibe el componente -> sigue vivo.
+   Con v6 (count=1, id 0x4c00a): NULL — tu crash reproducido.
+ - El id 0x4600a compartido con el Knight1 retail NO colisiona: cada
+   clase busca SOLO en su propio array (0x3565bb80 retail vs
+   0x3565d414 nuestro) — la busqueda es per-clase.
+
+INSTALACION
+-----------
+  1. CIERRA el juego y el launcher.
+  2. Reemplaza SOLO entitiesmp.dll por el de este zip.
+     (creatures.dat / .ecl / creaturelist quedan identicos a la v5/v6)
+  3. Rollback de siempre: el entitiesmp.dll ORIGINAL
+     (775ac542e99f6941dac8ddee2b39c9c2).
+
+COMO PROBAR
+-----------
+  Invoca la 8156. Esta vez el flujo del modelo esta completo: el
+  Initialize pide 0x4600a -> lo encuentra -> carga AngelKnight.SMC ->
+  EL ANGEL DEBERIA APARECER. Si volviera a cerrar, manda el INFORME
+  nuevo del MonitorRix: el offset dira exactamente cual es el siguiente
+  eslabon (asi cerramos este: 0x145587 vtable -> 0x1421ea modelo ->
+  ...).
+
+LINEA DE CRASHES CERRADA HASTA AQUI
+----------------------------------
+  v2/v3/v4/v5/v6 crash@0x145587 (vtable muerta, ASLR)      -> cerrado S27
+  v6 crash@0x1421ea (modelo no registrado con el id pedido) -> cerrado HOY (v7)
+
+REGLA NUEVA ANOTADA (LEARNING S28)
+----------------------------------
+  Los ids de componentes de un clon deben ser los que el CODIGO RETAIL
+  COMPARTIDO pide (no ids custom bonitos): el Initialize hardcodea
+  0x4600a — el nodo debe decir 0x4600a. "Clonar la clase = clonar los
+  ids que su propio codigo pide".
