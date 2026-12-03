@@ -6,6 +6,100 @@
 
 ---
 
+## Session 2026-12-03 (S25) — the REAL root cause of the summon crash: the record's METADATA pointers were a clone too
+
+**User report**: with the v4 DLL installed, summoning the 8156 STILL closes
+the client — but now the client log says `Exception!!` (the server's
+world.log only shows ConnectionReset ~6 s into the round, as before).
+
+### The hunt
+1. `Exception!!` is NOT a string in any binary we have (server,
+   entitiesmp, rix.exe, gamemp, gameguimp — scanned ANSI+UTF-16). It is
+   Engine.dll's SEH exception report (client-side, that DLL isn't in the
+   repo). The world.log in the repo covers up to 06:47 and has no
+   "Exception" line — the string the user sees is from the CLIENT.
+2. Re-verified the v4 DLL byte-by-byte: record layout identical to retail,
+   ID 1216 correct, vtable diff = only [130]. So v4 wasn't broken — it was
+   INCOMPLETE.
+3. New structural question: what do record +0x00/+0x08/+0x18 point at?
+   **Census: 418 unique triples for 419 classes — the ONLY duplicate in
+   the entire DLL was our clone** (Exp == AngelKnight1's triple). That's
+   the smoking gun.
+4. Decoded the pointer targets: BSS objects (CTFileName, CEntityProperty,
+   CEntityComponent) constructed by CRT XCU ctor-thunks at DLL load. Each
+   retail class has its own objects even when the CONTENT is identical
+   (AngelKnightBase and AngelKnight1 both register the same
+   `AngelKnight.SMC` string under separate component objects). The
+   engine links each registered class to its own metadata; two classes
+   claiming the same objects = double-linked metadata = delayed heap
+   corruption = exception at FIRST entity creation. That is exactly the
+   observed "loads fine, crashes at summon".
+5. Component ids encode the class: `(class_id << 8) | kind`
+   (0x4600a = class 0x460, kind 0x0a = model; 0x46001 = kind 1). Our
+   class 1216 (0x4c0) needs 0x4c001/0x4c00a. The CEntityProperty
+   registration maps entity field offsets (0x39a8/0x39ac = the two
+   CTStrings the New thunk constructs).
+
+### The fix (v5, entitiesmp.dll MD5 9b20bc25a930f6f6542e401ab4c4b446)
+No recompile is possible, so: **donor repurpose**. CNpcBullBase (id 1187)
+has NO .ecl anywhere => never registered => its metadata zone + XCU thunks
+are live-but-unclaimed. 11 dwords changed:
+- the bull's XCU thunks now construct ANGEL content (FreeFallModel.ecl
+  nested class + AngelKnight.SMC model) with OUR class-encoded ids
+  (0x4c001/0x4c00a);
+- our .exp2 record points at the donor's objects
+  (+0x00->0x3565d3f0, +0x08->0x3565d3f4, +0x18->0x3565d414);
+- the bull's own record's a-fields zeroed (de-fanged; it's dead anyway).
+Verified: capstone disasm of both patched thunks; unicorn emulation
+(fault-free, ctor calls land on the right objects with the right args —
+the three fs:[0] SEH sites in the components thunk needed nop-ing in the
+emulated copy per the S23 lesson); v6 battery ALL PASS; triple census now
+419/419 unique; diff v4->v5 = exactly the 11 dwords, 0 stray bytes.
+
+### Lessons (the big one first)
+1. **Byte-cloning a class record clones its IDENTITY, not just its
+   shape.** The ID field (+0x28) was fixed in S22/S23, but the record
+   ALSO carries three metadata self-pointers (+0x00/+0x08/+0x18) that
+   the engine uses to bind the class to its CEntityProperty/
+   CEntityComponent objects. A clone that doesn't repoint them SHARED the
+   original's objects — the crash persisted through THREE "fixes"
+   (ID-dup, ID-range, ID-in-cluster) because the real defect was the
+   sharing. When cloning an engine object, enumerate EVERY pointer in
+   the clone and ask "who else points here?" — uniqueness must be
+   proven for EVERY field, not just the obvious id.
+2. **A unique-in-file triple scan is a cheap invariant check**: after
+   this fix the census (all records' (a0,a8,a18) triples) reads 419
+   distinct/419. This is now part of the verification battery for any
+   record patch.
+3. **Engine metadata formats decode from the XCU thunks**: the ctor
+   call args give the layout (CEntityComponent(id, type, 0, 'EFNM
+   <file>')). The component type id = (class_id << 8)|kind. The
+   CEntityProperty ctor registers entity field offsets for network
+   sync. This decodes any class's metadata WITHOUT the engine DLL.
+4. **Dead classes are donor organs**: 7 classes have no .ecl anywhere
+   (CNpcBullBase, CNpcWolfBase + 5 others) — never registered, their
+   XCU-constructed metadata is unclaimed. Repurposing a dead class's
+   zone+thunks (change the ctor args: strings + ids) is the only way to
+   give a hand-built class VALID runtime metadata without a compiler.
+   The donor's own record must be de-fanged afterward.
+5. **unicorn traps again**: (a) 32-bit FS_BASE write is a silent NO-OP in
+   this build — the "readback" printed 0x0; the S23 approach (nop the
+   fs:[0] sites in the emulated copy) is the only reliable one, and there
+   can be MULTIPLE fs sites per function (read at prologue, WRITE mid,
+   write at epilogue) — scan the whole window, not just the prologue;
+   (b) stop emulation AT the thunk's own `ret` — XCU thunks are
+   caller-cleans-stack, so returning through the args pops garbage
+   (eip=0x8 was 'push 8' being popped as a return address).
+6. **The section table's virtual size != raw size**: .data is 0x2ed5c4
+   virtual but only 0x23400 raw — everything past rva 0x648400 is BSS
+   (zeroes at load). Reading "zone content" from the file below that
+   boundary was reading .reloc bytes through a wrong mapping — the
+   BSS metadata zones have NO file bytes, they are built at runtime.
+   Always reread the PE section table from the header instead of
+   trusting a session-old constant map.
+
+---
+
 ## Session 2026-12-03 (S24) — RULE #10 born: the machine-extracted dictionaries
 
 **User ask (new golden rule)**: "crear Archivos TXT con los nombre de todo lo

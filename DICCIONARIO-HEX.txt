@@ -1,6 +1,6 @@
 DICCIONARIO HEX — offsets y estructuras decodificadas (almanaque)
 ===================================================================
-Generado: 2026-12-03T10:51:53 | entitiesmp.dll MD5 9d29238984a36d5d62888aae39f4046c (v4)
+Generado: 2026-12-03T11:20:27 | entitiesmp.dll MD5 9b20bc25a930f6f6542e401ab4c4b446 (v4)
 Cada entrada: OFFSET/VALOR | significado | de dónde se sacó (sesión)
 
 --- entitiesmp.dll: mapa general ---
@@ -81,3 +81,21 @@ datasetup/items.dat registro 8xxx (AMBAS) + fila BD iteminfo
 texturessv/ui/cells/charged_<slot>.tex + uncharged_<slot>.tex
 datasetup/xml/creaturebook/creaturebook.xml <Creature ItemID="8xxx"/>
 scripts/item/npceffect/<slot>.xml (solo si la criatura lleva efecto)
+
+
+--- S25: el sistema de METADATOS por clase (REGISTRAR CLAVES NUEVAS) ---
+registro+0x00/+0x08/+0x18 -> objetos BSS PROPIOS por clase:
+  +0x00 CTFileName ('EFNM') | +0x08 CEntityProperty | +0x18 CEntityComponent
+component type id = (class_id << 8) | kind:
+  kind 3 = clase anidada .ecl (FreeFallModel.ecl) | kind 5 = modelo .SMC
+CEntityProperty registra offsets de campo de la entidad (0x39a8/0x39ac)
+INVARIANTE: las ternas (a0,a8,a18) de las 419 clases son TODAS distintas
+  (419/419 tras v5; el duplicado era el crash)
+Clases muertas (sin .ecl) = donantes válidos: CNpcBullBase 1187,
+  CNpcWolfBase + 5 otros. v5 usó la zona del toro (0x3565d3e8..d42c):
+  registro Exp +0x00=0x3565d3f0 +0x08=0x3565d3f4 +0x18=0x3565d414
+  thunks XCU del toro parchados: prop 0x4c001@0x39a8, comp3 0x4c001
+  (FreeFallModel.ecl), comp5 0x4c00a (AngelKnight.SMC)
+BSS: .data virtual 0x2ed5c4 vs raw 0x23400 — rva>0x648400 = sin bytes
+  en archivo (construido en runtime); NUNCA leer zonas de metadatos del
+  archivo (mapearía .reloc por error).

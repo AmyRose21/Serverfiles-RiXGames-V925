@@ -1,16 +1,20 @@
-MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v4.zip (fix del crash silencioso al invocar)
-----------------------------------------------------------------
-NUEVO (v4, arreglado):
-9d29238984a36d5d62888aae39f4046c   7,270,400 B  entitiesmp.dll   (ID de clase 32011 -> 1216, dentro del rango retail 0..21174, cluster NPC 1120-1363; sin colision con los 419 registros)
+MANIFIESTO-MD5 — AngelKnightExp-BOSS v5 (S25)
+=============================================
+entitiesmp.dll v5  MD5 9b20bc25a930f6f6542e401ab4c4b446
+  (difiere de la v4 en EXACTAMENTE 11 dwords: 5 en los thunks XCU del
+   donante CNpcBullBase, 3 en el registro Exp, 3 en el registro del toro)
 
-SIN CAMBIOS respecto a la v3 (ya los tienes si instalaste la v3):
-4e3ba3b30eb7376314f0fa05bc759344          57 B  classes/npcangelknight1exp.ecl
-4e3ba3b30eb7376314f0fa05bc759344          57 B  datos de rakion/classes/npcangelknight1exp.ecl
+LINAJE DEL DLL
+  original (git HEAD)  775ac542…  (pristine)
+  v3 (S22, id 32011)   cd967ec6…  (descartado)
+  v4 (S23, id 1216)   9d29238984a36d5d62888aae39f4046c  (rollback de v5)
+  v5 (S25, metadatos) 9b20bc25a930f6f6542e401ab4c4b446  (ESTA)
 
-SIN CAMBIOS respecto a la v2:
-4d3d0fb7caceea58c215e378f225373a   1,388,640 B  DataSetup/creatures.dat (bloque 156 Boss)
-
-MD5 del entitiesmp.dll ORIGINAL de fabrica (verifica el tuyo antes de reemplazar):
-775ac542e99f6941dac8ddee2b39c9c2  (si tu archivo actual da esto, copia el parche)
-MD5 de la v3 (la que crashea en silencio al invocar): cd967ec6e02e5c962d765a75d2705101
-MD5 de la v2 BUGUEADA (la que tiraba el "class ID 1120"): 60898ad4d554701d7a7123e8e7604f0c
+ARCHIVOS DEL ZIP v5
+  entitiesmp.dll                        (el DLL parchado)
+  LEEME-AngelKnightExp-BOSS-v5.txt       (instalación + qué hacer si falla)
+  MANIFIESTO-MD5.txt                    (este archivo)
+  scripts/fix_angel_exp_metadata_v5.py  (el parche, reproducible)
+  scripts/verificar_donante_v5.py       (emulación de los thunks donantes)
+  CACHE.md / LEARNING.md / WORKLOG.md   (memoria)
+  DICCIONARIO-*.txt (4)                (regla #10, regenerados post-v5)

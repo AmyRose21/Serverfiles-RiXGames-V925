@@ -1,0 +1,111 @@
+LEEME — AngelKnightExp-BOSS v5 (fix del "Exception!!" al invocar)
+=================================================================
+Fecha: 2026-12-03 (S25)
+Archivo: entitiesmp.dll v5
+MD5 v5:    9b20bc25a930f6f6542e401ab4c4b446
+MD5 v4 (rollback): 9d29238984a36d5d62888aae39f4046c
+MD5 original (pristine): 775ac542… (git HEAD)
+
+QUÉ PASÓ
+--------
+Con la v4 instalada, lanzar la criatura 8156 seguía cerrando el cliente,
+pero AHORA con "Exception!!" en el log del cliente (el server solo ve
+ConnectionReset ~6 s después del inicio de la ronda). Ese texto lo emite
+el Engine.dll del cliente (reporte de excepción), no nuestro código.
+
+LA CAUSA RAÍZ (la definitiva, encontrada en S25)
+-----------------------------------------------
+El registro CTClass de CNpcAngelKnight1Exp (nuestra clase clon en .exp2)
+fue copiado byte a byte del de CNpcAngelKnight1, INCLUYENDO los tres
+punteros de metadatos:
+
+  registro+0x00 -> 0x3565bb5c  (su CTFileName)
+  registro+0x08 -> 0x3565bb60  (su CEntityProperty)
+  registro+0x18 -> 0x3565bb80  (su CEntityComponent — ¡el MODELO!)
+
+Esos punteros apuntan a objetos BSS que los thunks del CRT (tabla XCU)
+construyen al cargar el DLL. El engine vincula cada clase con SUS
+objetos. En retail las 419 clases tienen 418 ternas ÚNICAS de esos
+punteros (la única repetida en todo el DLL era nuestro clono). DOS clases
+reclamando los mismos objetos = metadatos doble-vinculados = corrupción
+retardada = "Exception!!" en la PRIMERA invocación de la entidad.
+
+O sea: la v4 arregló el ID de clase (necesario), pero el clon todavía
+"robaba" los metadatos del ángel original. Por eso el crash seguía.
+
+EL FIX (v5) — donante CNpcBullBase
+----------------------------------
+No se puede recompilar el DLL, así que tomamos prestados los huecos de
+una clase MUERTA: CNpcBullBase (id 1187) NO tiene .ecl en ningún árbol
+del cliente = el engine NUNCA registra su clase = su zona de metadatos
+(0x3565d3e8..0x3565d42c) y sus thunks XCU viven sin ser reclamados.
+
+1. Se repurposaron los thunks XCU del toro para construir contenido
+   ÁNGEL (5 dwords):
+   - propiedad: id 0x4a301 -> 0x4c001  (0x4c0 = 1216 = nuestra clase)
+   - componente 3 (clase anidada): 'Classes\pwParticleEmitter.ecl'
+     -> 'Classes\FreeFallModel.ecl' (el que usa el ángel real)
+   - componente 3 id: 0x4a301 -> 0x4c001
+   - componente 5 (MODELO): 'ModelsSV\NPC\Alistar\Alistar.SMC'
+     -> 'ModelsSV\NPC\AngelKnight\AngelKnight.SMC' (¡mismo modelo!)
+   - componente 5 id: 0x4a30a -> 0x4c00a
+2. El registro Exp ahora apunta a la zona del donante (3 dwords):
+   +0x00 -> 0x3565d3f0, +0x08 -> 0x3565d3f4, +0x18 -> 0x3565d414
+3. El registro del toro quedó "descolmilleteado" (a-filos a 0) para que
+   nunca pueda reclamar la zona (3 dwords).
+
+Resultado: al cargar el DLL, los thunks del donante construyen metadatos
+de ángel bajo NUESTRO id de clase; el registro Exp apunta solo a ellos;
+CNpcAngelKnight1 conserva intactos los suyos. CERO compartidos.
+Diferencia v4 -> v5: exactamente 11 dwords (26 bytes), nada más.
+
+VERIFICACIÓN (todo pasó)
+------------------------
+- Disassembly post-parche de los 2 thunks del donante (capstone).
+- EMULACIÓN unicorn de ambos thunks: ejecutan sin faltas y llaman a los
+  ctors correctos con los argumentos correctos:
+  prop(0x4c001@entidad+0x39a8), comp3(0x4c001, FreeFallModel.ecl),
+  comp5(0x4c00a, AngelKnight.SMC). (scripts/verificar_donante_v5.py)
+- Batería v6 completa re-ejecutada: ALL PASS (PE, exports 7053, registro,
+  ID 1216 único, vtable [130], emulación de SetDefaultProperties).
+- Censo de ternas: 419 clases -> 419 ternas DISTINTAS (antes 418).
+- Diff v4->v5 = los 11 dwords parchados, 0 bytes extra.
+
+INSTALACIÓN (cliente)
+----------------------
+1. En tu carpeta del juego: Bin\EntitiesMP.dll -> respalda el actual
+   (por si acaso) y reemplázalo con este v5.
+   (OJO: la v4 se puede reemplazar directamente; si tenías la v3 o
+   anterior, también sirve — la v5 contiene TODO lo anterior.)
+2. NADA más que tocar: los .ecl, creaturelist, creatures.dat, items.dat,
+   texturas y BD ya quedaron bien desde las versiones anteriores.
+3. Si ya habías copiado los archivos de datos de la v2/v3/v4, SOLO
+   cambia el DLL.
+
+PRUEBA
+------
+1. Entra a una partida y lanza el 8156 (AngelKnightExp).
+2. Esperado: aparece el ángel con el MISMO modelo del 8103, vida Boss
+   del bloque 156 (~525 Nv1), sin cerrar el cliente.
+3. Prueba TAMBIÉN el 8103 original (debe seguir funcionando — ya no
+   comparte metadatos con nadie).
+
+SI FALLA
+--------
+- ¿Aparece "Exception!!" OTRA VEZ? Manda el log del cliente EXACTO
+  (dónde viste el "Exception!!" — si es el world.log del server o la
+  consola del cliente) y la línea completa. Ese texto viene del
+  Engine.dll y su contexto nos dirá la siguiente capa.
+- Rollback: restaura tu backup del DLL (o la v4, MD5 9d292389…).
+- El 8103 NO debe verse afectado en ningún caso; si lo fuera, es señal
+  de otra cosa y hay que revisar el log.
+
+HISTORIAL DE VERSIONES
+-----------------------
+v2  — nueva clase .exp2 + .ecl + datos del slot 156 (crash por ID
+      duplicado 1120 + rel32 sin base).
+v3  — ID único 32011 (siguió cerrando: ID fuera del rango retail).
+v4  — ID 1216 dentro del rango retail (crash más silencioso pero
+      persistente = los metadatos compartidos).
+v5  — metadatos propios vía donante CNpcBullBase + IDs de componente
+      0x4c0xx (ESTA versión).

@@ -8,7 +8,9 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**S24 (2026-12-03, latest)**: RULE #10 born + the control dictionaries shipped (§14): `scripts/generar_diccionarios.py` regenerates 4 machine-extracted TXT dictionaries from the real artifacts — DICCIONARIO-CLASES-DLL.txt (419 clases: ID, export, clase, registro, New thunk, vtable), DICCIONARIO-ECL.txt (491 manifests: Package/Class/slots/ID resuelto; 6 slots con .ecl faltante), DICCIONARIO-ENTIDADES.txt (124 ítems criatura: cadena completa item→slot→.ecl→clase→ID), DICCIONARIO-HEX.txt (almanaque de offsets: registro CTClass, entidad, funciones, .exp2, protocolo). REGLA: tras cualquier cambio de DLL/datos, re-ejecutar el generador (edit → regenerar → zip); nada se teclea a mano. Hallazgos de datos: el 8116 WhiteDestroyer NO tiene línea en creaturelist; 6 slots (42-45 BlackDragon, 79, 83) apuntan a .ecl inexistentes en el árbol del cliente.
+**S25 (2026-12-03, latest)**: the summon crash's REAL root cause found + fixed (§6.19): with v4 the 8156 still closed the client (`Exception!!` = Engine.dll's SEH report — that string is NOT in any of our binaries). Root cause: the Exp CTClass record was byte-cloned INCLUDING the three metadata self-pointers (+0x00/+0x08/+0x18 -> AngelKnight1's CTFileName/CEntityProperty/CEntityComponent BSS objects). Census: 418 unique triples / 419 classes — the ONLY duplicate in the whole DLL was our clone; two classes claiming the same metadata objects = double-linked = delayed corruption = exception at first entity creation. Fix v5 (MD5 9b20bc25a930f6f6542e401ab4c4b446, 11 dwords): donor-repurpose the DEAD CNpcBullBase (1187, no .ecl anywhere) — its XCU thunks now construct ANGEL content (FreeFallModel.ecl + AngelKnight.SMC) with class-encoded ids 0x4c001/0x4c00a ((class_id<<8)|kind), our record points at the donor zone (0x3565d3f0/d3f4/d414), the bull record de-fanged. Verified: disasm + unicorn emulation of both thunks (ctor calls land correctly) + v6 battery ALL PASS + triple census 419/419 + diff = exactly the 11 dwords.
+
+**S24 (2026-12-03)**: RULE #10 born + the control dictionaries shipped (§14): `scripts/generar_diccionarios.py` regenerates 4 machine-extracted TXT dictionaries from the real artifacts — DICCIONARIO-CLASES-DLL.txt (419 clases: ID, export, clase, registro, New thunk, vtable), DICCIONARIO-ECL.txt (491 manifests: Package/Class/slots/ID resuelto; 6 slots con .ecl faltante), DICCIONARIO-ENTIDADES.txt (124 ítems criatura: cadena completa item→slot→.ecl→clase→ID), DICCIONARIO-HEX.txt (almanaque de offsets: registro CTClass, entidad, funciones, .exp2, protocolo). REGLA: tras cualquier cambio de DLL/datos, re-ejecutar el generador (edit → regenerar → zip); nada se teclea a mano. Hallazgos de datos: el 8116 WhiteDestroyer NO tiene línea en creaturelist; 6 slots (42-45 BlackDragon, 79, 83) apuntan a .ecl inexistentes en el árbol del cliente.
 
 **S23 (2026-12-03)**: the SILENT crash after v3 root-caused and fixed (§6.18): with the v3 DLL (class ID 32011) the warning was gone but summoning the 8156 closed the client with NO message. Forensics verified EVERYTHING we own is byte-correct (both .exp2 methods disasm'd, record list-node zone, vtable, .exp2 RWX flags, .ecl both copies, creaturelist/creaturebook/npceffect/tex/items.dat/creatures.dat both trees, server = pure relay; full unicorn run of the New thunk with all 1214 IAT slots stubbed — our code 100 % fault-free). Root cause: the v3 ID 32011 sat ABOVE the retail max 21174 (census of all 419 _DLLClass records; NPC cluster 1001–1363) → engine registry overflow at load → silent corruption → crash at first use. Fix: `scripts/fix_angel_exp_id_1216.py` — ID **1216 (0x4C0)**, free AND inside the retail NPC cluster; v6 battery re-run ALL PASS. entitiesmp.dll v4 MD5 9d29238984a36d5d62888aae39f4046c.
 
@@ -2430,3 +2432,37 @@ apuntan a .ecl que NO existen en el árbol del cliente.
 corta backslashes en Linux (split manual), las comparaciones de existencia de
 archivos van en minúsculas (el FS del sandbox es case-sensitive, el del
 usuario no).
+
+## 15. The class metadata system (S25 — decoded from the XCU thunks)
+
+**Every CTClass record (+0x00/+0x08/+0x18) points at its OWN metadata
+objects** (BSS, constructed at DLL load by CRT XCU ctor-thunks):
+- +0x00 -> its CTFileName object (constructed with the 4-char tag 'EFNM')
+- +0x08 -> its CEntityProperty object(s) — engine ctor
+  `CEntityProperty(type, enumType, K, J, str, K, K)` registers ENTITY
+  FIELD OFFSETS for network sync (e.g. id 0x45f01 @ entity+0x39a8,
+  0x45f02 @ +0x39ac = the two CTStrings the New thunk constructs).
+- +0x18 -> its first CEntityComponent — ctor
+  `CEntityComponent(id, type, 0, 'EFNM <file>')`:
+  - component kind 3 = NESTED ENTITY CLASS (.ecl file reference, e.g.
+    Classes\FreeFallModel.ecl — the fall-model behavior),
+  - kind 5 = the MODEL file (ModelsSV\NPC\AngelKnight\AngelKnight.SMC).
+- **Component type id = (class_id << 8) | kind** (0x4600a = class 0x460
+  kind 0x0a; 0x46001 = kind 1). Our Exp (class 1216 = 0x4c0) uses
+  0x4c001/0x4c00a.
+
+**The invariant (now part of every record patch's verification)**: all
+419 records' (a0,a8,a18) triples must be pairwise DISTINCT (419/419
+after v5; 418/419 with the v4 clone = the crash).
+
+**Dead classes = donor organs**: 7 classes have no .ecl anywhere
+(CNpcBullBase 1187, CNpcWolfBase + 5 others) — never registered, their
+XCU-constructed metadata is unclaimed and can be repurposed by changing
+the thunk ctor args (strings + ids) and pointing the new class's record
+at the donor zone; de-fang the donor's own record afterward.
+
+**BSS trap**: .data is 0x2ed5c4 VIRTUAL but only 0x23400 raw —
+rva > 0x648400 in .data has NO file bytes (zero-built at load). The
+metadata zones (0x3565xxxx) are runtime-only; never "read" them from the
+file (that reads .reloc through a wrong mapping). Reread the PE section
+table from the header; don't trust session-old constant maps.
