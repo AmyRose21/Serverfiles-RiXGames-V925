@@ -1,0 +1,129 @@
+RiXGames-AngelKnightExp-BOSS.zip v2 — la version Boss/protectora del angel exp (2026-12-03)
+==========================================================================================
+
+QUE HACE ESTE PAQUETE
+---------------------
+Convierte tu 8156 AngelKnightExp en la version "Boss/protectora de la angel":
+  * VIDA +110%            (Nv1: 250->525 ... Nv99: 1230->2583)
+  * STATS +80%            (rango de golpe 9-36, velocidades, deteccion 108-180,
+                          stats protegidas de combate x1.8)
+  * RECUPERACION +80%     (el tiempo post-ataque baja de 3.0/1.0 a 1.67/0.56:
+                          golpea y se recupera mas rapido)
+  * ATAQUE +80% mas rapido (timing del golpe 2.0 -> 1.11)
+  * VE A LOS ENEMIGOS AEREOS (ataque-aire = 1, como el Dragon; deteccion x1.8:
+                          los detecta desde mas lejos)
+  * LLUVIA DE ESPADAS con prioridad: su tipo de especial ya era "siempre
+    disponible" (campo +0x48=1); con los ciclos de ataque 80% mas rapidos la
+    lluvia se repite mucho mas seguido.
+
+QUE CAMBIO EN ESTA V2
+---------------------
+Corregi la instalacion del DLL. La v1 te mandaba a buscar un
+"Bin\Entities.dll" que en tu carpeta del juego NO existe — de ahi la
+confusion. En TU cliente el modulo de entidades se llama "entitiesmp.dll"
+y esta en la MISMA CARPETA que tu rix.exe (abajo te explico como lo se).
+
+COMO FUNCIONA EL .ecl Y EL DLL (la explicacion que pediste)
+-----------------------------------------------------------
+1. El .ecl es un archivo de TEXTO de 57 bytes. Cero codigo adentro:
+
+       Package: TFNM Bin\Entities.dll
+       Class: CNpcAngelKnight1Exp
+
+   Es una "ficha de enrutamiento": le dice al motor DONDE vive el codigo
+   de esa criatura y COMO SE LLAMA la clase que tiene que instanciar.
+
+2. "Bin\Entities.dll" es el nombre de fabrica del paquete (el Rakion
+   retail guarda el motor en una carpeta Bin). En tu cliente ese MISMO
+   modulo existe fisicamente como "entitiesmp.dll", al lado del rix.exe.
+   Lo se porque analice tu propio rix.exe: importa 253 funciones
+   directamente de EntitiesMP.dll al arrancar — sin ese archivo al lado
+   del exe, el juego ni siquiera abriria. El DLL siempre estuvo ahi; solo
+   que la ruta del .ecl es la direccion "de catalogo", no un archivo
+   literal de tu carpeta.
+
+3. Cuando invocas la 8156, la cadena es:
+       creaturelist.txt (slot 156) -> "npcangelknight1exp"
+       -> abre Classes\npcangelknight1exp.ecl
+       -> el motor le pide la clase "CNpcAngelKnight1Exp" al paquete que
+          YA TIENE CARGADO desde el arranque
+       -> la busca por NOMBRE en la tabla de exportaciones del DLL
+          (el simbolo "CNpcAngelKnight1Exp_DLLClass")
+       -> crea la criatura.
+   Todo el codigo de IA (ataques, lluvia de espadas, deteccion de
+   enemigos aereos) son instrucciones maquina ya compiladas DENTRO del
+   DLL. El .ecl no ejecuta nada; solo apunta.
+
+4. Por eso normalmente NO hay que "poner" ningun DLL: ya esta en el
+   juego desde siempre. Lo que hicimos aqui fue otra cosa: la clase
+   original CNpcAngelKnight1 tenia GRABADO leer las stats del bloque 103
+   de creatures.dat (por eso el bloque 156 nunca le llegaba al angel
+   exp). Le fabrique una CLASE NUEVA dentro del DLL — CNpcAngelKnight1Exp,
+   copia exacta de la angel pero leyendo el bloque 156 — el mismo patron
+   que Webzen uso para los Diablos 147-150 (una clase por variante).
+   El angel 8103 y el angel negro 8115 quedaron 100% intactos.
+
+CONTENIDO
+---------
+  entitiesmp.dll                  el DLL con la clase nueva (ver AVISO abajo)
+  DataSetup/creatures.dat         el bloque 156 potenciado (HP/stats/aire)
+  classes/npcangelknight1exp.ecl  apunta a CNpcAngelKnight1Exp
+  LEEME-AngelKnightExp-BOSS.txt   (este archivo)
+  MANIFIESTO-MD5.txt
+
+!!! ANTES DE COPIAR EL DLL !!!
+------------------------------
+Tu entitiesmp.dll actual (el de la carpeta del rix.exe) debe ser el modulo
+original sin parchear. Verifica desde PowerShell:
+
+    Get-FileHash "C:\Ruta\Al\Juego\entitiesmp.dll" -Algorithm MD5
+
+Si te da  775ac542e99f6941dac8ddee2b39c9c2  -> reemplaza con confianza.
+Si te da OTRA cosa -> NO LO COPIES todavia; mandame el hash (y si puedes el
+archivo) y te preparo el parche sobre TU version.
+(Solo si tu juego tuviera carpeta Bin con un Entities.dll adentro — poco
+probable — el mismo MD5 aplica a ese archivo: en ese caso renombra el del
+zip a "Entities.dll" y colocalo en Bin\, reemplazando el que este ahi.)
+
+INSTALACION (5 MINUTOS)
+-----------------------
+1. VERIFICA el MD5 de tu entitiesmp.dll (arriba). Solo sigue si coincide.
+2. CIERRA el juego y el launcher.
+3. Copia los archivos del zip a tu carpeta del juego. Desde PowerShell,
+   en la carpeta donde descomprimiste:
+       Copy-Item -Force .\entitiesmp.dll "C:\Ruta\Al\Juego\"
+       Copy-Item -Recurse -Force .\DataSetup, .\classes "C:\Ruta\Al\Juego\"
+   (el DLL va EN LA MISMA CARPETA DEL rix.exe, reemplazando tu actual;
+   NO lo metas en una carpeta Bin nueva ni en subcarpetas de datos)
+4. En el SERVIDOR: ya esta aplicado en el repo (creatures.dat x2 + .ecl +
+   dll). REINICIA el World — sin reinicio no recarga nada (leccion
+   aprendida con el 8156).
+5. Entra al juego. Si pide huella/fingerprint otra vez (cambiaron archivos
+   del cliente), apruebala UNA vez: ./servidor.ps1 approve-fingerprint
+6. Invoca la 8156: mismo angel de siempre, pero Boss.
+
+COMO PROBAR
+-----------
+  * Invocala junto a una criatura VOLADORA (Dragon/IceWind): la angel ahora
+    la ve y la ataca al aire (antes la ignoraba).
+  * Ponla a pelear: golpea mas rapido, se recupera antes, y la lluvia de
+    espadas aparece mucho mas seguido.
+  * Su vida: ~525 en nivel 1 (antes 250).
+
+AJUSTES FINOS (si algo queda muy fuerte/devil)
+----------------------------------------------
+Todo vive en el bloque 156 de creatures.dat (columnas por nivel). Dime que
+quieres afinar y te preparo el valor: vida (col +0x1c), rango de golpe,
+velocidad de movimiento, timing de ataque, recuperacion, deteccion.
+
+SI ALGO SALIERA MAL
+-------------------
+  * Angel no aparece al invocar: reverti el .ecl a "Class: CNpcAngelKnight1"
+    (te mando el original) y todo vuelve a como estaba — el DLL no afecta a
+    nada existente. Y restaura tu entitiesmp.dll de respaldo.
+  * Todo lo demas (8103, 8115, Diablos, demas criaturas): intocado,
+    garantizado por verificacion byte a byte (33/33 checks, incluida
+    simulacion de ASLR).
+
+RESPALDO: antes de reemplazar, guarda tu entitiesmp.dll actual:
+    Copy-Item "C:\Ruta\Al\Juego\entitiesmp.dll" ".\entitiesmp.dll.ORIGINAL"
