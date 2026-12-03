@@ -25,7 +25,12 @@ redirector decoded — §6.11; §11.7 rows added; LEARNING S16 + WORKLOG S16.
 No binaries touched (docs/dumps only): server v3.1 (ee65a0e9…) + the S15
 panel stay current.
 
-**Last updated**: 2026-12-03 (v3.6 — §6.12 + CREATURAS-AI.md added: the S17
+**Last updated**: 2026-12-03 (v3.7 — §6.13 added: the S18 fix of the 8156
+"can't equip / no portrait": the per-slot asset map — portrait = cells/
+charged_<slot>.tex + uncharged_<slot>.tex, creaturebook.xml entry,
+npceffect/<slot>.xml, creatures.dat secondary region 103→156; the server
+equip gate = FindItemDef from the iteminfo DB row (null ⇒ "0x31 objeto
+incompatible"); v3.6 below added §6.12 + CREATURAS-AI.md: the S17
 deep-RE of the creature AI — CNpcWatcher's per-family targeting strategies
 (LongBow = flying-first, BombNak = NPCs-only, default = player+NPC), the
 AIR/LAND mechanics (the target "in the air" = the creatures.dat +0x78 flying
@@ -1303,6 +1308,57 @@ green. PENDING live: run the INSERT on the real DB, approve fingerprints
   671266: 00/01, 671534: 00/01, 675884: 00/03). creaturelist.txt and
   creatures.dat ARE byte-identical between the copies. S17 applied the SAME
   edit to both; the new 8156 record is byte-identical in the two copies.
+
+### 6.13 S18 — the 8156 "can't equip / no portrait" fix: the per-slot asset map + the equip gate (2026-12-03)
+
+**User report**: item 8156 shows its info but cannot be equipped into the
+creature slot and has no portrait. **Root causes found** (all evidence in
+`work/s18/` disassemblies + data dumps):
+
+1. **PORTRAIT = per-SLOT textures**: `texturessv/ui/cells/charged_<slot>.tex`
+   + `uncharged_<slot>.tex` (slot = creaturelist number). Files exist for
+   slots 0..155 ONLY — the whole cells/ folder is keyed by creature slot
+   (147-155 even have a +6B newer header variant: the Diablo patch shipped
+   portraits with the new creatures). No "charged_" string exists in ANY
+   binary — UIToolKit.dll (imported by rix.exe, NOT in the repo) builds the
+   names at runtime. FIX: `charged_156.tex`/`uncharged_156.tex` = byte copies
+   of the 103's (16480 B, magic "TVER").
+2. **creaturebook**: `datasetup/xml/creaturebook/creaturebook.xml` lists every
+   creature by `<Creature ItemID>` (8103 present, 8156 added next to it).
+   Parsed by `?ReadCreatureBookDataFromFile` → `CConstCreatureBookData`.
+3. **npceffect**: `scripts/item/npceffect/<slot>.xml` = per-slot bone effects
+   (103 = AngelKnight's crown `ModelsSV\npc\AngelKnight\crown\crown.mdl`).
+   Only 102/103/144 exist; copied to 156.xml for the exact clone.
+4. **creatures.dat SECONDARY region**: layout = [160 × 8316 B primary]
+   [160 × 363 B secondary]; the client parser (`?ReadNpcDataFromFile` →
+   0x3a9410) reads 160 slots (cmp 0xa0), levels 1..99 (cmp 0x64, stride
+   0x84), THEN 11 sub-records per slot from the secondary region. Diablo
+   slots 147-150 work with ALL-ZERO secondary ⇒ NOT a blocker; copied
+   103's secondary (packed floats 1.0/-1.0/1.3 = scale/effect records) to
+   156 anyway for exact-copy fidelity.
+5. **The EQUIP gate (server)**: `HandleInventoryMoveAsync` (op 0x31) →
+   `CanPlaceInActiveZone` → `_server.FindItemDef(itemId)` — **ItemDef comes
+   from the iteminfo DB TABLE** (not items.dat!). NULL row ⇒ REJECT with
+   MoveResult(4) + world.log `"0x31 objeto incompatible con slot activo"`.
+   With the row present: `EquipmentRules.CanPlace`: Type 8 (pet) → slots
+   14-16; Class=63 = bitmask of the 6 char classes; Level 1. The 8156 row
+   (8156,8,63,1,2,0,4000,...) passes. ⇒ if the user skipped the v1 INSERT,
+   the SERVER rejects the equip — verify with SELECT first.
+6. `?ReadCreatureListFile` (entitiesmp RVA 0x345FF0): GetLine_t('\n')-based,
+   tokenizes `<slot>\t<Class>.ecl`, registers the .ecl class via the
+   Engine's encrypted-memory registry; NO slot-count cap and the
+   unterminated last line parses fine (slot 155 works) ⇒ the missing
+   trailing newline is NOT an issue.
+
+**Fix shipped** = `scripts/arreglar_8156_v2.py` (idempotent, .orig backups):
+charged_/uncharged_156.tex + creaturebook entry + npceffect/156.xml +
+secondary 103→156 in BOTH creatures.dat copies; verified by
+`scripts/verificar_8156_v2.py` (25 checks TODO OK). Zip =
+RiXGames-AngelKnightExp-v2.zip (incremental over v1). NOTE: the sandbox
+reverted rakion-server/ to the git state TWICE during S18 (HEAD=cd4d308 +
+working-tree rollbacks) — everything was rebuilt from the v1 zip + re-run
+scripts; the repo's *.md are restored from the zip, the git history was
+already stale at S18 start (user's 65e3875 not pulled this time).
 
 ## 7. Useful commands (this sandbox)
 

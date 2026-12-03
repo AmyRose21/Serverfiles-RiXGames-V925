@@ -11,6 +11,7 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S18 | 2026-12-03 | AngelKnightExp-v2 (8156 fix) | THE "NO EQUIP / NO PORTRAIT" FIX: root-caused why the 8156 couldn't be equipped and had no portrait — the creature PORTRAIT lives in per-SLOT textures `texturessv/ui/cells/charged_<slot>.tex`/`uncharged_<slot>.tex` (0..155 existed, 156 missing; UIToolKit.dll builds the names at runtime — precedent: the Diablo patch 147-150 shipped portraits with the creatures); + the creaturebook.xml entry + npceffect/156.xml (crown) + the creatures.dat SECONDARY region (103→156, 363 B — Diablo proves it non-blocking, copied for fidelity); decoded the client parsers (?ReadCreatureListFile 0x345FF0 — no slot cap, unterminated last line OK; ?ReadNpcDataFromFile 0x3a9410 — 160 slots, 99 levels, then 11 sub-records per slot from the secondary region) and the SERVER equip gate (HandleInventoryMoveAsync → CanPlaceInActiveZone → FindItemDef from the iteminfo DB row — NULL row ⇒ "0x31 objeto incompatible con slot activo"; with the row: Type 8 → slots 14-16, Class 63 = all-classes bitmask). Fix = scripts/arreglar_8156_v2.py, verify = verificar_8156_v2.py (25 checks OK), zip = RiXGames-AngelKnightExp-v2.zip (incremental) |
 | S17 | 2026-12-03 | creature 8156 + CREATURAS-AI.md + work/s17 dumps | THE AI CATALOG + THE EXPERIMENTAL CREATURE: decoded the creature-AI semantics from entitiesmp.dll (AIR-vs-LAND targeting = the creatures.dat +0x78 flying flag → [ent+0x38d0], attack choice via Active_01 with +0x7c ground/+0x80 sky flags; CNpcWatcher::Watch per-family strategies — LongBow flying-first, BombNak NPC-only; patrol = CEnemyBase-only with markers+tactics 1/2/3; full state tables) — all documented in the NEW root file CREATURAS-AI.md; CREATED creature 8156 "AngelKnightExp" = byte-exact clone of AngelKnight 8103 (new .ecl → same CNpcAngelKnight1 class + creaturelist slot 156 + creatures.dat block 103→156 + items.dat 8156 + iteminfo row), verified with Python replicas of the server's Catalog925/CreatureCurve925 parsers. Rebuilt the S16 dumps as work/s17 (sandbox had recycled them) + the 3 generator scripts now in scripts/ |
 | S16 | 2026-12-03 | docs (CACHE §6.11/§11.7 + dumps) | CREATURE-AI LOCATED: dumped entitiesmp.dll's 7052 exports (CNpcBase 364 methods, CNpcWatcher targeting brain, ~418 classes) + decoded the user-pushed classes/ folder: every .ecl is a 47-byte TEXT redirector (`Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx`) ⇒ behavior-class swap = one text line (47 dead classes flagged). The 4 ranked ways to change creature behavior (creatures.dat / .ecl redirect / DLL patch / NpcSpawn). Pull of the user's 5 commits done stash-safe |
 | S15 | 2026-12-03 | RakionAdmin.dll patch v1 | THE PANEL INVENTORY FIX: the admin panel read/wrote the LEGACY itembox table (empty since the world server migrates it to useriteminfo at boot) — the account page showed equipped items but NEVER the inventory, and added items needed a world restart to reach the player. Rewired to the real useriteminfo (SQL swap + UI filters + audited add/remove helpers via ILRepack-merge + dnlib surgery) + NEW page /account/{Id}/items with the item-level editor (+0..+20 equipment / Nv 1..99 creatures). LIVE-TESTED in-sandbox with MariaDB 10.5.27 (boot/login/render + 14/14 API checks incl. audit trail + equipped-row protection). CACHE §13 |
@@ -27,6 +28,46 @@
 | S3 | 2026-12-02 | v1.1 | Repair of the v1.0 incomplete-fusion production bug |
 | S2 | 2026-12-01 | v1.0 | AmyRose puppet-grip buff (dnlib type-fusion workflow born) |
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
+
+---
+
+## S18 — 2026-12-03: the 8156 "can't equip / no portrait" fix (per-slot assets)
+
+**User report**: "sale su info y todo pero no puedo equiparla en el slot de
+criatura ni tampoco tiene retrato" (the 8156 item shows its info but can't
+be equipped into the creature slot and has no portrait).
+
+**Investigation** (work/s18/ disassemblies; the sandbox reverted the repo to
+the git state TWICE mid-session — everything rebuilt from the v1 zip):
+1. The portrait is NOT in the items.dat record (no icon path — the record
+   carries the model path `ModelsSV\npc\Angelknight\Angelknight.SMC`);
+   portraits are per-SLOT textures in `texturessv/ui/cells/`
+   (charged_0..155 + uncharged_0..155, NO 156). The Diablo precedent
+   (147-150 shipped with their own .tex) proves new slots need them.
+2. creaturebook.xml (datasetup/xml/creaturebook/) lists creatures by ItemID —
+   8103 present, 8156 missing.
+3. npceffect/<slot>.xml = per-slot bone effects (103 = the angel's crown);
+   only 102/103/144 exist.
+4. creatures.dat secondary region (363 B/slot after the 160 primaries):
+   103 has packed floats; 147-150 (working Diablos) have ALL-ZERO — so not a
+   blocker, but copied 103→156 for the exact clone.
+5. Server equip gate (decomp): CanPlaceInActiveZone → FindItemDef = the
+   iteminfo DB ROW; NULL ⇒ MoveResult(4) + "0x31 objeto incompatible con
+   slot activo" in world.log. With the row: Type 8 → active slots 14-16,
+   Class 63 (all classes), Level 1 → passes.
+6. Creaturelist parser (?ReadCreatureListFile): GetLine_t-based, no slot cap,
+   unterminated last line parses fine (slot 155 works) — the v1 missing
+   trailing newline was NEVER the problem.
+
+**Fix shipped** (scripts/arreglar_8156_v2.py, idempotent, .orig backups):
+charged_156.tex + uncharged_156.tex (= 103's, magic TVER, 16480 B),
+creaturebook 8156 entry (108 total, XML well-formed), npceffect/156.xml,
+secondary 103→156 in BOTH creatures.dat copies. Verified:
+verificar_8156_v2.py → 25/25 OK. Zip RiXGames-AngelKnightExp-v2.zip
+= incremental (2 .tex + creaturebook.xml + npceffect/156.xml + 2
+creatures.dat + scripts + docs + LEEME v2 with the DB-row SELECT check
+FIRST). PENDING (user): apply over v1, verify the iteminfo row exists,
+restart the world, approve-fingerprint if the login asks, re-test equip.
 
 ---
 

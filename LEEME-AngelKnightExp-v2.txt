@@ -1,0 +1,66 @@
+RiXGames-AngelKnightExp-v2.zip — Fix de "no se puede equipar / sin retrato" (S18)
+================================================================================
+
+QUÉ PASABA
+----------
+La 8156 mostraba su info pero no se dejaba equipar en la celda de criatura y
+no tenía retrato. Investigado a fondo (desensamblado de entitiesmp.dll +
+decomp del server), se encontraron las causas:
+
+ 1. EL RETRATO no viene del items.dat ni de la BD: son texturas POR SLOT en
+    texturessv\ui\cells\charged_<slot>.tex y uncharged_<slot>.tex.
+    Existían 0..155 ¡y faltaba justo la 156! (El parche que añadió a los
+    Diablos 147-150 también envió sus .tex — un slot nuevo los necesita.)
+ 2. El libro de criaturas (datasetup/xml/creaturebook/creaturebook.xml)
+    lista las criaturas por ItemID — la 8156 no estaba.
+ 3. El efecto de hueso por slot (scripts/item/npceffect/) — el angel 103
+    tiene la corona; la 156 no existía.
+ 4. La región SECUNDARIA de creatures.dat (363 B por slot) quedó vacía en
+    la 156 (v1 solo copió la primaria) — se copió la del 103.
+ 5. EL SERVER: al equipar (op 0x31) valida con la fila de iteminfo de la
+    BASE DE DATOS. Si la fila 8156 NO existe, rechaza el movimiento con
+    "0x31 objeto incompatible con slot activo" en world.log. Con la fila
+    (type 8, Class 63, level 1) el server la acepta (slots 14-16).
+
+CONTENIDO DEL ZIP (INCREMENTAL — se aplica ENCIMA del v1)
+---------------------------------------------------------
+ angelknightexp-v2/
+ ├── datos de rakion/texturessv/ui/cells/charged_156.tex      (retrato)
+ ├── datos de rakion/texturessv/ui/cells/uncharged_156.tex    (retrato)
+ ├── datos de rakion/datasetup/xml/creaturebook/creaturebook.xml
+ ├── datos de rakion/scripts/item/npceffect/156.xml           (corona)
+ ├── datos de rakion/datasetup/creatures.dat                  (secundaria 103→156)
+ ├── client-data/creatures.dat                                (ídem, espejo server)
+ ├── scripts/arreglar_8156_v2.py        (aplica todo esto, idempotente)
+ ├── scripts/verificar_8156_v2.py       (verificación completa 25 checks)
+ ├── CREATURAS-AI.md                    (§9 nuevo: checklist de slot nuevo)
+ └── LEEME (este archivo) + CACHE/WORKLOG actualizados
+
+INSTALACIÓN (en orden)
+----------------------
+ 1. PRIMERO verifica la fila en la BD en vivo (si falta, ESTA es la causa
+    del rechazo del server):
+      SELECT id,type,Class,level FROM iteminfo WHERE id=8156;
+    Si no devuelve fila:
+      INSERT INTO iteminfo (id,type,Class,level,shop,gold,cash,hit1,hit2,hit3,hit4,chit,ap,hp,maxcp,power) VALUES (8156,8,63,1,2,0,4000,0,0,0,0,0,0,0,0,0);
+ 2. Copia el CONTENIDO de angelknightexp-v2/ sobre la raíz del servidor
+    (fusiona carpetas; el v1 debe seguir aplicado).
+ 3. Reinicia el World (cargará creatures.dat con la secundaria nueva).
+ 4. Entra al juego: si el login pide fingerprint otra vez (cambiaron
+    archivos del cliente), aprueba UNA vez: ./servidor.ps1 approve-fingerprint
+ 5. Prueba: el ítem 8156 debe tener retrato del angel y dejarse equipar
+    en la celda de criatura.
+
+SI AÚN NO SE PUEDE EQUIPAR
+--------------------------
+Mira world.log: si aparece "0x31 objeto incompatible con slot activo"
+= la fila de la BD no está (paso 1). Si NO aparece y el ítem no se mueve,
+el bloqueo es del cliente de puro datos → sube UIToolKit.dll y lo reviso
+(el retrato/celda la arma ese dll en runtime).
+
+DESPUÉS DE ESTO
+---------------
+Con la 8156 equipable y con retrato, la plataforma experimental está
+completa: los experimentos empiezan editando el bloque 156 de creatures.dat
+(+0x78 volador, +0x7c ataque tierra, +0x80 ataque aire — ver CREATURAS-AI.md
+§7/§9). El 8103 original NO se toca en ningún caso.

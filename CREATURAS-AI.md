@@ -272,18 +272,57 @@ Campos conocidos (offset dentro del registro de nivel, `[nivel*0x84 + off]`):
 | manifiesto | `npcangelknight1exp.ecl` → `Class: CNpcAngelKnight1` | `datos de rakion/classes/` |
 | stats | bloque 103 copiado al 156 (curva EXP incluida) | `creatures.dat` (AMBAS) |
 | ítem | 8156 "AngelKnightExp" = clon del registro 8103 | `items.dat` (AMBAS) + `iteminfo` (BD + seed) |
+| **retrato** (S18) | `charged_156.tex` + `uncharged_156.tex` = copia de las del 103 | `texturessv/ui/cells/` |
+| **libro** (S18) | `<Creature ItemID="8156" />` junto a la del 8103 | `datasetup/xml/creaturebook/creaturebook.xml` |
+| **efecto** (S18) | `156.xml` = corona del angel | `scripts/item/npceffect/` |
+| **secundaria** (S18) | registro secundario 363 B del 103 copiado al 156 | `creatures.dat` (AMBAS) |
 
 - El comportamiento es EXACTO porque apunta a la MISMA clase (`CNpcAngelKnight1`); el hard-code `[0x38ac]=103` hace que los stats visuales salgan del bloque 103 (idéntico), y la curva de EXP del server usa el 156 (idéntica copia).
-- Creada con `scripts/crear_angelknight_exp.py` (idempotente; backups `.orig`).
+- Creada con `scripts/crear_angelknight_exp.py` (v1, S17) y completada con
+  `scripts/arreglar_8156_v2.py` (v2, S18 — el fix de "no se puede equipar /
+  sin retrato", ver §9). Verificador: `scripts/verificar_8156_v2.py` (25 checks).
 - **Cómo modificarla DESPUÉS (sin tocar al 8103)**: (1) edita el bloque 156 de `creatures.dat` (stats/flags aire-tierra propios) + (2) si quieres clase propia → parche del dll o redirigir el `.ecl` a otra clase existente. El 8103 NO se ve afectado porque su creaturelist/slot/stats siguen intactos.
 - **Fingerprints del cliente cambian** (items.dat/creatures.dat/creaturelist.txt/nuevo .ecl): aprobar una vez con `./servidor.ps1 approve-fingerprint`.
-- BD en vivo: `INSERT INTO iteminfo (id,type,Class,level,shop,gold,cash,hit1,hit2,hit3,hit4,chit,ap,hp,maxcp,power) VALUES (8156,8,63,1,2,0,4000,0,0,0,0,0,0,0,0,0);`
+- BD en vivo: `INSERT INTO iteminfo (id,type,Class,level,shop,gold,cash,hit1,hit2,hit3,hit4,chit,ap,hp,maxcp,power) VALUES (8156,8,63,1,2,0,4000,0,0,0,0,0,0,0,0,0);` — SIN esa fila el SERVER rechaza el equip del ítem (ver §9).
 
 ---
 
-## 9. Metodología / cómo se verificó esto
+## 9. Qué necesita un slot NUEVO de criatura (el checklist S18)
+
+La lección de "la 8156 no se podía equipar y no tenía retrato": un slot nuevo
+de creaturelist NO vive solo de creaturelist+creatures.dat+items.dat. El
+cliente tiene MÁS archivos por-SLOT. El precedente: el parche de los Diablos
+(147-150) envió exactamente estas piezas:
+
+| Pieza por-slot | Dónde | Obligatoria |
+|---|---|---|
+| `charged_<slot>.tex` + `uncharged_<slot>.tex` | `texturessv/ui/cells/` | SÍ — es el RETRATO de la celda/ítem de criatura (0..155 existían; UIToolKit.dll arma la ruta en runtime) |
+| entrada `<Creature ItemID>` | `datasetup/xml/creaturebook/creaturebook.xml` | SÍ para el libro de criaturas |
+| `npceffect/<slot>.xml` | `scripts/item/npceffect/` | solo si la criatura lleva efecto de hueso (103 = corona) |
+| bloque primario (8316 B) | `creatures.dat` slot*8316 | SÍ — stats/flags por nivel |
+| registro secundario (363 B) | `creatures.dat` 1330560+slot*363 | NO bloqueante (los Diablos van en CERO) — floats de escala/efecto |
+| línea slot→`.ecl` | `creaturelist.txt` | SÍ |
+| ítem 8xxx + fila `iteminfo` | `items.dat` + BD | SÍ — la fila de BD es el gate del server (§10.5) |
+
+El gate del SERVER al equipar: `HandleInventoryMoveAsync` (op 0x31) →
+`CanPlaceInActiveZone` → `FindItemDef` **lee la tabla iteminfo de la BD**;
+fila nula ⇒ MoveResult(4) + log `"0x31 objeto incompatible con slot activo"`.
+Con fila: `EquipmentRules.CanPlace` — Type 8 (criatura) → slots activos 14-16,
+`Class` = bitmask de clases (63 = las 6), `Level` requisito. El parser cliente
+(`?ReadNpcDataFromFile` → 0x3a9410, entitiesmp) lee 160 slots (0..159) — el
+tope REAL del array de criaturas del cliente; `?ReadCreatureListFile`
+(0x345FF0) no tiene tope y tolera la última línea sin `\n`.
+
+---
+
+## 10. Metodología / cómo se verificó esto
 
 - `scripts/pe_exports.py` → los 7052 exports; `scripts/batch_dis.py` (con anotación de imports de Engine.dll) → `work/s17/{watcher_fsm,npcbase_target,npcbase_mainloop,enemybase_patrol,angelknight}.txt`.
 - La semántica de cada función se confirmó contra las llamadas (Jump/Call/Return de `CRationalEntity`, los strings de clase, las constantes float decodificadas).
 - Réplicas Python de los parsers del server (`Catalog925`, `CreatureCurve925`) validan los .dat editados byte a byte.
+- S18: `?ReadCreatureListFile` (entitiesmp 0x345FF0), `?ReadNpcDataFromFile` →
+  0x3a9410 y `?ReadCreatureBookDataFromFile` desensamblados (`work/s18/`);
+  el gate de equip del server leído del decomp (`EquipmentRules.CanPlace`,
+  `CanPlaceInActiveZone`); los per-slot assets verificados contra los Diablos
+  (147-150) como criaturas de parche.
 - Pendiente de verificar EN VIVO (cuando arranques el server): log "World listo" con los items.dat/creatures.dat nuevos (debe seguir diciendo ~4945 items), invocar la 8156 en el juego y el fingerprint.
