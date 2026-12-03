@@ -1,0 +1,3816 @@
+
+==============================================================================
+; ?StartTacticsNow@CEnemyBase@@QAEXXZ   @ RVA 000C5DC0  (16 B)
+==============================================================================
+000C5DC0  fld      dword ptr [0x354c1474]
+000C5DC6  fstp     dword ptr [ecx + 0x580]
+000C5DCC  ret      
+
+==============================================================================
+; ?MoveToDestination@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6040  (160 B)
+==============================================================================
+000C6040  push     ebp
+000C6041  mov      ebp, esp
+000C6043  push     -1
+000C6045  push     0x3541add7
+000C604A  mov      eax, dword ptr fs:[0]
+000C6050  push     eax
+000C6051  sub      esp, 8
+000C6054  push     esi
+000C6055  mov      eax, dword ptr [0x356482d8]
+000C605A  xor      eax, ebp
+000C605C  push     eax
+000C605D  lea      eax, [ebp - 0xc]
+000C6060  mov      dword ptr fs:[0], eax
+000C6066  mov      esi, ecx
+000C6068  fld      dword ptr [0x354c25fc]
+000C606E  fstp     dword ptr [esi + 0x4c4]
+000C6074  mov      eax, dword ptr [0x354be280]
+000C6079  mov      ecx, dword ptr [eax]
+000C607B  fld      dword ptr [ecx + 0xc]
+000C607E  lea      ecx, [ebp - 0x14]
+000C6081  fstp     dword ptr [ebp - 0x10]
+000C6084  fld      dword ptr [ebp - 0x10]
+000C6087  fadd     qword ptr [0x354ca8e0]
+000C608D  fstp     dword ptr [esi + 0x4a0]
+000C6093  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6099  push     eax
+000C609A  push     0
+000C609C  push     0x1360009
+000C60A1  push     0x1360006
+000C60A6  mov      ecx, esi
+000C60A8  mov      dword ptr [ebp - 4], 0
+000C60AF  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C60B5  lea      ecx, [ebp - 0x14]
+000C60B8  mov      dword ptr [ebp - 4], 0xffffffff
+000C60BF  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C60C5  mov      eax, 1
+000C60CA  mov      ecx, dword ptr [ebp - 0xc]
+000C60CD  mov      dword ptr fs:[0], ecx
+000C60D4  pop      ecx
+000C60D5  pop      esi
+000C60D6  mov      esp, ebp
+000C60D8  pop      ebp
+000C60D9  ret      4
+
+==============================================================================
+; ?H0x0136000c_MoveToRandomPatrolPosition_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6290  (176 B)
+==============================================================================
+000C6290  push     ebp
+000C6291  mov      ebp, esp
+000C6293  push     -1
+000C6295  push     0x3541ae67
+000C629A  mov      eax, dword ptr fs:[0]
+000C62A0  push     eax
+000C62A1  sub      esp, 8
+000C62A4  push     esi
+000C62A5  mov      eax, dword ptr [0x356482d8]
+000C62AA  xor      eax, ebp
+000C62AC  push     eax
+000C62AD  lea      eax, [ebp - 0xc]
+000C62B0  mov      dword ptr fs:[0], eax
+000C62B6  mov      esi, ecx
+000C62B8  mov      ecx, dword ptr [ebp + 8]
+000C62BB  mov      eax, dword ptr [ecx + 4]
+000C62BE  sub      eax, 0x50002
+000C62C3  je       0xc6313
+000C62C5  dec      eax
+000C62C6  je       0xc62dc
+000C62C8  xor      eax, eax
+000C62CA  mov      ecx, dword ptr [ebp - 0xc]
+000C62CD  mov      dword ptr fs:[0], ecx
+000C62D4  pop      ecx
+000C62D5  pop      esi
+000C62D6  mov      esp, ebp
+000C62D8  pop      ebp
+000C62D9  ret      4
+000C62DC  lea      ecx, [ebp - 0x14]
+000C62DF  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000C62E5  push     eax
+000C62E6  push     1
+000C62E8  push     0x1360006
+000C62ED  push     0x136000c
+000C62F2  mov      ecx, esi
+000C62F4  mov      dword ptr [ebp - 4], 0
+000C62FB  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6301  lea      ecx, [ebp - 0x14]
+000C6304  mov      dword ptr [ebp - 4], 0xffffffff
+000C630B  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000C6311  jmp      0xc6328
+000C6313  push     ecx
+000C6314  push     0
+000C6316  push     0x136000d
+000C631B  push     0x136000c
+000C6320  mov      ecx, esi
+000C6322  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6328  mov      eax, 1
+000C632D  mov      ecx, dword ptr [ebp - 0xc]
+000C6330  mov      dword ptr fs:[0], ecx
+000C6337  pop      ecx
+000C6338  pop      esi
+000C6339  mov      esp, ebp
+000C633B  pop      ebp
+000C633C  ret      4
+
+==============================================================================
+; ?H0x0136000d_MoveToRandomPatrolPosition_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6340  (112 B)
+==============================================================================
+000C6340  push     ebp
+000C6341  mov      ebp, esp
+000C6343  push     -1
+000C6345  push     0x3541ae8b
+000C634A  mov      eax, dword ptr fs:[0]
+000C6350  push     eax
+000C6351  sub      esp, 8
+000C6354  push     esi
+000C6355  mov      eax, dword ptr [0x356482d8]
+000C635A  xor      eax, ebp
+000C635C  push     eax
+000C635D  lea      eax, [ebp - 0xc]
+000C6360  mov      dword ptr fs:[0], eax
+000C6366  mov      esi, ecx
+000C6368  lea      ecx, [ebp - 0x14]
+000C636B  call     dword ptr [0x354be28c]   ; Engine.dll!??0EReturn@@QAE@XZ
+000C6371  push     eax
+000C6372  push     0x136000d
+000C6377  mov      ecx, esi
+000C6379  mov      dword ptr [ebp - 4], 0
+000C6380  call     dword ptr [0x354be288]   ; Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+000C6386  lea      ecx, [ebp - 0x14]
+000C6389  mov      dword ptr [ebp - 4], 0xffffffff
+000C6390  call     dword ptr [0x354be284]   ; Engine.dll!??1EReturn@@UAE@XZ
+000C6396  mov      eax, 1
+000C639B  mov      ecx, dword ptr [ebp - 0xc]
+000C639E  mov      dword ptr fs:[0], ecx
+000C63A5  pop      ecx
+000C63A6  pop      esi
+000C63A7  mov      esp, ebp
+000C63A9  pop      ebp
+000C63AA  ret      4
+
+==============================================================================
+; ?DoPatrolling@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C63B0  (128 B)
+==============================================================================
+000C63B0  push     ebp
+000C63B1  mov      ebp, esp
+000C63B3  push     -1
+000C63B5  push     0x3541aeaf
+000C63BA  mov      eax, dword ptr fs:[0]
+000C63C0  push     eax
+000C63C1  sub      esp, 8
+000C63C4  push     esi
+000C63C5  mov      eax, dword ptr [0x356482d8]
+000C63CA  xor      eax, ebp
+000C63CC  push     eax
+000C63CD  lea      eax, [ebp - 0xc]
+000C63D0  mov      dword ptr fs:[0], eax
+000C63D6  mov      esi, ecx
+000C63D8  lea      ecx, [ebp - 0x14]
+000C63DB  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C63E1  push     eax
+000C63E2  push     0
+000C63E4  push     0x1360013
+000C63E9  push     0x136000e
+000C63EE  mov      ecx, esi
+000C63F0  mov      dword ptr [ebp - 4], 0
+000C63F7  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C63FD  lea      ecx, [ebp - 0x14]
+000C6400  mov      dword ptr [ebp - 4], 0xffffffff
+000C6407  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C640D  mov      eax, 1
+000C6412  mov      ecx, dword ptr [ebp - 0xc]
+000C6415  mov      dword ptr fs:[0], ecx
+000C641C  pop      ecx
+000C641D  pop      esi
+000C641E  mov      esp, ebp
+000C6420  pop      ebp
+000C6421  ret      4
+
+==============================================================================
+; ?H0x0136000f_DoPatrolling_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6430  (160 B)
+==============================================================================
+000C6430  push     ebp
+000C6431  mov      ebp, esp
+000C6433  push     -1
+000C6435  push     0x3541aed3
+000C643A  mov      eax, dword ptr fs:[0]
+000C6440  push     eax
+000C6441  sub      esp, 8
+000C6444  push     esi
+000C6445  mov      eax, dword ptr [0x356482d8]
+000C644A  xor      eax, ebp
+000C644C  push     eax
+000C644D  lea      eax, [ebp - 0xc]
+000C6450  mov      dword ptr fs:[0], eax
+000C6456  mov      esi, ecx
+000C6458  mov      eax, dword ptr [ebp + 8]
+000C645B  mov      eax, dword ptr [eax + 4]
+000C645E  sub      eax, 0x50003
+000C6463  je       0xc64b1
+000C6465  dec      eax
+000C6466  je       0xc647c
+000C6468  xor      eax, eax
+000C646A  mov      ecx, dword ptr [ebp - 0xc]
+000C646D  mov      dword ptr fs:[0], ecx
+000C6474  pop      ecx
+000C6475  pop      esi
+000C6476  mov      esp, ebp
+000C6478  pop      ebp
+000C6479  ret      4
+000C647C  lea      ecx, [ebp - 0x14]
+000C647F  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6485  push     eax
+000C6486  push     0
+000C6488  push     0x1360010
+000C648D  push     0x136000f
+000C6492  mov      ecx, esi
+000C6494  mov      dword ptr [ebp - 4], 0
+000C649B  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C64A1  lea      ecx, [ebp - 0x14]
+000C64A4  mov      dword ptr [ebp - 4], 0xffffffff
+000C64AB  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C64B1  mov      eax, 1
+000C64B6  mov      ecx, dword ptr [ebp - 0xc]
+000C64B9  mov      dword ptr fs:[0], ecx
+000C64C0  pop      ecx
+000C64C1  pop      esi
+000C64C2  mov      esp, ebp
+000C64C4  pop      ebp
+000C64C5  ret      4
+
+==============================================================================
+; ?H0x01360010_DoPatrolling_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C64D0  (128 B)
+==============================================================================
+000C64D0  push     ebp
+000C64D1  mov      ebp, esp
+000C64D3  push     -1
+000C64D5  push     0x3541aef7
+000C64DA  mov      eax, dword ptr fs:[0]
+000C64E0  push     eax
+000C64E1  sub      esp, 8
+000C64E4  push     esi
+000C64E5  mov      eax, dword ptr [0x356482d8]
+000C64EA  xor      eax, ebp
+000C64EC  push     eax
+000C64ED  lea      eax, [ebp - 0xc]
+000C64F0  mov      dword ptr fs:[0], eax
+000C64F6  mov      esi, ecx
+000C64F8  lea      ecx, [ebp - 0x14]
+000C64FB  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000C6501  push     eax
+000C6502  push     0
+000C6504  push     0x1360011
+000C6509  push     0x1360010
+000C650E  mov      ecx, esi
+000C6510  mov      dword ptr [ebp - 4], 0
+000C6517  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C651D  lea      ecx, [ebp - 0x14]
+000C6520  mov      dword ptr [ebp - 4], 0xffffffff
+000C6527  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000C652D  mov      eax, 1
+000C6532  mov      ecx, dword ptr [ebp - 0xc]
+000C6535  mov      dword ptr fs:[0], ecx
+000C653C  pop      ecx
+000C653D  pop      esi
+000C653E  mov      esp, ebp
+000C6540  pop      ebp
+000C6541  ret      4
+
+==============================================================================
+; ?H0x01360011_DoPatrolling_03@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6550  (176 B)
+==============================================================================
+000C6550  push     ebp
+000C6551  mov      ebp, esp
+000C6553  push     -1
+000C6555  push     0x3541af1b
+000C655A  mov      eax, dword ptr fs:[0]
+000C6560  push     eax
+000C6561  sub      esp, 8
+000C6564  push     esi
+000C6565  mov      eax, dword ptr [0x356482d8]
+000C656A  xor      eax, ebp
+000C656C  push     eax
+000C656D  lea      eax, [ebp - 0xc]
+000C6570  mov      dword ptr fs:[0], eax
+000C6576  mov      esi, ecx
+000C6578  mov      ecx, dword ptr [ebp + 8]
+000C657B  mov      eax, dword ptr [ecx + 4]
+000C657E  sub      eax, 0x50002
+000C6583  je       0xc65d3
+000C6585  dec      eax
+000C6586  je       0xc659c
+000C6588  xor      eax, eax
+000C658A  mov      ecx, dword ptr [ebp - 0xc]
+000C658D  mov      dword ptr fs:[0], ecx
+000C6594  pop      ecx
+000C6595  pop      esi
+000C6596  mov      esp, ebp
+000C6598  pop      ebp
+000C6599  ret      4
+000C659C  lea      ecx, [ebp - 0x14]
+000C659F  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000C65A5  push     eax
+000C65A6  push     1
+000C65A8  push     0x136000b
+000C65AD  push     0x1360011
+000C65B2  mov      ecx, esi
+000C65B4  mov      dword ptr [ebp - 4], 0
+000C65BB  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C65C1  lea      ecx, [ebp - 0x14]
+000C65C4  mov      dword ptr [ebp - 4], 0xffffffff
+000C65CB  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000C65D1  jmp      0xc65e8
+000C65D3  push     ecx
+000C65D4  push     0
+000C65D6  push     0x1360012
+000C65DB  push     0x1360011
+000C65E0  mov      ecx, esi
+000C65E2  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C65E8  mov      eax, 1
+000C65ED  mov      ecx, dword ptr [ebp - 0xc]
+000C65F0  mov      dword ptr fs:[0], ecx
+000C65F7  pop      ecx
+000C65F8  pop      esi
+000C65F9  mov      esp, ebp
+000C65FB  pop      ebp
+000C65FC  ret      4
+
+==============================================================================
+; ?H0x01360012_DoPatrolling_04@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6600  (128 B)
+==============================================================================
+000C6600  push     ebp
+000C6601  mov      ebp, esp
+000C6603  push     -1
+000C6605  push     0x3541af3f
+000C660A  mov      eax, dword ptr fs:[0]
+000C6610  push     eax
+000C6611  sub      esp, 8
+000C6614  push     esi
+000C6615  mov      eax, dword ptr [0x356482d8]
+000C661A  xor      eax, ebp
+000C661C  push     eax
+000C661D  lea      eax, [ebp - 0xc]
+000C6620  mov      dword ptr fs:[0], eax
+000C6626  mov      esi, ecx
+000C6628  lea      ecx, [ebp - 0x14]
+000C662B  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6631  push     eax
+000C6632  push     0
+000C6634  push     0x1360013
+000C6639  push     0x1360012
+000C663E  mov      ecx, esi
+000C6640  mov      dword ptr [ebp - 4], 0
+000C6647  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C664D  lea      ecx, [ebp - 0x14]
+000C6650  mov      dword ptr [ebp - 4], 0xffffffff
+000C6657  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C665D  mov      eax, 1
+000C6662  mov      ecx, dword ptr [ebp - 0xc]
+000C6665  mov      dword ptr fs:[0], ecx
+000C666C  pop      ecx
+000C666D  pop      esi
+000C666E  mov      esp, ebp
+000C6670  pop      ebp
+000C6671  ret      4
+
+==============================================================================
+; ?H0x01360014_DoPatrolling_06@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6680  (16 B)
+==============================================================================
+000C6680  mov      eax, 1
+000C6685  ret      4
+
+==============================================================================
+; ?ReturnToStartPosition@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C67C0  (128 B)
+==============================================================================
+000C67C0  push     ebp
+000C67C1  mov      ebp, esp
+000C67C3  push     -1
+000C67C5  push     0x3541afab
+000C67CA  mov      eax, dword ptr fs:[0]
+000C67D0  push     eax
+000C67D1  sub      esp, 8
+000C67D4  push     esi
+000C67D5  mov      eax, dword ptr [0x356482d8]
+000C67DA  xor      eax, ebp
+000C67DC  push     eax
+000C67DD  lea      eax, [ebp - 0xc]
+000C67E0  mov      dword ptr fs:[0], eax
+000C67E6  mov      esi, ecx
+000C67E8  lea      ecx, [ebp - 0x14]
+000C67EB  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000C67F1  push     eax
+000C67F2  push     1
+000C67F4  push     0x1360015
+000C67F9  push     0x136001a
+000C67FE  mov      ecx, esi
+000C6800  mov      dword ptr [ebp - 4], 0
+000C6807  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C680D  lea      ecx, [ebp - 0x14]
+000C6810  mov      dword ptr [ebp - 4], 0xffffffff
+000C6817  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000C681D  mov      eax, 1
+000C6822  mov      ecx, dword ptr [ebp - 0xc]
+000C6825  mov      dword ptr fs:[0], ecx
+000C682C  pop      ecx
+000C682D  pop      esi
+000C682E  mov      esp, ebp
+000C6830  pop      ebp
+000C6831  ret      4
+
+==============================================================================
+; ?H0x0136001c_MoveThroughMarkers_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6840  (176 B)
+==============================================================================
+000C6840  push     ebp
+000C6841  mov      ebp, esp
+000C6843  push     -1
+000C6845  push     0x3541afcf
+000C684A  mov      eax, dword ptr fs:[0]
+000C6850  push     eax
+000C6851  sub      esp, 8
+000C6854  push     esi
+000C6855  mov      eax, dword ptr [0x356482d8]
+000C685A  xor      eax, ebp
+000C685C  push     eax
+000C685D  lea      eax, [ebp - 0xc]
+000C6860  mov      dword ptr fs:[0], eax
+000C6866  mov      esi, ecx
+000C6868  mov      ecx, dword ptr [ebp + 8]
+000C686B  mov      eax, dword ptr [ecx + 4]
+000C686E  sub      eax, 0x50002
+000C6873  je       0xc68c3
+000C6875  dec      eax
+000C6876  je       0xc688c
+000C6878  xor      eax, eax
+000C687A  mov      ecx, dword ptr [ebp - 0xc]
+000C687D  mov      dword ptr fs:[0], ecx
+000C6884  pop      ecx
+000C6885  pop      esi
+000C6886  mov      esp, ebp
+000C6888  pop      ebp
+000C6889  ret      4
+000C688C  lea      ecx, [ebp - 0x14]
+000C688F  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000C6895  push     eax
+000C6896  push     1
+000C6898  push     0x1360006
+000C689D  push     0x136001c
+000C68A2  mov      ecx, esi
+000C68A4  mov      dword ptr [ebp - 4], 0
+000C68AB  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C68B1  lea      ecx, [ebp - 0x14]
+000C68B4  mov      dword ptr [ebp - 4], 0xffffffff
+000C68BB  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000C68C1  jmp      0xc68d8
+000C68C3  push     ecx
+000C68C4  push     0
+000C68C6  push     0x136001d
+000C68CB  push     0x136001c
+000C68D0  mov      ecx, esi
+000C68D2  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C68D8  mov      eax, 1
+000C68DD  mov      ecx, dword ptr [ebp - 0xc]
+000C68E0  mov      dword ptr fs:[0], ecx
+000C68E7  pop      ecx
+000C68E8  pop      esi
+000C68E9  mov      esp, ebp
+000C68EB  pop      ebp
+000C68EC  ret      4
+
+==============================================================================
+; ?H0x0136001e_MoveThroughMarkers_03@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C68F0  (224 B)
+==============================================================================
+000C68F0  push     ebp
+000C68F1  mov      ebp, esp
+000C68F3  push     -1
+000C68F5  push     0x3541affc
+000C68FA  mov      eax, dword ptr fs:[0]
+000C6900  push     eax
+000C6901  sub      esp, 0x10
+000C6904  push     esi
+000C6905  mov      eax, dword ptr [0x356482d8]
+000C690A  xor      eax, ebp
+000C690C  push     eax
+000C690D  lea      eax, [ebp - 0xc]
+000C6910  mov      dword ptr fs:[0], eax
+000C6916  mov      esi, ecx
+000C6918  mov      eax, dword ptr [ebp + 8]
+000C691B  mov      eax, dword ptr [eax + 4]
+000C691E  cmp      eax, 0xb
+000C6921  je       0xc6975
+000C6923  cmp      eax, 0x50003
+000C6928  je       0xc693e
+000C692A  xor      eax, eax
+000C692C  mov      ecx, dword ptr [ebp - 0xc]
+000C692F  mov      dword ptr fs:[0], ecx
+000C6936  pop      ecx
+000C6937  pop      esi
+000C6938  mov      esp, ebp
+000C693A  pop      ebp
+000C693B  ret      4
+000C693E  lea      ecx, [ebp - 0x14]
+000C6941  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000C6947  push     eax
+000C6948  push     1
+000C694A  push     0x136000e
+000C694F  push     0x136001e
+000C6954  mov      ecx, esi
+000C6956  mov      dword ptr [ebp - 4], 0
+000C695D  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6963  lea      ecx, [ebp - 0x14]
+000C6966  mov      dword ptr [ebp - 4], 0xffffffff
+000C696D  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000C6973  jmp      0xc69b0
+000C6975  call     dword ptr [0x354be2a4]   ; Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+000C697B  lea      ecx, [ebp - 0x1c]
+000C697E  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6984  push     eax
+000C6985  push     0
+000C6987  push     0x136001f
+000C698C  push     0x136001e
+000C6991  mov      ecx, esi
+000C6993  mov      dword ptr [ebp - 4], 1
+000C699A  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C69A0  lea      ecx, [ebp - 0x1c]
+000C69A3  mov      dword ptr [ebp - 4], 0xffffffff
+000C69AA  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C69B0  mov      eax, 1
+000C69B5  mov      ecx, dword ptr [ebp - 0xc]
+000C69B8  mov      dword ptr fs:[0], ecx
+000C69BF  pop      ecx
+000C69C0  pop      esi
+000C69C1  mov      esp, ebp
+000C69C3  pop      ebp
+000C69C4  ret      4
+
+==============================================================================
+; ?H0x0136001f_MoveThroughMarkers_04@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C69D0  (128 B)
+==============================================================================
+000C69D0  push     ebp
+000C69D1  mov      ebp, esp
+000C69D3  push     -1
+000C69D5  push     0x3541b020
+000C69DA  mov      eax, dword ptr fs:[0]
+000C69E0  push     eax
+000C69E1  sub      esp, 8
+000C69E4  push     esi
+000C69E5  mov      eax, dword ptr [0x356482d8]
+000C69EA  xor      eax, ebp
+000C69EC  push     eax
+000C69ED  lea      eax, [ebp - 0xc]
+000C69F0  mov      dword ptr fs:[0], eax
+000C69F6  mov      esi, ecx
+000C69F8  lea      ecx, [ebp - 0x14]
+000C69FB  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6A01  push     eax
+000C6A02  push     0
+000C6A04  push     0x1360020
+000C6A09  push     0x136001f
+000C6A0E  mov      ecx, esi
+000C6A10  mov      dword ptr [ebp - 4], 0
+000C6A17  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6A1D  lea      ecx, [ebp - 0x14]
+000C6A20  mov      dword ptr [ebp - 4], 0xffffffff
+000C6A27  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6A2D  mov      eax, 1
+000C6A32  mov      ecx, dword ptr [ebp - 0xc]
+000C6A35  mov      dword ptr fs:[0], ecx
+000C6A3C  pop      ecx
+000C6A3D  pop      esi
+000C6A3E  mov      esp, ebp
+000C6A40  pop      ebp
+000C6A41  ret      4
+
+==============================================================================
+; ?H0x01360021_MoveThroughMarkers_06@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6A50  (160 B)
+==============================================================================
+000C6A50  push     ebp
+000C6A51  mov      ebp, esp
+000C6A53  push     -1
+000C6A55  push     0x3541b044
+000C6A5A  mov      eax, dword ptr fs:[0]
+000C6A60  push     eax
+000C6A61  sub      esp, 8
+000C6A64  push     esi
+000C6A65  mov      eax, dword ptr [0x356482d8]
+000C6A6A  xor      eax, ebp
+000C6A6C  push     eax
+000C6A6D  lea      eax, [ebp - 0xc]
+000C6A70  mov      dword ptr fs:[0], eax
+000C6A76  mov      esi, ecx
+000C6A78  mov      eax, dword ptr [ebp + 8]
+000C6A7B  mov      eax, dword ptr [eax + 4]
+000C6A7E  sub      eax, 0x50003
+000C6A83  je       0xc6ad1
+000C6A85  dec      eax
+000C6A86  je       0xc6a9c
+000C6A88  xor      eax, eax
+000C6A8A  mov      ecx, dword ptr [ebp - 0xc]
+000C6A8D  mov      dword ptr fs:[0], ecx
+000C6A94  pop      ecx
+000C6A95  pop      esi
+000C6A96  mov      esp, ebp
+000C6A98  pop      ebp
+000C6A99  ret      4
+000C6A9C  lea      ecx, [ebp - 0x14]
+000C6A9F  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6AA5  push     eax
+000C6AA6  push     0
+000C6AA8  push     0x1360022
+000C6AAD  push     0x1360021
+000C6AB2  mov      ecx, esi
+000C6AB4  mov      dword ptr [ebp - 4], 0
+000C6ABB  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6AC1  lea      ecx, [ebp - 0x14]
+000C6AC4  mov      dword ptr [ebp - 4], 0xffffffff
+000C6ACB  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6AD1  mov      eax, 1
+000C6AD6  mov      ecx, dword ptr [ebp - 0xc]
+000C6AD9  mov      dword ptr fs:[0], ecx
+000C6AE0  pop      ecx
+000C6AE1  pop      esi
+000C6AE2  mov      esp, ebp
+000C6AE4  pop      ebp
+000C6AE5  ret      4
+
+==============================================================================
+; ?H0x01360022_MoveThroughMarkers_07@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6AF0  (128 B)
+==============================================================================
+000C6AF0  push     ebp
+000C6AF1  mov      ebp, esp
+000C6AF3  push     -1
+000C6AF5  push     0x3541b068
+000C6AFA  mov      eax, dword ptr fs:[0]
+000C6B00  push     eax
+000C6B01  sub      esp, 8
+000C6B04  push     esi
+000C6B05  mov      eax, dword ptr [0x356482d8]
+000C6B0A  xor      eax, ebp
+000C6B0C  push     eax
+000C6B0D  lea      eax, [ebp - 0xc]
+000C6B10  mov      dword ptr fs:[0], eax
+000C6B16  mov      esi, ecx
+000C6B18  lea      ecx, [ebp - 0x14]
+000C6B1B  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6B21  push     eax
+000C6B22  push     0
+000C6B24  push     0x1360023
+000C6B29  push     0x1360022
+000C6B2E  mov      ecx, esi
+000C6B30  mov      dword ptr [ebp - 4], 0
+000C6B37  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6B3D  lea      ecx, [ebp - 0x14]
+000C6B40  mov      dword ptr [ebp - 4], 0xffffffff
+000C6B47  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6B4D  mov      eax, 1
+000C6B52  mov      ecx, dword ptr [ebp - 0xc]
+000C6B55  mov      dword ptr fs:[0], ecx
+000C6B5C  pop      ecx
+000C6B5D  pop      esi
+000C6B5E  mov      esp, ebp
+000C6B60  pop      ebp
+000C6B61  ret      4
+
+==============================================================================
+; ?H0x01360023_MoveThroughMarkers_08@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6B70  (144 B)
+==============================================================================
+000C6B70  push     ebp
+000C6B71  mov      ebp, esp
+000C6B73  push     -1
+000C6B75  push     0x3541b08c
+000C6B7A  mov      eax, dword ptr fs:[0]
+000C6B80  push     eax
+000C6B81  sub      esp, 8
+000C6B84  push     esi
+000C6B85  mov      eax, dword ptr [0x356482d8]
+000C6B8A  xor      eax, ebp
+000C6B8C  push     eax
+000C6B8D  lea      eax, [ebp - 0xc]
+000C6B90  mov      dword ptr fs:[0], eax
+000C6B96  mov      esi, ecx
+000C6B98  fld      dword ptr [0x354c145c]
+000C6B9E  push     ecx
+000C6B9F  fstp     dword ptr [esp]
+000C6BA2  call     dword ptr [0x354be278]   ; Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+000C6BA8  lea      ecx, [ebp - 0x14]
+000C6BAB  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000C6BB1  push     eax
+000C6BB2  push     0
+000C6BB4  push     0x1360024
+000C6BB9  push     0x1360023
+000C6BBE  mov      ecx, esi
+000C6BC0  mov      dword ptr [ebp - 4], 0
+000C6BC7  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6BCD  lea      ecx, [ebp - 0x14]
+000C6BD0  mov      dword ptr [ebp - 4], 0xffffffff
+000C6BD7  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000C6BDD  mov      eax, 1
+000C6BE2  mov      ecx, dword ptr [ebp - 0xc]
+000C6BE5  mov      dword ptr fs:[0], ecx
+000C6BEC  pop      ecx
+000C6BED  pop      esi
+000C6BEE  mov      esp, ebp
+000C6BF0  pop      ebp
+000C6BF1  ret      4
+
+==============================================================================
+; ?H0x01360024_MoveThroughMarkers_09@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6C00  (160 B)
+==============================================================================
+000C6C00  push     ebp
+000C6C01  mov      ebp, esp
+000C6C03  push     -1
+000C6C05  push     0x3541b0b0
+000C6C0A  mov      eax, dword ptr fs:[0]
+000C6C10  push     eax
+000C6C11  sub      esp, 8
+000C6C14  push     esi
+000C6C15  mov      eax, dword ptr [0x356482d8]
+000C6C1A  xor      eax, ebp
+000C6C1C  push     eax
+000C6C1D  lea      eax, [ebp - 0xc]
+000C6C20  mov      dword ptr fs:[0], eax
+000C6C26  mov      esi, ecx
+000C6C28  mov      eax, dword ptr [ebp + 8]
+000C6C2B  mov      eax, dword ptr [eax + 4]
+000C6C2E  sub      eax, 0x50003
+000C6C33  je       0xc6c81
+000C6C35  dec      eax
+000C6C36  je       0xc6c4c
+000C6C38  xor      eax, eax
+000C6C3A  mov      ecx, dword ptr [ebp - 0xc]
+000C6C3D  mov      dword ptr fs:[0], ecx
+000C6C44  pop      ecx
+000C6C45  pop      esi
+000C6C46  mov      esp, ebp
+000C6C48  pop      ebp
+000C6C49  ret      4
+000C6C4C  lea      ecx, [ebp - 0x14]
+000C6C4F  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6C55  push     eax
+000C6C56  push     0
+000C6C58  push     0x1360025
+000C6C5D  push     0x1360024
+000C6C62  mov      ecx, esi
+000C6C64  mov      dword ptr [ebp - 4], 0
+000C6C6B  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6C71  lea      ecx, [ebp - 0x14]
+000C6C74  mov      dword ptr [ebp - 4], 0xffffffff
+000C6C7B  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6C81  mov      eax, 1
+000C6C86  mov      ecx, dword ptr [ebp - 0xc]
+000C6C89  mov      dword ptr fs:[0], ecx
+000C6C90  pop      ecx
+000C6C91  pop      esi
+000C6C92  mov      esp, ebp
+000C6C94  pop      ebp
+000C6C95  ret      4
+
+==============================================================================
+; ?H0x01360029_NewEnemySpotted_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6CA0  (192 B)
+==============================================================================
+000C6CA0  push     ebp
+000C6CA1  mov      ebp, esp
+000C6CA3  push     -1
+000C6CA5  push     0x3541b0d4
+000C6CAA  mov      eax, dword ptr fs:[0]
+000C6CB0  push     eax
+000C6CB1  sub      esp, 8
+000C6CB4  push     esi
+000C6CB5  mov      eax, dword ptr [0x356482d8]
+000C6CBA  xor      eax, ebp
+000C6CBC  push     eax
+000C6CBD  lea      eax, [ebp - 0xc]
+000C6CC0  mov      dword ptr fs:[0], eax
+000C6CC6  mov      esi, ecx
+000C6CC8  mov      eax, dword ptr [ebp + 8]
+000C6CCB  mov      eax, dword ptr [eax + 4]
+000C6CCE  cmp      eax, 0x50011
+000C6CD3  jg       0xc6d3a
+000C6CD5  je       0xc6d44
+000C6CD7  sub      eax, 0x1f
+000C6CDA  je       0xc6d44
+000C6CDC  sub      eax, 0x4ffe5
+000C6CE1  je       0xc6ce8
+000C6CE3  sub      eax, 0xc
+000C6CE6  jmp      0xc6d42
+000C6CE8  call     dword ptr [0x354be2a4]   ; Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+000C6CEE  lea      ecx, [ebp - 0x14]
+000C6CF1  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6CF7  push     eax
+000C6CF8  push     0
+000C6CFA  push     0x136002a
+000C6CFF  push     0x1360029
+000C6D04  mov      ecx, esi
+000C6D06  mov      dword ptr [ebp - 4], 0
+000C6D0D  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6D13  lea      ecx, [ebp - 0x14]
+000C6D16  mov      dword ptr [ebp - 4], 0xffffffff
+000C6D1D  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6D23  mov      eax, 1
+000C6D28  mov      ecx, dword ptr [ebp - 0xc]
+000C6D2B  mov      dword ptr fs:[0], ecx
+000C6D32  pop      ecx
+000C6D33  pop      esi
+000C6D34  mov      esp, ebp
+000C6D36  pop      ebp
+000C6D37  ret      4
+000C6D3A  sub      eax, 0x1360003
+000C6D3F  je       0xc6d44
+000C6D41  dec      eax
+000C6D42  jne      0xc6d23
+000C6D44  xor      eax, eax
+000C6D46  mov      ecx, dword ptr [ebp - 0xc]
+000C6D49  mov      dword ptr fs:[0], ecx
+000C6D50  pop      ecx
+000C6D51  pop      esi
+000C6D52  mov      esp, ebp
+000C6D54  pop      ebp
+000C6D55  ret      4
+
+==============================================================================
+; ?H0x0136002a_NewEnemySpotted_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6D60  (128 B)
+==============================================================================
+000C6D60  push     ebp
+000C6D61  mov      ebp, esp
+000C6D63  push     -1
+000C6D65  push     0x3541b0f8
+000C6D6A  mov      eax, dword ptr fs:[0]
+000C6D70  push     eax
+000C6D71  sub      esp, 8
+000C6D74  push     esi
+000C6D75  mov      eax, dword ptr [0x356482d8]
+000C6D7A  xor      eax, ebp
+000C6D7C  push     eax
+000C6D7D  lea      eax, [ebp - 0xc]
+000C6D80  mov      dword ptr fs:[0], eax
+000C6D86  mov      esi, ecx
+000C6D88  lea      ecx, [ebp - 0x14]
+000C6D8B  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C6D91  push     eax
+000C6D92  push     0
+000C6D94  push     0x136002b
+000C6D99  push     0x136002a
+000C6D9E  mov      ecx, esi
+000C6DA0  mov      dword ptr [ebp - 4], 0
+000C6DA7  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C6DAD  lea      ecx, [ebp - 0x14]
+000C6DB0  mov      dword ptr [ebp - 4], 0xffffffff
+000C6DB7  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C6DBD  mov      eax, 1
+000C6DC2  mov      ecx, dword ptr [ebp - 0xc]
+000C6DC5  mov      dword ptr fs:[0], ecx
+000C6DCC  pop      ecx
+000C6DCD  pop      esi
+000C6DCE  mov      esp, ebp
+000C6DD0  pop      ebp
+000C6DD1  ret      4
+
+==============================================================================
+; ?H0x0136002b_NewEnemySpotted_03@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C6DE0  (128 B)
+==============================================================================
+000C6DE0  push     ebp
+000C6DE1  mov      ebp, esp
+000C6DE3  push     -1
+000C6DE5  push     0x3541b11c
+000C6DEA  mov      eax, dword ptr fs:[0]
+000C6DF0  push     eax
+000C6DF1  sub      esp, 8
+000C6DF4  push     esi
+000C6DF5  mov      eax, dword ptr [0x356482d8]
+000C6DFA  xor      eax, ebp
+000C6DFC  push     eax
+000C6DFD  lea      eax, [ebp - 0xc]
+000C6E00  mov      dword ptr fs:[0], eax
+000C6E06  mov      esi, ecx
+000C6E08  mov      eax, dword ptr [esi]
+000C6E0A  mov      edx, dword ptr [eax + 0x230]
+000C6E10  call     edx
+000C6E12  lea      ecx, [ebp - 0x14]
+000C6E15  call     dword ptr [0x354be28c]   ; Engine.dll!??0EReturn@@QAE@XZ
+000C6E1B  push     eax
+000C6E1C  push     0x136002b
+000C6E21  mov      ecx, esi
+000C6E23  mov      dword ptr [ebp - 4], 0
+000C6E2A  call     dword ptr [0x354be288]   ; Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+000C6E30  lea      ecx, [ebp - 0x14]
+000C6E33  mov      dword ptr [ebp - 4], 0xffffffff
+000C6E3A  call     dword ptr [0x354be284]   ; Engine.dll!??1EReturn@@UAE@XZ
+000C6E40  mov      eax, 1
+000C6E45  mov      ecx, dword ptr [ebp - 0xc]
+000C6E48  mov      dword ptr fs:[0], ecx
+000C6E4F  pop      ecx
+000C6E50  pop      esi
+000C6E51  mov      esp, ebp
+000C6E53  pop      ebp
+000C6E54  ret      4
+
+==============================================================================
+; ?H0x0136004a_LockOnEnemy_03@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C7900  (256 B)
+==============================================================================
+000C7900  push     ebp
+000C7901  mov      ebp, esp
+000C7903  push     -1
+000C7905  push     0x3541b3ff
+000C790A  mov      eax, dword ptr fs:[0]
+000C7910  push     eax
+000C7911  sub      esp, 0x10
+000C7914  push     esi
+000C7915  mov      eax, dword ptr [0x356482d8]
+000C791A  xor      eax, ebp
+000C791C  push     eax
+000C791D  lea      eax, [ebp - 0xc]
+000C7920  mov      dword ptr fs:[0], eax
+000C7926  mov      esi, ecx
+000C7928  mov      eax, dword ptr [0x354be280]
+000C792D  mov      ecx, dword ptr [eax]
+000C792F  fld      dword ptr [ecx + 0xc]
+000C7932  mov      edx, dword ptr [esi]
+000C7934  mov      edx, dword ptr [edx + 0x1b4]
+000C793A  fstp     dword ptr [ebp - 0x10]
+000C793D  lea      eax, [esi + 0x478]
+000C7943  push     eax
+000C7944  mov      ecx, esi
+000C7946  call     edx
+000C7948  fld      dword ptr [esi + 0x4d0]
+000C794E  fadd     dword ptr [eax]
+000C7950  fld      dword ptr [ebp - 0x10]
+000C7953  fcompp   
+000C7955  fnstsw   ax
+000C7957  test     ah, 5
+000C795A  jnp      0xc7993
+000C795C  lea      ecx, [ebp - 0x14]
+000C795F  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C7965  push     eax
+000C7966  push     0
+000C7968  push     0x136004b
+000C796D  push     0x136004a
+000C7972  mov      ecx, esi
+000C7974  mov      dword ptr [ebp - 4], 0
+000C797B  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C7981  lea      ecx, [ebp - 0x14]
+000C7984  mov      dword ptr [ebp - 4], 0xffffffff
+000C798B  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C7991  jmp      0xc79e0
+000C7993  fld      dword ptr [0x354c145c]
+000C7999  push     ecx
+000C799A  fst      dword ptr [esi + 0x4c4]
+000C79A0  mov      ecx, esi
+000C79A2  fstp     dword ptr [esp]
+000C79A5  call     dword ptr [0x354be278]   ; Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+000C79AB  lea      ecx, [ebp - 0x1c]
+000C79AE  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000C79B4  push     eax
+000C79B5  push     0
+000C79B7  push     0x1360048
+000C79BC  push     0x136004a
+000C79C1  mov      ecx, esi
+000C79C3  mov      dword ptr [ebp - 4], 1
+000C79CA  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C79D0  lea      ecx, [ebp - 0x1c]
+000C79D3  mov      dword ptr [ebp - 4], 0xffffffff
+000C79DA  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000C79E0  mov      eax, 1
+000C79E5  mov      ecx, dword ptr [ebp - 0xc]
+000C79E8  mov      dword ptr fs:[0], ecx
+000C79EF  pop      ecx
+000C79F0  pop      esi
+000C79F1  mov      esp, ebp
+000C79F3  pop      ebp
+000C79F4  ret      4
+
+==============================================================================
+; ?H0x01360049_LockOnEnemy_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C7A00  (128 B)
+==============================================================================
+000C7A00  push     ebp
+000C7A01  mov      ebp, esp
+000C7A03  push     -1
+000C7A05  push     0x3541b423
+000C7A0A  mov      eax, dword ptr fs:[0]
+000C7A10  push     eax
+000C7A11  sub      esp, 8
+000C7A14  push     esi
+000C7A15  mov      eax, dword ptr [0x356482d8]
+000C7A1A  xor      eax, ebp
+000C7A1C  push     eax
+000C7A1D  lea      eax, [ebp - 0xc]
+000C7A20  mov      dword ptr fs:[0], eax
+000C7A26  mov      esi, ecx
+000C7A28  lea      ecx, [ebp - 0x14]
+000C7A2B  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C7A31  push     eax
+000C7A32  push     0
+000C7A34  push     0x136004a
+000C7A39  push     0x1360049
+000C7A3E  mov      ecx, esi
+000C7A40  mov      dword ptr [ebp - 4], 0
+000C7A47  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C7A4D  lea      ecx, [ebp - 0x14]
+000C7A50  mov      dword ptr [ebp - 4], 0xffffffff
+000C7A57  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C7A5D  mov      eax, 1
+000C7A62  mov      ecx, dword ptr [ebp - 0xc]
+000C7A65  mov      dword ptr fs:[0], ecx
+000C7A6C  pop      ecx
+000C7A6D  pop      esi
+000C7A6E  mov      esp, ebp
+000C7A70  pop      ebp
+000C7A71  ret      4
+
+==============================================================================
+; ?StandardBehavior@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C9030  (144 B)
+==============================================================================
+000C9030  push     ebp
+000C9031  mov      ebp, esp
+000C9033  push     -1
+000C9035  push     0x3541b957
+000C903A  mov      eax, dword ptr fs:[0]
+000C9040  push     eax
+000C9041  sub      esp, 8
+000C9044  push     esi
+000C9045  mov      eax, dword ptr [0x356482d8]
+000C904A  xor      eax, ebp
+000C904C  push     eax
+000C904D  lea      eax, [ebp - 0xc]
+000C9050  mov      dword ptr fs:[0], eax
+000C9056  mov      esi, ecx
+000C9058  fld      dword ptr [0x354c1474]
+000C905E  push     ecx
+000C905F  fstp     dword ptr [esp]
+000C9062  call     dword ptr [0x354be29c]   ; Engine.dll!?SetTimerAt@CRationalEntity@@QAEXM@Z
+000C9068  lea      ecx, [ebp - 0x14]
+000C906B  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000C9071  push     eax
+000C9072  push     0
+000C9074  push     0x1360082
+000C9079  push     0x1360081
+000C907E  mov      ecx, esi
+000C9080  mov      dword ptr [ebp - 4], 0
+000C9087  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C908D  lea      ecx, [ebp - 0x14]
+000C9090  mov      dword ptr [ebp - 4], 0xffffffff
+000C9097  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000C909D  mov      eax, 1
+000C90A2  mov      ecx, dword ptr [ebp - 0xc]
+000C90A5  mov      dword ptr fs:[0], ecx
+000C90AC  pop      ecx
+000C90AD  pop      esi
+000C90AE  mov      esp, ebp
+000C90B0  pop      ebp
+000C90B1  ret      4
+
+==============================================================================
+; ?H0x01360083_StandardBehavior_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C90C0  (16 B)
+==============================================================================
+000C90C0  mov      eax, 1
+000C90C5  ret      4
+
+==============================================================================
+; ?BeIdle@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C9E30  (224 B)
+==============================================================================
+000C9E30  push     ebp
+000C9E31  mov      ebp, esp
+000C9E33  push     -1
+000C9E35  push     0x3541bb94
+000C9E3A  mov      eax, dword ptr fs:[0]
+000C9E40  push     eax
+000C9E41  sub      esp, 0x14
+000C9E44  push     esi
+000C9E45  mov      eax, dword ptr [0x356482d8]
+000C9E4A  xor      eax, ebp
+000C9E4C  push     eax
+000C9E4D  lea      eax, [ebp - 0xc]
+000C9E50  mov      dword ptr fs:[0], eax
+000C9E56  mov      esi, ecx
+000C9E58  mov      eax, dword ptr [0x354be244]
+000C9E5D  mov      ecx, dword ptr [eax]
+000C9E5F  call     dword ptr [0x354be240]   ; Engine.dll!?IsServer@CNetworkLibrary@@QAEHXZ
+000C9E65  test     eax, eax
+000C9E67  je       0xc9eaa
+000C9E69  lea      ecx, [ebp - 0x20]
+000C9E6C  call     0xfdc50   ; ??0EStart@@QAE@XZ
+000C9E71  push     0
+000C9E73  push     eax
+000C9E74  mov      ecx, esi
+000C9E76  mov      dword ptr [ebp - 4], 0
+000C9E7D  call     0xc95b0   ; ?GetWatcher@CEnemyBase@@QAEPAVCWatcher@@XZ
+000C9E82  mov      ecx, eax
+000C9E84  call     dword ptr [0x354be2a0]   ; Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+000C9E8A  mov      ecx, dword ptr [ebp - 0x18]
+000C9E8D  mov      dword ptr [ebp - 4], 1
+000C9E94  call     dword ptr [0x354be054]   ; Engine.dll!?RemReference@CEntity@@QAEXXZ
+000C9E9A  lea      ecx, [ebp - 0x20]
+000C9E9D  mov      dword ptr [ebp - 4], 0xffffffff
+000C9EA4  call     dword ptr [0x354be05c]   ; Engine.dll!??1CEntityEvent@@UAE@XZ
+000C9EAA  mov      edx, dword ptr [esi]
+000C9EAC  mov      eax, dword ptr [edx + 0x200]
+000C9EB2  mov      ecx, esi
+000C9EB4  call     eax
+000C9EB6  lea      ecx, [ebp - 0x14]
+000C9EB9  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000C9EBF  push     eax
+000C9EC0  push     0
+000C9EC2  push     0x1360018
+000C9EC7  push     0x1360015
+000C9ECC  mov      ecx, esi
+000C9ECE  mov      dword ptr [ebp - 4], 2
+000C9ED5  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000C9EDB  lea      ecx, [ebp - 0x14]
+000C9EDE  mov      dword ptr [ebp - 4], 0xffffffff
+000C9EE5  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000C9EEB  mov      eax, 1
+000C9EF0  mov      ecx, dword ptr [ebp - 0xc]
+000C9EF3  mov      dword ptr fs:[0], ecx
+000C9EFA  pop      ecx
+000C9EFB  pop      esi
+000C9EFC  mov      esp, ebp
+000C9EFE  pop      ebp
+000C9EFF  ret      4
+
+==============================================================================
+; ?MoveThroughMarkers@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000C9FE0  (208 B)
+==============================================================================
+000C9FE0  push     ebp
+000C9FE1  mov      ebp, esp
+000C9FE3  push     -1
+000C9FE5  push     0x3541bbed
+000C9FEA  mov      eax, dword ptr fs:[0]
+000C9FF0  push     eax
+000C9FF1  sub      esp, 0x14
+000C9FF4  push     esi
+000C9FF5  mov      eax, dword ptr [0x356482d8]
+000C9FFA  xor      eax, ebp
+000C9FFC  push     eax
+000C9FFD  lea      eax, [ebp - 0xc]
+000CA000  mov      dword ptr fs:[0], eax
+000CA006  mov      esi, ecx
+000CA008  mov      eax, dword ptr [0x354be244]
+000CA00D  mov      ecx, dword ptr [eax]
+000CA00F  call     dword ptr [0x354be240]   ; Engine.dll!?IsServer@CNetworkLibrary@@QAEHXZ
+000CA015  test     eax, eax
+000CA017  je       0xca05a
+000CA019  lea      ecx, [ebp - 0x20]
+000CA01C  call     0xfdc50   ; ??0EStart@@QAE@XZ
+000CA021  push     0
+000CA023  push     eax
+000CA024  mov      ecx, esi
+000CA026  mov      dword ptr [ebp - 4], 0
+000CA02D  call     0xc95b0   ; ?GetWatcher@CEnemyBase@@QAEPAVCWatcher@@XZ
+000CA032  mov      ecx, eax
+000CA034  call     dword ptr [0x354be2a0]   ; Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+000CA03A  mov      ecx, dword ptr [ebp - 0x18]
+000CA03D  mov      dword ptr [ebp - 4], 1
+000CA044  call     dword ptr [0x354be054]   ; Engine.dll!?RemReference@CEntity@@QAEXXZ
+000CA04A  lea      ecx, [ebp - 0x20]
+000CA04D  mov      dword ptr [ebp - 4], 0xffffffff
+000CA054  call     dword ptr [0x354be05c]   ; Engine.dll!??1CEntityEvent@@UAE@XZ
+000CA05A  lea      ecx, [ebp - 0x14]
+000CA05D  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000CA063  push     eax
+000CA064  push     0
+000CA066  push     0x1360026
+000CA06B  push     0x136001b
+000CA070  mov      ecx, esi
+000CA072  mov      dword ptr [ebp - 4], 2
+000CA079  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CA07F  lea      ecx, [ebp - 0x14]
+000CA082  mov      dword ptr [ebp - 4], 0xffffffff
+000CA089  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000CA08F  mov      eax, 1
+000CA094  mov      ecx, dword ptr [ebp - 0xc]
+000CA097  mov      dword ptr fs:[0], ecx
+000CA09E  pop      ecx
+000CA09F  pop      esi
+000CA0A0  mov      esp, ebp
+000CA0A2  pop      ebp
+000CA0A3  ret      4
+
+==============================================================================
+; ?H0x0136001d_MoveThroughMarkers_02@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000CA0B0  (336 B)
+==============================================================================
+000CA0B0  push     ebp
+000CA0B1  mov      ebp, esp
+000CA0B3  push     -1
+000CA0B5  push     0x3541bc1a
+000CA0BA  mov      eax, dword ptr fs:[0]
+000CA0C0  push     eax
+000CA0C1  sub      esp, 0x10
+000CA0C4  push     ebx
+000CA0C5  push     esi
+000CA0C6  push     edi
+000CA0C7  mov      eax, dword ptr [0x356482d8]
+000CA0CC  xor      eax, ebp
+000CA0CE  push     eax
+000CA0CF  lea      eax, [ebp - 0xc]
+000CA0D2  mov      dword ptr fs:[0], eax
+000CA0D8  mov      esi, ecx
+000CA0DA  mov      edi, dword ptr [esi + 0x53c]
+000CA0E0  mov      eax, dword ptr [edi + 0x12c]
+000CA0E6  push     eax
+000CA0E7  lea      ebx, [esi + 0x518]
+000CA0ED  push     ebx
+000CA0EE  call     0x33bcd0   ; ?SetBoolFromBoolEType@@YAXAAHW4BoolEType@@@Z
+000CA0F3  mov      ecx, dword ptr [edi + 0x130]
+000CA0F9  lea      eax, [esi + 0x514]
+000CA0FF  push     ecx
+000CA100  push     eax
+000CA101  call     0x33bcd0   ; ?SetBoolFromBoolEType@@YAXAAHW4BoolEType@@@Z
+000CA106  add      esp, 0x10
+000CA109  cmp      dword ptr [edi + 0x134], 0
+000CA110  je       0xca129
+000CA112  mov      ecx, esi
+000CA114  mov      dword ptr [ebx], 0
+000CA11A  mov      dword ptr [esi + 0x514], 0
+000CA124  call     0xc5dc0   ; ?StartTacticsNow@CEnemyBase@@QAEXXZ
+000CA129  fldz     
+000CA12B  fcomp    dword ptr [edi + 0x120]
+000CA131  fnstsw   ax
+000CA133  test     ah, 5
+000CA136  jnp      0xca16f
+000CA138  lea      ecx, [ebp - 0x14]
+000CA13B  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000CA141  push     eax
+000CA142  push     0
+000CA144  push     0x1360020
+000CA149  push     0x136001d
+000CA14E  mov      ecx, esi
+000CA150  mov      dword ptr [ebp - 4], 0
+000CA157  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CA15D  lea      ecx, [ebp - 0x14]
+000CA160  mov      dword ptr [ebp - 4], 0xffffffff
+000CA167  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000CA16D  jmp      0xca1d8
+000CA16F  fld      dword ptr [edi + 0x120]
+000CA175  push     0
+000CA177  push     ecx
+000CA178  fstp     dword ptr [esp]
+000CA17B  lea      edx, [ebp - 0x10]
+000CA17E  push     esi
+000CA17F  push     edx
+000CA180  call     0x33e100   ; ?SpawnReminder@@YA?AVCEntityPointer@@PAVCEntity@@MJ@Z
+000CA185  mov      ecx, dword ptr [ebp - 0x10]
+000CA188  add      esp, 0x10
+000CA18B  call     dword ptr [0x354be054]   ; Engine.dll!?RemReference@CEntity@@QAEXXZ
+000CA191  fld      dword ptr [0x354c1474]
+000CA197  push     ecx
+000CA198  mov      ecx, esi
+000CA19A  fstp     dword ptr [esp]
+000CA19D  call     dword ptr [0x354be29c]   ; Engine.dll!?SetTimerAt@CRationalEntity@@QAEXM@Z
+000CA1A3  lea      ecx, [ebp - 0x1c]
+000CA1A6  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000CA1AC  push     eax
+000CA1AD  push     0
+000CA1AF  push     0x136001e
+000CA1B4  push     0x136001d
+000CA1B9  mov      ecx, esi
+000CA1BB  mov      dword ptr [ebp - 4], 1
+000CA1C2  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CA1C8  lea      ecx, [ebp - 0x1c]
+000CA1CB  mov      dword ptr [ebp - 4], 0xffffffff
+000CA1D2  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000CA1D8  mov      eax, 1
+000CA1DD  mov      ecx, dword ptr [ebp - 0xc]
+000CA1E0  mov      dword ptr fs:[0], ecx
+000CA1E7  pop      ecx
+000CA1E8  pop      edi
+000CA1E9  pop      esi
+000CA1EA  pop      ebx
+000CA1EB  mov      esp, ebp
+000CA1ED  pop      ebp
+000CA1EE  ret      4
+
+==============================================================================
+; ?H0x01360025_MoveThroughMarkers_10@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000CA200  (160 B)
+==============================================================================
+000CA200  push     ebp
+000CA201  mov      ebp, esp
+000CA203  push     -1
+000CA205  push     0x3541bc3e
+000CA20A  mov      eax, dword ptr fs:[0]
+000CA210  push     eax
+000CA211  sub      esp, 8
+000CA214  push     esi
+000CA215  push     edi
+000CA216  mov      eax, dword ptr [0x356482d8]
+000CA21B  xor      eax, ebp
+000CA21D  push     eax
+000CA21E  lea      eax, [ebp - 0xc]
+000CA221  mov      dword ptr fs:[0], eax
+000CA227  mov      esi, ecx
+000CA229  mov      edi, dword ptr [esi + 0x53c]
+000CA22F  mov      ecx, dword ptr [edi + 0x10c]
+000CA235  call     dword ptr [0x354be058]   ; Engine.dll!?AddReference@CEntity@@QAEXXZ
+000CA23B  mov      ecx, dword ptr [esi + 0x53c]
+000CA241  call     dword ptr [0x354be054]   ; Engine.dll!?RemReference@CEntity@@QAEXXZ
+000CA247  mov      eax, dword ptr [edi + 0x10c]
+000CA24D  lea      ecx, [ebp - 0x14]
+000CA250  mov      dword ptr [esi + 0x53c], eax
+000CA256  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000CA25C  push     eax
+000CA25D  push     0
+000CA25F  push     0x1360026
+000CA264  push     0x1360025
+000CA269  mov      ecx, esi
+000CA26B  mov      dword ptr [ebp - 4], 0
+000CA272  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CA278  lea      ecx, [ebp - 0x14]
+000CA27B  mov      dword ptr [ebp - 4], 0xffffffff
+000CA282  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000CA288  mov      eax, 1
+000CA28D  mov      ecx, dword ptr [ebp - 0xc]
+000CA290  mov      dword ptr fs:[0], ecx
+000CA297  pop      ecx
+000CA298  pop      edi
+000CA299  pop      esi
+000CA29A  mov      esp, ebp
+000CA29C  pop      ebp
+000CA29D  ret      4
+
+==============================================================================
+; ?InitializeTactics@CEnemyBase@@QAEXXZ   @ RVA 000CB9E0  (1344 B)
+==============================================================================
+000CB9E0  push     ebp
+000CB9E1  mov      ebp, esp
+000CB9E3  sub      esp, 0x20
+000CB9E6  mov      eax, dword ptr [0x356482d8]
+000CB9EB  xor      eax, ebp
+000CB9ED  mov      dword ptr [ebp - 4], eax
+000CB9F0  push     esi
+000CB9F1  mov      esi, ecx
+000CB9F3  mov      eax, dword ptr [esi + 0x578]
+000CB9F9  test     eax, eax
+000CB9FB  je       0xcbf05
+000CBA01  push     0x35645e60
+000CBA06  push     eax
+000CBA07  call     dword ptr [0x354be328]   ; Engine.dll!?IsOfClass@@YAHPAVCEntity@@PAVCDLLEntityClass@@@Z
+000CBA0D  add      esp, 8
+000CBA10  test     eax, eax
+000CBA12  je       0xcbf05
+000CBA18  cmp      dword ptr [esi + 0x374], 0
+000CBA1F  je       0xcbf05
+000CBA25  mov      eax, dword ptr [0x354be280]
+000CBA2A  mov      ecx, dword ptr [eax]
+000CBA2C  fld      dword ptr [ecx + 0xc]
+000CBA2F  push     edi
+000CBA30  mov      edi, dword ptr [esi + 0x578]
+000CBA36  fstp     dword ptr [esi + 0x580]
+000CBA3C  mov      ecx, esi
+000CBA3E  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CBA44  mov      edx, dword ptr [eax]
+000CBA46  mov      dword ptr [esi + 0x584], edx
+000CBA4C  mov      ecx, dword ptr [eax + 4]
+000CBA4F  mov      dword ptr [esi + 0x588], ecx
+000CBA55  mov      edx, dword ptr [eax + 8]
+000CBA58  mov      dword ptr [esi + 0x58c], edx
+000CBA5E  fld      dword ptr [edi + 0x134]
+000CBA64  fstp     dword ptr [ebp - 0x18]
+000CBA67  fldz     
+000CBA69  fcom     dword ptr [ebp - 0x18]
+000CBA6C  fnstsw   ax
+000CBA6E  test     ah, 5
+000CBA71  jp       0xcba8c
+000CBA73  fld      dword ptr [edi + 0x130]
+000CBA79  fstp     dword ptr [ebp - 0x18]
+000CBA7C  fcom     dword ptr [ebp - 0x18]
+000CBA7F  fnstsw   ax
+000CBA81  test     ah, 5
+000CBA84  jp       0xcba8c
+000CBA86  fstp     st(0)
+000CBA88  fld1     
+000CBA8A  jmp      0xcbb06
+000CBA8C  fld      dword ptr [edi + 0x134]
+000CBA92  fstp     dword ptr [ebp - 0x18]
+000CBA95  fld      dword ptr [ebp - 0x18]
+000CBA98  fcom     st(1)
+000CBA9A  fnstsw   ax
+000CBA9C  test     ah, 0x41
+000CBA9F  je       0xcbaca
+000CBAA1  fcomp    st(1)
+000CBAA3  fnstsw   ax
+000CBAA5  test     ah, 5
+000CBAA8  jp       0xcbacc
+000CBAAA  fld      dword ptr [edi + 0x130]
+000CBAB0  fstp     dword ptr [ebp - 0x18]
+000CBAB3  fld      dword ptr [ebp - 0x18]
+000CBAB6  fcom     st(1)
+000CBAB8  fnstsw   ax
+000CBABA  test     ah, 0x41
+000CBABD  je       0xcbaca
+000CBABF  fcompp   
+000CBAC1  fnstsw   ax
+000CBAC3  test     ah, 5
+000CBAC6  jp       0xcbace
+000CBAC8  jmp      0xcbb00
+000CBACA  fstp     st(1)
+000CBACC  fstp     st(0)
+000CBACE  mov      ecx, esi
+000CBAD0  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBAD6  fsub     qword ptr [0x354c1a30]
+000CBADC  fstp     dword ptr [ebp - 0x18]
+000CBADF  fldz     
+000CBAE1  fld      dword ptr [ebp - 0x18]
+000CBAE4  fcom     st(1)
+000CBAE6  fnstsw   ax
+000CBAE8  test     ah, 0x41
+000CBAEB  jne      0xcbaf5
+000CBAED  fstp     st(1)
+000CBAEF  fstp     st(0)
+000CBAF1  fld1     
+000CBAF3  jmp      0xcbb06
+000CBAF5  fcomp    st(1)
+000CBAF7  fnstsw   ax
+000CBAF9  test     ah, 5
+000CBAFC  jp       0xcbb06
+000CBAFE  fstp     st(0)
+000CBB00  fld      dword ptr [0x354c1474]
+000CBB06  mov      eax, dword ptr [edi + 0x12c]
+000CBB0C  fstp     dword ptr [ebp - 0x20]
+000CBB0F  dec      eax
+000CBB10  je       0xcbe02
+000CBB16  dec      eax
+000CBB17  je       0xcbc43
+000CBB1D  dec      eax
+000CBB1E  jne      0xcbf04
+000CBB24  fld      dword ptr [edi + 0x134]
+000CBB2A  mov      ecx, esi
+000CBB2C  fabs     
+000CBB2E  fstp     dword ptr [ebp - 0x18]
+000CBB31  fld      dword ptr [ebp - 0x18]
+000CBB34  fstp     dword ptr [ebp - 0x14]
+000CBB37  fld      dword ptr [edi + 0x130]
+000CBB3D  fabs     
+000CBB3F  fstp     dword ptr [ebp - 0x18]
+000CBB42  fld      dword ptr [ebp - 0x18]
+000CBB45  fstp     dword ptr [ebp - 0x18]
+000CBB48  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBB4E  fstp     dword ptr [ebp - 0x1c]
+000CBB51  fld      dword ptr [ebp - 0x1c]
+000CBB54  fld      st(0)
+000CBB56  fldz     
+000CBB58  fucompp  
+000CBB5A  fnstsw   ax
+000CBB5C  test     ah, 0x44
+000CBB5F  jp       0xcbb68
+000CBB61  fstp     st(0)
+000CBB63  fld      dword ptr [ebp - 0x18]
+000CBB66  jmp      0xcbb8c
+000CBB68  fld      st(0)
+000CBB6A  fld1     
+000CBB6C  fucompp  
+000CBB6E  fnstsw   ax
+000CBB70  test     ah, 0x44
+000CBB73  jp       0xcbb7c
+000CBB75  fstp     st(0)
+000CBB77  fld      dword ptr [ebp - 0x14]
+000CBB7A  jmp      0xcbb8c
+000CBB7C  fld      dword ptr [ebp - 0x14]
+000CBB7F  fld      dword ptr [ebp - 0x18]
+000CBB82  fld      st(0)
+000CBB84  fsubp    st(2)
+000CBB86  fxch     st(1)
+000CBB88  fmulp    st(2)
+000CBB8A  faddp    st(1)
+000CBB8C  fstp     dword ptr [ebp - 0x14]
+000CBB8F  mov      ecx, esi
+000CBB91  fld      dword ptr [ebp - 0x14]
+000CBB94  fmul     dword ptr [ebp - 0x20]
+000CBB97  fstp     dword ptr [esi + 0x590]
+000CBB9D  fld      dword ptr [edi + 0x138]
+000CBBA3  fstp     dword ptr [ebp - 0x14]
+000CBBA6  fld      dword ptr [edi + 0x13c]
+000CBBAC  fstp     dword ptr [ebp - 0x18]
+000CBBAF  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBBB5  fstp     dword ptr [ebp - 0x1c]
+000CBBB8  fld      dword ptr [ebp - 0x1c]
+000CBBBB  fld      st(0)
+000CBBBD  fldz     
+000CBBBF  fucompp  
+000CBBC1  fnstsw   ax
+000CBBC3  test     ah, 0x44
+000CBBC6  jp       0xcbbe9
+000CBBC8  fstp     st(0)
+000CBBCA  pop      edi
+000CBBCB  fld      dword ptr [ebp - 0x14]
+000CBBCE  fstp     dword ptr [ebp - 0x14]
+000CBBD1  fld      dword ptr [ebp - 0x14]
+000CBBD4  fstp     dword ptr [esi + 0x594]
+000CBBDA  pop      esi
+000CBBDB  mov      ecx, dword ptr [ebp - 4]
+000CBBDE  xor      ecx, ebp
+000CBBE0  call     0x3fe9de
+000CBBE5  mov      esp, ebp
+000CBBE7  pop      ebp
+000CBBE8  ret      
+000CBBE9  fld      st(0)
+000CBBEB  fld1     
+000CBBED  fucompp  
+000CBBEF  fnstsw   ax
+000CBBF1  test     ah, 0x44
+000CBBF4  jp       0xcbc17
+000CBBF6  fstp     st(0)
+000CBBF8  pop      edi
+000CBBF9  fld      dword ptr [ebp - 0x18]
+000CBBFC  fstp     dword ptr [ebp - 0x14]
+000CBBFF  fld      dword ptr [ebp - 0x14]
+000CBC02  fstp     dword ptr [esi + 0x594]
+000CBC08  pop      esi
+000CBC09  mov      ecx, dword ptr [ebp - 4]
+000CBC0C  xor      ecx, ebp
+000CBC0E  call     0x3fe9de
+000CBC13  mov      esp, ebp
+000CBC15  pop      ebp
+000CBC16  ret      
+000CBC17  fld      dword ptr [ebp - 0x18]
+000CBC1A  pop      edi
+000CBC1B  fld      dword ptr [ebp - 0x14]
+000CBC1E  fld      st(0)
+000CBC20  fsubp    st(2)
+000CBC22  fxch     st(1)
+000CBC24  fmulp    st(2)
+000CBC26  faddp    st(1)
+000CBC28  fstp     dword ptr [ebp - 0x14]
+000CBC2B  fld      dword ptr [ebp - 0x14]
+000CBC2E  fstp     dword ptr [esi + 0x594]
+000CBC34  pop      esi
+000CBC35  mov      ecx, dword ptr [ebp - 4]
+000CBC38  xor      ecx, ebp
+000CBC3A  call     0x3fe9de
+000CBC3F  mov      esp, ebp
+000CBC41  pop      ebp
+000CBC42  ret      
+000CBC43  fld      dword ptr [edi + 0x13c]
+000CBC49  mov      ecx, esi
+000CBC4B  fstp     dword ptr [ebp - 0x14]
+000CBC4E  fld      dword ptr [edi + 0x140]
+000CBC54  fstp     dword ptr [ebp - 0x18]
+000CBC57  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBC5D  fstp     dword ptr [ebp - 0x1c]
+000CBC60  fld      dword ptr [ebp - 0x1c]
+000CBC63  fld      st(0)
+000CBC65  fldz     
+000CBC67  fucompp  
+000CBC69  fnstsw   ax
+000CBC6B  test     ah, 0x44
+000CBC6E  jp       0xcbc77
+000CBC70  fstp     st(0)
+000CBC72  fld      dword ptr [ebp - 0x14]
+000CBC75  jmp      0xcbc9b
+000CBC77  fld      st(0)
+000CBC79  fld1     
+000CBC7B  fucompp  
+000CBC7D  fnstsw   ax
+000CBC7F  test     ah, 0x44
+000CBC82  jp       0xcbc8b
+000CBC84  fstp     st(0)
+000CBC86  fld      dword ptr [ebp - 0x18]
+000CBC89  jmp      0xcbc9b
+000CBC8B  fld      dword ptr [ebp - 0x18]
+000CBC8E  fld      dword ptr [ebp - 0x14]
+000CBC91  fld      st(0)
+000CBC93  fsubp    st(2)
+000CBC95  fxch     st(1)
+000CBC97  fmulp    st(2)
+000CBC99  faddp    st(1)
+000CBC9B  fstp     dword ptr [ebp - 0x14]
+000CBC9E  mov      ecx, esi
+000CBCA0  fld      dword ptr [ebp - 0x14]
+000CBCA3  fstp     dword ptr [esi + 0x590]
+000CBCA9  fld      dword ptr [edi + 0x134]
+000CBCAF  fabs     
+000CBCB1  fstp     dword ptr [ebp - 0x1c]
+000CBCB4  fld      dword ptr [ebp - 0x1c]
+000CBCB7  fstp     dword ptr [ebp - 0x18]
+000CBCBA  fld      dword ptr [edi + 0x130]
+000CBCC0  fabs     
+000CBCC2  fstp     dword ptr [ebp - 0x1c]
+000CBCC5  fld      dword ptr [ebp - 0x1c]
+000CBCC8  fstp     dword ptr [ebp - 0x14]
+000CBCCB  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBCD1  fstp     dword ptr [ebp - 0x1c]
+000CBCD4  fld      dword ptr [ebp - 0x1c]
+000CBCD7  fld      st(0)
+000CBCD9  fldz     
+000CBCDB  fucompp  
+000CBCDD  fnstsw   ax
+000CBCDF  test     ah, 0x44
+000CBCE2  jp       0xcbceb
+000CBCE4  fstp     st(0)
+000CBCE6  fld      dword ptr [ebp - 0x14]
+000CBCE9  jmp      0xcbd0f
+000CBCEB  fld      st(0)
+000CBCED  fld1     
+000CBCEF  fucompp  
+000CBCF1  fnstsw   ax
+000CBCF3  test     ah, 0x44
+000CBCF6  jp       0xcbcff
+000CBCF8  fstp     st(0)
+000CBCFA  fld      dword ptr [ebp - 0x18]
+000CBCFD  jmp      0xcbd0f
+000CBCFF  fld      dword ptr [ebp - 0x18]
+000CBD02  fld      dword ptr [ebp - 0x14]
+000CBD05  fld      st(0)
+000CBD07  fsubp    st(2)
+000CBD09  fxch     st(1)
+000CBD0B  fmulp    st(2)
+000CBD0D  faddp    st(1)
+000CBD0F  fstp     dword ptr [ebp - 0x14]
+000CBD12  mov      ecx, dword ptr [esi + 0x374]
+000CBD18  fld      dword ptr [ebp - 0x14]
+000CBD1B  fmul     dword ptr [ebp - 0x20]
+000CBD1E  fstp     dword ptr [esi + 0x59c]
+000CBD24  fld      dword ptr [esi + 0x450]
+000CBD2A  fadd     st(0), st(0)
+000CBD2C  fmul     qword ptr [0x354cc458]
+000CBD32  fdiv     dword ptr [esi + 0x454]
+000CBD38  fstp     dword ptr [esi + 0x594]
+000CBD3E  fld      dword ptr [edi + 0x138]
+000CBD44  fstp     dword ptr [esi + 0x598]
+000CBD4A  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CBD50  mov      ecx, esi
+000CBD52  mov      edi, eax
+000CBD54  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CBD5A  mov      ecx, dword ptr [eax]
+000CBD5C  mov      edx, dword ptr [eax + 4]
+000CBD5F  mov      eax, dword ptr [eax + 8]
+000CBD62  mov      dword ptr [ebp - 0x10], ecx
+000CBD65  fld      dword ptr [ebp - 0x10]
+000CBD68  fsub     dword ptr [edi]
+000CBD6A  mov      dword ptr [ebp - 0xc], edx
+000CBD6D  mov      dword ptr [ebp - 8], eax
+000CBD70  fstp     dword ptr [ebp - 0x10]
+000CBD73  fld      dword ptr [ebp - 0xc]
+000CBD76  fsub     dword ptr [edi + 4]
+000CBD79  fstp     dword ptr [ebp - 0xc]
+000CBD7C  fld      dword ptr [ebp - 8]
+000CBD7F  fsub     dword ptr [edi + 8]
+000CBD82  fstp     dword ptr [ebp - 8]
+000CBD85  fld      dword ptr [ebp - 0xc]
+000CBD88  fld      dword ptr [ebp - 0x10]
+000CBD8B  fld      dword ptr [ebp - 8]
+000CBD8E  fld      st(2)
+000CBD90  fmulp    st(3)
+000CBD92  fld      st(1)
+000CBD94  fmulp    st(2)
+000CBD96  fxch     st(2)
+000CBD98  faddp    st(1)
+000CBD9A  fld      st(1)
+000CBD9C  fmulp    st(2)
+000CBD9E  faddp    st(1)
+000CBDA0  call     0x3feba2
+000CBDA5  fstp     dword ptr [esi + 0x5a0]
+000CBDAB  fld      dword ptr [esi + 0x594]
+000CBDB1  fstp     dword ptr [ebp - 0x1c]
+000CBDB4  fld      dword ptr [0x354c1470]
+000CBDBA  fld      dword ptr [ebp - 0x1c]
+000CBDBD  fcom     st(1)
+000CBDBF  fnstsw   ax
+000CBDC1  test     ah, 1
+000CBDC4  jne      0xcbde4
+000CBDC6  fstp     st(1)
+000CBDC8  pop      edi
+000CBDC9  fstp     dword ptr [ebp - 0x18]
+000CBDCC  fld      dword ptr [ebp - 0x18]
+000CBDCF  fstp     dword ptr [esi + 0x594]
+000CBDD5  pop      esi
+000CBDD6  mov      ecx, dword ptr [ebp - 4]
+000CBDD9  xor      ecx, ebp
+000CBDDB  call     0x3fe9de
+000CBDE0  mov      esp, ebp
+000CBDE2  pop      ebp
+000CBDE3  ret      
+000CBDE4  fstp     st(0)
+000CBDE6  pop      edi
+000CBDE7  fstp     dword ptr [ebp - 0x18]
+000CBDEA  fld      dword ptr [ebp - 0x18]
+000CBDED  fstp     dword ptr [esi + 0x594]
+000CBDF3  pop      esi
+000CBDF4  mov      ecx, dword ptr [ebp - 4]
+000CBDF7  xor      ecx, ebp
+000CBDF9  call     0x3fe9de
+000CBDFE  mov      esp, ebp
+000CBE00  pop      ebp
+000CBE01  ret      
+000CBE02  fld      dword ptr [edi + 0x134]
+000CBE08  mov      ecx, esi
+000CBE0A  fabs     
+000CBE0C  fstp     dword ptr [ebp - 0x1c]
+000CBE0F  fld      dword ptr [ebp - 0x1c]
+000CBE12  fstp     dword ptr [ebp - 0x18]
+000CBE15  fld      dword ptr [edi + 0x130]
+000CBE1B  fabs     
+000CBE1D  fstp     dword ptr [ebp - 0x1c]
+000CBE20  fld      dword ptr [ebp - 0x1c]
+000CBE23  fstp     dword ptr [ebp - 0x14]
+000CBE26  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CBE2C  fstp     dword ptr [ebp - 0x1c]
+000CBE2F  fld      dword ptr [ebp - 0x1c]
+000CBE32  fld      st(0)
+000CBE34  fldz     
+000CBE36  fucompp  
+000CBE38  fnstsw   ax
+000CBE3A  test     ah, 0x44
+000CBE3D  jp       0xcbe46
+000CBE3F  fstp     st(0)
+000CBE41  fld      dword ptr [ebp - 0x14]
+000CBE44  jmp      0xcbe6a
+000CBE46  fld      st(0)
+000CBE48  fld1     
+000CBE4A  fucompp  
+000CBE4C  fnstsw   ax
+000CBE4E  test     ah, 0x44
+000CBE51  jp       0xcbe5a
+000CBE53  fstp     st(0)
+000CBE55  fld      dword ptr [ebp - 0x18]
+000CBE58  jmp      0xcbe6a
+000CBE5A  fld      dword ptr [ebp - 0x18]
+000CBE5D  fld      dword ptr [ebp - 0x14]
+000CBE60  fld      st(0)
+000CBE62  fsubp    st(2)
+000CBE64  fxch     st(1)
+000CBE66  fmulp    st(2)
+000CBE68  faddp    st(1)
+000CBE6A  mov      ecx, dword ptr [esi + 0x374]
+000CBE70  fstp     dword ptr [ebp - 0x14]
+000CBE73  fld      dword ptr [ebp - 0x14]
+000CBE76  fmul     dword ptr [ebp - 0x20]
+000CBE79  fstp     dword ptr [esi + 0x590]
+000CBE7F  fld      dword ptr [edi + 0x13c]
+000CBE85  fstp     dword ptr [esi + 0x594]
+000CBE8B  fld      dword ptr [edi + 0x138]
+000CBE91  fstp     dword ptr [esi + 0x598]
+000CBE97  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CBE9D  mov      ecx, dword ptr [eax]
+000CBE9F  mov      edx, dword ptr [eax + 4]
+000CBEA2  mov      eax, dword ptr [eax + 8]
+000CBEA5  mov      dword ptr [ebp - 0x10], ecx
+000CBEA8  fld      dword ptr [ebp - 0x10]
+000CBEAB  fsub     dword ptr [esi + 0x584]
+000CBEB1  mov      dword ptr [ebp - 0xc], edx
+000CBEB4  mov      dword ptr [ebp - 8], eax
+000CBEB7  fstp     dword ptr [ebp - 0x10]
+000CBEBA  fld      dword ptr [ebp - 0xc]
+000CBEBD  fsub     dword ptr [esi + 0x588]
+000CBEC3  fstp     dword ptr [ebp - 0xc]
+000CBEC6  fld      dword ptr [ebp - 8]
+000CBEC9  fsub     dword ptr [esi + 0x58c]
+000CBECF  fstp     dword ptr [ebp - 8]
+000CBED2  fld      dword ptr [ebp - 0xc]
+000CBED5  fld      dword ptr [ebp - 0x10]
+000CBED8  fld      dword ptr [ebp - 8]
+000CBEDB  fld      st(2)
+000CBEDD  fmulp    st(3)
+000CBEDF  fld      st(1)
+000CBEE1  fmulp    st(2)
+000CBEE3  fxch     st(2)
+000CBEE5  faddp    st(1)
+000CBEE7  fld      st(1)
+000CBEE9  fmulp    st(2)
+000CBEEB  faddp    st(1)
+000CBEED  call     0x3feba2
+000CBEF2  fstp     dword ptr [esi + 0x59c]
+000CBEF8  fld      dword ptr [edi + 0x140]
+000CBEFE  fstp     dword ptr [esi + 0x5a0]
+000CBF04  pop      edi
+000CBF05  mov      ecx, dword ptr [ebp - 4]
+000CBF08  xor      ecx, ebp
+000CBF0A  pop      esi
+000CBF0B  call     0x3fe9de
+000CBF10  mov      esp, ebp
+000CBF12  pop      ebp
+000CBF13  ret      
+
+==============================================================================
+; ?MoveToRandomPatrolPosition@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000CC690  (592 B)
+==============================================================================
+000CC690  push     ebp
+000CC691  mov      ebp, esp
+000CC693  push     -1
+000CC695  push     0x3541be94
+000CC69A  mov      eax, dword ptr fs:[0]
+000CC6A0  push     eax
+000CC6A1  sub      esp, 0x34
+000CC6A4  mov      eax, dword ptr [0x356482d8]
+000CC6A9  xor      eax, ebp
+000CC6AB  mov      dword ptr [ebp - 0x10], eax
+000CC6AE  push     esi
+000CC6AF  push     eax
+000CC6B0  lea      eax, [ebp - 0xc]
+000CC6B3  mov      dword ptr fs:[0], eax
+000CC6B9  mov      esi, ecx
+000CC6BB  mov      eax, dword ptr [esi + 0x53c]
+000CC6C1  push     0x3562ce30
+000CC6C6  push     eax
+000CC6C7  call     dword ptr [0x354be328]   ; Engine.dll!?IsOfClass@@YAHPAVCEntity@@PAVCDLLEntityClass@@@Z
+000CC6CD  add      esp, 8
+000CC6D0  test     eax, eax
+000CC6D2  jne      0xcc707
+000CC6D4  lea      ecx, [ebp - 0x18]
+000CC6D7  call     dword ptr [0x354be28c]   ; Engine.dll!??0EReturn@@QAE@XZ
+000CC6DD  push     eax
+000CC6DE  push     0x136000b
+000CC6E3  mov      ecx, esi
+000CC6E5  mov      dword ptr [ebp - 4], 0
+000CC6EC  call     dword ptr [0x354be288]   ; Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+000CC6F2  lea      ecx, [ebp - 0x18]
+000CC6F5  mov      dword ptr [ebp - 4], 0xffffffff
+000CC6FC  call     dword ptr [0x354be284]   ; Engine.dll!??1EReturn@@UAE@XZ
+000CC702  jmp      0xcc8b0
+000CC707  mov      eax, dword ptr [esi + 0x53c]
+000CC70D  fld      dword ptr [eax + 0x118]
+000CC713  fstp     dword ptr [ebp - 0x38]
+000CC716  fld      dword ptr [eax + 0x11c]
+000CC71C  fstp     dword ptr [ebp - 0x3c]
+000CC71F  fldz     
+000CC721  fld      dword ptr [ebp - 0x38]
+000CC724  fcom     st(1)
+000CC726  fnstsw   ax
+000CC728  test     ah, 5
+000CC72B  jp       0xcc737
+000CC72D  fstp     st(0)
+000CC72F  fstp     dword ptr [ebp - 0x38]
+000CC732  fld      dword ptr [ebp - 0x38]
+000CC735  jmp      0xcc739
+000CC737  fstp     st(1)
+000CC739  fld      dword ptr [ebp - 0x3c]
+000CC73C  fcomp    st(1)
+000CC73E  fnstsw   ax
+000CC740  test     ah, 5
+000CC743  jp       0xcc74a
+000CC745  fstp     dword ptr [ebp - 0x3c]
+000CC748  jmp      0xcc74c
+000CC74A  fstp     st(0)
+000CC74C  mov      ecx, esi
+000CC74E  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CC754  fstp     dword ptr [ebp - 0x14]
+000CC757  fld      dword ptr [ebp - 0x14]
+000CC75A  fld      st(0)
+000CC75C  fldz     
+000CC75E  fucompp  
+000CC760  fnstsw   ax
+000CC762  test     ah, 0x44
+000CC765  jp       0xcc76e
+000CC767  fstp     st(0)
+000CC769  fld      dword ptr [ebp - 0x38]
+000CC76C  jmp      0xcc792
+000CC76E  fld      st(0)
+000CC770  fld1     
+000CC772  fucompp  
+000CC774  fnstsw   ax
+000CC776  test     ah, 0x44
+000CC779  jp       0xcc782
+000CC77B  fstp     st(0)
+000CC77D  fld      dword ptr [ebp - 0x3c]
+000CC780  jmp      0xcc792
+000CC782  fld      dword ptr [ebp - 0x3c]
+000CC785  fld      dword ptr [ebp - 0x38]
+000CC788  fld      st(0)
+000CC78A  fsubp    st(2)
+000CC78C  fxch     st(1)
+000CC78E  fmulp    st(2)
+000CC790  faddp    st(1)
+000CC792  mov      ecx, esi
+000CC794  fstp     dword ptr [ebp - 0x3c]
+000CC797  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CC79D  fmul     qword ptr [0x354c1488]
+000CC7A3  lea      eax, [ebp - 0x34]
+000CC7A6  push     eax
+000CC7A7  fstp     dword ptr [ebp - 0x14]
+000CC7AA  push     ecx
+000CC7AB  fld      dword ptr [ebp - 0x14]
+000CC7AE  mov      ecx, esi
+000CC7B0  fstp     dword ptr [esp]
+000CC7B3  call     dword ptr [0x354be6c0]   ; Engine.dll!?GetHeadingDirection@CMovableEntity@@QAEXMAAV?$Vector@M$02@@@Z
+000CC7B9  fld      dword ptr [ebp - 0x34]
+000CC7BC  mov      ecx, dword ptr [ebp - 0x34]
+000CC7BF  fld      dword ptr [ebp - 0x3c]
+000CC7C2  mov      edx, dword ptr [ebp - 0x30]
+000CC7C5  mov      eax, dword ptr [ebp - 0x2c]
+000CC7C8  fld      st(0)
+000CC7CA  fmulp    st(2)
+000CC7CC  mov      dword ptr [ebp - 0x24], edx
+000CC7CF  mov      edx, dword ptr [esi + 0x36c]
+000CC7D5  fxch     st(1)
+000CC7D7  mov      dword ptr [ebp - 0x28], ecx
+000CC7DA  mov      ecx, dword ptr [esi + 0x368]
+000CC7E0  fstp     dword ptr [ebp - 0x28]
+000CC7E3  fld      dword ptr [ebp - 0x24]
+000CC7E6  mov      dword ptr [ebp - 0x20], eax
+000CC7E9  fmul     st(1)
+000CC7EB  mov      eax, dword ptr [esi + 0x370]
+000CC7F1  mov      dword ptr [ebp - 0x1c], ecx
+000CC7F4  mov      dword ptr [ebp - 0x18], edx
+000CC7F7  fstp     dword ptr [ebp - 0x24]
+000CC7FA  mov      dword ptr [ebp - 0x14], eax
+000CC7FD  fmul     dword ptr [ebp - 0x20]
+000CC800  fstp     dword ptr [ebp - 0x20]
+000CC803  fld      dword ptr [ebp - 0x1c]
+000CC806  fadd     dword ptr [ebp - 0x28]
+000CC809  fstp     dword ptr [ebp - 0x1c]
+000CC80C  mov      ecx, dword ptr [ebp - 0x1c]
+000CC80F  fld      dword ptr [ebp - 0x18]
+000CC812  mov      dword ptr [esi + 0x4a4], ecx
+000CC818  fadd     dword ptr [ebp - 0x24]
+000CC81B  mov      ecx, esi
+000CC81D  fstp     dword ptr [ebp - 0x18]
+000CC820  mov      edx, dword ptr [ebp - 0x18]
+000CC823  fld      dword ptr [ebp - 0x14]
+000CC826  mov      dword ptr [esi + 0x4a8], edx
+000CC82C  fadd     dword ptr [ebp - 0x20]
+000CC82F  mov      edx, dword ptr [esi]
+000CC831  mov      edx, dword ptr [edx + 0x1b4]
+000CC837  fstp     dword ptr [ebp - 0x14]
+000CC83A  mov      eax, dword ptr [ebp - 0x14]
+000CC83D  mov      dword ptr [esi + 0x4ac], eax
+000CC843  lea      eax, [esi + 0x448]
+000CC849  push     eax
+000CC84A  call     edx
+000CC84C  fld      dword ptr [eax]
+000CC84E  mov      eax, dword ptr [esi]
+000CC850  fstp     dword ptr [esi + 0x4c8]
+000CC856  mov      edx, dword ptr [eax + 0x1b4]
+000CC85C  lea      ecx, [esi + 0x44c]
+000CC862  push     ecx
+000CC863  mov      ecx, esi
+000CC865  call     edx
+000CC867  fld      dword ptr [eax]
+000CC869  mov      eax, dword ptr [esi]
+000CC86B  fstp     dword ptr [esi + 0x4cc]
+000CC871  mov      edx, dword ptr [eax + 0x208]
+000CC877  mov      ecx, esi
+000CC879  call     edx
+000CC87B  lea      ecx, [ebp - 0x40]
+000CC87E  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000CC884  push     eax
+000CC885  push     0
+000CC887  push     0x136000c
+000CC88C  push     0x136000b
+000CC891  mov      ecx, esi
+000CC893  mov      dword ptr [ebp - 4], 1
+000CC89A  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CC8A0  mov      dword ptr [ebp - 4], 0xffffffff
+000CC8A7  lea      ecx, [ebp - 0x40]
+000CC8AA  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000CC8B0  mov      eax, 1
+000CC8B5  mov      ecx, dword ptr [ebp - 0xc]
+000CC8B8  mov      dword ptr fs:[0], ecx
+000CC8BF  pop      ecx
+000CC8C0  pop      esi
+000CC8C1  mov      ecx, dword ptr [ebp - 0x10]
+000CC8C4  xor      ecx, ebp
+000CC8C6  call     0x3fe9de
+000CC8CB  mov      esp, ebp
+000CC8CD  pop      ebp
+000CC8CE  ret      4
+
+==============================================================================
+; ?H0x01360026_MoveThroughMarkers_11@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000CC8E0  (592 B)
+==============================================================================
+000CC8E0  push     ebp
+000CC8E1  mov      ebp, esp
+000CC8E3  push     -1
+000CC8E5  push     0x3541becb
+000CC8EA  mov      eax, dword ptr fs:[0]
+000CC8F0  push     eax
+000CC8F1  sub      esp, 0x24
+000CC8F4  mov      eax, dword ptr [0x356482d8]
+000CC8F9  xor      eax, ebp
+000CC8FB  mov      dword ptr [ebp - 0x10], eax
+000CC8FE  push     esi
+000CC8FF  push     edi
+000CC900  push     eax
+000CC901  lea      eax, [ebp - 0xc]
+000CC904  mov      dword ptr fs:[0], eax
+000CC90A  mov      esi, ecx
+000CC90C  mov      eax, dword ptr [esi + 0x53c]
+000CC912  test     eax, eax
+000CC914  je       0xccace
+000CC91A  push     0x3562ce30
+000CC91F  push     eax
+000CC920  call     dword ptr [0x354be328]   ; Engine.dll!?IsOfClass@@YAHPAVCEntity@@PAVCDLLEntityClass@@@Z
+000CC926  add      esp, 8
+000CC929  test     eax, eax
+000CC92B  je       0xccace
+000CC931  mov      edi, dword ptr [esi + 0x53c]
+000CC937  mov      ecx, edi
+000CC939  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CC93F  mov      ecx, dword ptr [eax]
+000CC941  mov      dword ptr [esi + 0x368], ecx
+000CC947  mov      edx, dword ptr [eax + 4]
+000CC94A  mov      dword ptr [esi + 0x36c], edx
+000CC950  mov      eax, dword ptr [eax + 8]
+000CC953  mov      ecx, esi
+000CC955  mov      dword ptr [esi + 0x370], eax
+000CC95B  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CC961  fmul     dword ptr [edi + 0x114]
+000CC967  mov      ecx, esi
+000CC969  fstp     dword ptr [ebp - 0x20]
+000CC96C  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000CC972  fmul     qword ptr [0x354c1488]
+000CC978  fstp     dword ptr [ebp - 0x30]
+000CC97B  fld      dword ptr [ebp - 0x30]
+000CC97E  fmul     qword ptr [0x354cb6b8]
+000CC984  fstp     dword ptr [ebp - 0x30]
+000CC987  fld      dword ptr [ebp - 0x30]
+000CC98A  call     0x3feb9c
+000CC98F  fstp     dword ptr [ebp - 0x2c]
+000CC992  fld      dword ptr [ebp - 0x2c]
+000CC995  fstp     dword ptr [ebp - 0x14]
+000CC998  fld      dword ptr [ebp - 0x30]
+000CC99B  call     0x3fed08
+000CC9A0  fstp     dword ptr [ebp - 0x2c]
+000CC9A3  fld      dword ptr [ebp - 0x2c]
+000CC9A6  mov      ecx, dword ptr [esi + 0x368]
+000CC9AC  fstp     dword ptr [ebp - 0x2c]
+000CC9AF  mov      edx, dword ptr [esi + 0x36c]
+000CC9B5  fld      dword ptr [ebp - 0x2c]
+000CC9B8  mov      eax, dword ptr [esi + 0x370]
+000CC9BE  fld      dword ptr [ebp - 0x20]
+000CC9C1  mov      dword ptr [ebp - 0x1c], ecx
+000CC9C4  fld      st(0)
+000CC9C6  mov      dword ptr [ebp - 0x18], edx
+000CC9C9  fmulp    st(2)
+000CC9CB  fxch     st(1)
+000CC9CD  fstp     dword ptr [ebp - 0x28]
+000CC9D0  fmul     dword ptr [ebp - 0x14]
+000CC9D3  mov      dword ptr [ebp - 0x14], eax
+000CC9D6  fstp     dword ptr [ebp - 0x20]
+000CC9D9  fld      dword ptr [ebp - 0x1c]
+000CC9DC  fadd     dword ptr [ebp - 0x28]
+000CC9DF  fstp     dword ptr [ebp - 0x1c]
+000CC9E2  mov      ecx, dword ptr [ebp - 0x1c]
+000CC9E5  fld      dword ptr [ebp - 0x18]
+000CC9E8  mov      dword ptr [esi + 0x4a4], ecx
+000CC9EE  fadd     qword ptr [0x354c19e0]
+000CC9F4  fstp     dword ptr [ebp - 0x18]
+000CC9F7  mov      edx, dword ptr [ebp - 0x18]
+000CC9FA  fld      dword ptr [ebp - 0x14]
+000CC9FD  mov      dword ptr [esi + 0x4a8], edx
+000CCA03  fadd     dword ptr [ebp - 0x20]
+000CCA06  fstp     dword ptr [ebp - 0x14]
+000CCA09  mov      eax, dword ptr [ebp - 0x14]
+000CCA0C  mov      dword ptr [esi + 0x4ac], eax
+000CCA12  cmp      dword ptr [edi + 0x124], 0
+000CCA19  jne      0xcca55
+000CCA1B  mov      edx, dword ptr [esi]
+000CCA1D  mov      edx, dword ptr [edx + 0x1b4]
+000CCA23  lea      eax, [esi + 0x450]
+000CCA29  push     eax
+000CCA2A  mov      ecx, esi
+000CCA2C  call     edx
+000CCA2E  fld      dword ptr [eax]
+000CCA30  mov      eax, dword ptr [esi]
+000CCA32  fstp     dword ptr [esi + 0x4c8]
+000CCA38  mov      edx, dword ptr [eax + 0x1b4]
+000CCA3E  lea      ecx, [esi + 0x454]
+000CCA44  push     ecx
+000CCA45  mov      ecx, esi
+000CCA47  call     edx
+000CCA49  fld      dword ptr [eax]
+000CCA4B  mov      eax, dword ptr [esi]
+000CCA4D  mov      edx, dword ptr [eax + 0x20c]
+000CCA53  jmp      0xcca8d
+000CCA55  mov      eax, dword ptr [esi]
+000CCA57  mov      edx, dword ptr [eax + 0x1b4]
+000CCA5D  lea      ecx, [esi + 0x448]
+000CCA63  push     ecx
+000CCA64  mov      ecx, esi
+000CCA66  call     edx
+000CCA68  fld      dword ptr [eax]
+000CCA6A  mov      eax, dword ptr [esi]
+000CCA6C  fstp     dword ptr [esi + 0x4c8]
+000CCA72  mov      edx, dword ptr [eax + 0x1b4]
+000CCA78  lea      ecx, [esi + 0x44c]
+000CCA7E  push     ecx
+000CCA7F  mov      ecx, esi
+000CCA81  call     edx
+000CCA83  fld      dword ptr [eax]
+000CCA85  mov      eax, dword ptr [esi]
+000CCA87  mov      edx, dword ptr [eax + 0x208]
+000CCA8D  mov      ecx, esi
+000CCA8F  fstp     dword ptr [esi + 0x4cc]
+000CCA95  call     edx
+000CCA97  lea      ecx, [ebp - 0x18]
+000CCA9A  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000CCAA0  push     eax
+000CCAA1  push     0
+000CCAA3  push     0x136001c
+000CCAA8  push     0x1360026
+000CCAAD  mov      ecx, esi
+000CCAAF  mov      dword ptr [ebp - 4], 1
+000CCAB6  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CCABC  lea      ecx, [ebp - 0x18]
+000CCABF  mov      dword ptr [ebp - 4], 0xffffffff
+000CCAC6  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000CCACC  jmp      0xccb03
+000CCACE  lea      ecx, [ebp - 0x24]
+000CCAD1  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000CCAD7  push     eax
+000CCAD8  push     0
+000CCADA  push     0x1360027
+000CCADF  push     0x1360026
+000CCAE4  mov      ecx, esi
+000CCAE6  mov      dword ptr [ebp - 4], 0
+000CCAED  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000CCAF3  lea      ecx, [ebp - 0x24]
+000CCAF6  mov      dword ptr [ebp - 4], 0xffffffff
+000CCAFD  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000CCB03  mov      eax, 1
+000CCB08  mov      ecx, dword ptr [ebp - 0xc]
+000CCB0B  mov      dword ptr fs:[0], ecx
+000CCB12  pop      ecx
+000CCB13  pop      edi
+000CCB14  pop      esi
+000CCB15  mov      ecx, dword ptr [ebp - 0x10]
+000CCB18  xor      ecx, ebp
+000CCB1A  call     0x3fe9de
+000CCB1F  mov      esp, ebp
+000CCB21  pop      ebp
+000CCB22  ret      4
+
+==============================================================================
+; ?H0x0136004b_LockOnEnemy_04@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000CCCA0  (128 B)
+==============================================================================
+000CCCA0  push     ebp
+000CCCA1  mov      ebp, esp
+000CCCA3  push     -1
+000CCCA5  push     0x3541bf26
+000CCCAA  mov      eax, dword ptr fs:[0]
+000CCCB0  push     eax
+000CCCB1  sub      esp, 8
+000CCCB4  push     esi
+000CCCB5  mov      eax, dword ptr [0x356482d8]
+000CCCBA  xor      eax, ebp
+000CCCBC  push     eax
+000CCCBD  lea      eax, [ebp - 0xc]
+000CCCC0  mov      dword ptr fs:[0], eax
+000CCCC6  mov      esi, ecx
+000CCCC8  call     0xcb960   ; ?StopRotating@CEnemyBase@@QAEXXZ
+000CCCCD  lea      ecx, [ebp - 0x14]
+000CCCD0  call     dword ptr [0x354be28c]   ; Engine.dll!??0EReturn@@QAE@XZ
+000CCCD6  push     eax
+000CCCD7  push     0x136004b
+000CCCDC  mov      ecx, esi
+000CCCDE  mov      dword ptr [ebp - 4], 0
+000CCCE5  call     dword ptr [0x354be288]   ; Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+000CCCEB  lea      ecx, [ebp - 0x14]
+000CCCEE  mov      dword ptr [ebp - 4], 0xffffffff
+000CCCF5  call     dword ptr [0x354be284]   ; Engine.dll!??1EReturn@@UAE@XZ
+000CCCFB  mov      eax, 1
+000CCD00  mov      ecx, dword ptr [ebp - 0xc]
+000CCD03  mov      dword ptr fs:[0], ecx
+000CCD0A  pop      ecx
+000CCD0B  pop      esi
+000CCD0C  mov      esp, ebp
+000CCD0E  pop      ebp
+000CCD0F  ret      4
+
+==============================================================================
+; ?ApplyTactics@CEnemyBase@@UAEXAAV?$Vector@M$02@@@Z   @ RVA 000CF570  (3000 B)
+==============================================================================
+000CF570  push     ebp
+000CF571  mov      ebp, esp
+000CF573  sub      esp, 0x90
+000CF579  mov      eax, dword ptr [0x356482d8]
+000CF57E  xor      eax, ebp
+000CF580  mov      dword ptr [ebp - 4], eax
+000CF583  push     esi
+000CF584  mov      esi, dword ptr [ebp + 8]
+000CF587  push     edi
+000CF588  mov      edi, ecx
+000CF58A  mov      eax, dword ptr [edi + 0x578]
+000CF590  test     eax, eax
+000CF592  je       0xd0112
+000CF598  push     0x35645e60
+000CF59D  push     eax
+000CF59E  call     dword ptr [0x354be328]   ; Engine.dll!?IsOfClass@@YAHPAVCEntity@@PAVCDLLEntityClass@@@Z
+000CF5A4  add      esp, 8
+000CF5A7  test     eax, eax
+000CF5A9  je       0xd0112
+000CF5AF  cmp      dword ptr [edi + 0x374], 0
+000CF5B6  je       0xd0112
+000CF5BC  push     ebx
+000CF5BD  mov      ebx, dword ptr [edi + 0x578]
+000CF5C3  fld      dword ptr [ebx + 0x144]
+000CF5C9  fld      dword ptr [0x354c1474]
+000CF5CF  fucompp  
+000CF5D1  fnstsw   ax
+000CF5D3  test     ah, 0x44
+000CF5D6  jnp      0xcf609
+000CF5D8  cmp      dword ptr [ebx + 0x12c], 0
+000CF5DF  je       0xcf609
+000CF5E1  fld      dword ptr [edi + 0x580]
+000CF5E7  fld      dword ptr [ebx + 0x144]
+000CF5ED  fcompp   
+000CF5EF  fnstsw   ax
+000CF5F1  test     ah, 0x41
+000CF5F4  jne      0xcf613
+000CF5F6  mov      ecx, edi
+000CF5F8  call     0xcb9e0   ; ?InitializeTactics@CEnemyBase@@QAEXXZ
+000CF5FD  mov      dword ptr [edi + 0x57c], 1
+000CF607  jmp      0xcf613
+000CF609  mov      dword ptr [edi + 0x57c], 0
+000CF613  cmp      dword ptr [edi + 0x57c], 0
+000CF61A  je       0xd0111
+000CF620  mov      ecx, dword ptr [edi + 0x374]
+000CF626  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF62C  fldz     
+000CF62E  mov      eax, dword ptr [ebx + 0x12c]
+000CF634  fst      dword ptr [ebp - 0x4c]
+000CF637  dec      eax
+000CF638  fst      dword ptr [ebp - 0x48]
+000CF63B  fst      dword ptr [ebp - 0x44]
+000CF63E  je       0xcfe3e
+000CF644  dec      eax
+000CF645  je       0xcf7ff
+000CF64B  dec      eax
+000CF64C  jne      0xd010f
+000CF652  mov      eax, dword ptr [0x354be280]
+000CF657  mov      ecx, dword ptr [eax]
+000CF659  fld      dword ptr [ecx + 0xc]
+000CF65C  fld      dword ptr [edi + 0x594]
+000CF662  fadd     dword ptr [edi + 0x580]
+000CF668  fstp     dword ptr [ebp - 0x90]
+000CF66E  fld      dword ptr [ebp - 0x90]
+000CF674  fcompp   
+000CF676  fnstsw   ax
+000CF678  test     ah, 0x41
+000CF67B  jne      0xcf68e
+000CF67D  fld      dword ptr [edi + 0x590]
+000CF683  fstp     dword ptr [ebp - 0x4c]
+000CF686  fst      dword ptr [ebp - 0x48]
+000CF689  fstp     dword ptr [ebp - 0x44]
+000CF68C  jmp      0xcf69a
+000CF68E  fstp     st(0)
+000CF690  mov      dword ptr [edi + 0x57c], 0
+000CF69A  lea      edx, [ebp - 0x4c]
+000CF69D  push     edx
+000CF69E  lea      eax, [ebp - 0x40]
+000CF6A1  push     eax
+000CF6A2  call     dword ptr [0x354be6b4]   ; Engine.dll!?MakeRotationMatrixFast@@YAXAAV?$Matrix@M$02$02@@ABV?$Vector@M$02@@@Z
+000CF6A8  fld      dword ptr [edi + 0x54]
+000CF6AB  fstp     dword ptr [ebp - 0x7c]
+000CF6AE  add      esp, 8
+000CF6B1  fld      dword ptr [edi + 0x60]
+000CF6B4  fstp     dword ptr [ebp - 0x78]
+000CF6B7  fld      dword ptr [edi + 0x6c]
+000CF6BA  fstp     dword ptr [ebp - 0x74]
+000CF6BD  fld      dword ptr [edi + 0x58]
+000CF6C0  fstp     dword ptr [ebp - 0x70]
+000CF6C3  fld      dword ptr [edi + 0x64]
+000CF6C6  fstp     dword ptr [ebp - 0x6c]
+000CF6C9  fld      dword ptr [edi + 0x70]
+000CF6CC  fstp     dword ptr [ebp - 0x68]
+000CF6CF  fld      dword ptr [edi + 0x5c]
+000CF6D2  fstp     dword ptr [ebp - 0x64]
+000CF6D5  fld      dword ptr [edi + 0x68]
+000CF6D8  fstp     dword ptr [ebp - 0x60]
+000CF6DB  fld      dword ptr [edi + 0x74]
+000CF6DE  fstp     dword ptr [ebp - 0x5c]
+000CF6E1  fld      dword ptr [ebp - 0x78]
+000CF6E4  fmul     dword ptr [esi + 4]
+000CF6E7  fld      dword ptr [ebp - 0x7c]
+000CF6EA  fmul     dword ptr [esi]
+000CF6EC  faddp    st(1)
+000CF6EE  fld      dword ptr [ebp - 0x74]
+000CF6F1  fmul     dword ptr [esi + 8]
+000CF6F4  faddp    st(1)
+000CF6F6  fstp     dword ptr [ebp - 0x10]
+000CF6F9  mov      ecx, dword ptr [ebp - 0x10]
+000CF6FC  fld      dword ptr [ebp - 0x6c]
+000CF6FF  fmul     dword ptr [esi + 4]
+000CF702  fld      dword ptr [ebp - 0x70]
+000CF705  fmul     dword ptr [esi]
+000CF707  faddp    st(1)
+000CF709  fld      dword ptr [ebp - 0x68]
+000CF70C  fmul     dword ptr [esi + 8]
+000CF70F  faddp    st(1)
+000CF711  fstp     dword ptr [ebp - 0xc]
+000CF714  mov      edx, dword ptr [ebp - 0xc]
+000CF717  fld      dword ptr [ebp - 0x60]
+000CF71A  fmul     dword ptr [esi + 4]
+000CF71D  fld      dword ptr [ebp - 0x64]
+000CF720  fmul     dword ptr [esi]
+000CF722  faddp    st(1)
+000CF724  fld      dword ptr [ebp - 0x5c]
+000CF727  fmul     dword ptr [esi + 8]
+000CF72A  mov      dword ptr [esi], ecx
+000CF72C  mov      dword ptr [esi + 4], edx
+000CF72F  faddp    st(1)
+000CF731  fstp     dword ptr [ebp - 8]
+000CF734  mov      eax, dword ptr [ebp - 8]
+000CF737  fld      dword ptr [ebp - 0x3c]
+000CF73A  mov      dword ptr [esi + 8], eax
+000CF73D  fmul     dword ptr [esi + 4]
+000CF740  fld      dword ptr [ebp - 0x40]
+000CF743  fmul     dword ptr [esi]
+000CF745  faddp    st(1)
+000CF747  fld      dword ptr [ebp - 0x38]
+000CF74A  fmul     dword ptr [esi + 8]
+000CF74D  faddp    st(1)
+000CF74F  fstp     dword ptr [ebp - 0x10]
+000CF752  fld      dword ptr [ebp - 0x30]
+000CF755  fmul     dword ptr [esi + 4]
+000CF758  fld      dword ptr [ebp - 0x34]
+000CF75B  fmul     dword ptr [esi]
+000CF75D  faddp    st(1)
+000CF75F  fld      dword ptr [ebp - 0x2c]
+000CF762  fmul     dword ptr [esi + 8]
+000CF765  faddp    st(1)
+000CF767  fstp     dword ptr [ebp - 0xc]
+000CF76A  fld      dword ptr [ebp - 0x24]
+000CF76D  fmul     dword ptr [esi + 4]
+000CF770  fld      dword ptr [ebp - 0x28]
+000CF773  fmul     dword ptr [esi]
+000CF775  faddp    st(1)
+000CF777  fld      dword ptr [ebp - 0x20]
+000CF77A  fmul     dword ptr [esi + 8]
+000CF77D  mov      ecx, dword ptr [ebp - 0x10]
+000CF780  mov      edx, dword ptr [ebp - 0xc]
+000CF783  mov      dword ptr [esi], ecx
+000CF785  faddp    st(1)
+000CF787  mov      dword ptr [esi + 4], edx
+000CF78A  pop      ebx
+000CF78B  fstp     dword ptr [ebp - 8]
+000CF78E  mov      eax, dword ptr [ebp - 8]
+000CF791  mov      dword ptr [esi + 8], eax
+000CF794  fld      dword ptr [esi + 4]
+000CF797  fmul     dword ptr [edi + 0x58]
+000CF79A  fld      dword ptr [edi + 0x54]
+000CF79D  fmul     dword ptr [esi]
+000CF79F  faddp    st(1)
+000CF7A1  fld      dword ptr [esi + 8]
+000CF7A4  fmul     dword ptr [edi + 0x5c]
+000CF7A7  faddp    st(1)
+000CF7A9  fstp     dword ptr [ebp - 0x10]
+000CF7AC  mov      ecx, dword ptr [ebp - 0x10]
+000CF7AF  fld      dword ptr [esi + 4]
+000CF7B2  fmul     dword ptr [edi + 0x64]
+000CF7B5  fld      dword ptr [esi]
+000CF7B7  fmul     dword ptr [edi + 0x60]
+000CF7BA  faddp    st(1)
+000CF7BC  fld      dword ptr [esi + 8]
+000CF7BF  fmul     dword ptr [edi + 0x68]
+000CF7C2  faddp    st(1)
+000CF7C4  fstp     dword ptr [ebp - 0xc]
+000CF7C7  mov      edx, dword ptr [ebp - 0xc]
+000CF7CA  fld      dword ptr [esi + 4]
+000CF7CD  fmul     dword ptr [edi + 0x70]
+000CF7D0  fld      dword ptr [edi + 0x6c]
+000CF7D3  fmul     dword ptr [esi]
+000CF7D5  faddp    st(1)
+000CF7D7  fld      dword ptr [esi + 8]
+000CF7DA  fmul     dword ptr [edi + 0x74]
+000CF7DD  mov      dword ptr [esi], ecx
+000CF7DF  mov      dword ptr [esi + 4], edx
+000CF7E2  pop      edi
+000CF7E3  faddp    st(1)
+000CF7E5  fstp     dword ptr [ebp - 8]
+000CF7E8  mov      eax, dword ptr [ebp - 8]
+000CF7EB  mov      dword ptr [esi + 8], eax
+000CF7EE  pop      esi
+000CF7EF  mov      ecx, dword ptr [ebp - 4]
+000CF7F2  xor      ecx, ebp
+000CF7F4  call     0x3fe9de
+000CF7F9  mov      esp, ebp
+000CF7FB  pop      ebp
+000CF7FC  ret      4
+000CF7FF  mov      ecx, dword ptr [edi + 0x374]
+000CF805  fstp     st(0)
+000CF807  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF80D  mov      ecx, dword ptr [edi + 0x584]
+000CF813  mov      edx, dword ptr [edi + 0x588]
+000CF819  mov      dword ptr [ebp - 0x1c], ecx
+000CF81C  fld      dword ptr [ebp - 0x1c]
+000CF81F  fsub     dword ptr [eax]
+000CF821  mov      ecx, dword ptr [edi + 0x58c]
+000CF827  mov      dword ptr [ebp - 0x18], edx
+000CF82A  mov      dword ptr [ebp - 0x14], ecx
+000CF82D  fstp     dword ptr [ebp - 0x1c]
+000CF830  mov      edx, dword ptr [ebp - 0x1c]
+000CF833  fld      dword ptr [ebp - 0x18]
+000CF836  mov      dword ptr [ebp - 0x58], edx
+000CF839  fsub     dword ptr [eax + 4]
+000CF83C  fstp     dword ptr [ebp - 0x18]
+000CF83F  fld      dword ptr [ebp - 0x14]
+000CF842  fsub     dword ptr [eax + 8]
+000CF845  mov      eax, dword ptr [ebp - 0x18]
+000CF848  mov      dword ptr [ebp - 0x54], eax
+000CF84B  fstp     dword ptr [ebp - 0x14]
+000CF84E  mov      ecx, dword ptr [ebp - 0x14]
+000CF851  mov      dword ptr [ebp - 0x50], ecx
+000CF854  mov      ecx, dword ptr [edi + 0x374]
+000CF85A  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF860  mov      ecx, edi
+000CF862  mov      ebx, eax
+000CF864  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF86A  mov      edx, dword ptr [eax]
+000CF86C  mov      ecx, dword ptr [eax + 4]
+000CF86F  mov      dword ptr [ebp - 0x88], edx
+000CF875  fld      dword ptr [ebp - 0x88]
+000CF87B  fsub     dword ptr [ebx]
+000CF87D  mov      edx, dword ptr [eax + 8]
+000CF880  mov      dword ptr [ebp - 0x84], ecx
+000CF886  mov      dword ptr [ebp - 0x80], edx
+000CF889  fstp     dword ptr [ebp - 0x88]
+000CF88F  fld      dword ptr [ebp - 0x84]
+000CF895  fsub     dword ptr [ebx + 4]
+000CF898  fstp     dword ptr [ebp - 0x84]
+000CF89E  fld      dword ptr [ebp - 0x80]
+000CF8A1  fsub     dword ptr [ebx + 8]
+000CF8A4  fstp     dword ptr [ebp - 0x80]
+000CF8A7  fld      dword ptr [ebp - 0x18]
+000CF8AA  fld      dword ptr [ebp - 0x1c]
+000CF8AD  fld      dword ptr [ebp - 0x14]
+000CF8B0  fld      st(2)
+000CF8B2  fmulp    st(3)
+000CF8B4  fld      st(1)
+000CF8B6  fmulp    st(2)
+000CF8B8  fxch     st(2)
+000CF8BA  faddp    st(1)
+000CF8BC  fld      st(1)
+000CF8BE  fmulp    st(2)
+000CF8C0  faddp    st(1)
+000CF8C2  call     0x3feba2
+000CF8C7  fstp     dword ptr [ebp - 0x8c]
+000CF8CD  fld      dword ptr [ebp - 0x84]
+000CF8D3  fmul     dword ptr [ebp - 0x18]
+000CF8D6  fld      dword ptr [ebp - 0x88]
+000CF8DC  fld      dword ptr [ebp - 0x1c]
+000CF8DF  fld      st(0)
+000CF8E1  fmulp    st(2)
+000CF8E3  fxch     st(2)
+000CF8E5  faddp    st(1)
+000CF8E7  fld      dword ptr [ebp - 0x80]
+000CF8EA  fmul     dword ptr [ebp - 0x14]
+000CF8ED  faddp    st(1)
+000CF8EF  fstp     dword ptr [ebp - 0x90]
+000CF8F5  fld      dword ptr [ebp - 0x90]
+000CF8FB  fld      dword ptr [ebp - 0x8c]
+000CF901  fld      st(0)
+000CF903  fdivp    st(2)
+000CF905  fxch     st(1)
+000CF907  fstp     dword ptr [ebp - 0x8c]
+000CF90D  fstp     dword ptr [ebp - 0x90]
+000CF913  fld      dword ptr [ebp - 0x90]
+000CF919  fcom     qword ptr [0x354c19e8]
+000CF91F  fnstsw   ax
+000CF921  test     ah, 5
+000CF924  jp       0xcf94c
+000CF926  fstp     st(0)
+000CF928  fstp     st(0)
+000CF92A  fldz     
+000CF92C  fst      dword ptr [ebp - 0x10]
+000CF92F  mov      eax, dword ptr [ebp - 0x10]
+000CF932  fstp     dword ptr [ebp - 0xc]
+000CF935  fld      dword ptr [0x354c1474]
+000CF93B  mov      ecx, dword ptr [ebp - 0xc]
+000CF93E  fstp     dword ptr [ebp - 8]
+000CF941  mov      dword ptr [ebp - 0x58], eax
+000CF944  mov      ebx, dword ptr [ebp - 8]
+000CF947  mov      dword ptr [ebp - 0x54], ecx
+000CF94A  jmp      0xcf976
+000CF94C  fld1     
+000CF94E  fdivrp   st(1)
+000CF950  fstp     dword ptr [ebp - 0x90]
+000CF956  fld      dword ptr [ebp - 0x90]
+000CF95C  fld      st(0)
+000CF95E  fmulp    st(2)
+000CF960  fxch     st(1)
+000CF962  fstp     dword ptr [ebp - 0x58]
+000CF965  fld      dword ptr [ebp - 0x54]
+000CF968  fmul     st(1)
+000CF96A  fstp     dword ptr [ebp - 0x54]
+000CF96D  fmul     dword ptr [ebp - 0x50]
+000CF970  fstp     dword ptr [ebp - 0x50]
+000CF973  mov      ebx, dword ptr [ebp - 0x50]
+000CF976  fld      dword ptr [ebp - 0x58]
+000CF979  mov      edx, dword ptr [ebp - 0x58]
+000CF97C  fld      dword ptr [ebp - 0x8c]
+000CF982  mov      eax, dword ptr [ebp - 0x54]
+000CF985  mov      ecx, dword ptr [edi + 0x374]
+000CF98B  fld      st(0)
+000CF98D  fmulp    st(2)
+000CF98F  mov      dword ptr [ebp - 0x10], edx
+000CF992  mov      dword ptr [ebp - 0xc], eax
+000CF995  fxch     st(1)
+000CF997  mov      dword ptr [ebp - 8], ebx
+000CF99A  fstp     dword ptr [ebp - 0x10]
+000CF99D  fld      dword ptr [ebp - 0xc]
+000CF9A0  fmul     st(1)
+000CF9A2  fstp     dword ptr [ebp - 0xc]
+000CF9A5  fmul     dword ptr [ebp - 8]
+000CF9A8  fstp     dword ptr [ebp - 8]
+000CF9AB  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF9B1  mov      ecx, dword ptr [eax]
+000CF9B3  mov      edx, dword ptr [eax + 4]
+000CF9B6  mov      eax, dword ptr [eax + 8]
+000CF9B9  mov      dword ptr [ebp - 0x1c], ecx
+000CF9BC  fld      dword ptr [ebp - 0x1c]
+000CF9BF  fadd     dword ptr [ebp - 0x10]
+000CF9C2  mov      dword ptr [ebp - 0x18], edx
+000CF9C5  mov      dword ptr [ebp - 0x14], eax
+000CF9C8  mov      ecx, edi
+000CF9CA  fstp     dword ptr [ebp - 0x1c]
+000CF9CD  fld      dword ptr [ebp - 0xc]
+000CF9D0  fadd     dword ptr [ebp - 0x18]
+000CF9D3  fstp     dword ptr [ebp - 0x18]
+000CF9D6  fld      dword ptr [ebp - 8]
+000CF9D9  fadd     dword ptr [ebp - 0x14]
+000CF9DC  fstp     dword ptr [ebp - 0x14]
+000CF9DF  call     dword ptr [0x354be078]   ; Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+000CF9E5  mov      ecx, dword ptr [eax]
+000CF9E7  mov      edx, dword ptr [eax + 4]
+000CF9EA  mov      eax, dword ptr [eax + 8]
+000CF9ED  mov      dword ptr [ebp - 0x10], ecx
+000CF9F0  fld      dword ptr [ebp - 0x10]
+000CF9F3  fsub     dword ptr [ebp - 0x1c]
+000CF9F6  mov      dword ptr [ebp - 0xc], edx
+000CF9F9  mov      dword ptr [ebp - 8], eax
+000CF9FC  fstp     dword ptr [ebp - 0x10]
+000CF9FF  fld      dword ptr [ebp - 0xc]
+000CFA02  fsub     dword ptr [ebp - 0x18]
+000CFA05  fstp     dword ptr [ebp - 0xc]
+000CFA08  fld      dword ptr [ebp - 8]
+000CFA0B  fsub     dword ptr [ebp - 0x14]
+000CFA0E  fstp     dword ptr [ebp - 8]
+000CFA11  fld      dword ptr [ebp - 0xc]
+000CFA14  fld      dword ptr [ebp - 0x10]
+000CFA17  fld      dword ptr [ebp - 8]
+000CFA1A  fld      st(2)
+000CFA1C  fmulp    st(3)
+000CFA1E  fld      st(1)
+000CFA20  fmulp    st(2)
+000CFA22  fxch     st(2)
+000CFA24  faddp    st(1)
+000CFA26  fld      st(1)
+000CFA28  fmulp    st(2)
+000CFA2A  faddp    st(1)
+000CFA2C  call     0x3feba2
+000CFA31  fstp     dword ptr [ebp - 0x8c]
+000CFA37  fld      dword ptr [ebp - 0x84]
+000CFA3D  fld      dword ptr [ebp - 0x88]
+000CFA43  fld      dword ptr [ebp - 0x80]
+000CFA46  fld      st(2)
+000CFA48  fmulp    st(3)
+000CFA4A  fld      st(1)
+000CFA4C  fmulp    st(2)
+000CFA4E  fxch     st(2)
+000CFA50  faddp    st(1)
+000CFA52  fld      st(1)
+000CFA54  fmulp    st(2)
+000CFA56  faddp    st(1)
+000CFA58  call     0x3feba2
+000CFA5D  fstp     dword ptr [ebp - 0x90]
+000CFA63  fld      dword ptr [ebp - 0x90]
+000CFA69  fld      dword ptr [edi + 0x590]
+000CFA6F  fcompp   
+000CFA71  fnstsw   ax
+000CFA73  test     ah, 0x41
+000CFA76  jne      0xcfa95
+000CFA78  pop      ebx
+000CFA79  mov      dword ptr [edi + 0x57c], 0
+000CFA83  pop      edi
+000CFA84  pop      esi
+000CFA85  mov      ecx, dword ptr [ebp - 4]
+000CFA88  xor      ecx, ebp
+000CFA8A  call     0x3fe9de
+000CFA8F  mov      esp, ebp
+000CFA91  pop      ebp
+000CFA92  ret      4
+000CFA95  fld      dword ptr [ebp - 0x8c]
+000CFA9B  fld      dword ptr [edi + 0x590]
+000CFAA1  fcomp    st(1)
+000CFAA3  fnstsw   ax
+000CFAA5  test     ah, 0x41
+000CFAA8  jne      0xcfc41
+000CFAAE  fld1     
+000CFAB0  fcom     st(1)
+000CFAB2  fnstsw   ax
+000CFAB4  test     ah, 0x41
+000CFAB7  jne      0xcfac9
+000CFAB9  fstp     st(1)
+000CFABB  fstp     dword ptr [ebp - 0x8c]
+000CFAC1  fld      dword ptr [ebp - 0x8c]
+000CFAC7  jmp      0xcfacb
+000CFAC9  fstp     st(0)
+000CFACB  fdivr    dword ptr [edi + 0x59c]
+000CFAD1  lea      ecx, [ebp - 0x4c]
+000CFAD4  push     ecx
+000CFAD5  lea      edx, [ebp - 0x7c]
+000CFAD8  push     edx
+000CFAD9  fstp     dword ptr [ebp - 0x4c]
+000CFADC  fldz     
+000CFADE  fst      dword ptr [ebp - 0x48]
+000CFAE1  fstp     dword ptr [ebp - 0x44]
+000CFAE4  call     dword ptr [0x354be6b4]   ; Engine.dll!?MakeRotationMatrixFast@@YAXAAV?$Matrix@M$02$02@@ABV?$Vector@M$02@@@Z
+000CFAEA  fld      dword ptr [edi + 0x54]
+000CFAED  fstp     dword ptr [ebp - 0x40]
+000CFAF0  add      esp, 8
+000CFAF3  fld      dword ptr [edi + 0x60]
+000CFAF6  fstp     dword ptr [ebp - 0x3c]
+000CFAF9  fld      dword ptr [edi + 0x6c]
+000CFAFC  fstp     dword ptr [ebp - 0x38]
+000CFAFF  fld      dword ptr [edi + 0x58]
+000CFB02  fstp     dword ptr [ebp - 0x34]
+000CFB05  fld      dword ptr [edi + 0x64]
+000CFB08  fstp     dword ptr [ebp - 0x30]
+000CFB0B  fld      dword ptr [edi + 0x70]
+000CFB0E  fstp     dword ptr [ebp - 0x2c]
+000CFB11  fld      dword ptr [edi + 0x5c]
+000CFB14  fstp     dword ptr [ebp - 0x28]
+000CFB17  fld      dword ptr [edi + 0x68]
+000CFB1A  fstp     dword ptr [ebp - 0x24]
+000CFB1D  fld      dword ptr [edi + 0x74]
+000CFB20  fstp     dword ptr [ebp - 0x20]
+000CFB23  fld      dword ptr [ebp - 0x3c]
+000CFB26  fmul     dword ptr [esi + 4]
+000CFB29  fld      dword ptr [ebp - 0x40]
+000CFB2C  fmul     dword ptr [esi]
+000CFB2E  faddp    st(1)
+000CFB30  fld      dword ptr [ebp - 0x38]
+000CFB33  fmul     dword ptr [esi + 8]
+000CFB36  faddp    st(1)
+000CFB38  fstp     dword ptr [ebp - 0x10]
+000CFB3B  mov      eax, dword ptr [ebp - 0x10]
+000CFB3E  fld      dword ptr [ebp - 0x30]
+000CFB41  fmul     dword ptr [esi + 4]
+000CFB44  fld      dword ptr [ebp - 0x34]
+000CFB47  fmul     dword ptr [esi]
+000CFB49  faddp    st(1)
+000CFB4B  fld      dword ptr [ebp - 0x2c]
+000CFB4E  fmul     dword ptr [esi + 8]
+000CFB51  faddp    st(1)
+000CFB53  fstp     dword ptr [ebp - 0xc]
+000CFB56  mov      ecx, dword ptr [ebp - 0xc]
+000CFB59  fld      dword ptr [ebp - 0x24]
+000CFB5C  fmul     dword ptr [esi + 4]
+000CFB5F  fld      dword ptr [ebp - 0x28]
+000CFB62  fmul     dword ptr [esi]
+000CFB64  faddp    st(1)
+000CFB66  fld      dword ptr [ebp - 0x20]
+000CFB69  fmul     dword ptr [esi + 8]
+000CFB6C  mov      dword ptr [esi], eax
+000CFB6E  mov      dword ptr [esi + 4], ecx
+000CFB71  faddp    st(1)
+000CFB73  fstp     dword ptr [ebp - 8]
+000CFB76  mov      edx, dword ptr [ebp - 8]
+000CFB79  fld      dword ptr [ebp - 0x78]
+000CFB7C  mov      dword ptr [esi + 8], edx
+000CFB7F  fmul     dword ptr [esi + 4]
+000CFB82  fld      dword ptr [ebp - 0x7c]
+000CFB85  fmul     dword ptr [esi]
+000CFB87  faddp    st(1)
+000CFB89  fld      dword ptr [ebp - 0x74]
+000CFB8C  fmul     dword ptr [esi + 8]
+000CFB8F  faddp    st(1)
+000CFB91  fstp     dword ptr [ebp - 0x10]
+000CFB94  fld      dword ptr [ebp - 0x6c]
+000CFB97  fmul     dword ptr [esi + 4]
+000CFB9A  fld      dword ptr [ebp - 0x70]
+000CFB9D  fmul     dword ptr [esi]
+000CFB9F  faddp    st(1)
+000CFBA1  fld      dword ptr [ebp - 0x68]
+000CFBA4  fmul     dword ptr [esi + 8]
+000CFBA7  faddp    st(1)
+000CFBA9  fstp     dword ptr [ebp - 0xc]
+000CFBAC  fld      dword ptr [ebp - 0x60]
+000CFBAF  fmul     dword ptr [esi + 4]
+000CFBB2  mov      eax, dword ptr [ebp - 0x10]
+000CFBB5  fld      dword ptr [ebp - 0x64]
+000CFBB8  mov      ecx, dword ptr [ebp - 0xc]
+000CFBBB  fmul     dword ptr [esi]
+000CFBBD  pop      ebx
+000CFBBE  faddp    st(1)
+000CFBC0  fld      dword ptr [ebp - 0x5c]
+000CFBC3  fmul     dword ptr [esi + 8]
+000CFBC6  mov      dword ptr [esi], eax
+000CFBC8  mov      dword ptr [esi + 4], ecx
+000CFBCB  faddp    st(1)
+000CFBCD  fstp     dword ptr [ebp - 8]
+000CFBD0  mov      edx, dword ptr [ebp - 8]
+000CFBD3  mov      dword ptr [esi + 8], edx
+000CFBD6  fld      dword ptr [esi + 4]
+000CFBD9  fmul     dword ptr [edi + 0x58]
+000CFBDC  fld      dword ptr [edi + 0x54]
+000CFBDF  fmul     dword ptr [esi]
+000CFBE1  faddp    st(1)
+000CFBE3  fld      dword ptr [esi + 8]
+000CFBE6  fmul     dword ptr [edi + 0x5c]
+000CFBE9  faddp    st(1)
+000CFBEB  fstp     dword ptr [ebp - 0x10]
+000CFBEE  mov      eax, dword ptr [ebp - 0x10]
+000CFBF1  fld      dword ptr [esi + 4]
+000CFBF4  fmul     dword ptr [edi + 0x64]
+000CFBF7  fld      dword ptr [esi]
+000CFBF9  fmul     dword ptr [edi + 0x60]
+000CFBFC  faddp    st(1)
+000CFBFE  fld      dword ptr [esi + 8]
+000CFC01  fmul     dword ptr [edi + 0x68]
+000CFC04  faddp    st(1)
+000CFC06  fstp     dword ptr [ebp - 0xc]
+000CFC09  mov      ecx, dword ptr [ebp - 0xc]
+000CFC0C  fld      dword ptr [esi + 4]
+000CFC0F  fmul     dword ptr [edi + 0x70]
+000CFC12  fld      dword ptr [edi + 0x6c]
+000CFC15  fmul     dword ptr [esi]
+000CFC17  faddp    st(1)
+000CFC19  fld      dword ptr [esi + 8]
+000CFC1C  fmul     dword ptr [edi + 0x74]
+000CFC1F  mov      dword ptr [esi], eax
+000CFC21  mov      dword ptr [esi + 4], ecx
+000CFC24  pop      edi
+000CFC25  faddp    st(1)
+000CFC27  fstp     dword ptr [ebp - 8]
+000CFC2A  mov      edx, dword ptr [ebp - 8]
+000CFC2D  mov      dword ptr [esi + 8], edx
+000CFC30  pop      esi
+000CFC31  mov      ecx, dword ptr [ebp - 4]
+000CFC34  xor      ecx, ebp
+000CFC36  call     0x3fe9de
+000CFC3B  mov      esp, ebp
+000CFC3D  pop      ebp
+000CFC3E  ret      4
+000CFC41  fld      dword ptr [edi + 0x594]
+000CFC47  fadd     dword ptr [edi + 0x590]
+000CFC4D  fcomp    st(1)
+000CFC4F  fnstsw   ax
+000CFC51  test     ah, 5
+000CFC54  jp       0xcfdf1
+000CFC5A  fld1     
+000CFC5C  fcom     st(1)
+000CFC5E  fnstsw   ax
+000CFC60  test     ah, 0x41
+000CFC63  jne      0xcfc75
+000CFC65  fstp     st(1)
+000CFC67  fstp     dword ptr [ebp - 0x8c]
+000CFC6D  fld      dword ptr [ebp - 0x8c]
+000CFC73  jmp      0xcfc77
+000CFC75  fstp     st(0)
+000CFC77  fld      dword ptr [edi + 0x59c]
+000CFC7D  lea      eax, [ebp - 0x4c]
+000CFC80  fchs     
+000CFC82  push     eax
+000CFC83  fdivrp   st(1)
+000CFC85  lea      ecx, [ebp - 0x7c]
+000CFC88  push     ecx
+000CFC89  fstp     dword ptr [ebp - 0x4c]
+000CFC8C  fldz     
+000CFC8E  fst      dword ptr [ebp - 0x48]
+000CFC91  fstp     dword ptr [ebp - 0x44]
+000CFC94  call     dword ptr [0x354be6b4]   ; Engine.dll!?MakeRotationMatrixFast@@YAXAAV?$Matrix@M$02$02@@ABV?$Vector@M$02@@@Z
+000CFC9A  fld      dword ptr [edi + 0x54]
+000CFC9D  fstp     dword ptr [ebp - 0x40]
+000CFCA0  add      esp, 8
+000CFCA3  fld      dword ptr [edi + 0x60]
+000CFCA6  fstp     dword ptr [ebp - 0x3c]
+000CFCA9  fld      dword ptr [edi + 0x6c]
+000CFCAC  fstp     dword ptr [ebp - 0x38]
+000CFCAF  fld      dword ptr [edi + 0x58]
+000CFCB2  fstp     dword ptr [ebp - 0x34]
+000CFCB5  fld      dword ptr [edi + 0x64]
+000CFCB8  fstp     dword ptr [ebp - 0x30]
+000CFCBB  fld      dword ptr [edi + 0x70]
+000CFCBE  fstp     dword ptr [ebp - 0x2c]
+000CFCC1  fld      dword ptr [edi + 0x5c]
+000CFCC4  fstp     dword ptr [ebp - 0x28]
+000CFCC7  fld      dword ptr [edi + 0x68]
+000CFCCA  fstp     dword ptr [ebp - 0x24]
+000CFCCD  fld      dword ptr [edi + 0x74]
+000CFCD0  fstp     dword ptr [ebp - 0x20]
+000CFCD3  fld      dword ptr [ebp - 0x3c]
+000CFCD6  fmul     dword ptr [esi + 4]
+000CFCD9  fld      dword ptr [ebp - 0x40]
+000CFCDC  fmul     dword ptr [esi]
+000CFCDE  faddp    st(1)
+000CFCE0  fld      dword ptr [ebp - 0x38]
+000CFCE3  fmul     dword ptr [esi + 8]
+000CFCE6  faddp    st(1)
+000CFCE8  fstp     dword ptr [ebp - 0x10]
+000CFCEB  mov      edx, dword ptr [ebp - 0x10]
+000CFCEE  fld      dword ptr [ebp - 0x30]
+000CFCF1  fmul     dword ptr [esi + 4]
+000CFCF4  fld      dword ptr [ebp - 0x34]
+000CFCF7  fmul     dword ptr [esi]
+000CFCF9  faddp    st(1)
+000CFCFB  fld      dword ptr [ebp - 0x2c]
+000CFCFE  fmul     dword ptr [esi + 8]
+000CFD01  faddp    st(1)
+000CFD03  fstp     dword ptr [ebp - 0xc]
+000CFD06  mov      eax, dword ptr [ebp - 0xc]
+000CFD09  fld      dword ptr [ebp - 0x24]
+000CFD0C  fmul     dword ptr [esi + 4]
+000CFD0F  fld      dword ptr [ebp - 0x28]
+000CFD12  fmul     dword ptr [esi]
+000CFD14  faddp    st(1)
+000CFD16  fld      dword ptr [ebp - 0x20]
+000CFD19  fmul     dword ptr [esi + 8]
+000CFD1C  mov      dword ptr [esi], edx
+000CFD1E  mov      dword ptr [esi + 4], eax
+000CFD21  faddp    st(1)
+000CFD23  fstp     dword ptr [ebp - 8]
+000CFD26  mov      ecx, dword ptr [ebp - 8]
+000CFD29  fld      dword ptr [ebp - 0x78]
+000CFD2C  mov      dword ptr [esi + 8], ecx
+000CFD2F  fmul     dword ptr [esi + 4]
+000CFD32  fld      dword ptr [ebp - 0x7c]
+000CFD35  fmul     dword ptr [esi]
+000CFD37  faddp    st(1)
+000CFD39  fld      dword ptr [ebp - 0x74]
+000CFD3C  fmul     dword ptr [esi + 8]
+000CFD3F  faddp    st(1)
+000CFD41  fstp     dword ptr [ebp - 0x10]
+000CFD44  fld      dword ptr [ebp - 0x6c]
+000CFD47  fmul     dword ptr [esi + 4]
+000CFD4A  fld      dword ptr [ebp - 0x70]
+000CFD4D  fmul     dword ptr [esi]
+000CFD4F  faddp    st(1)
+000CFD51  fld      dword ptr [ebp - 0x68]
+000CFD54  fmul     dword ptr [esi + 8]
+000CFD57  faddp    st(1)
+000CFD59  fstp     dword ptr [ebp - 0xc]
+000CFD5C  mov      edx, dword ptr [ebp - 0x10]
+000CFD5F  fld      dword ptr [ebp - 0x60]
+000CFD62  mov      eax, dword ptr [ebp - 0xc]
+000CFD65  fmul     dword ptr [esi + 4]
+000CFD68  pop      ebx
+000CFD69  fld      dword ptr [ebp - 0x64]
+000CFD6C  fmul     dword ptr [esi]
+000CFD6E  faddp    st(1)
+000CFD70  fld      dword ptr [ebp - 0x5c]
+000CFD73  fmul     dword ptr [esi + 8]
+000CFD76  mov      dword ptr [esi], edx
+000CFD78  mov      dword ptr [esi + 4], eax
+000CFD7B  faddp    st(1)
+000CFD7D  fstp     dword ptr [ebp - 8]
+000CFD80  mov      ecx, dword ptr [ebp - 8]
+000CFD83  mov      dword ptr [esi + 8], ecx
+000CFD86  fld      dword ptr [esi + 4]
+000CFD89  fmul     dword ptr [edi + 0x58]
+000CFD8C  fld      dword ptr [edi + 0x54]
+000CFD8F  fmul     dword ptr [esi]
+000CFD91  faddp    st(1)
+000CFD93  fld      dword ptr [esi + 8]
+000CFD96  fmul     dword ptr [edi + 0x5c]
+000CFD99  faddp    st(1)
+000CFD9B  fstp     dword ptr [ebp - 0x10]
+000CFD9E  mov      edx, dword ptr [ebp - 0x10]
+000CFDA1  fld      dword ptr [esi + 4]
+000CFDA4  fmul     dword ptr [edi + 0x64]
+000CFDA7  fld      dword ptr [esi]
+000CFDA9  fmul     dword ptr [edi + 0x60]
+000CFDAC  faddp    st(1)
+000CFDAE  fld      dword ptr [esi + 8]
+000CFDB1  fmul     dword ptr [edi + 0x68]
+000CFDB4  faddp    st(1)
+000CFDB6  fstp     dword ptr [ebp - 0xc]
+000CFDB9  mov      eax, dword ptr [ebp - 0xc]
+000CFDBC  fld      dword ptr [esi + 4]
+000CFDBF  fmul     dword ptr [edi + 0x70]
+000CFDC2  fld      dword ptr [edi + 0x6c]
+000CFDC5  fmul     dword ptr [esi]
+000CFDC7  faddp    st(1)
+000CFDC9  fld      dword ptr [esi + 8]
+000CFDCC  fmul     dword ptr [edi + 0x74]
+000CFDCF  mov      dword ptr [esi], edx
+000CFDD1  mov      dword ptr [esi + 4], eax
+000CFDD4  pop      edi
+000CFDD5  faddp    st(1)
+000CFDD7  fstp     dword ptr [ebp - 8]
+000CFDDA  mov      ecx, dword ptr [ebp - 8]
+000CFDDD  mov      dword ptr [esi + 8], ecx
+000CFDE0  pop      esi
+000CFDE1  mov      ecx, dword ptr [ebp - 4]
+000CFDE4  xor      ecx, ebp
+000CFDE6  call     0x3fe9de
+000CFDEB  mov      esp, ebp
+000CFDED  pop      ebp
+000CFDEE  ret      4
+000CFDF1  mov      edx, dword ptr [ebp - 0x58]
+000CFDF4  fstp     st(0)
+000CFDF6  fld      dword ptr [ebp - 0x58]
+000CFDF9  mov      eax, dword ptr [ebp - 0x54]
+000CFDFC  fchs     
+000CFDFE  mov      dword ptr [ebp - 0x10], edx
+000CFE01  fstp     dword ptr [ebp - 0x10]
+000CFE04  mov      ecx, dword ptr [ebp - 0x10]
+000CFE07  mov      dword ptr [ebp - 0xc], eax
+000CFE0A  fld      dword ptr [ebp - 0xc]
+000CFE0D  fchs     
+000CFE0F  mov      dword ptr [ebp - 8], ebx
+000CFE12  fstp     dword ptr [ebp - 0xc]
+000CFE15  mov      edx, dword ptr [ebp - 0xc]
+000CFE18  fld      dword ptr [ebp - 8]
+000CFE1B  mov      dword ptr [esi], ecx
+000CFE1D  fchs     
+000CFE1F  pop      ebx
+000CFE20  fstp     dword ptr [ebp - 8]
+000CFE23  mov      eax, dword ptr [ebp - 8]
+000CFE26  mov      dword ptr [esi + 4], edx
+000CFE29  pop      edi
+000CFE2A  mov      dword ptr [esi + 8], eax
+000CFE2D  pop      esi
+000CFE2E  mov      ecx, dword ptr [ebp - 4]
+000CFE31  xor      ecx, ebp
+000CFE33  call     0x3fe9de
+000CFE38  mov      esp, ebp
+000CFE3A  pop      ebp
+000CFE3B  ret      4
+000CFE3E  mov      eax, dword ptr [edi + 0x374]
+000CFE44  fstp     st(0)
+000CFE46  push     eax
+000CFE47  mov      ecx, edi
+000CFE49  call     0xcb3b0   ; ?CalcDist@CEnemyBase@@QAEMPAVCEntity@@@Z
+000CFE4E  fld      dword ptr [edi + 0x5a0]
+000CFE54  fcompp   
+000CFE56  fnstsw   ax
+000CFE58  test     ah, 0x41
+000CFE5B  jne      0xcfe67
+000CFE5D  mov      dword ptr [edi + 0x57c], 0
+000CFE67  fld1     
+000CFE69  fst      dword ptr [ebp - 0x90]
+000CFE6F  fldz     
+000CFE71  fcom     dword ptr [edi + 0x598]
+000CFE77  fnstsw   ax
+000CFE79  test     ah, 5
+000CFE7C  jp       0xcff12
+000CFE82  mov      eax, dword ptr [edi + 0x374]
+000CFE88  fstp     st(1)
+000CFE8A  push     eax
+000CFE8B  fstp     st(0)
+000CFE8D  mov      ecx, edi
+000CFE8F  call     0xcb3b0   ; ?CalcDist@CEnemyBase@@QAEMPAVCEntity@@@Z
+000CFE94  fld      dword ptr [edi + 0x59c]
+000CFE9A  fmul     dword ptr [edi + 0x598]
+000CFEA0  fsubp    st(1)
+000CFEA2  fstp     dword ptr [ebp - 0x90]
+000CFEA8  fld      dword ptr [edi + 0x59c]
+000CFEAE  fstp     dword ptr [ebp - 0x8c]
+000CFEB4  fldz     
+000CFEB6  fld      dword ptr [ebp - 0x90]
+000CFEBC  fcom     st(1)
+000CFEBE  fnstsw   ax
+000CFEC0  test     ah, 1
+000CFEC3  jne      0xcfee8
+000CFEC5  fld      dword ptr [ebp - 0x8c]
+000CFECB  fcom     st(1)
+000CFECD  fnstsw   ax
+000CFECF  test     ah, 1
+000CFED2  jne      0xcfede
+000CFED4  fstp     st(0)
+000CFED6  fstp     dword ptr [ebp - 0x8c]
+000CFEDC  jmp      0xcfef0
+000CFEDE  fstp     st(1)
+000CFEE0  fstp     dword ptr [ebp - 0x8c]
+000CFEE6  jmp      0xcfef0
+000CFEE8  fstp     st(0)
+000CFEEA  fst      dword ptr [ebp - 0x8c]
+000CFEF0  fld      dword ptr [ebp - 0x8c]
+000CFEF6  fld      dword ptr [edi + 0x598]
+000CFEFC  fld1     
+000CFEFE  fsubrp   st(1)
+000CFF00  fmul     dword ptr [edi + 0x59c]
+000CFF06  fdivp    st(1)
+000CFF08  fstp     dword ptr [ebp - 0x90]
+000CFF0E  fld1     
+000CFF10  fxch     st(1)
+000CFF12  fxch     st(1)
+000CFF14  fst      dword ptr [ebp - 0x8c]
+000CFF1A  fxch     st(1)
+000CFF1C  fcom     dword ptr [edi + 0x594]
+000CFF22  fnstsw   ax
+000CFF24  test     ah, 5
+000CFF27  jp       0xcff8d
+000CFF29  mov      ecx, dword ptr [0x354be280]
+000CFF2F  mov      edx, dword ptr [ecx]
+000CFF31  fld      dword ptr [edx + 0xc]
+000CFF34  fsub     dword ptr [edi + 0x580]
+000CFF3A  fdiv     dword ptr [edi + 0x594]
+000CFF40  fstp     dword ptr [ebp - 0x8c]
+000CFF46  fld      dword ptr [ebp - 0x8c]
+000CFF4C  fcom     st(2)
+000CFF4E  fnstsw   ax
+000CFF50  test     ah, 0x41
+000CFF53  jp       0xcff71
+000CFF55  fstp     st(2)
+000CFF57  fxch     st(1)
+000CFF59  fstp     dword ptr [ebp - 0x8c]
+000CFF5F  fld      dword ptr [ebp - 0x8c]
+000CFF65  fld1     
+000CFF67  fsubrp   st(1)
+000CFF69  fstp     dword ptr [ebp - 0x8c]
+000CFF6F  jmp      0xcff8f
+000CFF71  fstp     st(0)
+000CFF73  fxch     st(1)
+000CFF75  fstp     dword ptr [ebp - 0x8c]
+000CFF7B  fld      dword ptr [ebp - 0x8c]
+000CFF81  fld1     
+000CFF83  fsubrp   st(1)
+000CFF85  fstp     dword ptr [ebp - 0x8c]
+000CFF8B  jmp      0xcff8f
+000CFF8D  fstp     st(1)
+000CFF8F  fld      dword ptr [edi + 0x590]
+000CFF95  lea      eax, [ebp - 0x4c]
+000CFF98  fmul     dword ptr [ebp - 0x90]
+000CFF9E  push     eax
+000CFF9F  lea      ecx, [ebp - 0x7c]
+000CFFA2  push     ecx
+000CFFA3  fmul     dword ptr [ebp - 0x8c]
+000CFFA9  fstp     dword ptr [ebp - 0x4c]
+000CFFAC  fst      dword ptr [ebp - 0x48]
+000CFFAF  fstp     dword ptr [ebp - 0x44]
+000CFFB2  call     dword ptr [0x354be6b4]   ; Engine.dll!?MakeRotationMatrixFast@@YAXAAV?$Matrix@M$02$02@@ABV?$Vector@M$02@@@Z
+000CFFB8  fld      dword ptr [edi + 0x54]
+000CFFBB  add      esp, 8
+000CFFBE  fstp     dword ptr [ebp - 0x40]
+000CFFC1  fld      dword ptr [edi + 0x60]
+000CFFC4  fstp     dword ptr [ebp - 0x3c]
+000CFFC7  fld      dword ptr [edi + 0x6c]
+000CFFCA  fstp     dword ptr [ebp - 0x38]
+000CFFCD  fld      dword ptr [edi + 0x58]
+000CFFD0  fstp     dword ptr [ebp - 0x34]
+000CFFD3  fld      dword ptr [edi + 0x64]
+000CFFD6  fstp     dword ptr [ebp - 0x30]
+000CFFD9  fld      dword ptr [edi + 0x70]
+000CFFDC  fstp     dword ptr [ebp - 0x2c]
+000CFFDF  fld      dword ptr [edi + 0x5c]
+000CFFE2  fstp     dword ptr [ebp - 0x28]
+000CFFE5  fld      dword ptr [edi + 0x68]
+000CFFE8  fstp     dword ptr [ebp - 0x24]
+000CFFEB  fld      dword ptr [edi + 0x74]
+000CFFEE  fstp     dword ptr [ebp - 0x20]
+000CFFF1  fld      dword ptr [ebp - 0x3c]
+000CFFF4  fmul     dword ptr [esi + 4]
+000CFFF7  fld      dword ptr [ebp - 0x40]
+000CFFFA  fmul     dword ptr [esi]
+000CFFFC  faddp    st(1)
+000CFFFE  fld      dword ptr [ebp - 0x38]
+000D0001  fmul     dword ptr [esi + 8]
+000D0004  faddp    st(1)
+000D0006  fstp     dword ptr [ebp - 0x10]
+000D0009  mov      edx, dword ptr [ebp - 0x10]
+000D000C  fld      dword ptr [ebp - 0x30]
+000D000F  fmul     dword ptr [esi + 4]
+000D0012  fld      dword ptr [ebp - 0x34]
+000D0015  fmul     dword ptr [esi]
+000D0017  faddp    st(1)
+000D0019  fld      dword ptr [ebp - 0x2c]
+000D001C  fmul     dword ptr [esi + 8]
+000D001F  faddp    st(1)
+000D0021  fstp     dword ptr [ebp - 0xc]
+000D0024  mov      eax, dword ptr [ebp - 0xc]
+000D0027  fld      dword ptr [ebp - 0x24]
+000D002A  fmul     dword ptr [esi + 4]
+000D002D  fld      dword ptr [ebp - 0x28]
+000D0030  fmul     dword ptr [esi]
+000D0032  faddp    st(1)
+000D0034  fld      dword ptr [ebp - 0x20]
+000D0037  fmul     dword ptr [esi + 8]
+000D003A  mov      dword ptr [esi], edx
+000D003C  mov      dword ptr [esi + 4], eax
+000D003F  faddp    st(1)
+000D0041  fstp     dword ptr [ebp - 8]
+000D0044  mov      ecx, dword ptr [ebp - 8]
+000D0047  fld      dword ptr [ebp - 0x78]
+000D004A  mov      dword ptr [esi + 8], ecx
+000D004D  fmul     dword ptr [esi + 4]
+000D0050  fld      dword ptr [ebp - 0x7c]
+000D0053  fmul     dword ptr [esi]
+000D0055  faddp    st(1)
+000D0057  fld      dword ptr [ebp - 0x74]
+000D005A  fmul     dword ptr [esi + 8]
+000D005D  faddp    st(1)
+000D005F  fstp     dword ptr [ebp - 0x10]
+000D0062  fld      dword ptr [ebp - 0x6c]
+000D0065  fmul     dword ptr [esi + 4]
+000D0068  fld      dword ptr [ebp - 0x70]
+000D006B  fmul     dword ptr [esi]
+000D006D  faddp    st(1)
+000D006F  fld      dword ptr [ebp - 0x68]
+000D0072  fmul     dword ptr [esi + 8]
+000D0075  faddp    st(1)
+000D0077  fstp     dword ptr [ebp - 0xc]
+000D007A  fld      dword ptr [ebp - 0x60]
+000D007D  mov      edx, dword ptr [ebp - 0x10]
+000D0080  fmul     dword ptr [esi + 4]
+000D0083  mov      eax, dword ptr [ebp - 0xc]
+000D0086  fld      dword ptr [ebp - 0x64]
+000D0089  pop      ebx
+000D008A  fmul     dword ptr [esi]
+000D008C  faddp    st(1)
+000D008E  fld      dword ptr [ebp - 0x5c]
+000D0091  fmul     dword ptr [esi + 8]
+000D0094  mov      dword ptr [esi], edx
+000D0096  mov      dword ptr [esi + 4], eax
+000D0099  faddp    st(1)
+000D009B  fstp     dword ptr [ebp - 8]
+000D009E  mov      ecx, dword ptr [ebp - 8]
+000D00A1  mov      dword ptr [esi + 8], ecx
+000D00A4  fld      dword ptr [esi + 4]
+000D00A7  fmul     dword ptr [edi + 0x58]
+000D00AA  fld      dword ptr [edi + 0x54]
+000D00AD  fmul     dword ptr [esi]
+000D00AF  faddp    st(1)
+000D00B1  fld      dword ptr [esi + 8]
+000D00B4  fmul     dword ptr [edi + 0x5c]
+000D00B7  faddp    st(1)
+000D00B9  fstp     dword ptr [ebp - 0x10]
+000D00BC  mov      edx, dword ptr [ebp - 0x10]
+000D00BF  fld      dword ptr [esi + 4]
+000D00C2  fmul     dword ptr [edi + 0x64]
+000D00C5  fld      dword ptr [esi]
+000D00C7  fmul     dword ptr [edi + 0x60]
+000D00CA  faddp    st(1)
+000D00CC  fld      dword ptr [esi + 8]
+000D00CF  fmul     dword ptr [edi + 0x68]
+000D00D2  faddp    st(1)
+000D00D4  fstp     dword ptr [ebp - 0xc]
+000D00D7  mov      eax, dword ptr [ebp - 0xc]
+000D00DA  fld      dword ptr [esi + 4]
+000D00DD  fmul     dword ptr [edi + 0x70]
+000D00E0  fld      dword ptr [edi + 0x6c]
+000D00E3  fmul     dword ptr [esi]
+000D00E5  faddp    st(1)
+000D00E7  fld      dword ptr [esi + 8]
+000D00EA  fmul     dword ptr [edi + 0x74]
+000D00ED  mov      dword ptr [esi], edx
+000D00EF  mov      dword ptr [esi + 4], eax
+000D00F2  pop      edi
+000D00F3  faddp    st(1)
+000D00F5  fstp     dword ptr [ebp - 8]
+000D00F8  mov      ecx, dword ptr [ebp - 8]
+000D00FB  mov      dword ptr [esi + 8], ecx
+000D00FE  pop      esi
+000D00FF  mov      ecx, dword ptr [ebp - 4]
+000D0102  xor      ecx, ebp
+000D0104  call     0x3fe9de
+000D0109  mov      esp, ebp
+000D010B  pop      ebp
+000D010C  ret      4
+000D010F  fstp     st(0)
+000D0111  pop      ebx
+000D0112  mov      ecx, dword ptr [ebp - 4]
+000D0115  pop      edi
+000D0116  xor      ecx, ebp
+000D0118  pop      esi
+000D0119  call     0x3fe9de
+000D011E  mov      esp, ebp
+000D0120  pop      ebp
+000D0121  ret      4
+
+==============================================================================
+; ?H0x01360013_DoPatrolling_05@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D1A50  (176 B)
+==============================================================================
+000D1A50  push     ebp
+000D1A51  mov      ebp, esp
+000D1A53  push     -1
+000D1A55  push     0x3541c274
+000D1A5A  mov      eax, dword ptr fs:[0]
+000D1A60  push     eax
+000D1A61  sub      esp, 0xc
+000D1A64  push     esi
+000D1A65  mov      eax, dword ptr [0x356482d8]
+000D1A6A  xor      eax, ebp
+000D1A6C  push     eax
+000D1A6D  lea      eax, [ebp - 0xc]
+000D1A70  mov      dword ptr fs:[0], eax
+000D1A76  mov      esi, ecx
+000D1A78  call     0xcf2f0   ; ?StopMoving@CEnemyBase@@QAEXXZ
+000D1A7D  mov      eax, dword ptr [esi]
+000D1A7F  mov      edx, dword ptr [eax + 0x200]
+000D1A85  mov      ecx, esi
+000D1A87  call     edx
+000D1A89  mov      ecx, esi
+000D1A8B  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000D1A91  fld      qword ptr [0x354c1a30]
+000D1A97  fmul     st(1), st(0)
+000D1A99  push     ecx
+000D1A9A  mov      ecx, esi
+000D1A9C  faddp    st(1)
+000D1A9E  fstp     dword ptr [ebp - 0x10]
+000D1AA1  fld      dword ptr [ebp - 0x10]
+000D1AA4  fstp     dword ptr [esp]
+000D1AA7  call     dword ptr [0x354be278]   ; Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+000D1AAD  lea      ecx, [ebp - 0x18]
+000D1AB0  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000D1AB6  push     eax
+000D1AB7  push     0
+000D1AB9  push     0x136000f
+000D1ABE  push     0x1360013
+000D1AC3  mov      ecx, esi
+000D1AC5  mov      dword ptr [ebp - 4], 1
+000D1ACC  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D1AD2  lea      ecx, [ebp - 0x18]
+000D1AD5  mov      dword ptr [ebp - 4], 0xffffffff
+000D1ADC  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000D1AE2  mov      eax, 1
+000D1AE7  mov      ecx, dword ptr [ebp - 0xc]
+000D1AEA  mov      dword ptr fs:[0], ecx
+000D1AF1  pop      ecx
+000D1AF2  pop      esi
+000D1AF3  mov      esp, ebp
+000D1AF5  pop      ebp
+000D1AF6  ret      4
+
+==============================================================================
+; ?H0x01360020_MoveThroughMarkers_05@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D1B00  (240 B)
+==============================================================================
+000D1B00  push     ebp
+000D1B01  mov      ebp, esp
+000D1B03  push     -1
+000D1B05  push     0x3541c2a1
+000D1B0A  mov      eax, dword ptr fs:[0]
+000D1B10  push     eax
+000D1B11  sub      esp, 0x10
+000D1B14  push     esi
+000D1B15  push     edi
+000D1B16  mov      eax, dword ptr [0x356482d8]
+000D1B1B  xor      eax, ebp
+000D1B1D  push     eax
+000D1B1E  lea      eax, [ebp - 0xc]
+000D1B21  mov      dword ptr fs:[0], eax
+000D1B27  mov      esi, ecx
+000D1B29  fldz     
+000D1B2B  mov      edi, dword ptr [esi + 0x53c]
+000D1B31  fcomp    dword ptr [edi + 0x110]
+000D1B37  fnstsw   ax
+000D1B39  test     ah, 5
+000D1B3C  jnp      0xd1b75
+000D1B3E  lea      ecx, [ebp - 0x14]
+000D1B41  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D1B47  push     eax
+000D1B48  push     0
+000D1B4A  push     0x1360023
+000D1B4F  push     0x1360020
+000D1B54  mov      ecx, esi
+000D1B56  mov      dword ptr [ebp - 4], 0
+000D1B5D  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D1B63  lea      ecx, [ebp - 0x14]
+000D1B66  mov      dword ptr [ebp - 4], 0xffffffff
+000D1B6D  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D1B73  jmp      0xd1bcd
+000D1B75  call     0xcf2f0   ; ?StopMoving@CEnemyBase@@QAEXXZ
+000D1B7A  mov      eax, dword ptr [esi]
+000D1B7C  mov      edx, dword ptr [eax + 0x200]
+000D1B82  mov      ecx, esi
+000D1B84  call     edx
+000D1B86  fld      dword ptr [edi + 0x110]
+000D1B8C  push     ecx
+000D1B8D  mov      ecx, esi
+000D1B8F  fstp     dword ptr [esp]
+000D1B92  call     dword ptr [0x354be278]   ; Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+000D1B98  lea      ecx, [ebp - 0x1c]
+000D1B9B  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000D1BA1  push     eax
+000D1BA2  push     0
+000D1BA4  push     0x1360021
+000D1BA9  push     0x1360020
+000D1BAE  mov      ecx, esi
+000D1BB0  mov      dword ptr [ebp - 4], 1
+000D1BB7  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D1BBD  lea      ecx, [ebp - 0x1c]
+000D1BC0  mov      dword ptr [ebp - 4], 0xffffffff
+000D1BC7  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000D1BCD  mov      eax, 1
+000D1BD2  mov      ecx, dword ptr [ebp - 0xc]
+000D1BD5  mov      dword ptr fs:[0], ecx
+000D1BDC  pop      ecx
+000D1BDD  pop      edi
+000D1BDE  pop      esi
+000D1BDF  mov      esp, ebp
+000D1BE1  pop      ebp
+000D1BE2  ret      4
+
+==============================================================================
+; ?H0x01360027_MoveThroughMarkers_12@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D1BF0  (128 B)
+==============================================================================
+000D1BF0  push     ebp
+000D1BF1  mov      ebp, esp
+000D1BF3  push     -1
+000D1BF5  push     0x3541c2c5
+000D1BFA  mov      eax, dword ptr fs:[0]
+000D1C00  push     eax
+000D1C01  sub      esp, 8
+000D1C04  push     esi
+000D1C05  mov      eax, dword ptr [0x356482d8]
+000D1C0A  xor      eax, ebp
+000D1C0C  push     eax
+000D1C0D  lea      eax, [ebp - 0xc]
+000D1C10  mov      dword ptr fs:[0], eax
+000D1C16  mov      esi, ecx
+000D1C18  call     0xcf2f0   ; ?StopMoving@CEnemyBase@@QAEXXZ
+000D1C1D  mov      eax, dword ptr [esi]
+000D1C1F  mov      edx, dword ptr [eax + 0x200]
+000D1C25  mov      ecx, esi
+000D1C27  call     edx
+000D1C29  lea      ecx, [ebp - 0x14]
+000D1C2C  call     dword ptr [0x354be28c]   ; Engine.dll!??0EReturn@@QAE@XZ
+000D1C32  push     eax
+000D1C33  push     0x1360027
+000D1C38  mov      ecx, esi
+000D1C3A  mov      dword ptr [ebp - 4], 0
+000D1C41  call     dword ptr [0x354be288]   ; Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+000D1C47  lea      ecx, [ebp - 0x14]
+000D1C4A  mov      dword ptr [ebp - 4], 0xffffffff
+000D1C51  call     dword ptr [0x354be284]   ; Engine.dll!??1EReturn@@UAE@XZ
+000D1C57  mov      eax, 1
+000D1C5C  mov      ecx, dword ptr [ebp - 0xc]
+000D1C5F  mov      dword ptr fs:[0], ecx
+000D1C66  pop      ecx
+000D1C67  pop      esi
+000D1C68  mov      esp, ebp
+000D1C6A  pop      ebp
+000D1C6B  ret      4
+
+==============================================================================
+; ?NewEnemySpotted@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D1C70  (336 B)
+==============================================================================
+000D1C70  push     ebp
+000D1C71  mov      ebp, esp
+000D1C73  push     -1
+000D1C75  push     0x3541c2f2
+000D1C7A  mov      eax, dword ptr fs:[0]
+000D1C80  push     eax
+000D1C81  sub      esp, 0x18
+000D1C84  push     esi
+000D1C85  mov      eax, dword ptr [0x356482d8]
+000D1C8A  xor      eax, ebp
+000D1C8C  push     eax
+000D1C8D  lea      eax, [ebp - 0xc]
+000D1C90  mov      dword ptr fs:[0], eax
+000D1C96  mov      esi, ecx
+000D1C98  fld      dword ptr [esi + 0x520]
+000D1C9E  fstp     dword ptr [ebp - 0x14]
+000D1CA1  fld      dword ptr [esi + 0x524]
+000D1CA7  fstp     dword ptr [ebp - 0x10]
+000D1CAA  call     dword ptr [0x354be32c]   ; Engine.dll!?FRnd@CEntity@@QAEMXZ
+000D1CB0  fstp     dword ptr [ebp - 0x18]
+000D1CB3  fld      dword ptr [ebp - 0x18]
+000D1CB6  fld      st(0)
+000D1CB8  fldz     
+000D1CBA  fld      st(0)
+000D1CBC  fucomp   st(2)
+000D1CBE  fnstsw   ax
+000D1CC0  fstp     st(1)
+000D1CC2  test     ah, 0x44
+000D1CC5  jp       0xd1cce
+000D1CC7  fstp     st(1)
+000D1CC9  fld      dword ptr [ebp - 0x14]
+000D1CCC  jmp      0xd1cf4
+000D1CCE  fld      st(1)
+000D1CD0  fld1     
+000D1CD2  fucompp  
+000D1CD4  fnstsw   ax
+000D1CD6  test     ah, 0x44
+000D1CD9  jp       0xd1ce2
+000D1CDB  fstp     st(1)
+000D1CDD  fld      dword ptr [ebp - 0x10]
+000D1CE0  jmp      0xd1cf4
+000D1CE2  fld      dword ptr [ebp - 0x10]
+000D1CE5  fld      dword ptr [ebp - 0x14]
+000D1CE8  fld      st(0)
+000D1CEA  fsubp    st(2)
+000D1CEC  fxch     st(1)
+000D1CEE  fmulp    st(3)
+000D1CF0  faddp    st(2)
+000D1CF2  fxch     st(1)
+000D1CF4  fstp     dword ptr [ebp - 0x10]
+000D1CF7  fcom     dword ptr [ebp - 0x10]
+000D1CFA  fnstsw   ax
+000D1CFC  test     ah, 0x41
+000D1CFF  jnp      0xd1d06
+000D1D01  fstp     dword ptr [ebp - 0x10]
+000D1D04  jmp      0xd1d08
+000D1D06  fstp     st(0)
+000D1D08  mov      eax, dword ptr [0x354be340]
+000D1D0D  fld      dword ptr [ebp - 0x10]
+000D1D10  fld      dword ptr [eax]
+000D1D12  fcompp   
+000D1D14  fnstsw   ax
+000D1D16  test     ah, 0x41
+000D1D19  jnp      0xd1d52
+000D1D1B  lea      ecx, [ebp - 0x1c]
+000D1D1E  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D1D24  push     eax
+000D1D25  push     0
+000D1D27  push     0x136002b
+000D1D2C  push     0x1360028
+000D1D31  mov      ecx, esi
+000D1D33  mov      dword ptr [ebp - 4], 0
+000D1D3A  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D1D40  lea      ecx, [ebp - 0x1c]
+000D1D43  mov      dword ptr [ebp - 4], 0xffffffff
+000D1D4A  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D1D50  jmp      0xd1da9
+000D1D52  mov      ecx, esi
+000D1D54  call     0xcf2f0   ; ?StopMoving@CEnemyBase@@QAEXXZ
+000D1D59  mov      edx, dword ptr [esi]
+000D1D5B  mov      eax, dword ptr [edx + 0x200]
+000D1D61  mov      ecx, esi
+000D1D63  call     eax
+000D1D65  fld      dword ptr [ebp - 0x10]
+000D1D68  push     ecx
+000D1D69  mov      ecx, esi
+000D1D6B  fstp     dword ptr [esp]
+000D1D6E  call     dword ptr [0x354be278]   ; Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+000D1D74  lea      ecx, [ebp - 0x24]
+000D1D77  call     dword ptr [0x354be274]   ; Engine.dll!??0EBegin@@QAE@XZ
+000D1D7D  push     eax
+000D1D7E  push     0
+000D1D80  push     0x1360029
+000D1D85  push     0x1360028
+000D1D8A  mov      ecx, esi
+000D1D8C  mov      dword ptr [ebp - 4], 1
+000D1D93  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D1D99  lea      ecx, [ebp - 0x24]
+000D1D9C  mov      dword ptr [ebp - 4], 0xffffffff
+000D1DA3  call     dword ptr [0x354be270]   ; Engine.dll!??1EBegin@@UAE@XZ
+000D1DA9  mov      eax, 1
+000D1DAE  mov      ecx, dword ptr [ebp - 0xc]
+000D1DB1  mov      dword ptr fs:[0], ecx
+000D1DB8  pop      ecx
+000D1DB9  pop      esi
+000D1DBA  mov      esp, ebp
+000D1DBC  pop      ebp
+000D1DBD  ret      4
+
+==============================================================================
+; ?LockOnEnemy@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D25A0  (160 B)
+==============================================================================
+000D25A0  push     ebp
+000D25A1  mov      ebp, esp
+000D25A3  push     -1
+000D25A5  push     0x3541c3b4
+000D25AA  mov      eax, dword ptr fs:[0]
+000D25B0  push     eax
+000D25B1  sub      esp, 8
+000D25B4  push     esi
+000D25B5  mov      eax, dword ptr [0x356482d8]
+000D25BA  xor      eax, ebp
+000D25BC  push     eax
+000D25BD  lea      eax, [ebp - 0xc]
+000D25C0  mov      dword ptr fs:[0], eax
+000D25C6  mov      esi, ecx
+000D25C8  call     0xcf2f0   ; ?StopMoving@CEnemyBase@@QAEXXZ
+000D25CD  mov      eax, dword ptr [esi]
+000D25CF  mov      edx, dword ptr [eax + 0x214]
+000D25D5  mov      ecx, esi
+000D25D7  call     edx
+000D25D9  mov      eax, dword ptr [0x354be280]
+000D25DE  mov      ecx, dword ptr [eax]
+000D25E0  fld      dword ptr [ecx + 0xc]
+000D25E3  lea      ecx, [ebp - 0x14]
+000D25E6  fstp     dword ptr [ebp - 0x10]
+000D25E9  fld      dword ptr [ebp - 0x10]
+000D25EC  fstp     dword ptr [esi + 0x4d0]
+000D25F2  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D25F8  push     eax
+000D25F9  push     0
+000D25FB  push     0x136004a
+000D2600  push     0x1360047
+000D2605  mov      ecx, esi
+000D2607  mov      dword ptr [ebp - 4], 0
+000D260E  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D2614  lea      ecx, [ebp - 0x14]
+000D2617  mov      dword ptr [ebp - 4], 0xffffffff
+000D261E  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D2624  mov      eax, 1
+000D2629  mov      ecx, dword ptr [ebp - 0xc]
+000D262C  mov      dword ptr fs:[0], ecx
+000D2633  pop      ecx
+000D2634  pop      esi
+000D2635  mov      esp, ebp
+000D2637  pop      ebp
+000D2638  ret      4
+
+==============================================================================
+; ?H0x01360048_LockOnEnemy_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D2640  (288 B)
+==============================================================================
+000D2640  push     ebp
+000D2641  mov      ebp, esp
+000D2643  push     -1
+000D2645  push     0x3541c3d8
+000D264A  mov      eax, dword ptr fs:[0]
+000D2650  push     eax
+000D2651  sub      esp, 0x1c
+000D2654  mov      eax, dword ptr [0x356482d8]
+000D2659  xor      eax, ebp
+000D265B  mov      dword ptr [ebp - 0x10], eax
+000D265E  push     esi
+000D265F  push     edi
+000D2660  push     eax
+000D2661  lea      eax, [ebp - 0xc]
+000D2664  mov      dword ptr fs:[0], eax
+000D266A  mov      eax, dword ptr [ebp + 8]
+000D266D  mov      eax, dword ptr [eax + 4]
+000D2670  sub      eax, 0x50003
+000D2675  mov      esi, ecx
+000D2677  je       0xd26c0
+000D2679  dec      eax
+000D267A  je       0xd2683
+000D267C  xor      eax, eax
+000D267E  jmp      0xd2742
+000D2683  call     dword ptr [0x354be2a4]   ; Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+000D2689  lea      ecx, [ebp - 0x28]
+000D268C  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D2692  push     eax
+000D2693  push     0
+000D2695  push     0x1360049
+000D269A  push     0x1360048
+000D269F  mov      ecx, esi
+000D26A1  mov      dword ptr [ebp - 4], 0
+000D26A8  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D26AE  lea      ecx, [ebp - 0x28]
+000D26B1  mov      dword ptr [ebp - 4], 0xffffffff
+000D26B8  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D26BE  jmp      0xd273d
+000D26C0  mov      edx, dword ptr [esi]
+000D26C2  mov      edx, dword ptr [edx + 0x1bc]
+000D26C8  lea      eax, [ebp - 0x1c]
+000D26CB  push     eax
+000D26CC  call     edx
+000D26CE  fld      qword ptr [0x354d3b38]
+000D26D4  mov      ecx, dword ptr [eax]
+000D26D6  mov      edi, dword ptr [esi + 0x374]
+000D26DC  mov      dword ptr [esi + 0x4a4], ecx
+000D26E2  mov      edx, dword ptr [eax + 4]
+000D26E5  mov      dword ptr [esi + 0x4a8], edx
+000D26EB  mov      eax, dword ptr [eax + 8]
+000D26EE  mov      dword ptr [esi + 0x4ac], eax
+000D26F4  call     0x3fed08
+000D26F9  fstp     dword ptr [ebp - 0x20]
+000D26FC  fld      dword ptr [ebp - 0x20]
+000D26FF  push     ecx
+000D2700  fstp     dword ptr [esp]
+000D2703  push     edi
+000D2704  mov      ecx, esi
+000D2706  call     0xcda30   ; ?IsInPlaneFrustum@CEnemyBase@@QAEHPAVCEntity@@M@Z
+000D270B  fldz     
+000D270D  test     eax, eax
+000D270F  jne      0xd2725
+000D2711  mov      edx, dword ptr [esi]
+000D2713  fstp     dword ptr [esi + 0x4c8]
+000D2719  mov      eax, dword ptr [edx + 0x23c]
+000D271F  mov      ecx, esi
+000D2721  call     eax
+000D2723  jmp      0xd272b
+000D2725  fst      dword ptr [esi + 0x4c8]
+000D272B  mov      edx, dword ptr [esi]
+000D272D  fstp     dword ptr [esi + 0x4cc]
+000D2733  mov      eax, dword ptr [edx + 0x1d4]
+000D2739  mov      ecx, esi
+000D273B  call     eax
+000D273D  mov      eax, 1
+000D2742  mov      ecx, dword ptr [ebp - 0xc]
+000D2745  mov      dword ptr fs:[0], ecx
+000D274C  pop      ecx
+000D274D  pop      edi
+000D274E  pop      esi
+000D274F  mov      ecx, dword ptr [ebp - 0x10]
+000D2752  xor      ecx, ebp
+000D2754  call     0x3fe9de
+000D2759  mov      esp, ebp
+000D275B  pop      ebp
+000D275C  ret      4
+
+==============================================================================
+; ?H0x01360082_StandardBehavior_01@CEnemyBase@@QAEHABVCEntityEvent@@@Z   @ RVA 000D34D0  (944 B)
+==============================================================================
+000D34D0  push     ebp
+000D34D1  mov      ebp, esp
+000D34D3  push     -1
+000D34D5  push     0x3541c62f
+000D34DA  mov      eax, dword ptr fs:[0]
+000D34E0  push     eax
+000D34E1  sub      esp, 0x58
+000D34E4  mov      eax, dword ptr [0x356482d8]
+000D34E9  xor      eax, ebp
+000D34EB  mov      dword ptr [ebp - 0x10], eax
+000D34EE  push     esi
+000D34EF  push     edi
+000D34F0  push     eax
+000D34F1  lea      eax, [ebp - 0xc]
+000D34F4  mov      dword ptr fs:[0], eax
+000D34FA  mov      edi, dword ptr [ebp + 8]
+000D34FD  mov      eax, dword ptr [edi + 4]
+000D3500  mov      esi, ecx
+000D3502  cmp      eax, 0x50009
+000D3507  jg       0xd3636
+000D350D  je       0xd360a
+000D3513  cmp      eax, 0x50003
+000D3518  jg       0xd35c4
+000D351E  je       0xd3546
+000D3520  sub      eax, 0xe
+000D3523  je       0xd3537
+000D3525  dec      eax
+000D3526  jne      0xd37a0
+000D352C  mov      dword ptr [esi + 0x514], eax
+000D3532  jmp      0xd385e
+000D3537  mov      dword ptr [esi + 0x518], 0
+000D3541  jmp      0xd385e
+000D3546  mov      eax, dword ptr [esi + 0x374]
+000D354C  test     eax, eax
+000D354E  je       0xd358a
+000D3550  lea      ecx, [ebp - 0x5c]
+000D3553  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000D3559  push     eax
+000D355A  push     1
+000D355C  push     0x136006f
+000D3561  push     0x1360082
+000D3566  mov      ecx, esi
+000D3568  mov      dword ptr [ebp - 4], 0
+000D356F  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D3575  lea      ecx, [ebp - 0x5c]
+000D3578  mov      dword ptr [ebp - 4], 0xffffffff
+000D357F  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000D3585  jmp      0xd385e
+000D358A  lea      ecx, [ebp - 0x54]
+000D358D  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000D3593  push     eax
+000D3594  push     1
+000D3596  push     0x1360072
+000D359B  push     0x1360082
+000D35A0  mov      ecx, esi
+000D35A2  mov      dword ptr [ebp - 4], 1
+000D35A9  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D35AF  lea      ecx, [ebp - 0x54]
+000D35B2  mov      dword ptr [ebp - 4], 0xffffffff
+000D35B9  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000D35BF  jmp      0xd385e
+000D35C4  cmp      eax, 0x50005
+000D35C9  jne      0xd37a0
+000D35CF  mov      ecx, dword ptr [edi + 8]
+000D35D2  lea      eax, [edi + 0x10]
+000D35D5  push     eax
+000D35D6  push     ecx
+000D35D7  mov      ecx, esi
+000D35D9  call     0xc5a00   ; ?IfTargetCrushed@CEnemyBase@@QAEHPAVCEntity@@ABV?$Vector@M$02@@@Z
+000D35DE  mov      eax, dword ptr [edi + 8]
+000D35E1  push     0x35627bf8
+000D35E6  push     eax
+000D35E7  call     dword ptr [0x354be328]   ; Engine.dll!?IsOfClass@@YAHPAVCEntity@@PAVCDLLEntityClass@@@Z
+000D35ED  add      esp, 8
+000D35F0  test     eax, eax
+000D35F2  je       0xd385e
+000D35F8  mov      edx, dword ptr [edi + 8]
+000D35FB  push     edx
+000D35FC  push     esi
+000D35FD  call     0x47ab0   ; ?JumpFromBouncer@@YAXPAVCEntity@@0@Z
+000D3602  add      esp, 8
+000D3605  jmp      0xd385e
+000D360A  mov      eax, dword ptr [0x354be244]
+000D360F  mov      ecx, dword ptr [eax]
+000D3611  call     dword ptr [0x354be240]   ; Engine.dll!?IsServer@CNetworkLibrary@@QAEHXZ
+000D3617  test     eax, eax
+000D3619  je       0xd385e
+000D361F  push     0
+000D3621  push     edi
+000D3622  mov      ecx, esi
+000D3624  call     0xc95b0   ; ?GetWatcher@CEnemyBase@@QAEPAVCWatcher@@XZ
+000D3629  mov      ecx, eax
+000D362B  call     dword ptr [0x354be2a0]   ; Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+000D3631  jmp      0xd385e
+000D3636  cmp      eax, 0x1360004
+000D363B  jg       0xd3799
+000D3641  je       0xd36ca
+000D3647  cmp      eax, 0x50011
+000D364C  je       0xd367b
+000D364E  cmp      eax, 0x1360003
+000D3653  jne      0xd37a0
+000D3659  push     edi
+000D365A  push     1
+000D365C  push     0x1360059
+000D3661  push     0x1360082
+000D3666  mov      dword ptr [esi + 0x5b4], 1
+000D3670  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D3676  jmp      0xd385e
+000D367B  lea      ecx, [ebp - 0x3c]
+000D367E  call     0xc5690   ; ??0EEnemyBaseDeath@@QAE@XZ
+000D3683  mov      edi, dword ptr [edi + 0x10]
+000D3686  push     edi
+000D3687  lea      ecx, [ebp - 0x34]
+000D368A  mov      dword ptr [ebp - 4], 4
+000D3691  call     dword ptr [0x354be374]   ; Engine.dll!??4CEntityID@@QAEABV0@PAVCEntity@@@Z
+000D3697  push     1
+000D3699  lea      ecx, [ebp - 0x3c]
+000D369C  push     ecx
+000D369D  mov      ecx, esi
+000D369F  call     dword ptr [0x354be2a0]   ; Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+000D36A5  lea      ecx, [ebp - 0x34]
+000D36A8  mov      dword ptr [ebp - 4], 5
+000D36AF  call     dword ptr [0x354be228]   ; Engine.dll!??1CEntityID@@QAE@XZ
+000D36B5  lea      ecx, [ebp - 0x3c]
+000D36B8  mov      dword ptr [ebp - 4], 0xffffffff
+000D36BF  call     dword ptr [0x354be05c]   ; Engine.dll!??1CEntityEvent@@UAE@XZ
+000D36C5  jmp      0xd385e
+000D36CA  mov      edx, dword ptr [esi]
+000D36CC  mov      eax, dword ptr [edx + 0x1ec]
+000D36D2  call     eax
+000D36D4  test     eax, eax
+000D36D6  je       0xd385e
+000D36DC  lea      ecx, [ebp - 0x30]
+000D36DF  call     0xc93a0   ; ??0EBlowUp@@QAE@XZ
+000D36E4  mov      ecx, dword ptr [esi + 0x488]
+000D36EA  mov      edx, dword ptr [esi + 0x48c]
+000D36F0  mov      eax, dword ptr [esi + 0x490]
+000D36F6  mov      dword ptr [ebp - 0x28], ecx
+000D36F9  lea      ecx, [ebp - 0x3c]
+000D36FC  push     ecx
+000D36FD  lea      ecx, [esi + 0x258]
+000D3703  mov      dword ptr [ebp - 4], 2
+000D370A  mov      dword ptr [ebp - 0x24], edx
+000D370D  mov      dword ptr [ebp - 0x20], eax
+000D3710  call     0xcbb0
+000D3715  mov      edx, dword ptr [ebp - 0x3c]
+000D3718  mov      ecx, dword ptr [ebp - 0x34]
+000D371B  mov      eax, dword ptr [ebp - 0x38]
+000D371E  mov      dword ptr [ebp - 0x1c], edx
+000D3721  push     1
+000D3723  lea      edx, [ebp - 0x30]
+000D3726  mov      dword ptr [ebp - 0x14], ecx
+000D3729  push     edx
+000D372A  mov      ecx, esi
+000D372C  mov      dword ptr [ebp - 0x18], eax
+000D372F  call     dword ptr [0x354be2a0]   ; Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+000D3735  mov      eax, dword ptr [0x354be244]
+000D373A  mov      ecx, dword ptr [eax]
+000D373C  call     dword ptr [0x354be240]   ; Engine.dll!?IsServer@CNetworkLibrary@@QAEHXZ
+000D3742  test     eax, eax
+000D3744  je       0xd3784
+000D3746  mov      ecx, esi
+000D3748  call     0xc5dd0   ; ?BlowUpBase@CEnemyBase@@QAEXXZ
+000D374D  mov      ecx, esi
+000D374F  call     dword ptr [0x354be2a4]   ; Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+000D3755  lea      ecx, [ebp - 0x64]
+000D3758  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D375E  push     eax
+000D375F  push     0
+000D3761  push     0x1360083
+000D3766  push     0x1360082
+000D376B  mov      ecx, esi
+000D376D  mov      byte ptr [ebp - 4], 3
+000D3771  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D3777  lea      ecx, [ebp - 0x64]
+000D377A  mov      byte ptr [ebp - 4], 2
+000D377E  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D3784  lea      ecx, [ebp - 0x30]
+000D3787  mov      dword ptr [ebp - 4], 0xffffffff
+000D378E  call     dword ptr [0x354be05c]   ; Engine.dll!??1CEntityEvent@@UAE@XZ
+000D3794  jmp      0xd385e
+000D3799  cmp      eax, 0x1360005
+000D379E  je       0xd37a7
+000D37A0  xor      eax, eax
+000D37A2  jmp      0xd3863
+000D37A7  mov      ecx, dword ptr [0x354be244]
+000D37AD  mov      ecx, dword ptr [ecx]
+000D37AF  call     dword ptr [0x354be240]   ; Engine.dll!?IsServer@CNetworkLibrary@@QAEHXZ
+000D37B5  test     eax, eax
+000D37B7  jne      0xd3821
+000D37B9  mov      edx, dword ptr [edi + 8]
+000D37BC  mov      dword ptr [esi + 0x488], edx
+000D37C2  mov      eax, dword ptr [edi + 0xc]
+000D37C5  mov      dword ptr [esi + 0x48c], eax
+000D37CB  mov      ecx, dword ptr [edi + 0x10]
+000D37CE  mov      dword ptr [esi + 0x490], ecx
+000D37D4  add      edi, 0x14
+000D37D7  push     edi
+000D37D8  lea      ecx, [esi + 0x258]
+000D37DE  call     0xd4e10
+000D37E3  mov      ecx, esi
+000D37E5  call     0xc5dd0   ; ?BlowUpBase@CEnemyBase@@QAEXXZ
+000D37EA  lea      ecx, [ebp - 0x44]
+000D37ED  call     dword ptr [0x354be294]   ; Engine.dll!??0EVoid@@QAE@XZ
+000D37F3  push     eax
+000D37F4  push     1
+000D37F6  push     0x1360066
+000D37FB  push     0x1360082
+000D3800  mov      ecx, esi
+000D3802  mov      dword ptr [ebp - 4], 6
+000D3809  call     dword ptr [0x354be298]   ; Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D380F  lea      ecx, [ebp - 0x44]
+000D3812  mov      dword ptr [ebp - 4], 0xffffffff
+000D3819  call     dword ptr [0x354be290]   ; Engine.dll!??1EVoid@@UAE@XZ
+000D381F  jmp      0xd385e
+000D3821  mov      ecx, esi
+000D3823  call     dword ptr [0x354be2a4]   ; Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+000D3829  lea      ecx, [ebp - 0x4c]
+000D382C  call     dword ptr [0x354be26c]   ; Engine.dll!??0EInternal@@QAE@XZ
+000D3832  push     eax
+000D3833  push     0
+000D3835  push     0x1360083
+000D383A  push     0x1360082
+000D383F  mov      ecx, esi
+000D3841  mov      dword ptr [ebp - 4], 7
+000D3848  call     dword ptr [0x354be050]   ; Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+000D384E  lea      ecx, [ebp - 0x4c]
+000D3851  mov      dword ptr [ebp - 4], 0xffffffff
+000D3858  call     dword ptr [0x354be268]   ; Engine.dll!??1EInternal@@UAE@XZ
+000D385E  mov      eax, 1
+000D3863  mov      ecx, dword ptr [ebp - 0xc]
+000D3866  mov      dword ptr fs:[0], ecx
+000D386D  pop      ecx
+000D386E  pop      edi
+000D386F  pop      esi
+000D3870  mov      ecx, dword ptr [ebp - 0x10]
+000D3873  xor      ecx, ebp
+000D3875  call     0x3fe9de
+000D387A  mov      esp, ebp
+000D387C  pop      ebp
+000D387D  ret      4

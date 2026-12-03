@@ -8,7 +8,32 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-03 (v3.5 — §13 added: the ADMIN PANEL fix — RakionAdmin
+**S17 (2026-12-03, latest)**: the creature-AI SEMANTICS decoded + the
+experimental creature 8156 created (a byte-exact clone of AngelKnight 8103:
+new .ecl -> same CNpcAngelKnight1 class + creaturelist slot 156 + creatures.dat
+block copy + items.dat 8156 "AngelKnightExp" + iteminfo row). The full catalog
+of "what each thing does" (watcher/targeting AIR-vs-LAND, CNpcBase FSM,
+CEnemyBase patrol/tactics, creatures.dat field map incl. +0x78 flying /
++0x7c ground-attack / +0x80 sky-attack) now lives in **CREATURAS-AI.md** (a NEW
+root file that MUST ship with the zip alongside the memory pack). §6.12 added;
+work/s17 rebuilt (the S16 dumps were sandbox-recycled). No server/panel
+binaries touched: server v3.1 (ee65a0e9…) + S15 panel stay current.
+
+**S16 (2026-12-03)**: pulled the user's 5 commits (643 files:
+classes/ 493 + models/editor/ 107). Creature-AI located + the .ecl TEXT
+redirector decoded — §6.11; §11.7 rows added; LEARNING S16 + WORKLOG S16.
+No binaries touched (docs/dumps only): server v3.1 (ee65a0e9…) + the S15
+panel stay current.
+
+**Last updated**: 2026-12-03 (v3.6 — §6.12 + CREATURAS-AI.md added: the S17
+deep-RE of the creature AI — CNpcWatcher's per-family targeting strategies
+(LongBow = flying-first, BombNak = NPCs-only, default = player+NPC), the
+AIR/LAND mechanics (the target "in the air" = the creatures.dat +0x78 flying
+flag → [ent+0x38d0], NOT a height; attack choice = Active_01 dispatcher with
+sky/ground-attack flags +0x80/+0x7c), the patrol FSM of CEnemyBase
+(DoPatrolling/MoveThroughMarkers/tactics 1-3) and the 8156 experimental clone
+workflow; CREATURAS-AI.md is the new full reference)
+(prior: v3.5 — §13 the ADMIN PANEL fix — RakionAdmin
 read/wrote the LEGACY `itembox` table (empty since the world server migrates it to
 useriteminfo at boot) so the account page showed equipped items but NEVER the
 inventory; S15 rewired it to the real useriteminfo + a NEW page /account/{Id}/items
@@ -71,6 +96,9 @@ Serverfiles-RiXGames-V925/
 │                              # datasetup/ + scripts/ + texturessv/ + a zip backup)
 ├── Settings/                 # GameServers.ini, Settings.ini (launcher-side)
 └── CACHE.md + LEARNING.md + WORKLOG.md   # the 3-file memory pack (§12 integrity)
+└── CREATURAS-AI.md                      # ⭐ S17: the creature-AI catalog (air/land
+                                          # targeting, FSMs, creatures.dat field map,
+                                          # the 8156 experiment) — ships in the zip
 ```
 
 **No C# source in the repo** — everything ships as compiled DLLs. To work on the
@@ -1145,6 +1173,137 @@ caja 0xE7=ok, equipo activo=ok" right after "datos de ingreso enviados".
 Rollback: restore rix.exe from git (the pristine 4388881e… or the CP1b
 copy) — the server needs no rollback.
 
+### 6.11 Creature-AI location map + the .ecl REDIRECTOR (S16, 2026-12-03)
+
+User's ask: "¿cómo modificar su comportamiento (de las criaturas)?" — answered
+by dumping entitiesmp.dll's export table (7052 symbols, `scripts/
+dump_npc_exports.py`; work/s16/exports_all.txt + exports_npc.txt) + analyzing
+the NEW `datos de rakion/classes/` folder the user pushed (490 .ecl files,
+see §11.7 row).
+
+**1) Where the AI lives (entitiesmp.dll, compiled x86 — NO lua/ini script):**
+- `CNpcBase` (364 exported methods) — the creature state machine:
+  Attack01/02, AttackEnemy, AttackSkyEnemy, DistanceAttack01, BeIdle(+6 steps),
+  MoveToDestination(+4), ReturnToStartPosition(+4), Death/Die/DeathSequence,
+  AcidPoison, SetTarget/SetPriorTarget/CheckValidPriorTarget, CanAttackEnemy,
+  CheckEnemyInTheAir, AdjustFlyHeight, CalcDist*… state steps are dispatched
+  handlers named `H0x044d00XX_<State>_NN`.
+- `CNpcWatcher` — the targeting brain: FindClosestPlayerInSector/InWorld,
+  FindClosestFlyingPlayerInSector, FindClosestInSector_FirstNpc,
+  FindLongDistancePlayerInSector + Active_01..04/Inactive steps. Created by
+  `CNpcBase::CreateNpcWatcher` — reads creatures.dat F13 (the v1.4 Diablo knob).
+- `CEnemyBase` — stage enemies: StandardBehavior(+2), DoPatrolling(+6),
+  MoveToRandomPatrolPosition, ApplyTactics/InitializeTactics/StartTacticsNow +
+  CTacticsHolder/CTacticsChanger + TacticType enum (per-entity override).
+- Per-creature subclasses, each with `SetDefaultProperties` (default knobs:
+  detect range, attack range, speeds): CNpcNak1-4/Base, CNpcDiablo*/Base,
+  CNpcPanzer1-4, CNpcGolem1-4, CNpcTaurus1-4, CNpcCrossBow/Blazer/SoulCannon/
+  LongBow families, CEnemyDive/Fly/RunInto… ~418 *_DLLClass registrations.
+
+**2) THE .ecl REDIRECTOR (the user's new files — the big discovery):** every
+`classes/*.ecl` is a ~47-byte TEXT manifest, NOT a compiled DLL:
+```
+Package: TFNM Bin\Entities.dll
+Class: CNpcNak1
+```
+The engine reads the .ecl, then resolves `Class:` inside the TFNM package of
+entitiesmp.dll (the `EFNM`/`TFNM` + `Classes\*.ecl` strings we saw in the DLL
+are this registry). Consequences:
+- **Class-swap WITHOUT touching binaries**: edit `Class: CNpcNak1` →
+  `Class: CNpcDiablo1` in the .ecl and that creature slot now RUNS the
+  Diablo behavior class (model/animation/stats-defaults come with the class —
+  the visual becomes Diablo's too; per-level stats still come from
+  creatures.dat indexed by the creaturelist.txt slot, NOT the class).
+- 204/251 NPC/Enemy classes referenced by the .ecl exist in entitiesmp.dll;
+  47 do NOT (dead leftovers from older builds: LeopardSoccer by country ×39,
+  dummy variants, CNpcSpider/Knight/SnowMan bare names — the DLL has
+  SnowMan1/2/3 etc.). Redirecting TO a missing class = engine error; the
+  mapping list lives in work/s17/exports_all.txt (S17 rebuild; the S16 copy
+  was sandbox-recycled) to check before swapping.
+- `blob.ecl` is the only one pointing at `TFNM Bin\pwEntities.dll` (a second
+  package the base client ships; absent in our tree — blob is unused).
+- classes/save.dat = editor state (Rakion.bin + size/checksum lines);
+  classes/locale.ini = Language=English; classes/b0adb4d9….txt = junk marker.
+- Client-side files ⇒ any edit needs the `approve-fingerprint` dance (same as
+  creatures.dat/16001.lua in v1.3/v1.4) and MUST keep both distributed copies
+  in sync if we ever mirror them.
+
+**3) The four ways to change creature behavior (ranked):**
+A) `creatures.dat` series (F13 watcher timing PROVEN v1.4; F5-F12 stat knobs)
+   — per-level, no binary work, fingerprint re-approval only.
+B) `.ecl` class redirect (NEW, proven by format above) — swaps an entire
+   behavior class (with visuals) in one text line; also lets us alias a
+   dead .ecl to a working class.
+C) Binary-patch entitiesmp.dll — `SetDefaultProperties@CNpcX` (default
+   ranges/timings per class) or the H0x044d00XX state handlers (the actual
+   decision code); x86 capstone workflow (rix CP1-style, §6.9/§6.10).
+D) `leveldata/*.txt` NpcSpawn entries (class+level+destination) — controls
+   WHAT spawns in stages, not how it fights.
+Server side: zero creature AI (relay only + CreatureCurve925 exp curves).
+The creature-combo.json / evento-criatura-ronda.json are economy events, not
+AI. zombie.dat = the zombie-event float stat table (1990 B).
+
+### 6.12 S17 — the AI semantics (CREATURAS-AI.md) + creature 8156 born (2026-12-03)
+
+User ask: "registrar que cosa hace cada cosa… la que me interesa es los tipos
+de objetivos (aire/tierra)" + "crear otra versión del AngelKnight 8103, copia
+exacta para experimentar".
+
+**1) THE AIR/LAND ANSWER (the user's core question):**
+- A target "en el aire" is a FLYING CREATURE, identified by the flag
+  `creatures.dat NpcData[+0x78]` (WORD) → field `[ent+0x38d0]==1` — NOT by
+  height. The 7 flying base classes (CheckEnemyInTheAir's list): NpcDragonBase,
+  NpcFireBirdHumanBase, NpcIceWindBase, NpcFireBirdBase, NpcGargoyleBase,
+  NpcFallinCupidBase, NpcLoversCupidBase.
+- Attack choice is the CNpcBase dispatcher `H0x044d007b_Active_01`:
+  enemy NPC flying & my `[+0x808]` (sky-attack, dat +0x80) → **AttackSkyEnemy**
+  (0x44d003a); enemy NPC ground & my `[+0x804]` (ground-attack, dat +0x7c) →
+  **AttackEnemy** (0x44d003f); players → AttackEnemy.
+- Vision does NOT separate air: acquisition = 3D-cone `IsInFrustum(en,
+  Cos([watcher+0x134]))` (angle from dat +0x44) + LOS + range dat +0x34;
+  `IsInPlaneFrustum` (yaw-only, used by CanAttackEnemy with Cos(30°)) ignores
+  height entirely; `IsInVerticalFrustum` = elevation band (exported, no
+  internal callers).
+- `CNpcWatcher::Watch()` per-family search strategy: LongBow family =
+  FindClosestFlyingPlayerInSector FIRST (anti-air priority) → any NPC →
+  player; IceWind = NPC→player; BombNak = NPCs ONLY (never players);
+  everything else (AngelKnight included) = FindClosestPlayerInSector(0) =
+  players AND NPC creatures mixed.
+
+**2) The patrol answer**: patrol exists ONLY for stage enemies (CEnemyBase):
+DoPatrolling (stand 0.5–1 s then a random ring-walk around the current
+"Enemy Marker" via MoveToRandomPatrolPosition) + MoveThroughMarkers
+(marker-chain routes, per-marker varsets/tactics/pauses). Summoned creatures
+(CNpcBase) NEVER patrol — they BeIdle/ReturnToStartPosition near the summoner.
+Tactics (TacticsHolder types 1/2/3) = combat orbit overrides.
+
+**3) The full registry**: CREATURAS-AI.md (NEW root file, ships with the zip) —
+the complete state tables (CNpcBase 0x44d0025..0x44d009b, CNpcWatcher
+0x44f0002..0x44f000b, CEnemyBase 0x1360006..0x1360083), the 7 Find*
+comparison table, the frustum geometry, the creatures.dat field map (offset
+table §7 of that file) and the AngelKnight family specifics
+(CNpcAngelKnight1 hard-codes `[0x38ac]=0x67` → stats ALWAYS from block 103).
+
+**4) Creature 8156 "AngelKnightExp" CREATED** (scripts/crear_angelknight_exp.py,
+idempotent, .orig backups): slot 156 in creaturelist.txt (BOTH copies) →
+classes/npcangelknight1exp.ecl → `Class: CNpcAngelKnight1` (EXACT behavior);
+creatures.dat block 103→156 copy (both copies; the 160-slot file layout =
+160×8316 primary blocks + 160×363 secondary tail; the client loader reads the
+first 160 sequentially column-wise, the server reads exp at slot*8316+396);
+items.dat record 8156 = byte-clone of the 8103 one with the new id/name
+"AngelKnightExp" inserted after the 8xxx block (both copies; Catalog925-walker
+verified: 4575 records, zero gaps); iteminfo row 8156 in the seed .sql + the
+live INSERT printed. Verified with Python replicas of the SERVER parsers
+(Catalog925 boundaries + CreatureCurve925.Parse incl. its assertions): all
+green. PENDING live: run the INSERT on the real DB, approve fingerprints
+(4 client files changed), summon-test in-game.
+- KNOWN PRE-EXISTING divergence (NOT introduced by S17, do not "fix" blindly):
+  "datos de rakion"/datasetup/items.dat and client-data/items.dat already
+  differed at 5 flag bytes before any S17 edit (596067: 00/01, 671023: 00/01,
+  671266: 00/01, 671534: 00/01, 675884: 00/03). creaturelist.txt and
+  creatures.dat ARE byte-identical between the copies. S17 applied the SAME
+  edit to both; the new 8156 record is byte-identical in the two copies.
+
 ## 7. Useful commands (this sandbox)
 
 ```bash
@@ -1165,6 +1324,18 @@ copy) — the server needs no rollback.
 
 ## 8. Open TODOs / next ideas
 
+- [ ] **S17 PENDING (the 8156 live validation)**: on the real server: 1) run the
+      live-DB INSERT (`INSERT INTO iteminfo ... VALUES (8156,8,63,1,2,0,4000,
+      0,0,0,0,0,0,0,0,0);` — see §6.12/CREATURAS-AI.md §8); 2) restart the world
+      (the items.dat/creatures.dat changed — expect the usual "4945 items" boot
+      line; the new catalog parses: 4575 items.dat records verified); 3) approve
+      the changed client fingerprints ONCE with `./servidor.ps1 approve-fingerprint`
+      (4 client files changed: items.dat, creatures.dat, creaturelist.txt + the
+      new classes/npcangelknight1exp.ecl); 4) give item 8156 to a test account
+      (admin panel → add item) and summon it in-game — it must look/fight
+      EXACTLY like the 8103 AngelKnight; 5) only then start the experiments
+      (first candidates: the +0x78/+0x7c/+0x80 flags of block 156 for air/land
+      behavior — the whole reason the copy exists).
 - [x] ~~Items/inventory must load at the character selection without the user
       passing through the inventory every login ("no que me mande al puto
       inventario")~~ — DONE in v2.0/v2.1: CharSelectAutoSync925 (see §6.6)
@@ -1560,7 +1731,7 @@ stage_070.txt, preloadsmc.txt.
   specialdiscountevent, stagerewardtable, stageeffectequipment (⭐ the stage-gem
   doc — §4), tutorialquest.
 
-### 11.7 "datos de rakion"/ (2,879 files — the ORIGINAL v925 client data tree)
+### 11.7 "datos de rakion"/ (3,372 files — the ORIGINAL v925 client data tree + the user-pushed classes/)
 This is the client-side Data folder of the original Rakion v925 (the tree that
 gets packed into the client's Rakion.xfs). Edits here = client-side changes →
 fingerprint approval needed (README "Clients with edited files"). The v1.3/v1.4
@@ -1568,9 +1739,11 @@ rule: keep client-data/ AND "datos de rakion"/datasetup/ byte-identical.
 
 | Subfolder | Files | What |
 |---|---|---|
+| classes/ (S16 push + S17 addition) | 494 | the entity-class redirectors the engine loads by name (creaturelist.txt paths `Classes\NpcNak.ecl`): 491 text manifests `Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx` (~47 B each — NOT compiled DLLs; see §6.11 for the redirect mechanic + the 47 dead classes; S17 added npcangelknight1exp.ecl for creature 8156 — §6.12), save.dat (editor state), locale.ini, b0adb4d9….txt (junk). ALL npc*/enemy* .ecl → entitiesmp.dll classes |
 | datasetup/ | 257 | the client's copy of the same data family as client-data/ (items.dat, creatures.dat, players.dat, zombie.dat, leveldata/ 217, xml/ 17, creaturelist.txt, language.txt, eventmessage.txt, unusablecharname.txt, popupinfo.txt, buddyfishingdefense.txt, supportnation.txt, packagelist.txt, locale.ini, preloadsmc.txt) |
 | scripts/ | 359 | Serious Sam engine scripting tree: item/*.lua (per-item behavior: 16001.lua = the ten beads §6.3; per-class weapons swordman/blacksmith/archer/ninja/battlebow subfolders; setitemeffect/*.xml 1-6, npceffect/*.xml), dedicated/ (Serious Sam dedicated-server match flow: defaultcoop + defaultfragmatchse + defaultscorematchse, init/begin/end .ini per stage), commands/ (kick, rkick, list, rlist), menu/ + glsettings/ (per-GPU render presets: 3dfx, ati, nv, mga, s3, pvr…) + addons/ (safemode/extreme) + netsettings/ (56k/isdn/dsl/lan) + customoptions/ (gfx, net-prediction), worldeditorkeys/ (editor binds), gamevariable.ini, game_startup.ini, dedicated_startup.ini, defaultskin.ini, propertylist.ini, *.lua (7 stage scripts) |
 | texturessv/ | 2,262 (131.7 MB) | level textures (.tex) under levels/<levelname>/ (icefield, skyruins, …) — the map texture bank of the v925 data set |
+| models/editor/ (S16 push) | 107 | editor placeholder models (.mdl/.tex) for entity markers (camera, copier, collisionbox, effectmarker, worldeditor helpers) — editor-only, unused by gameplay |
 | datos de rakion.zip | 1 | 659-entry zip snapshot of the pristine datasetup tree (backup of the original client data before edits) |
 
 ### 11.8 logs/ (11 files — runtime output, rewritten each run)

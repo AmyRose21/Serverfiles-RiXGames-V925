@@ -1,0 +1,51 @@
+RiXGames-AngelKnightExp-v1.zip — Entrega de la sesión S17 (2026-12-03)
+=======================================================================
+
+QUÉ CONTIENE ESTE ZIP
+---------------------
+1) La criatura experimental 8156 "AngelKnightExp" — copia EXACTA del
+   AngelKnight 8103 (misma clase CNpcAngelKnight1 = comportamiento idéntico),
+   creada para experimentar SIN tocar al original.
+   - datos de rakion/classes/npcangelknight1exp.ecl   (nuevo manifiesto)
+   - datos de rakion/datasetup/creaturelist.txt       (slot 156 -> nuevo .ecl)
+   - datos de rakion/datasetup/creatures.dat          (bloque 103 copiado al 156)
+   - datos de rakion/datasetup/items.dat              (registro ítem 8156)
+   - client-data/…las mismas 3 tablas (espejo que lee el server)
+   - database/rixgames-base.sql                       (fila iteminfo 8156)
+   - scripts/crear_angelknight_exp.py                 (el creador, idempotente)
+   - scripts/verificar_8156.py                        (verificador: TODO OK)
+
+2) CREATURAS-AI.md — el catálogo de la IA de criaturas (a raíz del repo):
+   qué hace cada cosa: patrulla, tipos de objetivo AIRE/TIERRA, el watcher,
+   la FSM completa, el mapa de campos de creatures.dat.
+
+3) work/s17/ — los volcados de desensamblado (evidencia del catálogo:
+   exports_all.txt con los 7052 símbolos, watcher_fsm, npcbase_target,
+   enemybase_patrol, angelknight…).
+
+4) CACHE.md / LEARNING.md / WORKLOG.md — los archivos de memoria.
+
+INSTALACIÓN
+-----------
+Copia el CONTENIDO de la carpeta angelknightexp-v1/ sobre la raíz del
+servidor (fusiona las carpetas; no borres nada más).
+
+PASOS EN VIVO (en orden):
+ 1. Base de datos en vivo, UNA VEZ:
+    INSERT INTO iteminfo (id,type,Class,level,shop,gold,cash,hit1,hit2,hit3,hit4,chit,ap,hp,maxcp,power) VALUES (8156,8,63,1,2,0,4000,0,0,0,0,0,0,0,0,0);
+ 2. Reiniciar el World (que cargue los .dat nuevos; el log debe seguir
+    diciendo ~4945 items — ahora 4945 = incluye la 8156).
+ 3. ./servidor.ps1 approve-fingerprint   (UNA sola vez: cambiaron 4 archivos
+    del cliente: items.dat, creatures.dat, creaturelist.txt + .ecl nuevo).
+ 4. Dar el ítem 8156 a una cuenta de prueba (panel admin o BD) e invocar:
+    debe pelear EXACTAMENTE igual que el ángel 8103.
+
+QUÉ TOCA CADA COSA (para los experimentos que vienen)
+-----------------------------------------------------
+El bloque 156 de creatures.dat (¡solo el de la 8156, el 8103 no se toca!):
+  +0x78  FLAG VOLADOR   (1 = criatura del aire)            -> [ent+0x38d0]
+  +0x7c  ATAQUE TIERRA  (ground-attack habilitado)         -> [ent+0x804]
+  +0x80  ATAQUE AIRE    (puede atacar objetivos voladores) -> [ent+0x808]
+  +0x34  rango de DETECCIÓN del vigilante
+  +0x44  ángulo del CONO de visión en grados
+Detalles completos: CREATURAS-AI.md §7 y §8.

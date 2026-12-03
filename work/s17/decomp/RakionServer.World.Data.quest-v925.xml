@@ -1,0 +1,1882 @@
+<!--
+ID		: 고유 식별번호. 겹치는 게 있으면 안됨. 서버 안뜸.
+Desc		: 설명. 클라이언트에서 보여지게 됨.
+Type		: 타입. 같은 종류의 Quest끼리 같은 값으로 설정.
+LimitTime 	: 제한시간 (h)
+Exp		: 보상 경험치 (현재 캐릭터에 바로 보상. 원하는 캐릭터에 보상하고 싶다면, 경험치팩을 이용할 것)
+Gold		: 보상 골드 (현재 계정에 바로 보상)
+EventPoint	: 보상 이벤트 포인트 (현재 계정에 바로 보상)
+Constant1	: 퀘스트 목표값 1 (각 Quest의 타입마다 다름. 타입별 Constant 값에 대해서는 기획팀에서 따로 문서화 하여 관리하는 것이 좋음)
+-->
+
+
+
+<QuestList>
+
+<!-- ID 0 ~ 79 : 킬 타입 퀘스트 -->
+
+	<Quest ID="0" Desc="Attain 10 kills for Swordsman [Golem war]" Type="1" Condition="10" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="1" Desc="Attain 50 kills for Swordsman [Golem war]" Type="1" Condition="10" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="2" Desc="Attain 100 kills for Swordsman [Golem war]" Type="1" Condition="10" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="3" Desc="Attain 200 kills for Swordsman [Golem war]" Type="1" Condition="10" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	<Quest ID="4" Desc="Attain 10 kills for Swordsman [Death Solo]" Type="1" Condition="20" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+	<Quest ID="5" Desc="Attain 50 kills for Swordsman [Death Solo]" Type="1" Condition="20" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+	<Quest ID="6" Desc="Attain 100 kills for Swordsman [Death Solo]" Type="1" Condition="20" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+	<Quest ID="7" Desc="Attain 200 kills for Swordsman [Death Solo]" Type="1" Condition="20" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+	<Quest ID="8" Desc="Attain 10 kills for Swordsman [Death Team]" Type="1" Condition="30" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+	<Quest ID="9" Desc="Attain 50 kills for Swordsman [Death Team]" Type="1" Condition="30" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+	<Quest ID="10" Desc="Attain 100 kills for Swordsman [Death Team]" Type="1" Condition="30" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+	<Quest ID="11" Desc="Attain 200 kills for Swordsman [Death Team]" Type="1" Condition="30" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+	<Quest ID="12" Desc="Attain 10 kills for Swordsman [Boss War]" Type="1" Condition="40" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="13" Desc="Attain 50 kills for Swordsman [Boss War]" Type="1" Condition="40" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="14" Desc="Attain 100 kills for Swordsman [Boss War]" Type="1" Condition="40" LimitTime="12" Exp="260" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="15" Desc="Attain 200 kills for Swordsman [Boss War]" Type="1" Condition="40" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+
+	<Quest ID="16" Desc="Attain 10 kills for Archer [Golem War]" Type="1" Condition="11" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="17" Desc="Attain 50 kills for Archer [Golem War]" Type="1" Condition="11" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="18" Desc="Attain 100 kills for Archer [Golem War]" Type="1" Condition="11" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="19" Desc="Attain 200 kills for Archer [Golem War]" Type="1" Condition="11" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	<Quest ID="20" Desc="Attain 10 kills for Archer [Death Solo]" Type="1" Condition="21" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+	<Quest ID="21" Desc="Attain 50 kills for Archer [Death Solo]" Type="1" Condition="21" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+	<Quest ID="22" Desc="Attain 100 kills for Archer [Death Solo]" Type="1" Condition="21" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+	<Quest ID="23" Desc="Attain 200 kills for Archer [Death Solo]" Type="1" Condition="21" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+	<Quest ID="24" Desc="Attain 10 kills for Archer [Death Team]" Type="1" Condition="31" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+	<Quest ID="25" Desc="Attain 50 kills for Archer [Death Team]" Type="1" Condition="31" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+	<Quest ID="26" Desc="Attain 100 kills for Archer [Death Team]" Type="1" Condition="31" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+	<Quest ID="27" Desc="Attain 200 kills for Archer [Death Team]" Type="1" Condition="31" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+	<Quest ID="28" Desc="Attain 10 kills for Archer [Boss War]" Type="1" Condition="41" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="29" Desc="Attain 50 kills for Archer [Boss War]" Type="1" Condition="41" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="30" Desc="Attain 100 kills for Archer [Boss War]" Type="1" Condition="41" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="31" Desc="Attain 200 kills for Archer [Boss War]" Type="1" Condition="41" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	
+	<Quest ID="32" Desc="Attain 10 kills for Blacksmith [Golem War]" Type="1" Condition="12" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="33" Desc="Attain 50 kills for Blacksmith [Golem War]" Type="1" Condition="12" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="34" Desc="Attain 100 kills for Blacksmith [Golem War]" Type="1" Condition="12" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="35" Desc="Attain 200 kills for Blacksmith [Golem War]" Type="1" Condition="12" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	<Quest ID="36" Desc="Attain 10 kills for Blacksmith [Death Solo]" Type="1" Condition="22" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+	<Quest ID="37" Desc="Attain 50 kills for Blacksmith [Death Solo]" Type="1" Condition="22" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+	<Quest ID="38" Desc="Attain 100 kills for Blacksmith [Death Solo]" Type="1" Condition="22" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+	<Quest ID="39" Desc="Attain 200 kills for Blacksmith [Death Solo]" Type="1" Condition="22" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+	<Quest ID="40" Desc="Attain 10 kills for Blacksmith [Death Team]" Type="1" Condition="32" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+	<Quest ID="41" Desc="Attain 50 kills for Blacksmith [Death Team]" Type="1" Condition="32" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+	<Quest ID="42" Desc="Attain 100 kills for Blacksmith [Death Team]" Type="1" Condition="32" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+	<Quest ID="43" Desc="Attain 200 kills for Blacksmith [Death Team]" Type="1" Condition="32" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+	<Quest ID="44" Desc="Attain 10 kills for Blacksmith [Boss War]" Type="1" Condition="42" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="45" Desc="Attain 50 kills for Blacksmith [Boss War]" Type="1" Condition="42" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="46" Desc="Attain 100 kills for Blacksmith [Boss War]" Type="1" Condition="42" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="47" Desc="Attain 200 kills for Blacksmith [Boss War]" Type="1" Condition="42" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	
+	<Quest ID="48" Desc="Attain 10 kills for Mage [Golem War]" Type="1" Condition="13" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="49" Desc="Attain 50 kills for Mage [Golem War]" Type="1" Condition="13" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="50" Desc="Attain 100 kills for Mage [Golem War]" Type="1" Condition="13" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="51" Desc="Attain 200 kills for Mage [Golem War]" Type="1" Condition="13" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	<Quest ID="52" Desc="Attain 10 kills for Mage [Death Solo]" Type="1" Condition="23" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+	<Quest ID="53" Desc="Attain 50 kills for Mage [Death Solo]" Type="1" Condition="23" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+	<Quest ID="54" Desc="Attain 100 kills for Mage [Death Solo]" Type="1" Condition="23" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+	<Quest ID="55" Desc="Attain 200 kills for Mage [Death Solo]" Type="1" Condition="23" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+	<Quest ID="56" Desc="Attain 10 kills for Mage [Death Team]" Type="1" Condition="33" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+	<Quest ID="57" Desc="Attain 50 kills for Mage [Death Team]" Type="1" Condition="33" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+	<Quest ID="58" Desc="Attain 100 kills for Mage [Death Team]" Type="1" Condition="33" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+	<Quest ID="59" Desc="Attain 200 kills for Mage [Death Team]" Type="1" Condition="33" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+	<Quest ID="60" Desc="Attain 10 kills for Mage [Boss War]" Type="1" Condition="43" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="61" Desc="Attain 50 kills for Mage [Boss War]" Type="1" Condition="43" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="62" Desc="Attain 100 kills for Mage [Boss War]" Type="1" Condition="43" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="63" Desc="Attain 200 kills for Mage [Boss War]" Type="1" Condition="43" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	
+	<Quest ID="64" Desc="Attain 10 kills for Ninja [Golem War]" Type="1" Condition="14" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="65" Desc="Attain 50 kills for Ninja [Golem War]" Type="1" Condition="14" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="66" Desc="Attain 100 kills for Ninja [Golem War]" Type="1" Condition="14" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="67" Desc="Attain 200 kills for Ninja [Golem War]" Type="1" Condition="14" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+	<Quest ID="68" Desc="Attain 10 kills for Ninja [Death Solo]" Type="1" Condition="24" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+	<Quest ID="69" Desc="Attain 50 kills for Ninja [Death Solo]" Type="1" Condition="24" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+	<Quest ID="70" Desc="Attain 100 kills for Ninja [Death Solo]" Type="1" Condition="24" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+	<Quest ID="71" Desc="Attain 200 kills for Ninja [Death Solo]" Type="1" Condition="24" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+	<Quest ID="72" Desc="Attain 10 kills for Ninja [Death Team]" Type="1" Condition="34" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+	<Quest ID="73" Desc="Attain 50 kills for Ninja [Death Team]" Type="1" Condition="34" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+	<Quest ID="74" Desc="Attain 100 kills for Ninja [Death Team]" Type="1" Condition="34" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+	<Quest ID="75" Desc="Attain 200 kills for Ninja [Death Team]" Type="1" Condition="34" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+	<Quest ID="76" Desc="Attain 10 kills for Ninja [Boss War]" Type="1" Condition="44" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+	<Quest ID="77" Desc="Attain 50 kills for Ninja [Boss War]" Type="1" Condition="44" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+	<Quest ID="78" Desc="Attain 100 kills for Ninja [Boss War]" Type="1" Condition="44" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+	<Quest ID="79" Desc="Attain 200 kills for Ninja [Boss War]" Type="1" Condition="44" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+
+    <Quest ID="601" Desc="Attain 10 kills for Dualist [Golem War]" Type="1" Condition="15" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+    <Quest ID="602" Desc="Attain 50 kills for Dualist [Golem War]" Type="1" Condition="15" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/>
+    <Quest ID="603" Desc="Attain 100 kills for Dualist [Golem War]" Type="1" Condition="15" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+    <Quest ID="604" Desc="Attain 200 kills for Dualist [Golem War]" Type="1" Condition="15" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+    <Quest ID="605" Desc="Attain 10 kills for Dualist [Death Solo]" Type="1" Condition="25" LimitTime="2" Exp="20" Gold="160" EventPoint="20" Constant="10"/>
+    <Quest ID="606" Desc="Attain 50 kills for Dualist [Death Solo]" Type="1" Condition="25" LimitTime="6" Exp="150" Gold="1000" EventPoint="100" Constant="50"/>
+    <Quest ID="607" Desc="Attain 100 kills for Dualist [Death Solo]" Type="1" Condition="25" LimitTime="12" Exp="380" Gold="2500" EventPoint="250" Constant="100"/>
+    <Quest ID="608" Desc="Attain 200 kills for Dualist [Death Solo]" Type="1" Condition="25" LimitTime="24" Exp="940" Gold="6250" EventPoint="630" Constant="200"/>
+    <Quest ID="609" Desc="Attain 10 kills for Dualist [Death Team]" Type="1" Condition="35" LimitTime="2" Exp="30" Gold="200" EventPoint="20" Constant="10"/>
+    <Quest ID="610" Desc="Attain 50 kills for Dualist [Death Team]" Type="1" Condition="35" LimitTime="6" Exp="190" Gold="1250" EventPoint="130" Constant="50"/>
+    <Quest ID="611" Desc="Attain 100 kills for Dualist [Death Team]" Type="1" Condition="35" LimitTime="12" Exp="470" Gold="3130" EventPoint="310" Constant="100"/>
+    <Quest ID="612" Desc="Attain 200 kills for Dualist [Death Team]" Type="1" Condition="35" LimitTime="24" Exp="1170" Gold="7810" EventPoint="780" Constant="200"/>
+    <Quest ID="613" Desc="Attain 10 kills for Dualist [Boss War]" Type="1" Condition="45" LimitTime="2" Exp="40" Gold="240" EventPoint="20" Constant="10"/>
+    <Quest ID="614" Desc="Attain 50 kills for Dualist [Boss War]" Type="1" Condition="45" LimitTime="6" Exp="230" Gold="1500" EventPoint="150" Constant="50"/> 
+    <Quest ID="615" Desc="Attain 100 kills for Dualist [Boss War]" Type="1" Condition="45" LimitTime="12" Exp="560" Gold="3750" EventPoint="380" Constant="100"/>
+    <Quest ID="616" Desc="Attain 200 kills for Dualist [Boss War]" Type="1" Condition="45" LimitTime="24" Exp="1410" Gold="9380" EventPoint="940" Constant="200"/>
+
+<!-- ID 80 ~ 219 : 승 타입 퀘스트 -->
+
+	<Quest ID="80" Desc="Attain 2 wins at the Stadium [Death Solo]" Type="2" Condition="22102" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="81" Desc="Attain 5 wins at the Stadium [Death Solo]" Type="2" Condition="22102" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="82" Desc="Attain 10 wins at the Stadium [Death Solo]" Type="2" Condition="22102" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="83" Desc="Attain 20 wins at the Stadium [Death Solo]" Type="2" Condition="22102" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="84" Desc="Attain 5 wins at the Stadium [Death Team]" Type="2" Condition="22103" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="85" Desc="Attain 10 wins at the Stadium [Death Team]" Type="2" Condition="22103" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="86" Desc="Attain 50 wins at the Stadium [Death Team]" Type="2" Condition="22103" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="87" Desc="Attain 100 wins at the Stadium [Death Team]" Type="2" Condition="22103" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="88" Desc="Attain 5 wins at the Stadium [Boss War]" Type="2" Condition="22104" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="89" Desc="Attain 10 wins at the Stadium [Boss War]" Type="2" Condition="22104" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="90" Desc="Attain 50 wins at the Stadium [Boss War]" Type="2" Condition="22104" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="91" Desc="Attain 100 wins at the Stadium [Boss War]" Type="2" Condition="22104" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="92" Desc="Attain 2 wins at the Colosseum [Death Solo]" Type="2" Condition="22002" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="93" Desc="Attain 5 wins at the Colosseum [Death Solo]" Type="2" Condition="22002" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="94" Desc="Attain 10 wins at the Colosseum [Death Solo]" Type="2" Condition="22002" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="95" Desc="Attain 20 wins at the Colosseum [Death Solo]" Type="2" Condition="22002" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="96" Desc="Attain 5 wins at the Colosseum [Death Team]" Type="2" Condition="22003" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="97" Desc="Attain 10 wins at the Colosseum [Death Team]" Type="2" Condition="22003" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="98" Desc="Attain 50 wins at the Colosseum [Death Team]" Type="2" Condition="22003" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="99" Desc="Attain 100 wins at the Colosseum [Death Team]" Type="2" Condition="22003" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="100" Desc="Attain 5 wins at the Colosseum [Boss War]" Type="2" Condition="22004" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="101" Desc="Attain 10 wins at the Colosseum [Boss War]" Type="2" Condition="22004" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="102" Desc="Attain 50 wins at the Colosseum [Boss War]" Type="2" Condition="22004" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="103" Desc="Attain 100 wins at the Colosseum [Boss War]" Type="2" Condition="22004" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="104" Desc="Attain 5 wins at the Lost Temple [Golem War]" Type="2" Condition="21901" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="105" Desc="Attain 10 wins at the Lost Temple [Golem War]" Type="2" Condition="21901" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="106" Desc="Attain 50 wins at the Lost Temple [Golem War]" Type="2" Condition="21901" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="107" Desc="Attain 100 wins at the Lost Temple [Golem War]" Type="2" Condition="21901" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	<Quest ID="108" Desc="Attain 5 wins at the Lost Temple [Death Team]" Type="2" Condition="21903" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="109" Desc="Attain 10 wins at the Lost Temple [Death Team]" Type="2" Condition="21903" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="110" Desc="Attain 50 wins at the Lost Temple [Death Team]" Type="2" Condition="21903" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="111" Desc="Attain 100 wins at the Lost Temple [Death Team]" Type="2" Condition="21903" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="112" Desc="Attain 2 wins at the Another Memory [Death Solo]" Type="2" Condition="21802" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="113" Desc="Attain 5 wins at the Another Memory [Death Solo]" Type="2" Condition="21802" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="114" Desc="Attain 10 wins at the Another Memory [Death Solo]" Type="2" Condition="21802" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="115" Desc="Attain 20 wins at the Another Memory [Death Solo]" Type="2" Condition="21802" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="116" Desc="Attain 5 wins at the Another Memory [Death Team]" Type="2" Condition="21803" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="117" Desc="Attain 10 wins at the Another Memory [Death Team]" Type="2" Condition="21803" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="118" Desc="Attain 50 wins at the Another Memory [Death Team]" Type="2" Condition="21803" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="119" Desc="Attain 100 wins at the Another Memory [Death Team]" Type="2" Condition="21803" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="120" Desc="Attain 5 wins at the Another Memory [Boss War]" Type="2" Condition="21804" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="121" Desc="Attain 10 wins at the Another Memory [Boss War]" Type="2" Condition="21804" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="122" Desc="Attain 50 wins at the Another Memory [Boss War]" Type="2" Condition="21804" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="123" Desc="Attain 100 wins at the Another Memory [Boss War]" Type="2" Condition="21804" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="124" Desc="Attain 5 wins at the Another Tomb [Golem War]" Type="2" Condition="21401" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="125" Desc="Attain 10 wins at the Another Tomb [Golem War]" Type="2" Condition="21401" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="126" Desc="Attain 50 wins at the Another Tomb [Golem War]" Type="2" Condition="21401" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="127" Desc="Attain 100 wins at the Another Tomb [Golem War]" Type="2" Condition="21401" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+
+	<Quest ID="128" Desc="Attain 2 wins at the Underground [Death Solo]" Type="2" Condition="21202" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="129" Desc="Attain 5 wins at the Underground [Death Solo]" Type="2" Condition="21202" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="130" Desc="Attain 10 wins at the Underground [Death Solo]" Type="2" Condition="21202" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="131" Desc="Attain 20 wins at the Underground [Death Solo]" Type="2" Condition="21202" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="132" Desc="Attain 5 wins at the Underground [Death Team]" Type="2" Condition="21203" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="133" Desc="Attain 10 wins at the Underground [Death Team]" Type="2" Condition="21203" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="134" Desc="Attain 50 wins at the Underground [Death Team]" Type="2" Condition="21203" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="135" Desc="Attain 100 wins at the Underground [Death Team]" Type="2" Condition="21203" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="136" Desc="Attain 5 wins at the Underground [Boss War]" Type="2" Condition="21204" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="137" Desc="Attain 10 wins at the Underground [Boss War]" Type="2" Condition="21204" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="138" Desc="Attain 50 wins at the Underground [Boss War]" Type="2" Condition="21204" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="139" Desc="Attain 100 wins at the Underground [Boss War]" Type="2" Condition="21204" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="140" Desc="Attain 2 wins at the Mammoth [Death Solo]" Type="2" Condition="21102" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="141" Desc="Attain 5 wins at the Mammoth [Death Solo]" Type="2" Condition="21102" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="142" Desc="Attain 10 wins at the Mammoth [Death Solo]" Type="2" Condition="21102" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="143" Desc="Attain 20 wins at the Mammoth [Death Solo]" Type="2" Condition="21102" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="144" Desc="Attain 5 wins at the Mammoth [Death Team]" Type="2" Condition="21103" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="145" Desc="Attain 10 wins at the Mammoth [Death Team]" Type="2" Condition="21103" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="146" Desc="Attain 50 wins at the Mammoth [Death Team]" Type="2" Condition="21103" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="147" Desc="Attain 100 wins at the Mammoth [Death Team]" Type="2" Condition="21103" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="148" Desc="Attain 5 wins at the Mammoth [Boss War]" Type="2" Condition="21104" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="149" Desc="Attain 10 wins at the Mammoth [Boss War]" Type="2" Condition="21104" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="150" Desc="Attain 50 wins at the Mammoth [Boss War]" Type="2" Condition="21104" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="151" Desc="Attain 100 wins at the Mammoth [Boss War]" Type="2" Condition="21104" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="152" Desc="Attain 5 wins at the Gravity [Golem War]" Type="2" Condition="21001" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="153" Desc="Attain 10 wins at the Gravity [Golem War]" Type="2" Condition="21001" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="154" Desc="Attain 50 wins at the Gravity [Golem War]" Type="2" Condition="21001" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="155" Desc="Attain 100 wins at the Gravity [Golem War]" Type="2" Condition="21001" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	<Quest ID="156" Desc="Attain 2 wins at the Gravity [Death Solo]" Type="2" Condition="21002" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="157" Desc="Attain 5 wins at the Gravity [Death Solo]" Type="2" Condition="21002" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="158" Desc="Attain 10 wins at the Gravity [Death Solo]" Type="2" Condition="21002" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="159" Desc="Attain 20 wins at the Gravity [Death Solo]" Type="2" Condition="21002" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="160" Desc="Attain 5 wins at the Gravity [Death Team]" Type="2" Condition="21003" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="161" Desc="Attain 10 wins at the Gravity [Death Team]" Type="2" Condition="21003" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="162" Desc="Attain 50 wins at the Gravity [Death Team]" Type="2" Condition="21003" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="163" Desc="Attain 100 wins at the Gravity [Death Team]" Type="2" Condition="21003" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="164" Desc="Attain 5 wins at the Gravity [Boss War]" Type="2" Condition="21004" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="165" Desc="Attain 10 wins at the Gravity [Boss War]" Type="2" Condition="21004" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="166" Desc="Attain 50 wins at the Gravity [Boss War]" Type="2" Condition="21004" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="167" Desc="Attain 100 wins at the Gravity [Boss War]" Type="2" Condition="21004" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="168" Desc="Attain 2 wins at the Cage [Death Solo]" Type="2" Condition="20902" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="169" Desc="Attain 5 wins at the Cage [Death Solo]" Type="2" Condition="20902" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="170" Desc="Attain 10 wins at the Cage [Death Solo]" Type="2" Condition="20902" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="171" Desc="Attain 20 wins at the Cage [Death Solo]" Type="2" Condition="20902" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="172" Desc="Attain 5 wins at the Cage [Death Team]" Type="2" Condition="20903" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="173" Desc="Attain 10 wins at the Cage [Death Team]" Type="2" Condition="20903" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="174" Desc="Attain 50 wins at the Cage [Death Team]" Type="2" Condition="20903" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="175" Desc="Attain 100 wins at the Cage [Death Team]" Type="2" Condition="20903" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="176" Desc="Attain 5 wins at the Cage [Boss War]" Type="2" Condition="20904" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="177" Desc="Attain 10 wins at the Cage [Boss War]" Type="2" Condition="20904" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="178" Desc="Attain 50 wins at the Cage [Boss War]" Type="2" Condition="20904" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="179" Desc="Attain 100 wins at the Cage [Boss War]" Type="2" Condition="20904" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="180" Desc="Attain 5 wins at the Twin Castle [Golem War]" Type="2" Condition="20601" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="181" Desc="Attain 10 wins at the Twin Castle [Golem War]" Type="2" Condition="20601" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="182" Desc="Attain 50 wins at the Twin Castle [Golem War]" Type="2" Condition="20601" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="183" Desc="Attain 100 wins at the Twin Castle [Golem War]" Type="2" Condition="20601" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	<Quest ID="184" Desc="Attain 5 wins at the Twin Castle [Death Team]" Type="2" Condition="20603" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="185" Desc="Attain 10 wins at the Twin Castle [Death Team]" Type="2" Condition="20603" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="186" Desc="Attain 50 wins at the Twin Castle [Death Team]" Type="2" Condition="20603" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="187" Desc="Attain 100 wins at the Twin Castle [Death Team]" Type="2" Condition="20603" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="188" Desc="Attain 5 wins at the Covolt Peak [Golem War]" Type="2" Condition="20501" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="189" Desc="Attain 10 wins at the Covolt Peak [Golem War]" Type="2" Condition="20501" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="190" Desc="Attain 50 wins at the Covolt Peak [Golem War]" Type="2" Condition="20501" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="191" Desc="Attain 100 wins at the Covolt Peak [Golem War]" Type="2" Condition="20501" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	<Quest ID="192" Desc="Attain 5 wins at the Covolt Peak [Death Team]" Type="2" Condition="20503" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="193" Desc="Attain 10 wins at the Covolt Peak [Death Team]" Type="2" Condition="20503" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="194" Desc="Attain 50 wins at the Covolt Peak [Death Team]" Type="2" Condition="20503" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="195" Desc="Attain 100 wins at the Covolt Peak [Death Team]" Type="2" Condition="20503" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="196" Desc="Attain 5 wins at the Covolt Peak [Boss War]" Type="2" Condition="20504" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="197" Desc="Attain 10 wins at the Covolt Peak [Boss War]" Type="2" Condition="20504" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="198" Desc="Attain 50 wins at the Covolt Peak [Boss War]" Type="2" Condition="20504" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="199" Desc="Attain 100 wins at the Covolt Peak [Boss War]" Type="2" Condition="20504" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+	<Quest ID="200" Desc="Attain 5 wins at the Draco Valley [Golem War]" Type="2" Condition="20201" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="201" Desc="Attain 10 wins at the Draco Valley [Golem War]" Type="2" Condition="20201" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="202" Desc="Attain 50 wins at the Draco Valley [Golem War]" Type="2" Condition="20201" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="203" Desc="Attain 100 wins at the Draco Valley [Golem War]" Type="2" Condition="20201" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+
+	<Quest ID="204" Desc="Attain 5 wins at the The Tomb of the King [Golem War]" Type="2" Condition="20101" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="205" Desc="Attain 10 wins at the The Tomb of the King [Golem War]" Type="2" Condition="20101" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="206" Desc="Attain 50 wins at the The Tomb of the King [Golem War]" Type="2" Condition="20101" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="207" Desc="Attain 100 wins at the The Tomb of the King [Golem War]" Type="2" Condition="20101" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	<Quest ID="208" Desc="Attain 2 wins at the The Tomb of the King [Death Solo]" Type="2" Condition="20102" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="2"/>
+	<Quest ID="209" Desc="Attain 5 wins at the The Tomb of the King [Death Solo]" Type="2" Condition="20102" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="5"/>
+	<Quest ID="210" Desc="Attain 10 wins at the The Tomb of the King [Death Solo]" Type="2" Condition="20102" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="10"/>
+	<Quest ID="211" Desc="Attain 20 wins at the The Tomb of the King [Death Solo]" Type="2" Condition="20102" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="20"/>
+	<Quest ID="212" Desc="Attain 5 wins at the The Tomb of the King [Death Team]" Type="2" Condition="20103" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="213" Desc="Attain 10 wins at the The Tomb of the King [Death Team]" Type="2" Condition="20103" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="214" Desc="Attain 50 wins at the The Tomb of the King [Death Team]" Type="2" Condition="20103" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="215" Desc="Attain 100 wins at the The Tomb of the King [Death Team]" Type="2" Condition="20103" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+	<Quest ID="216" Desc="Attain 5 wins at the The Tomb of the King [Boss War]" Type="2" Condition="20104" LimitTime="1" Exp="20" Gold="130" EventPoint="10" Constant="5"/>
+	<Quest ID="217" Desc="Attain 10 wins at the The Tomb of the King [Boss War]" Type="2" Condition="20104" LimitTime="2" Exp="130" Gold="940" EventPoint="60" Constant="10"/>
+	<Quest ID="218" Desc="Attain 50 wins at the The Tomb of the King [Boss War]" Type="2" Condition="20104" LimitTime="8" Exp="310" Gold="2340" EventPoint="200" Constant="50"/>
+	<Quest ID="219" Desc="Attain 100 wins at the The Tomb of the King [Boss War]" Type="2" Condition="20104" LimitTime="18" Exp="780" Gold="5860" EventPoint="390" Constant="100"/>
+
+<!-- ID 220 ~ 222 : 까페용 특정 시간 킬 타입 퀘스트 -->
+	<Quest ID="220" Desc="Attain 10 kills by killing any character in any mode within 1 hour" Type="1" Condition="99" LimitTime="1" Exp="50" Gold="500" EventPoint="5" Constant="10"/>
+	<Quest ID="221" Desc="Attain 20 kills by killing any character in any mode within 1 hour" Type="1" Condition="99" LimitTime="1" Exp="100" Gold="1000" EventPoint="10" Constant="20"/>
+	<Quest ID="222" Desc="Attain 30 kills by killing any character in any mode within 1 hour" Type="1" Condition="99" LimitTime="1" Exp="200" Gold="2000" EventPoint="20" Constant="30"/>	
+	
+<!-- ID 223 : 일일 이벤트  퀘스트 -->
+	<Quest ID="223" Desc="Attain 20 kills by killing any character in any mode within 1 hour" Type="1" Condition="99" LimitTime="1" Exp="0" Gold="0" EventPoint="30" Constant="20"/>
+
+<!-- ID 301 ~ 400 : 좀비모드 - 좀비 승 타입 퀘스트 -->
+	<Quest ID="301" Desc="Attain 5 wins as a zombie in the Sky Ruins. [Zombie mode]" Type="3" Condition="22309" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="302" Desc="Attain 10 wins as a zombie in the Sky Ruins. [Zombie mode]" Type="3" Condition="22309" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="303" Desc="Attain 50 wins as a zombie in the Sky Ruins. [Zombie mode]" Type="3" Condition="22309" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="304" Desc="Attain 100 wins as a zombie in the Sky Ruins. [Zombie mode]" Type="3" Condition="22309" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	
+	<Quest ID="305" Desc="Attain 5 wins as a zombie in the Stadium. [Zombie mode]" Type="3" Condition="22109" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="306" Desc="Attain 10 wins as a zombie in the Stadium. [Zombie mode]" Type="3" Condition="22109" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="307" Desc="Attain 50 wins as a zombie in the Stadium. [Zombie mode]" Type="3" Condition="22109" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="308" Desc="Attain 100 wins as a zombie in the Stadium. [Zombie mode]" Type="3" Condition="22109" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>
+	
+	<Quest ID="309" Desc="Attain 5 wins as a zombie in the Colosseum. [Zombie mode]" Type="3" Condition="22009" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="310" Desc="Attain 10 wins as a zombie in the Colosseum. [Zombie mode]" Type="3" Condition="22009" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="311" Desc="Attain 50 wins as a zombie in the Colosseum. [Zombie mode]" Type="3" Condition="22009" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="312" Desc="Attain 100 wins as a zombie in the Colosseum. [Zombie mode]" Type="3" Condition="22009" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>	
+	
+	<Quest ID="313" Desc="Attain 5 wins as a zombie in the Another Memory. [Zombie mode]" Type="3" Condition="21809" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="314" Desc="Attain 10 wins as a zombie in the Another Memory. [Zombie mode]" Type="3" Condition="21809" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="315" Desc="Attain 50 wins as a zombie in the Another Memory. [Zombie mode]" Type="3" Condition="21809" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="316" Desc="Attain 100 wins as a zombie in the Another Memory. [Zombie mode]" Type="3" Condition="21809" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>		
+	
+	<Quest ID="317" Desc="Attain 5 wins as a zombie in the Underground. [Zombie mode]" Type="3" Condition="21209" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="318" Desc="Attain 10 wins as a zombie in the Underground. [Zombie mode]" Type="3" Condition="21209" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="319" Desc="Attain 50 wins as a zombie in the Underground. [Zombie mode]" Type="3" Condition="21209" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="320" Desc="Attain 100 wins as a zombie in the Underground. [Zombie mode]" Type="3" Condition="21209" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>			
+	
+	<Quest ID="321" Desc="Attain 5 wins as a zombie in the Mammoth. [Zombie mode]" Type="3" Condition="21109" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="322" Desc="Attain 10 wins as a zombie in the Mammoth. [Zombie mode]" Type="3" Condition="21109" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="323" Desc="Attain 50 wins as a zombie in the Mammoth. [Zombie mode]" Type="3" Condition="21109" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="324" Desc="Attain 100 wins as a zombie in the Mammoth. [Zombie mode]" Type="3" Condition="21109" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>			
+	
+	<Quest ID="325" Desc="Attain 5 wins as a zombie in the Lava war 1. [Zombie mode]" Type="3" Condition="20709" LimitTime="1" Exp="30" Gold="200" EventPoint="20" Constant="5"/>
+	<Quest ID="326" Desc="Attain 10 wins as a zombie in the Lava war 1. [Zombie mode]" Type="3" Condition="20709" LimitTime="2" Exp="190" Gold="1170" EventPoint="100" Constant="10"/>
+	<Quest ID="327" Desc="Attain 50 wins as a zombie in the Lava war 1. [Zombie mode]" Type="3" Condition="20709" LimitTime="8" Exp="470" Gold="3100" EventPoint="250" Constant="50"/>
+	<Quest ID="328" Desc="Attain 100 wins as a zombie in the Lava war 1. [Zombie mode]" Type="3" Condition="20709" LimitTime="18" Exp="1170" Gold="7630" EventPoint="630" Constant="100"/>			
+
+<!-- ID 401 ~ 500 : 좀비모드 - 생존 승 타입 퀘스트 -->	
+	<Quest ID="401" Desc="Attain 5 wins as a survivor in the Sky Ruins. [Zombie mode]" Type="4" Condition="22309" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="402" Desc="Attain 10 wins as a survivor in the Sky Ruins. [Zombie mode]" Type="4" Condition="22309" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="403" Desc="Attain 50 wins as a survivor in the Sky Ruins. [Zombie mode]" Type="4" Condition="22309" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="404" Desc="Attain 100 wins as a survivor in the Sky Ruins. [Zombie mode]" Type="4" Condition="22309" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>
+	
+	<Quest ID="405" Desc="Attain 5 wins as a survivor in the Stadium. [Zombie mode]" Type="4" Condition="22109" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="406" Desc="Attain 10 wins as a survivor in the Stadium. [Zombie mode]" Type="4" Condition="22109" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="407" Desc="Attain 50 wins as a survivor in the Stadium. [Zombie mode]" Type="4" Condition="22109" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="408" Desc="Attain 100 wins as a survivor in the Stadium. [Zombie mode]" Type="4" Condition="22109" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>
+	
+	<Quest ID="409" Desc="Attain 5 wins as a survivor in the Colosseum. [Zombie mode]" Type="4" Condition="22009" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="410" Desc="Attain 10 wins as a survivor in the Colosseum. [Zombie mode]" Type="4" Condition="22009" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="411" Desc="Attain 50 wins as a survivor in the Colosseum. [Zombie mode]" Type="4" Condition="22009" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="412" Desc="Attain 100 wins as a survivor in the Colosseum. [Zombie mode]" Type="4" Condition="22009" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>	
+	
+	<Quest ID="413" Desc="Attain 5 wins as a survivor in the Another Memory. [Zombie mode]" Type="4" Condition="21809" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="414" Desc="Attain 10 wins as a survivor in the Another Memory. [Zombie mode]" Type="4" Condition="21809" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="415" Desc="Attain 50 wins as a survivor in the Another Memory. [Zombie mode]" Type="4" Condition="21809" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="416" Desc="Attain 100 wins as a survivor in the Another Memory. [Zombie mode]" Type="4" Condition="21809" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>		
+	
+	<Quest ID="417" Desc="Attain 5 wins as a survivor in the Underground. [Zombie mode]" Type="4" Condition="21209" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="418" Desc="Attain 10 wins as a survivor in the Underground. [Zombie mode]" Type="4" Condition="21209" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="419" Desc="Attain 50 wins as a survivor in the Underground”. [Zombie mode]" Type="4" Condition="21209" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="420" Desc="Attain 100 wins as a survivor in the Underground”. [Zombie mode]" Type="4" Condition="21209" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>			
+	
+	<Quest ID="421" Desc="Attain 5 wins as a survivor in the Mammoth. [Zombie mode] " Type="4" Condition="21109" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="422" Desc="Attain 10 wins as a survivor in the Mammoth. [Zombie mode]" Type="4" Condition="21109" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="423" Desc="Attain 50 wins as a survivor in the Mammoth. [Zombie mode]" Type="4" Condition="21109" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="424" Desc="Attain 100 wins as a survivor in the Mammoth. [Zombie mode]" Type="4" Condition="21109" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>			
+	
+	<Quest ID="425" Desc="Attain 5 wins as a survivor in the Lava war 1. [Zombie mode]" Type="4" Condition="20709" LimitTime="1" Exp="20" Gold="150" EventPoint="10" Constant="5"/>
+	<Quest ID="426" Desc="Attain 10 wins as a survivor in the Lava war 1. [Zombie mode]" Type="4" Condition="20709" LimitTime="2" Exp="100" Gold="750" EventPoint="80" Constant="10"/>
+	<Quest ID="427" Desc="Attain 50 wins as a survivor in the Lava war 1. [Zombie mode]" Type="4" Condition="20709" LimitTime="8" Exp="250" Gold="1900" EventPoint="250" Constant="50"/>
+	<Quest ID="428" Desc="Attain 100 wins as a survivor in the Lava war 1. [Zombie mode]" Type="4" Condition="20709" LimitTime="18" Exp="700" Gold="4650" EventPoint="450" Constant="100"/>		
+
+<!-- ID 501 ~ 505 : S급 보석 퀘스트 -->
+	<Quest ID="501" Desc="Clear Stage 62 with S Rank." Type="5" Condition="07000" LimitTime="1" Exp="0" Gold="0" EventPoint="5" Constant="5"/>
+	<Quest ID="502" Desc="Clear Boss Stage 1 with S Rank." Type="5" Condition="05800" LimitTime="1" Exp="0" Gold="0" EventPoint="20" Constant="5"/> 
+	<Quest ID="503" Desc="Clear Boss Stage 2 with S Rank." Type="5" Condition="05900" LimitTime="1" Exp="0" Gold="0" EventPoint="20" Constant="5"/> 
+	<Quest ID="504" Desc="Clear Boss Stage 3 with S Rank." Type="5" Condition="06900" LimitTime="1" Exp="0" Gold="0" EventPoint="20" Constant="5"/> 	
+
+</QuestList>
+
+<!--
+LimitTime 	: 기간제. 단위는 시간. 0이면 영구제
+Repost		: T/F (True / False)
+-->
+
+<QuestReward>
+	<Reward QuestID="0" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="0" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="0" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="1" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="1" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="1" ItemID="15301" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="2" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="2" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="3" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="3" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="4" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="4" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="4" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="5" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="5" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="5" ItemID="15306" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="6" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="6" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="7" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="7" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="8" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="8" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="8" ItemID="15111" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="9" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="9" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="9" ItemID="15311" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="10" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="10" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="11" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="11"  ItemID="10021" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="12" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="12" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="12" ItemID="15116" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="13" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="13" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="13" ItemID="15316" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="14" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="14" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="15" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="15" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="16" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="16" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="16" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="17" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="17" ItemID="10046" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="17" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="18" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="18" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="19" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="19" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="20" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="20" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="20" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="21" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="21" ItemID="10049" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="21" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="22" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="22" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="23" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="23" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="24" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="24" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="24" ItemID="15111" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="25" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="25" ItemID="10052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="25" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="26" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="26" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="27" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="27" ItemID="10021" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="28" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="28" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="28" ItemID="15116" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="29" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="29" ItemID="10055" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="29" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="30" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="30" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="31" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="31" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="32" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="32" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="32" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="33" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="33" ItemID="10058" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="33" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="34" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="34" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="34" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="35" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="35" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="36" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="36" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="36" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="37" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="37" ItemID="10061" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="37" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="38" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="38" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="38" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="39" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="39" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="40" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="40" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="40" ItemID="15111" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="41" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="41" ItemID="10064" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="41" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="42" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="42" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="42" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="43" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="43" ItemID="10021" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="44" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="44" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="44" ItemID="15116" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="45" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="45" ItemID="10067" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="45" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="46" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="46" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="46" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="47" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="47" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="48" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="48" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="48" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="49" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="49" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="49" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="50" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="50" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="51" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="51" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="51" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="52" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="52" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="52" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="53" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="53" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="53" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="54" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="54" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="55" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="55" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="55" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="56" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="56" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="56" ItemID="15111" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="57" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="57" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="57" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="58" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="58" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="59" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="59" ItemID="10021" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="59" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="60" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="60" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="60" ItemID="15116" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="61" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="61" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="61" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="62" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="62" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="63" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="63" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="64" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="64" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="64" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="65" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="65" ItemID="15102" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="66" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="66" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="67" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="67" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="68" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="68" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="68" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="69" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="69" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="70" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="70" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="71" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="71" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="72" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="72" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="72" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="73" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="73" ItemID="15112" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="74" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="74" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="75" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="75" ItemID="10021" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="76" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="76" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="76" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="77" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="77" ItemID="15117" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="78" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="78" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="79" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="79" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="80" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="80" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="81" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="82" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="82" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="82" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="82" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="83" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="83" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="84" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="84" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="84" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="85" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="85" ItemID="12051" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="86" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="86" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="86" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="87" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="87" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="88" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="88" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="88" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="89" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="89" ItemID="8036" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="90" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="90" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="90" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="90" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="91" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="91" ItemID="19042" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="92" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="92" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="92" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="93" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="94" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="94" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="95" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="95" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="96" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="96" ItemID="8001" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="97" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="97" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="98" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="98" ItemID="10056" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="98" ItemID="10059" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="98" ItemID="10062" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="99" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="99" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="100" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="100" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="101" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="101" ItemID="12080" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="102" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="102" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="102" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="103" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="103" ItemID="19043" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="104" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="104" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="104" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="105" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="105" ItemID="15102" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="106" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="106" ItemID="10065" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="106" ItemID="10068" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="106" ItemID="10072" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="107" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="107" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="108" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="109" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="109" ItemID="12080" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="110" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="110" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="111" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="111" ItemID="19054" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="112" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="112" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="113" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="113" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="113" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="113" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="114" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="114" ItemID="12114" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="115" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="115" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="116" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="116" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="116" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="117" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="118" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="118" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="119" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="119" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="120" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="120" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="120" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="121" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="121" ItemID="8036" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="122" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="122" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="122" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="123" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="123" ItemID="19536" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="124" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="124" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="125" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="125" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="126" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="126" ItemID="10056" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="126" ItemID="10059" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="126" ItemID="10062" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="127" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="127" ItemID="13007" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="127" ItemID="13008" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="128" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="128" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="128" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="129" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="129" ItemID="15107" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="130" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="130" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="130" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="130" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="131" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="131" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="132" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="132" ItemID="8001" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="133" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="134" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="134" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="135" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="135" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="136" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="136" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="137" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="137" ItemID="12051" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="138" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="138" ItemID="10065" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="138" ItemID="10068" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="138" ItemID="10072" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="139" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="139" ItemID="8137" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="140" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="140" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="140" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="141" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="141" ItemID="8012" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="142" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="142" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="143" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="143" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="144" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="144" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="144" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="145" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="145" ItemID="12080" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="146" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="146" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="146" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="147" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="147" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="148" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="148" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="149" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="149" ItemID="15112" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="149" ItemID="15117" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="150" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="150" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="150" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="151" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="151" ItemID="8138" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="152" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="153" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="154" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="154" ItemID="10047" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="154" ItemID="10050" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="154" ItemID="10053" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="155" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="155" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="156" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="156" ItemID="13050" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="156" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="157" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="157" ItemID="15302" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="158" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="158" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="159" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="159" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="160" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="160" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="160" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="161" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="162" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="162" ItemID="10000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="163" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="163" ItemID="13007" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="163" ItemID="13007" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="164" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="164" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="165" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="165" ItemID="8036" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="166" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="166" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="166" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="167" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="167" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="167" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="167" ItemID="10084" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="168" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="168" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="169" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="169" ItemID="12051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="170" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="170" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="170" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="171" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="171" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="172" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="172" ItemID="10070" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="173" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="173" ItemID="15307" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="174" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="174" ItemID="10056" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="174" ItemID="10059" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="174" ItemID="10062" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="175" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="175" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="176" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="176" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="176" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="177" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="177" ItemID="15312" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="178" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="178" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="178" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="179" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="179" ItemID="10216" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="180" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="180" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="180" ItemID="8000" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="181" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="181" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="182" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="182" ItemID="10065" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="182" ItemID="10068" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="182" ItemID="10072" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="183" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="183" ItemID="13007" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="183" ItemID="13008" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="184" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="184" ItemID="8002" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="185" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="185" ItemID="15317" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="186" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="186" ItemID="8012" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="187" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="187" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="187" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="187" ItemID="10078" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="188" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="188" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="189" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="189" ItemID="15322" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="190" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="190" ItemID="10065" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="190" ItemID="10068" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="190" ItemID="10072" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="191" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="191" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="192" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="192" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="192" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="193" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="194" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="194" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="194" ItemID="13054" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="195" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="195" ItemID="13009" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="196" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="197" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="197" ItemID="12051" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="198" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="198" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="198" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="199" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="199" ItemID="10079" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="200" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="200" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="200" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="201" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="201" ItemID="12080" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="202" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="202" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="202" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="202" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="203" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="203" ItemID="13007" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="203" ItemID="13008" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="204" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="204" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="205" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="205" ItemID="8012" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="206" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="206" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="206" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="207" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="207" ItemID="10000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="208" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="208" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="208" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="209" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="209" ItemID="8036" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="210" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="210" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="210" ItemID="14011" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="211" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="211" ItemID="10000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="212" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="212" ItemID="13050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="212" ItemID="13051" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="213" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="214" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="214" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="215" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="215" ItemID="10000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="216" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="217" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="217" ItemID="8012" Level="1" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="218" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="218" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="218" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="218" ItemID="13005" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="219" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10056" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10059" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10062" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10065" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="219" ItemID="10068" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="220" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="220" ItemID="15101" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="220" ItemID="15106" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="220" ItemID="17012" Level="0" LimitTime="24" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="221" ItemID="15000" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="221" ItemID="15301" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="221" ItemID="15321" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="221" ItemID="17013" Level="0" LimitTime="24" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="222" ItemID="13001" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="222" ItemID="14003" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="222" ItemID="10110" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="223" ItemID="10110" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="223" ItemID="10026" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="301" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="301" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="302" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="303" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="303" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="303" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="303" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="304" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="304" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="305" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="305" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="306" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="307" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="307" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="307" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="307" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="308" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="308" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="309" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="309" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="310" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="311" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="311" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="311" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="311" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="312" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="312" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="313" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="313" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="314" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="315" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="315" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="315" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="315" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="316" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="316" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="317" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="317" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="318" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="319" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="319" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="319" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="319" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="320" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="320" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="321" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="321" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="322" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="323" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="323" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="323" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="323" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="324" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="324" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="325" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="325" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="326" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="327" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="327" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="327" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="327" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="328" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="328" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="401" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="401" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="402" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="403" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="403" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="403" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="403" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="404" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="404" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="405" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="405" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="406" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="407" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="407" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="407" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="407" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="408" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="408" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="409" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="409" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="410" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="411" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="411" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="411" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="411" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="412" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="412" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="413" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="413" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="414" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="415" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="415" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="415" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="415" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="416" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="416" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="417" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="417" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="418" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="419" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="419" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="419" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="419" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="420" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="420" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="421" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="421" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="422" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="423" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="423" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="423" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="423" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="424" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="424" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="425" ItemID="12003" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="425" ItemID="13052" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="426" ItemID="12060" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="427" ItemID="12004" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="427" ItemID="10047" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="427" ItemID="10050" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="427" ItemID="10053" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+	<Reward QuestID="428" ItemID="12061" Level="0" LimitTime="0" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="428" ItemID="13006" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	
+	<Reward QuestID="501" ItemID="10137" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>	
+	<Reward QuestID="502" ItemID="10137" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>	
+	<Reward QuestID="503" ItemID="10137" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+	<Reward QuestID="504" ItemID="10137" Level="0" LimitTime="168" Repost="F" PostMessage="Quest Reward Item"/>
+
+</QuestReward>
+
+
+<!--
+17000 : 킬 타입 퀘스트 아이템
+17001 : 승 타입 퀘스트 아이템
+-->
+
+<QuestItem> 
+	<Item ItemID="17000" QuestID="0" Rate="35"/>
+	<Item ItemID="17000" QuestID="1" Rate="25"/>
+	<Item ItemID="17000" QuestID="2" Rate="15"/>
+	<Item ItemID="17000" QuestID="3" Rate="8"/>
+	<Item ItemID="17000" QuestID="4" Rate="40"/>
+	<Item ItemID="17000" QuestID="5" Rate="30"/>
+	<Item ItemID="17000" QuestID="6" Rate="15"/>
+	<Item ItemID="17000" QuestID="7" Rate="10"/>
+	<Item ItemID="17000" QuestID="8" Rate="40"/>
+	<Item ItemID="17000" QuestID="9" Rate="30"/>
+	<Item ItemID="17000" QuestID="10" Rate="15"/>
+	<Item ItemID="17000" QuestID="11" Rate="10"/>
+	<Item ItemID="17000" QuestID="12" Rate="30"/>
+	<Item ItemID="17000" QuestID="13" Rate="20"/>
+	<Item ItemID="17000" QuestID="14" Rate="15"/>
+	<Item ItemID="17000" QuestID="15" Rate="6"/>
+	<Item ItemID="17000" QuestID="16" Rate="35"/>
+	<Item ItemID="17000" QuestID="17" Rate="25"/>
+	<Item ItemID="17000" QuestID="18" Rate="15"/>
+	<Item ItemID="17000" QuestID="19" Rate="8"/>
+	<Item ItemID="17000" QuestID="20" Rate="40"/>
+	<Item ItemID="17000" QuestID="21" Rate="30"/>
+	<Item ItemID="17000" QuestID="22" Rate="15"/>
+	<Item ItemID="17000" QuestID="23" Rate="10"/>
+	<Item ItemID="17000" QuestID="24" Rate="40"/>
+	<Item ItemID="17000" QuestID="25" Rate="30"/>
+	<Item ItemID="17000" QuestID="26" Rate="15"/>
+	<Item ItemID="17000" QuestID="27" Rate="10"/>
+	<Item ItemID="17000" QuestID="28" Rate="30"/>
+	<Item ItemID="17000" QuestID="29" Rate="20"/>
+	<Item ItemID="17000" QuestID="30" Rate="15"/>
+	<Item ItemID="17000" QuestID="31" Rate="6"/>
+	<Item ItemID="17000" QuestID="32" Rate="35"/>
+	<Item ItemID="17000" QuestID="33" Rate="25"/>
+	<Item ItemID="17000" QuestID="34" Rate="15"/>
+	<Item ItemID="17000" QuestID="35" Rate="8"/>
+	<Item ItemID="17000" QuestID="36" Rate="40"/>
+	<Item ItemID="17000" QuestID="37" Rate="30"/>
+	<Item ItemID="17000" QuestID="38" Rate="15"/>
+	<Item ItemID="17000" QuestID="39" Rate="10"/>
+	<Item ItemID="17000" QuestID="40" Rate="40"/>
+	<Item ItemID="17000" QuestID="41" Rate="30"/>
+	<Item ItemID="17000" QuestID="42" Rate="15"/>
+	<Item ItemID="17000" QuestID="43" Rate="10"/>
+	<Item ItemID="17000" QuestID="44" Rate="30"/>
+	<Item ItemID="17000" QuestID="45" Rate="20"/>
+	<Item ItemID="17000" QuestID="46" Rate="15"/>
+	<Item ItemID="17000" QuestID="47" Rate="6"/>
+	<Item ItemID="17000" QuestID="48" Rate="35"/>
+	<Item ItemID="17000" QuestID="49" Rate="25"/>
+	<Item ItemID="17000" QuestID="50" Rate="15"/>
+	<Item ItemID="17000" QuestID="51" Rate="8"/>
+	<Item ItemID="17000" QuestID="52" Rate="40"/>
+	<Item ItemID="17000" QuestID="53" Rate="30"/>
+	<Item ItemID="17000" QuestID="54" Rate="15"/>
+	<Item ItemID="17000" QuestID="55" Rate="10"/>
+	<Item ItemID="17000" QuestID="56" Rate="40"/>
+	<Item ItemID="17000" QuestID="57" Rate="30"/>
+	<Item ItemID="17000" QuestID="58" Rate="15"/>
+	<Item ItemID="17000" QuestID="59" Rate="10"/>
+	<Item ItemID="17000" QuestID="60" Rate="30"/>
+	<Item ItemID="17000" QuestID="61" Rate="20"/>
+	<Item ItemID="17000" QuestID="62" Rate="15"/>
+	<Item ItemID="17000" QuestID="63" Rate="6"/>
+	<Item ItemID="17000" QuestID="64" Rate="35"/>
+	<Item ItemID="17000" QuestID="65" Rate="15"/>
+	<Item ItemID="17000" QuestID="66" Rate="15"/>
+	<Item ItemID="17000" QuestID="67" Rate="8"/>
+	<Item ItemID="17000" QuestID="68" Rate="40"/>
+	<Item ItemID="17000" QuestID="69" Rate="30"/>
+	<Item ItemID="17000" QuestID="70" Rate="15"/>
+	<Item ItemID="17000" QuestID="71" Rate="10"/>
+	<Item ItemID="17000" QuestID="72" Rate="40"/>
+	<Item ItemID="17000" QuestID="73" Rate="30"/>
+	<Item ItemID="17000" QuestID="74" Rate="15"/>
+	<Item ItemID="17000" QuestID="75" Rate="10"/>
+	<Item ItemID="17000" QuestID="76" Rate="30"/>
+	<Item ItemID="17000" QuestID="77" Rate="20"/>
+	<Item ItemID="17000" QuestID="78" Rate="15"/>
+	<Item ItemID="17000" QuestID="79" Rate="6"/>
+
+	<Item ItemID="17001" QuestID="80" Rate="40"/>
+	<Item ItemID="17001" QuestID="81" Rate="30"/>
+	<Item ItemID="17001" QuestID="82" Rate="15"/>
+	<Item ItemID="17001" QuestID="83" Rate="10"/>
+	<Item ItemID="17001" QuestID="84" Rate="40"/>
+	<Item ItemID="17001" QuestID="85" Rate="30"/>
+	<Item ItemID="17001" QuestID="86" Rate="15"/>
+	<Item ItemID="17001" QuestID="87" Rate="10"/>
+	<Item ItemID="17001" QuestID="88" Rate="40"/>
+	<Item ItemID="17001" QuestID="89" Rate="30"/>
+	<Item ItemID="17001" QuestID="90" Rate="15"/>
+	<Item ItemID="17001" QuestID="91" Rate="10"/>
+	<Item ItemID="17001" QuestID="92" Rate="35"/>
+	<Item ItemID="17001" QuestID="93" Rate="25"/>
+	<Item ItemID="17001" QuestID="94" Rate="15"/>
+	<Item ItemID="17001" QuestID="95" Rate="8"/>
+	<Item ItemID="17001" QuestID="96" Rate="35"/>
+	<Item ItemID="17001" QuestID="97" Rate="25"/>
+	<Item ItemID="17001" QuestID="98" Rate="15"/>
+	<Item ItemID="17001" QuestID="99" Rate="8"/>
+	<Item ItemID="17001" QuestID="100" Rate="35"/>
+	<Item ItemID="17001" QuestID="101" Rate="25"/>
+	<Item ItemID="17001" QuestID="102" Rate="15"/>
+	<Item ItemID="17001" QuestID="103" Rate="8"/>
+	<Item ItemID="17001" QuestID="104" Rate="35"/>
+	<Item ItemID="17001" QuestID="105" Rate="25"/>
+	<Item ItemID="17001" QuestID="106" Rate="15"/>
+	<Item ItemID="17001" QuestID="107" Rate="8"/>
+	<Item ItemID="17001" QuestID="108" Rate="35"/>
+	<Item ItemID="17001" QuestID="109" Rate="25"/>
+	<Item ItemID="17001" QuestID="110" Rate="15"/>
+	<Item ItemID="17001" QuestID="111" Rate="8"/>
+	<Item ItemID="17001" QuestID="112" Rate="30"/>
+	<Item ItemID="17001" QuestID="113" Rate="20"/>
+	<Item ItemID="17001" QuestID="114" Rate="15"/>
+	<Item ItemID="17001" QuestID="115" Rate="6"/>
+	<Item ItemID="17001" QuestID="116" Rate="30"/>
+	<Item ItemID="17001" QuestID="117" Rate="20"/>
+	<Item ItemID="17001" QuestID="118" Rate="15"/>
+	<Item ItemID="17001" QuestID="119" Rate="6"/>
+	<Item ItemID="17001" QuestID="120" Rate="30"/>
+	<Item ItemID="17001" QuestID="121" Rate="20"/>
+	<Item ItemID="17001" QuestID="122" Rate="15"/>
+	<Item ItemID="17001" QuestID="123" Rate="6"/>
+	<Item ItemID="17001" QuestID="124" Rate="30"/>
+	<Item ItemID="17001" QuestID="125" Rate="20"/>
+	<Item ItemID="17001" QuestID="126" Rate="15"/>
+	<Item ItemID="17001" QuestID="127" Rate="6"/>
+	<Item ItemID="17001" QuestID="128" Rate="40"/>
+	<Item ItemID="17001" QuestID="129" Rate="30"/>
+	<Item ItemID="17001" QuestID="130" Rate="15"/>
+	<Item ItemID="17001" QuestID="131" Rate="10"/>
+	<Item ItemID="17001" QuestID="132" Rate="40"/>
+	<Item ItemID="17001" QuestID="133" Rate="30"/>
+	<Item ItemID="17001" QuestID="134" Rate="15"/>
+	<Item ItemID="17001" QuestID="135" Rate="10"/>
+	<Item ItemID="17001" QuestID="136" Rate="40"/>
+	<Item ItemID="17001" QuestID="137" Rate="30"/>
+	<Item ItemID="17001" QuestID="138" Rate="15"/>
+	<Item ItemID="17001" QuestID="139" Rate="10"/>
+	<Item ItemID="17001" QuestID="140" Rate="40"/>
+	<Item ItemID="17001" QuestID="141" Rate="30"/>
+	<Item ItemID="17001" QuestID="142" Rate="15"/>
+	<Item ItemID="17001" QuestID="143" Rate="10"/>
+	<Item ItemID="17001" QuestID="144" Rate="40"/>
+	<Item ItemID="17001" QuestID="145" Rate="30"/>
+	<Item ItemID="17001" QuestID="146" Rate="15"/>
+	<Item ItemID="17001" QuestID="147" Rate="10"/>
+	<Item ItemID="17001" QuestID="148" Rate="40"/>
+	<Item ItemID="17001" QuestID="149" Rate="30"/>
+	<Item ItemID="17001" QuestID="150" Rate="15"/>
+	<Item ItemID="17001" QuestID="151" Rate="10"/>
+	<Item ItemID="17001" QuestID="152" Rate="40"/>
+	<Item ItemID="17001" QuestID="153" Rate="30"/>
+	<Item ItemID="17001" QuestID="154" Rate="15"/>
+	<Item ItemID="17001" QuestID="155" Rate="10"/>
+	<Item ItemID="17001" QuestID="156" Rate="40"/>
+	<Item ItemID="17001" QuestID="157" Rate="30"/>
+	<Item ItemID="17001" QuestID="158" Rate="15"/>
+	<Item ItemID="17001" QuestID="159" Rate="10"/>
+	<Item ItemID="17001" QuestID="160" Rate="40"/>
+	<Item ItemID="17001" QuestID="161" Rate="30"/>
+	<Item ItemID="17001" QuestID="162" Rate="15"/>
+	<Item ItemID="17001" QuestID="163" Rate="10"/>
+	<Item ItemID="17001" QuestID="164" Rate="40"/>
+	<Item ItemID="17001" QuestID="165" Rate="30"/>
+	<Item ItemID="17001" QuestID="166" Rate="15"/>
+	<Item ItemID="17001" QuestID="167" Rate="10"/>
+	<Item ItemID="17001" QuestID="168" Rate="35"/>
+	<Item ItemID="17001" QuestID="169" Rate="25"/>
+	<Item ItemID="17001" QuestID="170" Rate="15"/>
+	<Item ItemID="17001" QuestID="171" Rate="8"/>
+	<Item ItemID="17001" QuestID="172" Rate="35"/>
+	<Item ItemID="17001" QuestID="173" Rate="25"/>
+	<Item ItemID="17001" QuestID="174" Rate="15"/>
+	<Item ItemID="17001" QuestID="175" Rate="8"/>
+	<Item ItemID="17001" QuestID="176" Rate="35"/>
+	<Item ItemID="17001" QuestID="177" Rate="25"/>
+	<Item ItemID="17001" QuestID="178" Rate="15"/>
+	<Item ItemID="17001" QuestID="179" Rate="8"/>
+	<Item ItemID="17001" QuestID="180" Rate="30"/>
+	<Item ItemID="17001" QuestID="181" Rate="20"/>
+	<Item ItemID="17001" QuestID="182" Rate="15"/>
+	<Item ItemID="17001" QuestID="183" Rate="6"/>
+	<Item ItemID="17001" QuestID="184" Rate="30"/>
+	<Item ItemID="17001" QuestID="185" Rate="20"/>
+	<Item ItemID="17001" QuestID="186" Rate="15"/>
+	<Item ItemID="17001" QuestID="187" Rate="6"/>
+	<Item ItemID="17001" QuestID="188" Rate="30"/>
+	<Item ItemID="17001" QuestID="189" Rate="20"/>
+	<Item ItemID="17001" QuestID="190" Rate="15"/>
+	<Item ItemID="17001" QuestID="191" Rate="6"/>
+	<Item ItemID="17001" QuestID="192" Rate="30"/>
+	<Item ItemID="17001" QuestID="193" Rate="20"/>
+	<Item ItemID="17001" QuestID="194" Rate="15"/>
+	<Item ItemID="17001" QuestID="195" Rate="6"/>
+	<Item ItemID="17001" QuestID="196" Rate="30"/>
+	<Item ItemID="17001" QuestID="197" Rate="20"/>
+	<Item ItemID="17001" QuestID="198" Rate="15"/>
+	<Item ItemID="17001" QuestID="199" Rate="6"/>
+	<Item ItemID="17001" QuestID="200" Rate="40"/>
+	<Item ItemID="17001" QuestID="201" Rate="30"/>
+	<Item ItemID="17001" QuestID="202" Rate="15"/>
+	<Item ItemID="17001" QuestID="203" Rate="10"/>
+	<Item ItemID="17001" QuestID="204" Rate="35"/>
+	<Item ItemID="17001" QuestID="205" Rate="25"/>
+	<Item ItemID="17001" QuestID="206" Rate="15"/>
+	<Item ItemID="17001" QuestID="207" Rate="8"/>
+	<Item ItemID="17001" QuestID="208" Rate="35"/>
+	<Item ItemID="17001" QuestID="209" Rate="25"/>
+	<Item ItemID="17001" QuestID="210" Rate="15"/>
+	<Item ItemID="17001" QuestID="211" Rate="8"/>
+	<Item ItemID="17001" QuestID="212" Rate="35"/>
+	<Item ItemID="17001" QuestID="213" Rate="25"/>
+	<Item ItemID="17001" QuestID="214" Rate="15"/>
+	<Item ItemID="17001" QuestID="215" Rate="8"/>
+	<Item ItemID="17001" QuestID="216" Rate="35"/>
+	<Item ItemID="17001" QuestID="217" Rate="25"/>
+	<Item ItemID="17001" QuestID="218" Rate="15"/>
+	<Item ItemID="17001" QuestID="219" Rate="8"/>
+
+	<Item ItemID="17002" QuestID="0" Rate="35"/>
+	<Item ItemID="17002" QuestID="1" Rate="25"/>
+	<Item ItemID="17002" QuestID="2" Rate="15"/>
+	<Item ItemID="17002" QuestID="3" Rate="8"/>
+	<Item ItemID="17002" QuestID="4" Rate="40"/>
+	<Item ItemID="17002" QuestID="5" Rate="30"/>
+	<Item ItemID="17002" QuestID="6" Rate="15"/>
+	<Item ItemID="17002" QuestID="7" Rate="10"/>
+	<Item ItemID="17002" QuestID="8" Rate="40"/>
+	<Item ItemID="17002" QuestID="9" Rate="30"/>
+	<Item ItemID="17002" QuestID="10" Rate="15"/>
+	<Item ItemID="17002" QuestID="11" Rate="10"/>
+	<Item ItemID="17002" QuestID="12" Rate="30"/>
+	<Item ItemID="17002" QuestID="13" Rate="20"/>
+	<Item ItemID="17002" QuestID="14" Rate="15"/>
+	<Item ItemID="17002" QuestID="15" Rate="6"/>
+	
+	<Item ItemID="17003" QuestID="16" Rate="35"/>
+	<Item ItemID="17003" QuestID="17" Rate="25"/>
+	<Item ItemID="17003" QuestID="18" Rate="15"/>
+	<Item ItemID="17003" QuestID="19" Rate="8"/>
+	<Item ItemID="17003" QuestID="20" Rate="40"/>
+	<Item ItemID="17003" QuestID="21" Rate="30"/>
+	<Item ItemID="17003" QuestID="22" Rate="15"/>
+	<Item ItemID="17003" QuestID="23" Rate="10"/>
+	<Item ItemID="17003" QuestID="24" Rate="40"/>
+	<Item ItemID="17003" QuestID="25" Rate="30"/>
+	<Item ItemID="17003" QuestID="26" Rate="15"/>
+	<Item ItemID="17003" QuestID="27" Rate="10"/>
+	<Item ItemID="17003" QuestID="28" Rate="30"/>
+	<Item ItemID="17003" QuestID="29" Rate="20"/>
+	<Item ItemID="17003" QuestID="30" Rate="15"/>
+	<Item ItemID="17003" QuestID="31" Rate="6"/>
+	
+	<Item ItemID="17004" QuestID="32" Rate="35"/>
+	<Item ItemID="17004" QuestID="33" Rate="25"/>
+	<Item ItemID="17004" QuestID="34" Rate="15"/>
+	<Item ItemID="17004" QuestID="35" Rate="8"/>
+	<Item ItemID="17004" QuestID="36" Rate="40"/>
+	<Item ItemID="17004" QuestID="37" Rate="30"/>
+	<Item ItemID="17004" QuestID="38" Rate="15"/>
+	<Item ItemID="17004" QuestID="39" Rate="10"/>
+	<Item ItemID="17004" QuestID="40" Rate="40"/>
+	<Item ItemID="17004" QuestID="41" Rate="30"/>
+	<Item ItemID="17004" QuestID="42" Rate="15"/>
+	<Item ItemID="17004" QuestID="43" Rate="10"/>
+	<Item ItemID="17004" QuestID="44" Rate="30"/>
+	<Item ItemID="17004" QuestID="45" Rate="20"/>
+	<Item ItemID="17004" QuestID="46" Rate="15"/>
+	<Item ItemID="17004" QuestID="47" Rate="6"/>
+	
+	<Item ItemID="17005" QuestID="48" Rate="35"/>
+	<Item ItemID="17005" QuestID="49" Rate="25"/>
+	<Item ItemID="17005" QuestID="50" Rate="15"/>
+	<Item ItemID="17005" QuestID="51" Rate="8"/>
+	<Item ItemID="17005" QuestID="52" Rate="40"/>
+	<Item ItemID="17005" QuestID="53" Rate="30"/>
+	<Item ItemID="17005" QuestID="54" Rate="15"/>
+	<Item ItemID="17005" QuestID="55" Rate="10"/>
+	<Item ItemID="17005" QuestID="56" Rate="40"/>
+	<Item ItemID="17005" QuestID="57" Rate="30"/>
+	<Item ItemID="17005" QuestID="58" Rate="15"/>
+	<Item ItemID="17005" QuestID="59" Rate="10"/>
+	<Item ItemID="17005" QuestID="60" Rate="30"/>
+	<Item ItemID="17005" QuestID="61" Rate="20"/>
+	<Item ItemID="17005" QuestID="62" Rate="15"/>
+	<Item ItemID="17005" QuestID="63" Rate="6"/>
+	
+	<Item ItemID="17006" QuestID="64" Rate="35"/>
+	<Item ItemID="17006" QuestID="65" Rate="15"/>
+	<Item ItemID="17006" QuestID="66" Rate="15"/>
+	<Item ItemID="17006" QuestID="67" Rate="8"/>
+	<Item ItemID="17006" QuestID="68" Rate="40"/>
+	<Item ItemID="17006" QuestID="69" Rate="30"/>
+	<Item ItemID="17006" QuestID="70" Rate="15"/>
+	<Item ItemID="17006" QuestID="71" Rate="10"/>
+	<Item ItemID="17006" QuestID="72" Rate="40"/>
+	<Item ItemID="17006" QuestID="73" Rate="30"/>
+	<Item ItemID="17006" QuestID="74" Rate="15"/>
+	<Item ItemID="17006" QuestID="75" Rate="10"/>
+	<Item ItemID="17006" QuestID="76" Rate="30"/>
+	<Item ItemID="17006" QuestID="77" Rate="20"/>
+	<Item ItemID="17006" QuestID="78" Rate="15"/>
+	<Item ItemID="17006" QuestID="79" Rate="6"/>
+	
+	<Item ItemID="17007" QuestID="104" Rate="35"/>
+	<Item ItemID="17007" QuestID="105" Rate="25"/>
+	<Item ItemID="17007" QuestID="106" Rate="15"/>
+	<Item ItemID="17007" QuestID="107" Rate="8"/>
+	<Item ItemID="17007" QuestID="124" Rate="30"/>
+	<Item ItemID="17007" QuestID="125" Rate="20"/>
+	<Item ItemID="17007" QuestID="126" Rate="15"/>
+	<Item ItemID="17007" QuestID="127" Rate="6"/>
+	<Item ItemID="17007" QuestID="152" Rate="40"/>
+	<Item ItemID="17007" QuestID="153" Rate="30"/>
+	<Item ItemID="17007" QuestID="154" Rate="15"/>
+	<Item ItemID="17007" QuestID="155" Rate="10"/>
+	<Item ItemID="17007" QuestID="180" Rate="30"/>
+	<Item ItemID="17007" QuestID="181" Rate="20"/>
+	<Item ItemID="17007" QuestID="182" Rate="15"/>
+	<Item ItemID="17007" QuestID="183" Rate="6"/>
+	<Item ItemID="17007" QuestID="188" Rate="30"/>
+	<Item ItemID="17007" QuestID="189" Rate="20"/>
+	<Item ItemID="17007" QuestID="190" Rate="15"/>
+	<Item ItemID="17007" QuestID="191" Rate="6"/>
+	<Item ItemID="17007" QuestID="200" Rate="40"/>
+	<Item ItemID="17007" QuestID="201" Rate="30"/>
+	<Item ItemID="17007" QuestID="202" Rate="15"/>
+	<Item ItemID="17007" QuestID="203" Rate="10"/>
+	<Item ItemID="17007" QuestID="204" Rate="35"/>
+	<Item ItemID="17007" QuestID="205" Rate="25"/>
+	<Item ItemID="17007" QuestID="206" Rate="15"/>
+	<Item ItemID="17007" QuestID="207" Rate="8"/>
+	
+	<Item ItemID="17008" QuestID="80" Rate="40"/>
+	<Item ItemID="17008" QuestID="81" Rate="30"/>
+	<Item ItemID="17008" QuestID="82" Rate="15"/>
+	<Item ItemID="17008" QuestID="83" Rate="10"/>
+	<Item ItemID="17008" QuestID="92" Rate="35"/>
+	<Item ItemID="17008" QuestID="93" Rate="25"/>
+	<Item ItemID="17008" QuestID="94" Rate="15"/>
+	<Item ItemID="17008" QuestID="95" Rate="8"/>
+	<Item ItemID="17008" QuestID="112" Rate="30"/>
+	<Item ItemID="17008" QuestID="113" Rate="20"/>
+	<Item ItemID="17008" QuestID="114" Rate="15"/>
+	<Item ItemID="17008" QuestID="115" Rate="6"/>
+	<Item ItemID="17008" QuestID="128" Rate="40"/>
+	<Item ItemID="17008" QuestID="129" Rate="30"/>
+	<Item ItemID="17008" QuestID="130" Rate="15"/>
+	<Item ItemID="17008" QuestID="131" Rate="10"/>
+	<Item ItemID="17008" QuestID="140" Rate="40"/>
+	<Item ItemID="17008" QuestID="141" Rate="30"/>
+	<Item ItemID="17008" QuestID="142" Rate="15"/>
+	<Item ItemID="17008" QuestID="143" Rate="10"/>
+	<Item ItemID="17008" QuestID="156" Rate="40"/>
+	<Item ItemID="17008" QuestID="157" Rate="30"/>
+	<Item ItemID="17008" QuestID="158" Rate="15"/>
+	<Item ItemID="17008" QuestID="159" Rate="10"/>
+	<Item ItemID="17008" QuestID="168" Rate="35"/>
+	<Item ItemID="17008" QuestID="169" Rate="25"/>
+	<Item ItemID="17008" QuestID="170" Rate="15"/>
+	<Item ItemID="17008" QuestID="171" Rate="8"/>
+	<Item ItemID="17008" QuestID="208" Rate="35"/>
+	<Item ItemID="17008" QuestID="209" Rate="25"/>
+	<Item ItemID="17008" QuestID="210" Rate="15"/>
+	<Item ItemID="17008" QuestID="211" Rate="8"/>
+	
+	<Item ItemID="17009" QuestID="84" Rate="30"/>
+	<Item ItemID="17009" QuestID="85" Rate="15"/>
+	<Item ItemID="17009" QuestID="86" Rate="10"/>
+	<Item ItemID="17009" QuestID="87" Rate="40"/>
+	<Item ItemID="17009" QuestID="96" Rate="35"/>
+	<Item ItemID="17009" QuestID="97" Rate="25"/>
+	<Item ItemID="17009" QuestID="98" Rate="15"/>
+	<Item ItemID="17009" QuestID="99" Rate="8"/>
+	<Item ItemID="17009" QuestID="108" Rate="35"/>
+	<Item ItemID="17009" QuestID="109" Rate="25"/>
+	<Item ItemID="17009" QuestID="110" Rate="15"/>
+	<Item ItemID="17009" QuestID="111" Rate="8"/>
+	<Item ItemID="17009" QuestID="116" Rate="30"/>
+	<Item ItemID="17009" QuestID="117" Rate="20"/>
+	<Item ItemID="17009" QuestID="118" Rate="15"/>
+	<Item ItemID="17009" QuestID="119" Rate="6"/>
+	<Item ItemID="17009" QuestID="132" Rate="40"/>
+	<Item ItemID="17009" QuestID="133" Rate="30"/>
+	<Item ItemID="17009" QuestID="134" Rate="15"/>
+	<Item ItemID="17009" QuestID="135" Rate="10"/>
+	<Item ItemID="17009" QuestID="144" Rate="40"/>
+	<Item ItemID="17009" QuestID="145" Rate="30"/>
+	<Item ItemID="17009" QuestID="146" Rate="15"/>
+	<Item ItemID="17009" QuestID="147" Rate="10"/>
+	<Item ItemID="17009" QuestID="160" Rate="40"/>
+	<Item ItemID="17009" QuestID="161" Rate="30"/>
+	<Item ItemID="17009" QuestID="162" Rate="15"/>
+	<Item ItemID="17009" QuestID="163" Rate="10"/>
+	<Item ItemID="17009" QuestID="172" Rate="35"/>
+	<Item ItemID="17009" QuestID="173" Rate="25"/>
+	<Item ItemID="17009" QuestID="174" Rate="15"/>
+	<Item ItemID="17009" QuestID="175" Rate="8"/>
+	<Item ItemID="17009" QuestID="184" Rate="30"/>
+	<Item ItemID="17009" QuestID="185" Rate="20"/>
+	<Item ItemID="17009" QuestID="186" Rate="15"/>
+	<Item ItemID="17009" QuestID="187" Rate="6"/>
+	<Item ItemID="17009" QuestID="192" Rate="30"/>
+	<Item ItemID="17009" QuestID="193" Rate="20"/>
+	<Item ItemID="17009" QuestID="194" Rate="15"/>
+	<Item ItemID="17009" QuestID="195" Rate="6"/>
+	<Item ItemID="17009" QuestID="212" Rate="35"/>
+	<Item ItemID="17009" QuestID="213" Rate="25"/>
+	<Item ItemID="17009" QuestID="214" Rate="15"/>
+	<Item ItemID="17009" QuestID="215" Rate="8"/>
+	
+	<Item ItemID="17010" QuestID="88" Rate="40"/>
+	<Item ItemID="17010" QuestID="89" Rate="30"/>
+	<Item ItemID="17010" QuestID="90" Rate="15"/>
+	<Item ItemID="17010" QuestID="91" Rate="10"/>
+	<Item ItemID="17010" QuestID="100" Rate="35"/>
+	<Item ItemID="17010" QuestID="101" Rate="25"/>
+	<Item ItemID="17010" QuestID="102" Rate="15"/>
+	<Item ItemID="17010" QuestID="103" Rate="8"/>
+	<Item ItemID="17010" QuestID="120" Rate="30"/>
+	<Item ItemID="17010" QuestID="121" Rate="20"/>
+	<Item ItemID="17010" QuestID="122" Rate="15"/>
+	<Item ItemID="17010" QuestID="123" Rate="6"/>
+	<Item ItemID="17010" QuestID="136" Rate="40"/>
+	<Item ItemID="17010" QuestID="137" Rate="30"/>
+	<Item ItemID="17010" QuestID="138" Rate="15"/>
+	<Item ItemID="17010" QuestID="139" Rate="10"/>
+	<Item ItemID="17010" QuestID="148" Rate="40"/>
+	<Item ItemID="17010" QuestID="149" Rate="30"/>
+	<Item ItemID="17010" QuestID="150" Rate="15"/>
+	<Item ItemID="17010" QuestID="151" Rate="10"/>
+	<Item ItemID="17010" QuestID="164" Rate="40"/>
+	<Item ItemID="17010" QuestID="165" Rate="30"/>
+	<Item ItemID="17010" QuestID="166" Rate="15"/>
+	<Item ItemID="17010" QuestID="167" Rate="10"/>
+	<Item ItemID="17010" QuestID="176" Rate="35"/>
+	<Item ItemID="17010" QuestID="177" Rate="25"/>
+	<Item ItemID="17010" QuestID="178" Rate="15"/>
+	<Item ItemID="17010" QuestID="179" Rate="8"/>
+	<Item ItemID="17010" QuestID="196" Rate="30"/>
+	<Item ItemID="17010" QuestID="197" Rate="20"/>
+	<Item ItemID="17010" QuestID="198" Rate="15"/>
+	<Item ItemID="17010" QuestID="199" Rate="6"/>
+	<Item ItemID="17010" QuestID="216" Rate="35"/>
+	<Item ItemID="17010" QuestID="217" Rate="25"/>
+	<Item ItemID="17010" QuestID="218" Rate="15"/>
+	<Item ItemID="17010" QuestID="219" Rate="8"/>
+
+	<Item ItemID="17011" QuestID="220" Rate="10"/>
+	<Item ItemID="17012" QuestID="221" Rate="10"/>
+	<Item ItemID="17013" QuestID="222" Rate="10"/>
+
+	<Item ItemID="17014" QuestID="223" Rate="10"/>
+
+	<Item ItemID="17015" QuestID="301" Rate="10"/>
+	<Item ItemID="17015" QuestID="302" Rate="10"/>
+	<Item ItemID="17015" QuestID="303" Rate="10"/>
+	<Item ItemID="17015" QuestID="304" Rate="10"/>
+	<Item ItemID="17015" QuestID="305" Rate="10"/>
+	<Item ItemID="17015" QuestID="306" Rate="10"/>
+	<Item ItemID="17015" QuestID="307" Rate="10"/>
+	<Item ItemID="17015" QuestID="308" Rate="10"/>
+	<Item ItemID="17015" QuestID="309" Rate="10"/>
+	<Item ItemID="17015" QuestID="310" Rate="10"/>
+	<Item ItemID="17015" QuestID="311" Rate="10"/>
+	<Item ItemID="17015" QuestID="312" Rate="10"/>
+	<Item ItemID="17015" QuestID="313" Rate="10"/>
+	<Item ItemID="17015" QuestID="314" Rate="10"/>
+	<Item ItemID="17015" QuestID="315" Rate="10"/>
+	<Item ItemID="17015" QuestID="316" Rate="10"/>
+	<Item ItemID="17015" QuestID="317" Rate="10"/>
+	<Item ItemID="17015" QuestID="318" Rate="10"/>
+	<Item ItemID="17015" QuestID="319" Rate="10"/>
+	<Item ItemID="17015" QuestID="320" Rate="10"/>
+	<Item ItemID="17015" QuestID="321" Rate="10"/>
+	<Item ItemID="17015" QuestID="322" Rate="10"/>
+	<Item ItemID="17015" QuestID="323" Rate="10"/>
+	<Item ItemID="17015" QuestID="324" Rate="10"/>
+	<Item ItemID="17015" QuestID="325" Rate="10"/>
+	<Item ItemID="17015" QuestID="326" Rate="10"/>
+	<Item ItemID="17015" QuestID="327" Rate="10"/>
+	<Item ItemID="17015" QuestID="328" Rate="10"/>
+	
+	<Item ItemID="17016" QuestID="401" Rate="10"/>
+	<Item ItemID="17016" QuestID="402" Rate="10"/>
+	<Item ItemID="17016" QuestID="403" Rate="10"/>
+	<Item ItemID="17016" QuestID="404" Rate="10"/>
+	<Item ItemID="17016" QuestID="405" Rate="10"/>
+	<Item ItemID="17016" QuestID="406" Rate="10"/>
+	<Item ItemID="17016" QuestID="407" Rate="10"/>
+	<Item ItemID="17016" QuestID="408" Rate="10"/>
+	<Item ItemID="17016" QuestID="409" Rate="10"/>
+	<Item ItemID="17016" QuestID="410" Rate="10"/>
+	<Item ItemID="17016" QuestID="411" Rate="10"/>
+	<Item ItemID="17016" QuestID="412" Rate="10"/>
+	<Item ItemID="17016" QuestID="413" Rate="10"/>
+	<Item ItemID="17016" QuestID="414" Rate="10"/>
+	<Item ItemID="17016" QuestID="415" Rate="10"/>
+	<Item ItemID="17016" QuestID="416" Rate="10"/>
+	<Item ItemID="17016" QuestID="417" Rate="10"/>
+	<Item ItemID="17016" QuestID="418" Rate="10"/>
+	<Item ItemID="17016" QuestID="419" Rate="10"/>
+	<Item ItemID="17016" QuestID="420" Rate="10"/>
+	<Item ItemID="17016" QuestID="421" Rate="10"/>
+	<Item ItemID="17016" QuestID="422" Rate="10"/>
+	<Item ItemID="17016" QuestID="423" Rate="10"/>
+	<Item ItemID="17016" QuestID="424" Rate="10"/>
+	<Item ItemID="17016" QuestID="425" Rate="10"/>
+	<Item ItemID="17016" QuestID="426" Rate="10"/>
+	<Item ItemID="17016" QuestID="427" Rate="10"/>
+	<Item ItemID="17016" QuestID="428" Rate="10"/>	
+	
+	<Item ItemID="17017" QuestID="501" Rate="10"/>		
+	<Item ItemID="17017" QuestID="502" Rate="10"/>	
+	<Item ItemID="17017" QuestID="503" Rate="10"/>	
+	<Item ItemID="17017" QuestID="504" Rate="10"/>	
+
+	<Item ItemID="17018" QuestID="601" Rate="35"/>
+	<Item ItemID="17018" QuestID="602" Rate="25"/>
+	<Item ItemID="17018" QuestID="603" Rate="15"/>
+	<Item ItemID="17018" QuestID="604" Rate="8"/>
+	<Item ItemID="17018" QuestID="605" Rate="40"/>
+	<Item ItemID="17018" QuestID="606" Rate="30"/>
+	<Item ItemID="17018" QuestID="607" Rate="15"/>
+	<Item ItemID="17018" QuestID="608" Rate="10"/>
+	<Item ItemID="17018" QuestID="609" Rate="40"/>
+	<Item ItemID="17018" QuestID="610" Rate="30"/>
+	<Item ItemID="17018" QuestID="611" Rate="15"/>
+	<Item ItemID="17018" QuestID="612" Rate="10"/>
+	<Item ItemID="17018" QuestID="613" Rate="30"/>
+	<Item ItemID="17018" QuestID="614" Rate="20"/>
+	<Item ItemID="17018" QuestID="615" Rate="15"/>
+	<Item ItemID="17018" QuestID="616" Rate="6"/>
+</QuestItem>

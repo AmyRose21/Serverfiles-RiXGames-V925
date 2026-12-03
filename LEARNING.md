@@ -6,6 +6,138 @@
 
 ---
 
+## Session 2026-12-03 (S17) — creature-AI semantics + the 8156 experimental clone
+
+**User ask**: "registrar que cosa hace cada cosa (cuál es la de patrulla y
+etc), lo que me interesa son los tipos de objetivos (aire/tierra)" + "crear
+otra versión del AngelKnight 8103, copia exacta para experimentar".
+
+### WHAT I NOW KNOW (the discoveries)
+1. **"Target in the air" is a CLASS FLAG, not a height**: the flying bit
+   `creatures.dat NpcData[+0x78]` → field `[ent+0x38d0]==1`; the attack
+   dispatcher `H0x044d007b_Active_01` then routes flying-enemy+sky-attack
+   (dat +0x80 → `[0x808]`) to `AttackSkyEnemy`, ground to `AttackEnemy`.
+   `CheckEnemyInTheAir()` itself is a 7-class IsDerivedFrom chain
+   (Dragon/FireBirdHuman/IceWind/FireBird/Gargoyle/FallinCupid/LoversCupid
+   bases) with NO callers inside the DLL.
+2. **The watcher's search strategy is per-FAMILY** (`CNpcWatcher::Watch()`,
+   disassembled): LongBowBase = flying-NPC FIRST; IceWind/BombNak = NPC-first
+   (BombNak NEVER targets players); everyone else (AngelKnight included) =
+   `FindClosestPlayerInSector(0)` where "Player" means players AND NPC
+   creatures (RenderType 9/0xA + Player-or-NPC-class) — the name misleads.
+3. **creatures.dat real layout** (both readers reconciled): 160 slots × 8316 B
+   primary blocks + 160 × 363 B secondary tail = 1,388,640 B exactly; the
+   CLIENT reads sequentially column-wise (per-slot: per-field 99 values;
+   in-memory stride 0x3710, level stride 0x84); the SERVER (CreatureCurve925)
+   reads exp at slot*8316+396. Slots 156-159 ship an identical template block
+   with a zero exp column — the "free" slots for new creatures.
+4. **The creature's stats slot is HARD-CODED per class**
+   (`[this+0x38ac]`, set in each `SetDefaultProperties@CNpcXxx`: 0x67=103
+   for AngelKnight1) — a new creaturelist slot pointing at the SAME .ecl
+   class inherits the class's stats slot; a byte-copy of the source slot's
+   block to the new slot keeps both readers consistent.
+5. **items.dat record grammar** (from the .NET Catalog925 parser, replicated
+   in Python): 2-byte file header, then records = [u16 id][12 B misc][name\0]
+   [4 B skip][model\0][str\0][114 B stats][5 × str\0]; ids also duplicated at
+   +6; VARIABLE length; insertion inside the 8xxx block is safe for both
+   parsers (verified: 4575 records, zero gaps, full-file coverage).
+6. **Patrol is CEnemyBase-only** (stage enemies: DoPatrolling/
+   MoveToRandomPatrolPosition/MoveThroughMarkers + tactics 1/2/3); summoned
+   creatures (CNpcBase) never patrol — BeIdle/ReturnToStartPosition.
+
+### WHAT WORKED
+- **Parallel RE delegation**: two opus subagents (CNpcBase targeting +
+  CEnemyBase patrol) each returned a complete, evidence-backed report from
+  the SAME batch-disassembly dumps; I verified their load-bearing claims
+  against the raw dumps myself. One subagent (watcher) timed out twice → I
+  disassembled the 7 Find* + Watch() myself — the targeted-function read was
+  ~20 minutes of work. Lesson: prepare the annotated dumps FIRST, then
+  delegate; if a subagent stalls, the dump is already there for a manual read.
+- **IAT annotation in the disassembler** (batch_dis.py: resolve
+  `call dword ptr [0x354bexxx]` → Engine.dll!symbol) turned unreadable FSM
+  code into near-source-level listings — the single highest-value tool of
+  the session.
+- **Python replicas of the .NET parsers as the edit validators**: ported
+  Catalog925.Parse and CreatureCurve925.Parse (incl. their exception
+  assertions) to Python; ran them on the edited .dat files — byte-level
+  guarantee the server will parse the new creature.
+- **Idempotent creator script with .orig backups + abort-on-second-run**
+  (scripts/crear_angelknight_exp.py) — the v1.4 diablo_attacks pattern,
+  now covering 5 files atomically.
+
+### MISTAKES / TRAPS
+- The first subagent prompt for CNpcWatcher hit "context deadline exceeded"
+  TWICE (the agent over-read). The fix was a tighter scope (7 functions
+  instead of 31) — or doing it myself. Budget subagent scope to ~1.5 K lines
+  of dump per task.
+- The `task depends on work/` trap AGAIN: work/s16 (S16's exports dumps) was
+  sandbox-recycled. Rebuilt as work/s17 + the scripts that generate it are
+  now in scripts/ (pe_exports.py, batch_dis.py, disfn.py) — regenerable in
+  ~2 minutes. Every durable artifact still must go in the repo or the zip.
+- `pefile` symbols with `e.address` are RVAs; the disassembly strings'
+  addresses are VAs (base 0x35000000) — mixing them gives "None" lookups
+  (my string-resolver failed silently until I subtracted the image base).
+
+### NOT RUN (honesty)
+- No live server boot with the edited files (the portable MariaDB root was
+  recycled with work/; rebuilding it was out of scope). The Python replicas
+  of both server parsers PASSED, which is the same logic the server runs.
+  In-game summon test of 8156 = the user's next step (see CACHE §8).
+
+---
+
+## Session 2026-12-03 (S16) — the .ecl redirector: how creature behavior is actually wired
+
+**User ask**: "hay datos nuevos los ecl y otras cosas… ¿cómo modificar su
+comportamiento (de las criaturas)?" + the golden-rules reminder (fetch always,
+zip = changed-files only, re-analyze only what changed, keep the memory files
+current).
+
+### WHAT I NOW KNOW (the discovery)
+1. **The .ecl files are 47-byte TEXT redirectors, not compiled DLLs**: every
+   `classes/*.ecl` = `Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx`.
+   The engine resolves the class INSIDE entitiesmp.dll's TFNM package. This
+   turns "swap a creature's whole behavior class" into a one-line text edit
+   (with visuals following the class; per-level stats still come from
+   creatures.dat by creaturelist slot).
+2. **Export-table dump = the fastest AI census**: one pefile pass over
+   entitiesmp.dll (7052 symbols) named the whole AI — CNpcBase (364 methods,
+   H0x044d00XX state steps), CNpcWatcher (the targeting brain), CEnemyBase
+   (tactics/patrol), ~418 *_DLLClass registrations. No need to guess which
+   file "handles AI" — in Serious-Sam-engine games it's the entities DLL,
+   always.
+3. **47/251 .ecl classes are dead in this build** (LeopardSoccer ×39 by
+   country, bare SnowMan/Spider/Knight, dummy variants) — check the target
+   class exists in the export dump BEFORE any redirect, or the engine errors.
+4. The AI itself is compiled x86 (no lua/ini knob for behavior); the
+   editable surfaces ranked: creatures.dat series (proven) → .ecl redirect
+   (new) → entitiesmp.dll binary patch (SetDefaultProperties@CNpcX /
+   state handlers) → leveldata NpcSpawn (what spawns, not how it fights).
+
+### WHAT WORKED (keep doing)
+1. **Fetch FIRST, then ask what changed** (`git fetch && git log
+   HEAD..origin/main --name-status`): the "nuevos datos" were 643 added
+   files; analyzing only those honored the golden rule and surfaced the
+   classes/ folder immediately.
+2. **Verify a redirector's targets against the binary**: cat'ing the .ecl
+   gave the class list; cross-checking against the export dump found the 47
+   dead classes in seconds — the exact trap a blind swap would hit.
+3. **Stash-pull-reapply instead of force-anything**: local WIP (my §6.7) +
+   the user's 5-commit push touched the same files; `git stash push -u` →
+   pull → re-apply my section onto HIS CACHE.md version kept both histories
+   intact. Never overwrite a pushed checkpoint.
+
+### WHAT FAILED / WATCH OUT
+1. `rg -h` printed ripgrep's help (it means help in rg, not "no filename" as
+   in grep) — use `-I`/`--no-filename` when concatenating cat output. My first
+   "variety of Package:" pass was garbage output.
+2. Mangled-name checks must match the REAL pattern (`CName@@` in method
+   symbols / `CName_DLLClass` for registrations); my first probe with a
+   triple-`@` reported everything "missing" — a wrong test can look like a
+   discovery. Always sanity-check ONE known-good case first (CNpcNak1).
+
+---
+
 ## Session 2026-12-01 — AmyRose puppet-grip buff (v1 shipped)
 
 ### GOAL

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RakionWorldServer</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>netcoreapp9.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>11.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="RakionServer.World.Data.stage-content-v925.json" />
+    <None Remove="RakionServer.World.Data.quest-definitions-v925.json" />
+    <None Remove="RakionServer.World.Data.event-rules-v925.json" />
+    <None Remove="RakionServer.World.Data.achievement-definitions-v925.json" />
+    <None Remove="RakionServer.World.Data.quest-v925.xml" />
+    <EmbeddedResource Include="RakionServer.World.Data.stage-content-v925.json" LogicalName="RakionServer.World.Data.stage-content-v925.json" />
+    <EmbeddedResource Include="RakionServer.World.Data.quest-definitions-v925.json" LogicalName="RakionServer.World.Data.quest-definitions-v925.json" />
+    <EmbeddedResource Include="RakionServer.World.Data.event-rules-v925.json" LogicalName="RakionServer.World.Data.event-rules-v925.json" />
+    <EmbeddedResource Include="RakionServer.World.Data.achievement-definitions-v925.json" LogicalName="RakionServer.World.Data.achievement-definitions-v925.json" />
+    <EmbeddedResource Include="RakionServer.World.Data.quest-v925.xml" LogicalName="RakionServer.World.Data.quest-v925.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="RakionServer.Common">
+      <HintPath>services/World/RakionServer.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="MySqlConnector">
+      <HintPath>services/World/MySqlConnector.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+namespace RakionServer.World.Network;
+
+public enum PlayerNormalAnimation : byte
+{
+	Stand = 1,
+	Idle01 = 2,
+	Idle02 = 3,
+	MoveForward = 4,
+	MoveBackward = 5,
+	MoveLeft = 6,
+	MoveRight = 7,
+	MoveForwardLeft = 8,
+	MoveForwardRight = 9,
+	MoveBackwardLeft = 10,
+	MoveBackwardRight = 11,
+	Jump = 12,
+	Rise = 14,
+	RollFront = 15,
+	RollBack = 16,
+	Guard = 17,
+	StruckGuard = 18,
+	GuardForward = 19,
+	GuardBackward = 20,
+	GuardLeft = 21,
+	GuardRight = 22,
+	GuardForwardLeft = 23,
+	GuardForwardRight = 24,
+	GuardBackwardLeft = 25,
+	GuardBackwardRight = 26,
+	ChangeToWeapon1 = 27,
+	ChangeToWeapon2 = 28,
+	TryHold = 29,
+	TurnLeft = 30,
+	TurnRight = 31
+}

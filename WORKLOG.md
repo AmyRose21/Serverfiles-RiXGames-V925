@@ -11,6 +11,8 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S17 | 2026-12-03 | creature 8156 + CREATURAS-AI.md + work/s17 dumps | THE AI CATALOG + THE EXPERIMENTAL CREATURE: decoded the creature-AI semantics from entitiesmp.dll (AIR-vs-LAND targeting = the creatures.dat +0x78 flying flag → [ent+0x38d0], attack choice via Active_01 with +0x7c ground/+0x80 sky flags; CNpcWatcher::Watch per-family strategies — LongBow flying-first, BombNak NPC-only; patrol = CEnemyBase-only with markers+tactics 1/2/3; full state tables) — all documented in the NEW root file CREATURAS-AI.md; CREATED creature 8156 "AngelKnightExp" = byte-exact clone of AngelKnight 8103 (new .ecl → same CNpcAngelKnight1 class + creaturelist slot 156 + creatures.dat block 103→156 + items.dat 8156 + iteminfo row), verified with Python replicas of the server's Catalog925/CreatureCurve925 parsers. Rebuilt the S16 dumps as work/s17 (sandbox had recycled them) + the 3 generator scripts now in scripts/ |
+| S16 | 2026-12-03 | docs (CACHE §6.11/§11.7 + dumps) | CREATURE-AI LOCATED: dumped entitiesmp.dll's 7052 exports (CNpcBase 364 methods, CNpcWatcher targeting brain, ~418 classes) + decoded the user-pushed classes/ folder: every .ecl is a 47-byte TEXT redirector (`Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx`) ⇒ behavior-class swap = one text line (47 dead classes flagged). The 4 ranked ways to change creature behavior (creatures.dat / .ecl redirect / DLL patch / NpcSpawn). Pull of the user's 5 commits done stash-safe |
 | S15 | 2026-12-03 | RakionAdmin.dll patch v1 | THE PANEL INVENTORY FIX: the admin panel read/wrote the LEGACY itembox table (empty since the world server migrates it to useriteminfo at boot) — the account page showed equipped items but NEVER the inventory, and added items needed a world restart to reach the player. Rewired to the real useriteminfo (SQL swap + UI filters + audited add/remove helpers via ILRepack-merge + dnlib surgery) + NEW page /account/{Id}/items with the item-level editor (+0..+20 equipment / Nv 1..99 creatures). LIVE-TESTED in-sandbox with MariaDB 10.5.27 (boot/login/render + 14/14 API checks incl. audit trail + equipped-row protection). CACHE §13 |
 | S14 | 2026-12-03 | CP1c (client-only) | THE CRASH FIX: CP1b's stub dereferenced the NULL field-state mirror [net+0x25530] at login/lobby → write at 0xF2 → client closed at channel entry; +3 more stub bugs (loop fall-through, stale eax, ecx-zeroed LEA). CP1c rebuilt+EMULATED (unicorn 10/10 incl. the crash scenario; the old exe faults reproduced) — server v3.1 UNCHANGED (§6.10) |
 | S13 | 2026-12-03 | v3.1 + CP1b | THE REAL dress fix: ACTIVE-zone 0xE7 (slots 0x80|celda) writes the equip/creature cells flashless at LOGIN — char-select preview EQUIPPED like the user demands; CP1 stub rewritten (reg-clobber fixed); DRESS/PRIME neutralized |
@@ -25,6 +27,109 @@
 | S3 | 2026-12-02 | v1.1 | Repair of the v1.0 incomplete-fusion production bug |
 | S2 | 2026-12-01 | v1.0 | AmyRose puppet-grip buff (dnlib type-fusion workflow born) |
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
+
+---
+
+## S17 — 2026-12-03: creature-AI semantics decoded + creature 8156 born (the experiment platform)
+
+**User ask**: "Primero hay que investigar bn. Debes registrar que cosa hace
+cada cosa (cual es la de patrulla y etc) pero la que me interesa es los tipos
+de objetivos (aire/tierra)… además quisiera crear otra versión del
+AngelKnight 8103, copia exacta para experimentar; crearla primero con el
+comportamiento del angel original, después la modificaremos."
+
+**Research** (work/s17/ regenerated: exports_all.txt 7052 symbols + annotated
+batch disassemblies with Engine.dll IAT names; scripts: pe_exports.py,
+disfn.py, batch_dis.py):
+- The air/land mechanics: flying flag creatures.dat +0x78 → [ent+0x38d0];
+  dispatcher Active_01 picks AttackSkyEnemy vs AttackEnemy with the sky/ground
+  flags (+0x80/+0x7c); the 7 flying base classes; vision cones 3D vs plane
+  (IsInPlaneFrustum ignores height); watcher per-family search order.
+- The patrol: CEnemyBase DoPatrolling/MoveToRandomPatrolPosition/
+  MoveThroughMarkers + the tactics system (types 1/2/3 + TacticsHolder fields).
+- The CNpcBase FSM (0x44d0025..0x44d009b) and CNpcWatcher FSM
+  (0x44f0002..0x44f000b) fully mapped. Everything in CREATURAS-AI.md (new
+  root file that ships in the zip).
+
+**The creature 8156 "AngelKnightExp"** (scripts/crear_angelknight_exp.py,
+idempotent, .orig backups):
+- classes/npcangelknight1exp.ecl → Class: CNpcAngelKnight1 (EXACT copy of the
+  8103 behavior; the class hard-codes its stats slot 103 so the copy fights
+  identically);
+- creaturelist.txt slot 156 (both copies) → the new .ecl; creature number
+  8156 = 8000+156;
+- creatures.dat: block 103 copied over the (template) block 156 in both
+  copies — the server's exp-curve reader now has the real curve for 8156
+  (CellLevelExp uses ItemId−8000);
+- items.dat: record 8156 (byte-clone of 8103's, id/name changed, inserted
+  after the 8xxx block) in both copies;
+- database/rixgames-base.sql: iteminfo row 8156 + the live-DB INSERT printed.
+
+**Verification**: Python replicas of the SERVER's parsers (Catalog925.Parse
+boundaries + CreatureCurve925.Parse with its exact assertions) — 4575 items
+records zero gaps, curve 156 == curve 103, both .dat copies identical;
+creaturelist slot maps checked. PENDING live steps (user): run the INSERT,
+restart the world, approve-fingerprint ONCE (4 client files changed), give
+8156 to a test account and summon — then the experiments begin (first
+candidates: block 156's +0x78/+0x7c/+0x80 air/land flags).
+
+**Delivery (added post-session, user asked for the zip)**: pre-zip re-verify
+with `scripts/verificar_8156.py` → TODO OK (slot 156 maps to the new .ecl in
+BOTH copies; block 156 == block 103 byte-exact; items.dat 8156 record is a
+true byte-clone of 8103 at offset 494481 in both copies and the
+Catalog925-style walk covers the file exactly; SQL row present; 8156 record
+identical across copies). NOTE: items.dat has a PRE-EXISTING 5-byte delta
+between client-data/ and "datos de rakion"/datasetup/ (shop-flag byte on
+items 10165/13002/13003/13004/14001 — present BEFORE S17, untouched by it,
+offsets 596067/671023/671266/671534/675884). Zip =
+RiXGames-AngelKnightExp-v1.zip: all changed files (4 .dat/.txt/.sql pairs +
+new .ecl) + CREATURAS-AI.md + LEEME-AngelKnightExp-v1.txt (Spanish install
+guide: INSERT, world restart, approve-fingerprint, summon test) + the 3
+generator/verify scripts + memory files + work/s17 dumps.
+
+---
+
+## S16 — 2026-12-03: creature AI located + the .ecl redirector decoded (docs/dumps)
+
+**User ask**: "hay datos nuevos los ecl y otras cosas… Vuelvo a repetir: ¿cómo
+modificar su comportamiento (de las criaturas)?" + the golden-rules pack
+re-confirmed (fetch every consult; zip = ONLY changed files; re-analyze only
+recently-edited files; keep CACHE/LEARNING/WORKLOG current, in English).
+
+**Pull (stash-safe)**: fetched the user's 5 commits (cd4d308..65e3875) — 643
+ADDED files: `datos de rakion/classes/` (490 .ecl + save.dat + locale.ini +
+junk txt), `datos de rakion/models/editor/` (~80 editor .mdl/.tex), plus my
+own s15 panel scripts the user upstreamed (scripts/s15_panel/*). Local WIP
+was stashed (2 stashes kept: full-local-wip + wip-local-s16), pulled clean,
+my CACHE §6.11 re-applied onto HIS version — nothing of his overwritten.
+NOTE: his push advanced the DLL lineage — server v3.1 MD5 ee65a0e9… is
+current, and S15 already shipped the panel inventory fix (item-level editor
+included; the earlier session summary's pending "panel items" task is DONE).
+
+**The answer (docs: CACHE §6.11 + §11.7 rows; dumps: scripts/dump_npc_exports.py
+→ work/s16/exports_all.txt 7052 symbols + exports_npc.txt 1545 filtered)**:
+1. NO AI script file exists — the behavior is compiled x86 inside
+   entitiesmp.dll: CNpcBase (364 methods, H0x044d00XX dispatched state steps),
+   CNpcWatcher (the targeting brain, reads creatures.dat F13), CEnemyBase
+   (tactics/patrol + TacticType), ~418 *_DLLClass creature/enemy classes.
+2. THE .ecl DECODED: every classes/*.ecl is a ~47-BYTE TEXT manifest
+   (`Package: TFNM Bin\Entities.dll` + `Class: CNpcXxx`) — the engine
+   resolves the class inside entitiesmp.dll's TFNM package. So: a one-line
+   text edit swaps a creature's ENTIRE behavior class (visuals follow the
+   class; per-level stats still come from creatures.dat by creaturelist
+   slot). 204/251 classes verified present in the DLL; 47 dead (LeopardSoccer
+   ×39 country variants, bare SnowMan/Spider/Knight, dummy variants) —
+   must-check before redirecting.
+3. Ranked modification routes: (A) creatures.dat series (proven, v1.4),
+   (B) .ecl redirect (new — no binary work), (C) entitiesmp.dll binary
+   patch (SetDefaultProperties@CNpcX / state handlers, CP1-style workflow),
+   (D) leveldata NpcSpawn (what spawns in stages).
+4. LEARNING S16 + CACHE §11.7 updated (classes/ + models/editor/ rows).
+
+**Next (user decision pending)**: pick a target behavior change (e.g. more
+aggressive Nak / different watcher timing / a creature acting like another
+class) and the route; then build the .ecl editor/validator or the DLL patch
+with the full verification ladder + fingerprint re-approval reminder.
 
 ---
 
