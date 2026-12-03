@@ -82,6 +82,15 @@ lookup is per-class-record.
 
 ---
 
+**6) IN-GAME CONFIRMATION (user, same day, after v7)**: "Check 100%
+confirmado. Ya funciona" — the AngelKnightExp-BOSS entity **summons and
+works in the real game**. First version ever to run end-to-end (S22-S28).
+RULE #15 validated in production: sharing retail code requires supplying
+the exact ids that code hard-codes. Lesson-set distilled into the
+reusable skill `skills/clonar-clase-entity-dll/SKILL.md`, plus CACHE
+§12-13/§14c/§15 and rules #1-#15 here, so future entity-clone work
+does not re-step on any of these mines.
+
 ## Session 2026-12-03 (S27) — the dump arrived and CLOSED the case: un-relocated immediates, ASLR, and the verification blind spot
 
 **User input**: the three MonitorRix captures (INFORME.txt + eventos-aplicacion.txt
