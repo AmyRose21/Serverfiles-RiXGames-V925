@@ -1,0 +1,138 @@
+DICCIONARIO DE ENTIDADES — la cadena completa de invocación por slot
+===================================================================
+Generado: 2026-12-03T10:51:53
+La cadena (TODO debe cuadrar para que una criatura invoque sin crash):
+  item 8xxx (items.dat + BD iteminfo) -> slot creaturelist (8xxx-8000)
+  -> .ecl (Class:) -> registro *_DLLClass en entitiesmp.dll (ID +0x28)
+  -> stats: bloque del slot en creatures.dat (SetDefaultProperties
+     escribe [entidad+0x38ac]=slot y lee NpcData[slot])
+EL ANGEL ORIGINAL (8103) USA LA CLASE 1120 PERO LEE STATS DEL BLOQUE 103
+(hard-code en su SetDefaultProperties); la Exp (8156) = clase 1216, bloque 156.
+
+===================================================================
+ITEM   NOMBRE              SLOT  ECL                    CLASE                 ID
+
+8000   Nak                 0     npcnak.ecl              CNpcNak1              1126
+8001   Panzer              1     npcpanzer.ecl           CNpcPanzer1           1127
+8002   Crossbow            2     npccrossbow.ecl         CNpcCrossBow1         1132
+8003   Blazer              3     npcblazer.ecl           CNpcBlazer1           1121
+8004   Golem               4     npcgolem.ecl            CNpcGolem1            1128
+8005   SoulCannon          5     npcsoulcannon.ecl       CNpcSoulCannon1       1133
+8006   Longbow             6     npclongbow.ecl          CNpcLongBow1          1135
+8007   Taurus              7     npctaurus.ecl           CNpcTaurus1           1130
+8008   IceWind             8     npcicewind.ecl          CNpcIceWind1          1174
+8009   Dragon              9     npcdragon.ecl           CNpcDragon1           1123
+8010   Etc                 10    npcmastergolem.ecl      CNpcMasterGolem       1125
+8012   BlackNak            12    npcnak2.ecl             CNpcNak2              1137
+8013   BloodNak            13    npcnak3.ecl             CNpcNak3              1138
+8014   WhiteNak            14    npcnak4.ecl             CNpcNak4              1139
+8015   BlackPanzer         15    npcpanzer2.ecl          CNpcPanzer2           1179
+8016   AssaultPanzer       16    npcpanzer3.ecl          CNpcPanzer3           1141
+8017   WhitePanzer         17    npcpanzer4.ecl          CNpcPanzer4           1142
+8018   BlackCrossbow       18    npccrossbow2.ecl        CNpcCrossBow2         1143
+8021   BlackBlazer         21    npcblazer2.ecl          CNpcBlazer2           1146
+8022   SkyBlazer           22    npcblazer3.ecl          CNpcBlazer3           1147
+8023   WhiteBlazer         23    npcblazer4.ecl          CNpcBlazer4           1148
+8025   IronGolem           25    npcgolem3.ecl           CNpcGolem3            1150
+8027   GreenSoulCannon     27    npcsoulcannon2.ecl      CNpcSoulCannon2       1152
+8033   BlackTaurus         33    npctaurus2.ecl          CNpcTaurus2           1158
+8034   RedTaurus           34    npctaurus3.ecl          CNpcTaurus3           1159
+8035   IceBlueTaurus       35    npctaurus4.ecl          CNpcTaurus4           1160
+8036   BlackIceWind        36    npcicewind2.ecl         CNpcIceWind2          1175
+8037   RedIceWind          37    npcicewind3.ecl         CNpcIceWind3          1176
+8039   BlackDragon         39    npcdragon2.ecl          CNpcDragon2           1161
+8040   WhiteDragon         40    npcdragon3.ecl          CNpcDragon3           1162
+8046   ChocolateCake       46    npcchocolatecake.ecl    CNpcChocolateCake     1180
+8047   CrazySnowman        47    npcmadsnowman.ecl       CNpcMadSnowMan        1320
+8051   Musketeer           51    npcskeletonmusketeer.ec CNpcSkeletonMusketeer 1194
+8052   MusketeerKing       52    npcskeletonmusketeer2.e CNpcSkeletonMusketeer 1195
+8053   OldMusketeer        53    npcskeletonmusketeer3.e CNpcSkeletonMusketeer 1196
+8054   OldMusketeerKing    54    npcskeletonmusketeer4.e CNpcSkeletonMusketeer 1197
+8055   Samurai             55    npcskeletonsamurai1.ecl CNpcSkeletonSamurai1  1201
+8056   SamuraiKing         56    npcskeletonsamurai2.ecl CNpcSkeletonSamurai2  1202
+8057   OldSamurai          57    npcskeletonsamurai3.ecl CNpcSkeletonSamurai3  1203
+8058   OldSamuraiKing      58    npcskeletonsamurai4.ecl CNpcSkeletonSamurai4  1204
+8059   NecroMan            59    npcstonesoldier.ecl     CNpcStoneSoldier      1205
+8060   NecroManKing        60    npcstonesoldierking.ecl CNpcStoneSoldierKing  1210
+8061   OldNecroMan         61    npcoldstonesoldier.ecl  CNpcOldStoneSoldier   1230
+8062   OldNecroManKing     62    npcoldstonesoldierking. CNpcOldStoneSoldierKi 1211
+8063   NecroHorse          63    npcstonehorse.ecl       CNpcStoneHorse1       1206
+8064   NecroHorseKing      64    npcstonehorse2.ecl      CNpcStoneHorse2       1212
+8065   OldNecroHorse       65    npcstonehorse3.ecl      CNpcStoneHorse3       1208
+8066   OldNecroHorseKing   66    npcstonehorse4.ecl      CNpcStoneHorse4       1209
+8067   WestSoul            67    npcwhitetigerhuman.ecl  CNpcWhiteTigerHuman   1214
+8068   WestSoulKing        68    npcwhitetigerhumanking. CNpcWhiteTigerHumanKi 1225
+8069   Leopard             69    npcwhitetigerhuman2.ecl CNpcWhiteTigerHuman2  1258
+8072   EastSoul            72    npcdragonhuman.ecl      CNpcDragonHuman       1219
+8073   EastSoulKing        73    npcdragonhumanking.ecl  CNpcDragonHumanKing   1226
+8074   Haunt               74    npcdragonhuman2.ecl     CNpcDragonHuman2      1260
+8076   NorthSoul           76    npcturtlehuman.ecl      CNpcTurtleHuman       1221
+8077   NorthSoulKing       77    npcturtlehumanking.ecl  CNpcTurtleHumanKing   1224
+8078   Basilisk            78    npcturtlehuman2.ecl     CNpcTurtleHuman2      1259
+8080   SouthSoul           80    npcfirebirdhuman.ecl    CNpcFireBirdHuman     1223
+8081   SouthSoulKing       81    npcfirebirdhumanking.ec CNpcFireBirdHumanKing 1227
+8082   Thunder             82    npcfirebirdhuman2.ecl   CNpcFireBirdHuman2    1261
+8084   NS.Original         84    npcturtle.ecl           CNpcTurtle            1250
+8085   StoneTurtle         85    npcturtle2.ecl          CNpcTurtle2           1262
+8086   ES.Original         86    npcbluedragon.ecl       CNpcBlueDragon        1253
+8087   GoldenDragon        87    npcbluedragonstone.ecl  CNpcBlueDragon2       1269
+8088   SS.Original         88    npcfirebird.ecl         CNpcFireBird          1255
+8089   GoldenPhoenix       89    npcfirebirdstone.ecl    CNpcFireBird2         1268
+8090   WS.Original         90    npcwhitetiger.ecl       CNpcWhiteTiger        1257
+8091   VolcanoTiger        91    npcwhitetigerstone.ecl  CNpcWhiteTiger2       1270
+8092   TwinheadDragon      92    npctwinheaddragon.ecl   CNpcTwinHeadDragon    1264
+8094   DesertHound         94    npcdeserthound.ecl      CNpcDesertHound       1266
+8096   SnowMan             96    npcsnowman1.ecl         CNpcSnowMan1          1272
+8097   SnowMan2            97    npcsnowman2.ecl         CNpcSnowMan2          1273
+8098   Reindeer            98    npcreindeer1.ecl        CNpcReindeer1         1276
+8099   Reindeer2           99    npcreindeer2.ecl        CNpcReindeer2         1277
+8100   SoccerLeopard       100   npcleopardsoccer.ecl    CNpcLeopardSoccer     1115
+8101   Turkey              101   npcturkey1.ecl          CNpcTurkey1           1116
+8102   Destroyer           102   npcdestroyer2.ecl       CNpcDestroyer2        1117
+8103   AngelKnight         103   npcangelknight1.ecl     CNpcAngelKnight1      1120
+8104   Valentine Box       104   npcvalentinebox.ecl     CNpcValentineBox      1323
+8105   Easter Chick        105   npcchick1.ecl           CNpcChick1            1122
+8106   Berserker Wolf      106   npcberserkerwolf.ecl    CNpcBerserkerWolf     1325
+8107   Medusa              107   npcmedusa.ecl           CNpcMedusa            1327
+8108   Pirate captain      108   npcpiratecaptain.ecl    CNpcPirateCaptain     1349
+8109   Yeti                109   npcyeti.ecl             CNpcYeti              1351
+8110   Goblin              110   npcgoblin.ecl           CNpcGoblin            1353
+8111   WhiteDemolition     111   npcdemolition2.ecl      CNpcDemolition2       1354
+8112   BlackDemolition     112   npcdemolition3.ecl      CNpcDemolition3       1355
+8113   Gargoyle            113   npcgargoyle.ecl         CNpcGargoyle          1357
+8114   Grim Reaper         114   npcgrimreaper.ecl       CNpcGrimReaper        1362
+8115   BlackAngelKnight    115   npcangelknight2.ecl     CNpcAngelKnight2      1363
+8116   WhiteDestroyer      116   -                       -                     SIN CLASE
+8117   RedDesertHound      117   npcdeserthound2.ecl     CNpcDesertHound2      1365
+8118   PurpleSuccubus      118   npcsuccubus2.ecl        CNpcSuccubus2         1110
+8119   GrayYeti            119   npcyeti2.ecl            CNpcYeti2             1366
+8120   Human Monster       120   npchumanmonster.ecl     CNpcHumanMonster      1369
+8121   Lizardman           121   npclizardman.ecl        CNpcLizardMan         1371
+8122   Silver Dragon       122   npcsilverdragon.ecl     CNpcSilverDragon      1373
+8123   Spear               123   npcspear.ecl            CNpcSpear             1376
+8124   Puppeteer           124   npcpuppeteer.ecl        CNpcPuppeteer         1377
+8132   WorldcupWinner      132   npcleopardsoccerwinner. CNpcLeopardSoccerWinn 1311
+8133   SoccerLeopardKing   133   npcleopardsoccerking.ec CNpcLeopardSoccerKing 1312
+8134   Goldsnowman         134   npcgoldsnowman.ecl      CNpcSnowMan3          1313
+8135   BlackReindeer       135   npcblackreindeer.ecl    CNpcReindeer3         1314
+8136   BombNak             136   npcbombnak.ecl          CNpcBombNak           1316
+8137   GoldenWolf          137   npcgoldenwolf.ecl       CNpcGoldenWolf        1319
+8138   WhiteWolf           138   npcwhitewolf.ecl        CNpcWhiteWolf         1318
+8139   strawberryCake      139   npcstrawberrycake.ecl   CNpcStrawberryCake    1321
+8140   CreamCake           140   npcvanillacake.ecl      CNpcVanillaCake       1322
+8141   Demolition          141   npcdemolition1.ecl      CNpcDemolition1       1331
+8142   Alistar             142   npcalistar.ecl          CNpcAlistar           1332
+8143   Blackstar           143   npcblackstar.ecl        CNpcBlackstar         1333
+8144   Destroyer(Event)    144   npcdestroyer.ecl        CNpcDestroyer         1335
+8145   Pumpkin Monster     145   npcpumpkin1.ecl         CNpcPumpkin1          1105
+8146   Succubus            146   npcsuccubus1.ecl        CNpcSuccubus1         1109
+8147   Diablo              147   npcdiablo.ecl           CNpcDiablo            1382
+8148   BlackDiablo         148   npcdiablo2.ecl          CNpcBlackDiablo       1383
+8149   BlueDiablo          149   npcdiablo3.ecl          CNpcBlueDiablo        1384
+8150   YellowDiablo        150   npcdiablo4.ecl          CNpcYellowDiablo      1385
+8151   Archangel           151   npcarchangel.ecl        CNpcArchangel         1387
+8152   Lovely Cupid Boy    152   npcloverscupid.ecl      CNpcLoversCupid       1389
+8153   Lovely Cupid Girl   153   npcloverscupid2.ecl     CNpcLoversCupid2      1390
+8154   Bad Cupid Boy       154   npcfallincupid.ecl      CNpcFallinCupid       1392
+8155   Bad Cupid Girl      155   npcfallincupid2.ecl     CNpcFallinCupid2      1393
+8156   AngelKnightExp      156   npcangelknight1exp.ecl  CNpcAngelKnight1Exp   1216

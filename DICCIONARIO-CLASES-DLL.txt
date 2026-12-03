@@ -1,0 +1,447 @@
+DICCIONARIO DE CLASES — entitiesmp.dll (419 clases *_DLLClass)
+===================================================================
+Generado: 2026-12-03T10:51:53 | DLL MD5: 9d29238984a36d5d62888aae39f4046c | imagen base VA 0x35000000
+Regenerable con: python scripts/generar_diccionarios.py
+
+FORMATO: una linea por clase
+  ID      = dword en registro+0x28 (el ID con que el ENGINE registra la clase)
+  EXPORT  = nombre del export *_DLLClass (así lo resuelve el .ecl)
+  CLASE   = string en registro+0x20 ("NpcAngelKnight1"...)
+  REGISTRO= RVA del registro CTClass (VA = 0x35000000 + RVA)
+  NEW     = RVA del thunk constructor (registro+0x30)
+  VTABLE  = VA de la vtable (del 'mov [esi], IMM' del thunk)
+
+ADVERTENCIA (S23): IDs NUEVOS deben caer DENTRO del rango retail 0..21174
+(cluster NPC 1001..1363). Un ID por encima del maximo = crash silencioso.
+
+===================================================================
+ID     EXPORT                              CLASE                REGISTRO   NEW     VTABLE
+
+0      CGlobal_DLLClass                     ?                    0x62f5d8   0xfdb40  0x354d9780
+100    CWorldBase_DLLClass                  WorldBase            0x6479a8   0x335d70  -
+101    CMovingBrush_DLLClass                Moving Brush         0x633228   0x147140  -
+102    CMovingBrushMarker_DLLClass          Moving Brush Marker  0x633330   0x149e80  0x354e3304
+103    CShip_DLLClass                       Ship                 0x6447d8   0x2fac40  0x355141c4
+104    CShipMarker_DLLClass                 Ship Marker          0x644868   0x2fb850  0x355144ac
+105    CBouncer_DLLClass                    Bouncer              0x627bf8   0x47b70  0x354cadbc
+106    CPendulum_DLLClass                   Pendulum             0x6411d8   0x25fe90  0x35509974
+107    CDestroyableArchitecture_DLLClass    DestroyableArchitecture 0x629b80   0x9ac90  0x354cfb64
+108    CTerrainEntity_DLLClass              Terrain              0x645fd0   0x319fa0  0x35517484
+109    CDestroyableArchitecture2_DLLClass   DestroyableArchitecture2 0x629ca0   0x9c660  0x354d0234
+200    CLight_DLLClass                      Light                0x631248   0x11ab80  -
+202    CMarker_DLLClass                     Marker               0x6320f8   0x132900  0x354e075c
+203    CModelHolder_DLLClass                ModelHolder          0x632c28   0x13cfa0  -
+204    CSoundHolder_DLLClass                SoundHolder          0x644d08   0x3021c0  0x35514df8
+205    CTrigger_DLLClass                    Trigger              0x6466e8   0x31f400  -
+206    CTouchField_DLLClass                 Touch Field          0x646400   0x31cde0  0x35517a1c
+209    CSwitch_DLLClass                     Switch               0x645a88   0x311210  0x355167d4
+210    CModelHolder2_DLLClass               ModelHolder2         0x632d30   0x13e880  -
+211    CBackgroundViewer_DLLClass           Background Viewer    0x625e98   0x144a0  0x354c3c0c
+212    CGravityMarker_DLLClass              Gravity Marker       0x62fa38   0x100fe0  0x354d9ab4
+213    CEruptor_DLLClass                    Eruptor              0x62da90   0xe2de0  0x354d580c
+214    CWorldLink_DLLClass                  World link           0x647a40   0x33aa50  0x3551c3f4
+215    CFogMarker_DLLClass                  Fog Marker           0x62ebf8   0xf90e0  0x354d85a4
+216    CHazeMarker_DLLClass                 Haze Marker          0x62ff80   0x1066c0  0x354da88c
+217    CModelDestruction_DLLClass           ModelDestruction     0x632930   0x139750  -
+218    CAnimationChanger_DLLClass           AnimationChanger     0x625a88   0x105b0  0x354c2c4c
+219    CTeleport_DLLClass                   Teleport             0x645f58   0x319520  -
+220    CCamera_DLLClass                     Camera               0x627fc8   0x4dfb0  -
+221    CDoorController_DLLClass             DoorController       0x62b290   0xaeb10  -
+222    CMusicHolder_DLLClass                MusicHolder          0x633570   0x14c770  0x354e380c
+223    CParticlesHolder_DLLClass            ParticlesHolder      0x640f90   0x25d7c0  0x35509484
+224    CCameraMarker_DLLClass               Camera Marker        0x628088   0x51b40  0x354cbb54
+225    CCopier_DLLClass                     Copier               0x628de8   0x61380  0x354cd0e4
+226    CMessageHolder_DLLClass              MessageHolder        0x632538   0x135ba0  0x354e0dac
+227    CGravityRouter_DLLClass              Gravity Router       0x62fae8   0x101ea0  0x354d9d3c
+228    CAnimationHub_DLLClass               AnimationHub         0x625bd8   0x11480  0x354c2fe4
+229    CDamager_DLLClass                    Damager              0x629440   0x6a7d0  0x354ce314
+230    CGradientMarker_DLLClass             Gradient Marker      0x62f990   0x100990  0x354d9854
+231    CVoiceHolder_DLLClass                VoiceHolder          0x646968   0x321b50  -
+232    CCounter_DLLClass                    Counter              0x628f10   0x628f0  0x354cd2e4
+233    CEntityStateDisplay_DLLClass         EntityStateDisplay   0x629780   0x98040  0x354cf424
+235    CTacticsHolder_DLLClass              TacticsHolder        0x645e60   0x318dc0  0x355170c4
+236    CTacticsChanger_DLLClass             TacticsChanger       0x645d58   0x3185f0  0x35516e2c
+237    CEnvironmentParticlesHolder_DLLClass EnvironmentParticlesHolder 0x62d8b8   0xe1bf0  -
+238    CScrollHolder_DLLClass               ScrollHolder         0x644568   0x2f87a0  -
+239    CTextFXHolder_DLLClass               TextFXHolder         0x646110   0x31a780  -
+240    CCreditsHolder_DLLClass              CreditsHolder        0x629380   0x68ce0  -
+241    CHudPicHolder_DLLClass               HudPicHolder         0x630738   0x10f030  0x354dbbec
+242    CModelHolder3_DLLClass               ModelHolder3         0x632e28   0x141230  -
+243    CVideoHolder_DLLClass                VideoHolder          0x6468c8   0x321510  0x355185ec
+244    CSwitchPointer_DLLClass              SwitchPointer        0x645b78   0x311910  0x355169f4
+245    CSaveGameBooth_DLLClass              SaveGameBooth        0x6441a0   0x2f5100  0x35513614
+246    CMusicChanger_DLLClass               MusicChanger         0x633408   0x14a7d0  -
+247    CMirrorMarker_DLLClass               Mirror Marker        0x632870   0x138ce0  0x354e16a4
+248    CAreaMarker_DLLClass                 AreaMarker           0x625c58   0x118c0  -
+302    CEnemyMarker_DLLClass                Enemy Marker         0x62ce30   0xd8d00  0x354d4674
+303    CHeadman_DLLClass                    Headman              0x630378   0x108f50  0x354dad4c
+304    CEnemySpawner_DLLClass               Enemy Spawner        0x62d4f8   0xdd790  -
+305    CBoneman_DLLClass                    Boneman              0x627ad0   0x44e70  0x354ca8f4
+306    CScorpman_DLLClass                   Scorpman             0x6443b0   0x2f6ad0  0x355139f4
+307    CWerebull_DLLClass                   Werebull             0x647558   0x32fe80  0x3551a3ac
+310    CEnemyBase_DLLClass                  Enemy Base           0x62c830   0xcabb0  -
+311    CEnemyFly_DLLClass                   Enemy Fly            0x62cdb8   0xd7e70  0x354d440c
+312    CEnemyRunInto_DLLClass               Enemy Run Into       0x62cfd0   0xd9490  0x354c69a4
+313    CEnemyDive_DLLClass                  Enemy Dive           0x62cad0   0xd62d0  0x354d4124
+320    CWoman_DLLClass                      Woman                0x647890   0x333630  0x3551aba4
+322    CElemental_DLLClass                  Elemental            0x62bee0   0xc2770  -
+323    CEyeman_DLLClass                     Eyeman               0x62e578   0xf2cf0  0x354d73bc
+324    CWalker_DLLClass                     Walker               0x646b70   0x3232c0  -
+332    CDevil_DLLClass                      Devil                0x62acd8   0xa7fa0  -
+335    CGizmo_DLLClass                      Gizmo                0x62ef58   0xfb9d0  0x354d8cdc
+336    CBeast_DLLClass                      Beast                0x626d68   0x2efa0  0x354c7d0c
+337    CFish_DLLClass                       Fish                 0x62e8e8   0xf6330  0x354d7d44
+338    CDevilMarker_DLLClass                Devil Marker         0x62af58   0xac970  0x354d19ec
+339    CEnemyCounter_DLLClass               EnemyCounter         0x62c970   0xd5a60  0x354d3f94
+340    CBigHead_DLLClass                    BigHead              0x626f70   0x30f20  -
+341    CCrateRider_DLLClass                 CrateRider           0x629228   0x67940  -
+342    CChainsawFreak_DLLClass              ChainsawFreak        0x628b48   0x5e800  0x354cca5c
+343    CGrunt_DLLClass                      Grunt                0x62fd50   0x103520  0x354d9fdc
+344    CGuffy_DLLClass                      Guffy                0x62fec0   0x1053b0  0x354da48c
+345    CCannonRotating_DLLClass             CannonRotating       0x628730   0x57c40  0x354cc1d4
+345    CShooter_DLLClass                    Shooter              0x644aa8   0x2fd4f0  0x3551472c
+346    CExotechLarva_DLLClass               ExotechLarva         0x62df48   0xe7360  -
+347    CAirElemental_DLLClass               AirElemental         0x625510   0x0af60  -
+348    CSpinner_DLLClass                    Spinner              0x6450a8   0x305970  0x354c135c
+350    CSummonerMarker_DLLClass             SummonerMarker       0x645920   0x30fe40  0x35516664
+351    CExotechLarvaBattery_DLLClass        ExotechLarvaBattery  0x62e1f8   0xee370  0x354d67ec
+352    CCrateBus_DLLClass                   CrateBus             0x6290e0   0x664a0  -
+353    CLarvaOffspring_DLLClass             LarvaOffspring       0x630f10   0x116740  0x354d5e84
+354    CSeriousBomb_DLLClass                Serious Bomb         0x644668   0x2f9a60  0x35514004
+355    CSanta_DLLClass                      Santa                0x644030   0x2f41b0  0x35513204
+357    CExotechLarvaCharger_DLLClass        ExotechLarvaCharger  0x62e338   0xefa30  -
+358    CCannonStatic_DLLClass               CannonStatic         0x628998   0x5b400  0x354cc6dc
+359    CDemon_DLLClass                      Demon                0x629908   0x99170  0x354cf6e4
+360    CSummoner_DLLClass                   Summoner             0x6457c0   0x30e730  -
+403    CPlayerView_DLLClass                 Player View          0x642648   0x2bfdd0  -
+404    CPlayerMarker_DLLClass               Player Marker        0x642568   0x2bf850  0x3550f564
+408    CModelForSequence_DLLClass           ModelForSequence     0x632a48   0x13b880  0x354e1f2c
+409    CModelForSequenceMarker_DLLClass     ModelForSequenceMarker 0x632ba0   0x13ca60  -
+410    CPlayer_DLLClass                     Player               0x641a90   0x29dc70  -
+501    CProjectile_DLLClass                 Projectile           0x642de8   0x2cc340  0x355105ac
+502    CBullet_DLLClass                     Bullet               0x627e08   0x4b5a0  0x354cb56c
+504    CFlame_DLLClass                      Flame                0x62ea38   0xf7920  0x354d817c
+506    CCannonBall_DLLClass                 Cannon ball          0x628368   0x53ea0  -
+507    CSpawnerProjectile_DLLClass          SpawnerProjectile    0x644e00   0x302f80  0x35514eac
+512    CTwister_DLLClass                    Twister              0x646810   0x320190  0x355183d4
+601    CBasicEffect_DLLClass                BasicEffect          0x626620   0x1bf60  -
+602    CDebris_DLLClass                     Debris               0x629590   0x94b50  0x354cefd4
+603    CBloodSpray_DLLClass                 Blood Spray          0x6275f8   0x3fd40  0x354c9d58
+604    CRollingStone_DLLClass               RollingStone         0x643f90   0x2f2450  -
+605    CWorldSettingsController_DLLClass    WorldSettingsController 0x647ac0   0x33b160  0x3551c5f4
+606    CStormController_DLLClass            Storm controller     0x645250   0x307e40  -
+607    CLightning_DLLClass                  Lightning            0x6313d8   0x11c4b0  0x354de12c
+608    CEffector_DLLClass                   Effector             0x62b950   0xbd980  0x354d2df4
+609    CPyramidSpaceShip_DLLClass           PyramidSpaceShip     0x643470   0x2db6a0  -
+610    CPyramidSpaceShipMarker_DLLClass     Pyramid Space Ship Marker 0x6434f0   0x2df3a0  0x3551180c
+611    CEffectMarker_DLLClass               Effect Marker        0x62b7b8   0xbcb20  0x354d2adc
+612    CBlendController_DLLClass            Blend controller     0x627358   0x3bc10  0x354c948c
+613    CTimeController_DLLClass             TimeController       0x6462d0   0x31c1f0  0x355177e4
+614    CPhotoAlbum_DLLClass                 PhotoAlbum           0x641340   0x260c40  0x35509bb4
+615    CMeteorShower_DLLClass               MeteorShower         0x6327d0   0x1383e0  0x354e143c
+616    CFireworks_DLLClass                  Fireworks            0x62e7d0   0xf4f60  0x354d7a84
+617    CDebrisSka_DLLClass                  Debris               0x629678   0x96690  0x354cf194
+618    CFloatingScore_DLLClass              FloatingScore        0x62eb18   0xf8ad0  0x354d839c
+624    CExplEffect_DLLClass                 ExplosionEffect      0x62e408   0xf0760  -
+625    CCPEffect_DLLClass                   CPEffect             0x628f98   0x64560  -
+626    CFreeze_DLLClass                     Freeze               0x62ee00   0xfade0  0x354d8a64
+700    CWatcher_DLLClass                    Watcher              0x646d40   0x324fc0  0x354c149c
+702    CWatchPlayers_DLLClass               Watch Players        0x646ea0   0x3265f0  0x35518fac
+703    CReminder_DLLClass                   Reminder             0x643e48   0x2f1280  0x354d3984
+704    CNavigationMarker_DLLClass           NavigationMarker     0x633698   0x14d2d0  -
+800    CItem_DLLClass                       Item                 0x630b20   0x113670  -
+801    CHealthItem_DLLClass                 Health Item          0x6304b0   0x10b580  0x354db3a4
+802    CWeaponItem_DLLClass                 Weapon Item          0x647428   0x32e870  0x35519e24
+803    CAmmoItem_DLLClass                   Ammo Item            0x625890   0x0e3d0  0x354c2364
+804    CArmorItem_DLLClass                  Armor Item           0x625df0   0x136e0  0x354c36f4
+805    CKeyItem_DLLClass                    KeyItem              0x630d10   0x114aa0  0x354dc844
+806    CAmmoPack_DLLClass                   Ammo Pack            0x6259c0   0x0f860  0x354c2914
+807    CMessageItem_DLLClass                MessageItem          0x6325d8   0x1364d0  0x354e0f8c
+808    CPowerUpItem_DLLClass                PowerUp Item         0x6428b8   0x2c8a00  0x3550fcbc
+810    CTreasureItem_DLLClass               TreasureItem         0x6464c0   0x31d670  0x35517c6c
+900    CEnvironmentBase_DLLClass            Environment Base     0x62d750   0xdf9f0  -
+901    CEnvironmentMarker_DLLClass          Environment Marker   0x62d7d0   0xe0dc0  0x354d50a4
+1001   CParticleEmitter_DLLClass            ParticleEmitter      0x642f08   0x2d65f0  0x35510b64
+1002   CParticleSeed_DLLClass               ParticleSeed         0x643078   0x2d88b0  0x35510f84
+1003   CParticleMessage_DLLClass            ParticleMessage      0x642f98   0x2d77d0  -
+1004   CMessageManager_DLLClass             MessageManager       0x6326b0   0x136c80  0x354e119c
+1005   CArmorDebris_DLLClass                ArmorDebris          0x625d18   0x122c0  -
+1010   CBattlebow_DLLClass                  Battlebow            0x6267e8   0x216f0  0x354c6bf4
+1050   CRangeWeapon_DLLClass                RangeWeapon          0x643d50   0x2eecb0  -
+1051   CBloodEmitter_DLLClass               BloodEmitter         0x627548   0x3e5d0  -
+1052   CBloodStain_DLLClass                 BloodStain           0x627690   0x40290  0x354c9edc
+1053   CSpine_DLLClass                      Spine                0x644eb8   0x3039c0  0x3551506c
+1054   CSoulCharge_DLLClass                 SoulCharge           0x644c18   0x301540  -
+1055   CSpineJut_DLLClass                   SpineJut             0x644f90   0x304aa0  0x355152b4
+1056   CBillBoardImage_DLLClass             BillBoardImage       0x627078   0x31a20  0x354c889c
+1057   CPassive_DLLClass                    Passive              0x641100   0x25ec30  0x3550979c
+1062   CWeaponEffect_DLLClass               WeaponEffect         0x646ff0   0x328030  -
+1063   CWeaponEffectBase_DLLClass           WeaponEffectBase     0x647070   0x328710  0x354dd0bc
+1064   CWeaponEffectSkeleton_DLLClass       WeaponEffectSkeleton 0x647238   0x32c890  -
+1065   CWeaponEffectEmitter_DLLClass        WeaponEffectEmitter  0x6470f0   0x32a150  0x3551957c
+1066   CWeaponEffectTrail_DLLClass          WeaponEffectTrail    0x6472b8   0x32dbd0  0x35519b8c
+1067   CWeaponEffectKit_DLLClass            WeaponEffectKit      0x647198   0x32a580  0x35519804
+1068   CWing_DLLClass                       Wing                 0x647638   0x3310d0  -
+1069   CBloodSucking_DLLClass               BloodSucking         0x627730   0x41510  0x354ca244
+1101   CNpcBase_DLLClass                    NpcBase              0x634a68   0x177e60  -
+1103   CNpcWatcher_DLLClass                 NpcWatcher           0x640418   0x24a910  0x3550734c
+1104   CNpcEventDefaultBase_DLLClass        NpcEventDefaultBase  0x637a48   0x1af050  0x354e8d8c
+1105   CNpcPumpkin1_DLLClass                NpcPumpkin1          0x63c710   0x207ab0  0x354fc31c
+1108   CNpcSuccubusBase_DLLClass            NpcSuccubusBase      0x63f4c8   0x234670  0x35503a94
+1109   CNpcSuccubus1_DLLClass               NpcSuccubus1         0x63f258   0x232e40  0x35503d0c
+1110   CNpcSuccubus2_DLLClass               NpcSuccubus2         0x63f2f8   0x2331e0  0x35503fbc
+1111   CNpcBasicEffects_DLLClass            NpcBasicEffect       0x634f58   0x17b640  0x354e66cc
+1113   CNpcProjectile_DLLClass              NpcProjectile        0x63c690   0x207370  0x354fc02c
+1114   CNpcGolemStoneDebris_DLLClass        NpcGolemStoneDebris  0x639708   0x1d15e0  0x354f32f4
+1115   CNpcLeopardSoccer_DLLClass           NpcLeopardSoccer     0x63a180   0x1dbd90  0x354f533c
+1116   CNpcTurkey1_DLLClass                 NpcTurkey1           0x63f858   0x239ad0  0x355051c4
+1117   CNpcDestroyer2_DLLClass              NpcDestroyer         0x636770   0x198150  0x354ebd5c
+1119   CNpcAngelKnightBase_DLLClass         NpcAngelKnightBase   0x633b20   0x157fe0  0x354e450c
+1120   CNpcAngelKnight1_DLLClass            NpcAngelKnight1      0x6338a8   0x1564e0  0x354e4784
+1121   CNpcBlazer1_DLLClass                 NpcBlazer            0x63afc0   0x1eda40  0x354f7cb4
+1122   CNpcChick1_DLLClass                  NpcChick1            0x635b20   0x18b0f0  0x354e906c
+1123   CNpcDragon1_DLLClass                 NpcDragon            0x637288   0x1a3e60  0x354ed454
+1125   CNpcMasterGolem_DLLClass             NpcMasterGolem       0x63b460   0x1f1fa0  -
+1126   CNpcNak1_DLLClass                    NpcNak               0x63b8e0   0x1f92c0  0x354f9954
+1127   CNpcPanzer1_DLLClass                 NpcPanzer            0x63be20   0x1ff000  0x354fae94
+1128   CNpcGolem1_DLLClass                  NpcGolem             0x639350   0x1cd270  0x354f2894
+1129   CNpcGoldGolem_DLLClass               NpcGoldGolem         0x639290   0x1c8b70  -
+1130   CNpcTaurus1_DLLClass                 NpcTaurus            0x63f528   0x235270  0x35504614
+1131   CFreeFallModel_DLLClass              FreeFallModel        0x62ed28   0xf9f70  -
+1132   CNpcCrossBow1_DLLClass               NpcCrossBow          0x635c40   0x18c160  0x354e983c
+1133   CNpcSoulCannon1_DLLClass             NpcSoulCannon        0x63e2b0   0x223650  0x355011fc
+1134   CSoulCannon_DLLClass                 SoulCannon           0x644b58   0x2fe1f0  0x355149bc
+1135   CNpcLongBow1_DLLClass                NpcLongBow           0x63a758   0x1e4ed0  0x354f64e4
+1136   CLongBow_DLLClass                    LongBow              0x6314a8   0x11e300  -
+1137   CNpcNak2_DLLClass                    NpcNak2              0x63b958   0x1f9ad0  0x354f9bf4
+1138   CNpcNak3_DLLClass                    NpcNak3              0x63b9d0   0x1f9fb0  0x354f9e94
+1139   CNpcNak4_DLLClass                    NpcNak4              0x63ba48   0x1faa10  0x354fa114
+1140   CMapNpc_DLLClass                     MapNpc               0x632080   0x131ed0  0x354e0334
+1141   CNpcPanzer3_DLLClass                 NpcPanzer3           0x63bf40   0x1ff740  0x354fb3a4
+1142   CNpcPanzer4_DLLClass                 NpcPanzer4           0x63bfc0   0x1ffb10  0x354fb61c
+1143   CNpcCrossBow2_DLLClass               NpcCrossBow2         0x635d30   0x18c860  0x354e9aec
+1144   CNpcCrossBow3_DLLClass               NpcCrossBow3         0x635db0   0x18d5a0  0x354e9dec
+1145   CNpcCrossBow4_DLLClass               NpcCrossBow4         0x635e30   0x18da00  0x354ea074
+1146   CNpcBlazer2_DLLClass                 NpcBlazer2           0x63b060   0x1ede10  0x354f7f5c
+1147   CNpcBlazer3_DLLClass                 NpcBlazer3           0x63b0e0   0x1ee640  0x354f8204
+1148   CNpcBlazer4_DLLClass                 NpcBlazer4           0x63b160   0x1eea10  0x354f8484
+1149   CNpcGolem2_DLLClass                  NpcGolem2            0x6393e8   0x1cd9e0  0x354f2b14
+1150   CNpcGolem3_DLLClass                  NpcGolem3            0x639468   0x1cdee0  0x354f2d94
+1151   CNpcGolem4_DLLClass                  NpcGolem4            0x6394e8   0x1ce3e0  0x354f3014
+1152   CNpcSoulCannon2_DLLClass             NpcSoulCannon2       0x63e358   0x223fc0  0x355014ac
+1153   CNpcSoulCannon3_DLLClass             NpcSoulCannon3       0x63e3d8   0x2245b0  0x35501764
+1154   CNpcSoulCannon4_DLLClass             NpcSoulCannon4       0x63e458   0x224ba0  0x355019ec
+1155   CNpcLongBow2_DLLClass                NpcLongBow2          0x63a7f8   0x1e5330  0x354f6764
+1156   CNpcLongBow3_DLLClass                NpcLongBow3          0x63a878   0x1e5790  0x354f69e4
+1157   CNpcLongBow4_DLLClass                NpcLongBow4          0x63a8f8   0x1e5bf0  0x354f6c64
+1158   CNpcTaurus2_DLLClass                 NpcTaurus2           0x63f5d8   0x235740  0x355048a4
+1159   CNpcTaurus3_DLLClass                 NpcTaurus3           0x63f658   0x236200  0x35504b6c
+1160   CNpcTaurus4_DLLClass                 NpcTaurus4           0x63f6d8   0x2365b0  0x35504e24
+1161   CNpcDragon2_DLLClass                 NpcDragon2           0x637328   0x1a4650  0x354ed974
+1162   CNpcDragon3_DLLClass                 NpcDragon3           0x6373a8   0x1a50a0  0x354edd24
+1163   CNpcDragon4_DLLClass                 NpcDragon4           0x637428   0x1a58a0  0x354edfd4
+1164   CNpcNakBase_DLLClass                 NpcNakBase           0x63bc90   0x1fdb50  0x354fa3fc
+1165   CNpcPanzerBase_DLLClass              NpcPanzerBase        0x63c260   0x201f90  0x354fac1c
+1166   CNpcCrossBowBase_DLLClass            NpcCrossBowBase      0x636090   0x18f620  0x354e95c4
+1167   CNpcBlazerBase_DLLClass              NpcBlazerBase        0x63b2b0   0x1efd00  -
+1168   CNpcGolemBase_DLLClass               NpcGolemBase         0x639688   0x1d0cd0  0x354f261c
+1169   CNpcSoulCannonBase_DLLClass          NpcSoulCannonBase    0x63e6a8   0x227200  -
+1170   CNpcLongBowBase_DLLClass             NpcLongBowBase       0x63aad8   0x1e7240  0x354f626c
+1171   CNpcTaurusBase_DLLClass              NpcTaurusBase        0x63f7f8   0x237380  0x35504394
+1172   CNpcDragonBase_DLLClass              NpcDragonBase        0x637658   0x1a76e0  0x354ed454
+1173   CNpcIceWindBase_DLLClass             NpcIceWindBase       0x63a120   0x1db5a0  -
+1174   CNpcIceWind1_DLLClass                NpcIceWind           0x639db0   0x1d7250  0x354f425c
+1175   CNpcIceWind2_DLLClass                NpcIceWind2          0x639e50   0x1d7770  0x354f450c
+1176   CNpcIceWind3_DLLClass                NpcIceWind3          0x639ed0   0x1d8210  0x354f47f4
+1177   CNpcIceWind4_DLLClass                NpcIceWind4          0x639f50   0x1d86c0  0x354f4aa4
+1178   CIceWind_DLLClass                    IceWind              0x6307f8   0x110b20  0x354c8ad4
+1179   CNpcPanzer2_DLLClass                 NpcPanzer2           0x63bec0   0x1ff3a0  0x354fb11c
+1180   CNpcChocolateCake_DLLClass           NpcChocolateCake     0x635bc0   0x18b540  0x354e930c
+1181   CBlackIceWind_DLLClass               BlackIceWind         0x627130   0x32d60  0x354c8c84
+1182   CTried_DLLClass                      CTried               0x646570   0x31e490  0x35517ef4
+1183   CAcidPoison_DLLClass                 CAcidPoison          0x6250b8   0x04970  0x354c10a4
+1184   CBasePoison_DLLClass                 CBasePoison          0x626050   0x163a0  0x354c0eec
+1185   CHoming_DLLClass                     Homing               0x630560   0x10c390  0x354db7ac
+1186   CHomingBlazer_DLLClass               HomingBlazer         0x630608   0x10dea0  0x354db9ac
+1187   CNpcBullBase_DLLClass                NpcBullBase          0x635ac0   0x18a1a0  0x354e3fe4
+1188   CNpcBull1_DLLClass                   NpcBull1             0x635720   0x187e10  0x354e81fc
+1189   CNpcBull2_DLLClass                   NpcBull2             0x635798   0x1880d0  0x354e84a4
+1190   CNpcBull3_DLLClass                   NpcBull3             0x635810   0x188380  0x354e8754
+1191   CNpcBull4_DLLClass                   NpcBull4             0x635888   0x188630  0x354e89fc
+1193   CNpcSkeletonMusketeerBase_DLLClass   NpcSkeletonMusketeerBase 0x63d970   0x218760  -
+1194   CNpcSkeletonMusketeer1_DLLClass      NpcSkeletonMusketeer 0x63d498   0x2134b0  0x354fe3c4
+1195   CNpcSkeletonMusketeer2_DLLClass      NpcSkeletonMusketeer2 0x63d608   0x214cf0  -
+1196   CNpcSkeletonMusketeer3_DLLClass      NpcSkeletonMusketeer3 0x63d690   0x215510  0x354febbc
+1197   CNpcSkeletonMusketeer4_DLLClass      NpcSkeletonMusketeer4 0x63d7d8   0x216a40  -
+1198   CKingSkeletonEffect_DLLClass         KingSkeletonEffect   0x630da8   0x115b60  0x354dd0bc
+1199   CNpcStoneHorseBase_DLLClass          NpcStoneHorseBase    0x63ed98   0x22e590  0x3550242c
+1200   CNpcSkeletonSamuraiBase_DLLClass     CNpcSkeletonSamuraiBase 0x63de88   0x21dc80  0x354ff2e4
+1201   CNpcSkeletonSamurai1_DLLClass        NpcSkeletonSamurai1  0x63d9d0   0x2190e0  0x354ff2e4
+1202   CNpcSkeletonSamurai2_DLLClass        NpcSkeletonSamurai2  0x63da80   0x21a000  0x354ff804
+1203   CNpcSkeletonSamurai3_DLLClass        NpcSkeletonSamurai3  0x63db08   0x21a800  0x354ffb24
+1204   CNpcSkeletonSamurai4_DLLClass        NpcSkeletonSamurai4  0x63db90   0x21b590  0x354ffdcc
+1205   CMenuController_DLLClass             MenuController       0x632420   0x135450  -
+1205   CNpcStoneSoldier_DLLClass            NpcStoneSoldier      0x63edf8   0x22f240  0x35503254
+1206   CNpcStoneHorse1_DLLClass             NpcStoneHorse        0x63e9e0   0x22b5f0  0x355026a4
+1207   CNpcStoneSoldierBase_DLLClass        NpcStoneSoldierBase  0x63f0e8   0x2311c0  0x354fa3fc
+1208   CNpcStoneHorse3_DLLClass             NpcStoneHorse3       0x63eb08   0x22c520  0x35502c44
+1209   CNpcStoneHorse4_DLLClass             NpcStoneHorse4       0x63eb88   0x22c910  0x35502eec
+1210   CNpcStoneSoldierKing_DLLClass        NpcStoneSoldierKing  0x63f148   0x2325d0  0x35503524
+1211   CNpcOldStoneSoldierKing_DLLClass     NpcOldStoneSoldierKing 0x63bd98   0x1febe0  0x354fac1c
+1212   CNpcStoneHorse2_DLLClass             NpcStoneHorse2       0x63ea88   0x22b9e0  0x3550294c
+1213   CNpcWhiteTigerHumanBase_DLLClass     NpcWhiteTigerHumanBase 0x640898   0x254bb0  0x35507d44
+1214   CNpcWhiteTigerHuman_DLLClass         NpcWhiteTigerHuman   0x6406d0   0x251420  0x35507fc4
+1215   CNpcTurtleBase_DLLClass              NpcTurtleBase        0x63fa88   0x23de10  -
+1216   CNpcAngelKnight1Exp_DLLClass         NpcAngelKnight1Exp   0x9a94c0   0x9a9420  0x359a9000
+1218   CNpcDragonHumanBase_DLLClass         NpcDragonHumanBase   0x6378f0   0x1ac6b0  0x354ee394
+1219   CNpcDragonHuman_DLLClass             NpcDragonHuman       0x6376b8   0x1a8b20  0x354ee394
+1220   CNpcTurtleHumanBase_DLLClass         NpcTurtleHumanBase   0x63fd20   0x2426a0  0x35505ccc
+1221   CNpcTurtleHuman_DLLClass             NpcTurtleHuman       0x63fae8   0x23ea60  0x35505f4c
+1222   CNpcFireBirdHumanBase_DLLClass       NpcFireBirdHumanBase 0x638600   0x1bc920  -
+1223   CNpcFireBirdHuman_DLLClass           NpcFireBirdHuman     0x638190   0x1b8590  0x354f031c
+1224   CNpcTurtleHumanKing_DLLClass         NpcTurtleHumanKing   0x63fd80   0x2444e0  0x3550656c
+1225   CNpcWhiteTigerHumanKing_DLLClass     NpcWhiteTigerHumanKing 0x6408f8   0x2566e0  0x3550855c
+1226   CNpcDragonHumanKing_DLLClass         NpcDragonHumanKing   0x637950   0x1ae850  0x354eece4
+1227   CNpcFireBirdHumanKing_DLLClass       NpcFireBirdHumanKing 0x6389f0   0x1bfbe0  0x354f0b24
+1230   CNpcOldStoneSoldier_DLLClass         NpcOldStoneSoldier   0x63bcf0   0x1fdf50  0x354fa67c
+1250   CNpcTurtle_DLLClass                  NpcTurtle            0x63f8d8   0x23a190  0x3550546c
+1252   CNpcBlueDragonBase_DLLClass          NpcBlueDragonBase    0x635518   0x182dd0  -
+1253   CNpcBlueDragon_DLLClass              NpcBlueDragon        0x635360   0x17f540  0x354e717c
+1254   CNpcFireBirdBase_DLLClass            NpcFireBirdBase      0x638130   0x1b81e0  0x354efaa4
+1255   CNpcFireBird_DLLClass                NpcFireBird          0x637e80   0x1b3d80  0x354efd1c
+1256   CNpcWhiteTigerBase_DLLClass          NpcWhiteTigerBase    0x640670   0x24fdd0  0x355074ec
+1257   CNpcWhiteTiger_DLLClass              NpcWhiteTiger        0x6404b8   0x24c800  0x355074ec
+1258   CNpcWhiteTigerHuman2_DLLClass        NpcWhiteTigerHuman2  0x640780   0x251880  0x3550828c
+1259   CNpcTurtleHuman2_DLLClass            NpcTurtleHuman2      0x63fb90   0x23eec0  0x3550620c
+1260   CNpcDragonHuman2_DLLClass            NpcDragonHuman2      0x637760   0x1a91e0  0x354ee8e4
+1261   CNpcFireBirdHuman2_DLLClass          NpcFireBirdHuman2    0x638238   0x1b8ae0  0x354f0854
+1262   CNpcTurtle2_DLLClass                 NpcTurtle2           0x63f978   0x23a9a0  0x35505724
+1263   CNpcTwinHeadDragonBase_DLLClass      NpcTwinHeadDragonBase 0x6401d8   0x249410  0x35506824
+1264   CNpcTwinHeadDragon_DLLClass          NpcTwinHeadDragon    0x63fe08   0x2448e0  0x35506824
+1265   CNpcDesertHoundBase_DLLClass         NpcDesertHoundBase   0x636670   0x196920  0x354eafe4
+1266   CNpcDesertHound_DLLClass             CNpcDesertHound      0x6364b8   0x1933c0  0x354eafe4
+1267   CWeakening_DLLClass                  CWeakening           0x646f50   0x327340  0x355191dc
+1268   CNpcFireBird2_DLLClass               NpcFireBird2         0x637f20   0x1b4730  0x354effcc
+1269   CNpcBlueDragon2_DLLClass             NpcBlueDragon2       0x635408   0x17f990  0x354e7434
+1270   CNpcWhiteTiger2_DLLClass             NpcWhiteTiger2       0x640560   0x24d100  0x35507a34
+1271   CNpcSnowManBase_DLLClass             NpcShowManBase       0x63e1a8   0x222390  0x355001c4
+1272   CNpcSnowMan1_DLLClass                NpcSnowMan1          0x63dee8   0x21eed0  0x355001c4
+1273   CNpcSnowMan2_DLLClass                NpcSnowMan2          0x63df88   0x21f5a0  0x355006e4
+1274   CNpcSnowManStoneDebris_DLLClass      NpcSnowManStoneDebris 0x63e228   0x222b20  0x35500ca4
+1275   CNpcReindeerBase_DLLClass            NpcReindeerBase      0x63d0a0   0x20fe00  0x354fd1cc
+1276   CNpcReindeer1_DLLClass               NpcReindeer1         0x63cd60   0x20ce90  0x354fd444
+1277   CNpcReindeer2_DLLClass               NpcReindeer2         0x63ce00   0x20d2c0  0x354fd6f4
+1278   CNpcLeopardSoccerBase_DLLClass       NpcLeopardSoccerBase 0x63a2b8   0x1df030  0x354f50b4
+1311   CNpcLeopardSoccerWinner_DLLClass     NpcLeopardSoccerWinner 0x63a3a0   0x1e1ef0  0x354f597c
+1312   CNpcLeopardSoccerKing_DLLClass       NpcLeopardSoccerKing 0x63a318   0x1e0ae0  0x354f566c
+1313   CNpcSnowMan3_DLLClass                NpcSnowMan3          0x63e008   0x21fad0  0x35500964
+1314   CNpcReindeer3_DLLClass               NpcReindeer3         0x63ce80   0x20d680  0x354fd97c
+1315   CNpcBombNakBase_DLLClass             NpcBombNakBase       0x6356c0   0x185750  0x354e7c14
+1316   CNpcBombNak_DLLClass                 NpcBombNak           0x635590   0x184550  0x354e7e94
+1317   CNpcWolfBase_DLLClass                NpcWolfBase          0x640a90   0x259ac0  0x354f1bcc
+1318   CNpcWhiteWolf_DLLClass               NpcWhiteWolf         0x640980   0x256f70  0x3550882c
+1319   CNpcGoldenWolf_DLLClass              NpcGoldenWolf        0x639098   0x1c6a10  0x354f1e54
+1320   CNpcMadSnowMan_DLLClass              NpcMadSnowMan        0x63af40   0x1ecf10  0x354f7a0c
+1321   CNpcStrawberryCake_DLLClass          NpcChocolateCake     0x63f1d0   0x232a40  0x35503a94
+1322   CNpcVanillaCake_DLLClass             NpcVanillaCake       0x6402b8   0x249ff0  0x35507094
+1323   CNpcValentineBox_DLLClass            NpcValentineBox      0x640238   0x249ba0  0x35506dec
+1324   CNpcBerserkerWolfBase_DLLClass       NpcBerserkerWolfBase 0x635280   0x17e520  0x354e68b4
+1325   CNpcBerserkerWolf_DLLClass           NpcBerserkerWolf     0x634ff8   0x17c560  0x354e68b4
+1326   CNpcMedusaBase_DLLClass              NpcMedusaBase        0x63b880   0x1f89b0  0x354f9354
+1327   CNpcMedusa_DLLClass                  NpcMedusa            0x63b600   0x1f69f0  0x354f9354
+1328   CLaser_DLLClass                      Laser                0x630ff8   0x118680  0x354dd70c
+1329   CNpcDestroyerBase_DLLClass           NpcDestroyerBase     0x6369a0   0x199b10  0x354eb844
+1330   CNpcDemolitionBase_DLLClass          NpcDemolitionBase    0x636458   0x193060  0x354ea414
+1331   CNpcDemolition1_DLLClass             NpcDemolition1       0x6360f0   0x190400  0x354ea68c
+1332   CNpcAlistar_DLLClass                 NpcAlistar           0x6337f8   0x155ed0  0x354e425c
+1333   CNpcBlackstar_DLLClass               NpcBlackstar         0x6352e0   0x17f090  0x354e6ec4
+1334   CMageWeapon_DLLClass                 Mage Weapon          0x631690   0x126160  0x354deae4
+1335   CNpcDestroyer_DLLClass               NpcDestroyer         0x6366d0   0x197b10  0x354eb844
+1336   CPlayerAnimatorBase_DLLClass         Player Animator Base 0x6424e8   0x2bbe20  0x354c706c
+1337   CBattleBowAnimator_DLLClass          BattleBow Animator   0x6268a0   0x23bb0  0x354c723c
+1338   CBlackSmithAnimator_DLLClass         BlackSmith Animator  0x6271f8   0x35250  0x354c8f04
+1339   CSwordManAnimator_DLLClass           SwordMan Animator    0x645bf8   0x313390  0x35516bf4
+1340   CPlayerWeaponBase_DLLClass           Player Weapons Base  0x642740   0x2c1980  0x3550f790
+1341   CSwordmanWeapon_DLLClass             SwordMan Weapon      0x645c78   0x317f60  0x3550c84c
+1342   CBattleBowWeapon_DLLClass            Battlebow Weapon     0x626948   0x2ab30  0x354c79ec
+1343   CMageAnimator_DLLClass               Mage Animator        0x631538   0x1200e0  0x354de6ac
+1344   CNinjaAnimator_DLLClass              Ninja Animator       0x6336f8   0x14f080  0x354e3be4
+1345   CNinjaWeapon_DLLClass                Ninja Weapon         0x633778   0x154ef0  0x354e3e2c
+1346   CBlackSmithWeapon_DLLClass           Black Smith Weapon   0x627280   0x3a850  0x354c91a4
+1347   CLaserReady_DLLClass                 LaserReady           0x631128   0x119f70  -
+1348   CNpcPirateCaptainBase_DLLClass       NpcPirateCaptainBase 0x63c548   0x204970  0x354fb98c
+1349   CNpcPirateCaptain_DLLClass           NpcPirateCaptain     0x63c2c0   0x2029b0  0x354fb98c
+1350   CNpcYetiBase_DLLClass                NpcYetiBase          0x640de0   0x25c1b0  0x35508b14
+1351   CNpcYeti_DLLClass                    NpcYeti              0x640af0   0x259e10  0x35508b14
+1352   CNpcGoblinBase_DLLClass              NpcGoblinBase        0x639038   0x1c5aa0  0x354f1544
+1353   CNpcGoblin_DLLClass                  NpcGoblin            0x638db8   0x1c3aa0  0x354f1544
+1354   CNpcDemolition2_DLLClass             NpcDemolition2       0x636198   0x190830  0x354ea944
+1355   CNpcDemolition3_DLLClass             NpcDemolition3       0x636218   0x190bf0  0x354eac04
+1356   CNpcGargoyleBase_DLLClass            NpcGargoyleBase      0x638d58   0x1c3390  0x354f0de4
+1357   CNpcGargoyle_DLLClass                NpcGargoyle          0x638a78   0x1bff80  0x354f105c
+1358   CStun_DLLClass                       Stun                 0x645360   0x3088f0  0x355158e4
+1359   CDualistWeapon_DLLClass              Dualist Weapon       0x62b6a8   0xbb320  0x354d27f4
+1360   CDualistAnimator_DLLClass            Dualist Animator     0x62b518   0xb2860  0x354d2314
+1361   CNpcGrimReaperBase_DLLClass          NpcGrimReaperBase    0x639a18   0x1d3dd0  0x354f35cc
+1362   CNpcGrimReaper_DLLClass              NpcGrimReaper        0x639790   0x1d1e70  0x354f35cc
+1363   CNpcAngelKnight2_DLLClass            NpcAngelKnight2      0x633950   0x1569d0  0x354e4ad4
+1365   CNpcDesertHound2_DLLClass            CNpcDesertHound2     0x636560   0x1939f0  0x354eb524
+1366   CNpcYeti2_DLLClass                   NpcYeti2             0x640b88   0x25a350  0x35509034
+1367   CNpcDestroyer3_DLLClass              NpcDestroyer3        0x6367f0   0x198630  0x354ebfe4
+1368   CNpcHumanMonsterBase_DLLClass        NpcHumanMonsterBase  0x639d50   0x1d6aa0  0x354f3c14
+1369   CNpcHumanMonster_DLLClass            NPCHumanMonster      0x639a78   0x1d46b0  0x354f3c14
+1370   CNpcLizardManBase_DLLClass           NpcLizardManBase     0x63a6f8   0x1e46a0  0x354f5c44
+1371   CNpcLizardMan_DLLClass               NPCLizardMan         0x63a428   0x1e22b0  0x354f5c44
+1372   CNpcSilverDragonBase_DLLClass        NpcSilverDragonBase  0x63d438   0x2128d0  0x354fdd14
+1373   CNpcSilverDragon_DLLClass            NpcSilverDragon      0x63d100   0x210150  0x354fdd14
+1375   CNpcSpearBase_DLLClass               NpcSpearBase         0x63e980   0x22a5e0  0x35501dcc
+1376   CNpcSpear_DLLClass                   NpcSpear             0x63e708   0x228d40  0x35502044
+1377   CNpcPuppeteer_DLLClass               NpcPuppeteer         0x63ca80   0x20aa60  0x354fce0c
+1378   CNpcPuppeteerBase_DLLClass           NpcPuppeteerBase     0x63cd00   0x20c140  0x354fcb94
+1379   CNpcPuppetBase_DLLClass              NpcPuppetBase        0x63ca20   0x209f00  0x354fc5c4
+1380   CNpcPuppet_DLLClass                  NpcPuppet            0x63c790   0x207e40  0x354fc5c4
+1381   CNpcDiabloBase_DLLClass              NpcDiabloBase        0x637228   0x1a17f0  -
+1382   CNpcDiablo_DLLClass                  NpcDiablo            0x636a00   0x19b770  0x354ec3c4
+1383   CNpcBlackDiablo_DLLClass             NpcDiablo2           0x636af8   0x19bf80  0x354ec96c
+1384   CNpcBlueDiablo_DLLClass              NpcDiablo3           0x636b78   0x19c5b0  0x354ecc34
+1385   CNpcYellowDiablo_DLLClass            NpcDiablo4           0x636bf8   0x19cbf0  0x354ecef4
+1386   CNpcArchangelBase_DLLClass           NpcArchangelBase     0x633f40   0x15c7d0  0x354e5034
+1387   CNpcArchangel_DLLClass               NpcArchangel         0x633b80   0x158e50  0x354e52b4
+1388   CNpcLoversCupidBase_DLLClass         NpcLoversCupidBase   0x63aee0   0x1ec020  0x354f70b4
+1389   CNpcLoversCupid_DLLClass             LoversCupid          0x63ab38   0x1e8720  0x354f732c
+1390   CNpcLoversCupid2_DLLClass            LoversCupid2         0x63abe0   0x1e9160  0x354f764c
+1391   CNpcFallinCupidBase_DLLClass         NpcFallinCupidBase   0x637e20   0x1b3a20  0x354ef0cc
+1392   CNpcFallinCupid_DLLClass             NpcFallinCupid       0x637aa8   0x1b02f0  0x354ef344
+1393   CNpcFallinCupid2_DLLClass            NpcFallinCupid       0x637b50   0x1b0a60  0x354ef6f4
+1394   CDualistBomb_DLLClass                DualistBomb          0x62b608   0xb8060  -
+3531   CBoneEffectModel_DLLClass            CBoneEffectModel     0x6278c8   0x43540  -
+3531   CBoneEffect_DLLClass                 CBoneEffect          0x6277f8   0x42170  -
+5435   CReversal_DLLClass                   CReversal            0x643ed8   0x2f1b50  0x35512ccc
+5436   CInvincible_DLLClass                 CInvincible          0x630978   0x112130  0x354dc0b4
+15531  CBarrier_DLLClass                    Barrier              0x625f80   0x14e70  0x354c3f0c
+15532  CBlessBall_DLLClass                  BlessBall            0x627480   0x3cc90  -
+15533  CMagicBomb_DLLClass                  MagicBomb            0x631760   0x127430  -
+15534  CMagicMissile_DLLClass               MagicMissile         0x631840   0x12a4d0  0x354df05c
+15535  CFireEff_DLLClass                    FireEff              0x62e6e8   0xf4240  0x354d7864
+15536  CMageHold_DLLClass                   MageHold             0x631600   0x125980  0x354de89c
+21160  CDropBoxItem_DLLClass                DropBoxItem          0x62b390   0xb0120  0x354c0e30
+21161  CQstSwitch_DLLClass                  Quest Switch         0x643a10   0x2e6cb0  -
+21162  CQstTrigger_DLLClass                 Quest Trigger        0x643c18   0x2e9e00  -
+21163  CQstNpcSpawn_DLLClass                Quest NpcSpawn       0x643780   0x2e1d80  -
+21164  CQMarker_DLLClass                    QMarker              0x643578   0x2df850  0x355119d4
+21165  CQstJudge_DLLClass                   Quest Judge          0x6436a0   0x2e0ae0  -
+21167  CIndicator_DLLClass                  Indicator            0x6308a8   0x111140  0x354dbeac
+21169  CMapItem_DLLClass                    MapItem              0x631a28   0x12e9f0  0x354df544
+21170  CBoxItem_DLLClass                    BoxItem              0x627d80   0x4a950  -
+21171  CChristmasBoxItem_DLLClass           ChristmasBox         0x628c88   0x60340  0x354cce74
+21173  CEventItem_DLLClass                  EventItem            0x62db58   0xe40b0  0x354d5abc
+21174  CNpcMasterNak_DLLClass               NpcMasterNak         0x63b548   0x1f63e0  0x354f8e34
+
+=== IDs DUPLICADOS (retail los tolera entre clases no-.ecl) ===
+  ID 345: CCannonRotating_DLLClass, CShooter_DLLClass
+  ID 1205: CMenuController_DLLClass, CNpcStoneSoldier_DLLClass
+  ID 3531: CBoneEffectModel_DLLClass, CBoneEffect_DLLClass
+
+=== RANGO ===
+  min=0 max=21174 (excluyendo la clase custom Exp: max=21174)
+  clase custom nuestra: id 1216 = CNpcAngelKnight1Exp

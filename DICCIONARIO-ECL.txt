@@ -1,0 +1,596 @@
+DICCIONARIO DE MANIFESTS .ecl — datos de rakion/classes (491 archivos)
+===================================================================
+Generado: 2026-12-03T10:51:53 | creaturelist.txt (datos de rakion) MD5: 5556c23bfe97e16b15e57ac069cc2247
+
+FORMATO:
+  ARCHIVO     = nombre del .ecl
+  PACKAGE     = linea "Package:" (DLL de donde sale la clase)
+  CLASS       = linea "Class:" (la clase que instancia el slot)
+  SLOTS       = slot(s) del creaturelist que usan este manifest
+                (criatura 8xxx = 8000+slot)
+  ID CLASE    = el dword +0x28 del registro de esa clase en entitiesmp.dll
+                ("-" = la clase NO esta en el DLL = invocaria crash)
+
+===================================================================
+ARCHIVO                        PACKAGE               CLASS                          SLOTS       ID CLASE
+
+acid.ecl                       TFNM Bin\Entities.dll CAcid                          -           -
+acidpoison.ecl                 TFNM Bin\Entities.dll CAcidPoison                    -           1183
+airelemental.ecl               TFNM Bin\Entities.dll CAirElemental                  -           347
+airshockwave.ecl               TFNM Bin\Entities.dll CAirShockwave                  -           -
+airwave.ecl                    TFNM Bin\Entities.dll CAirWave                       -           -
+ammoitem.ecl                   TFNM Bin\Entities.dll CAmmoItem                      -           803
+ammopack.ecl                   TFNM Bin\Entities.dll CAmmoPack                      -           806
+animationchanger.ecl           TFNM Bin\Entities.dll CAnimationChanger              -           218
+animationhub.ecl               TFNM Bin\Entities.dll CAnimationHub                  -           228
+areamarker.ecl                 TFNM Bin\Entities.dll CAreaMarker                    -           248
+armordebris.ecl                TFNM Bin\Entities.dll CArmorDebris                   -           1005
+armoritem.ecl                  TFNM Bin\Entities.dll CArmorItem                     -           804
+backgroundviewer.ecl           TFNM Bin\Entities.dll CBackgroundViewer              -           211
+barrier.ecl                    TFNM Bin\Entities.dll CBarrier                       -           15531
+basepoison.ecl                 TFNM Bin\Entities.dll CBasePoison                    -           1184
+basiceffect.ecl                TFNM Bin\Entities.dll CBasicEffect                   -           601
+battlebow.ecl                  TFNM Bin\Entities.dll CBattlebow                     -           1010
+battlebowanimator.ecl          TFNM Bin\Entities.dll CBattleBowAnimator             -           1337
+battlebowweapon.ecl            TFNM Bin\Entities.dll CBattleBowWeapon               -           1342
+beast.ecl                      TFNM Bin\Entities.dll CBeast                         -           336
+bighead.ecl                    TFNM Bin\Entities.dll CBigHead                       -           340
+billboardimage.ecl             TFNM Bin\Entities.dll CBillBoardImage                -           1056
+blackicewind.ecl               TFNM Bin\Entities.dll CBlackIceWind                  -           1181
+blacksmithanimator.ecl         TFNM Bin\Entities.dll CBlackSmithAnimator            -           1338
+blacksmithweapon.ecl           TFNM Bin\Entities.dll CBlackSmithWeapon              -           1346
+blendcontroller.ecl            TFNM Bin\Entities.dll CBlendController               -           612
+blessball.ecl                  TFNM Bin\Entities.dll CBlessBall                     -           15532
+blob.ecl                       TFNM Bin\pwEntities.d CBlob                          -           -
+bloodemitter.ecl               TFNM Bin\Entities.dll CBloodEmitter                  -           1051
+bloodspray.ecl                 TFNM Bin\Entities.dll CBloodSpray                    -           603
+bloodstain.ecl                 TFNM Bin\Entities.dll CBloodStain                    -           1052
+bloodsucking.ecl               TFNM Bin\Entities.dll CBloodSucking                  -           1069
+boneeffect.ecl                 TFNM Bin\Entities.dll CBoneEffect                    -           3531
+boneeffectmodel.ecl            TFNM Bin\Entities.dll CBoneEffectModel               -           3531
+boneman.ecl                    TFNM Bin\Entities.dll CBoneman                       -           305
+bouncer.ecl                    TFNM Bin\Entities.dll CBouncer                       -           105
+boxitem.ecl                    TFNM Bin\Entities.dll CBoxItem                       -           21170
+bullet.ecl                     TFNM Bin\Entities.dll CBullet                        -           502
+camera.ecl                     TFNM Bin\Entities.dll CCamera                        -           220
+cameramarker.ecl               TFNM Bin\Entities.dll CCameraMarker                  -           224
+cannonball.ecl                 TFNM Bin\Entities.dll CCannonBall                    -           506
+cannonrotating.ecl             TFNM Bin\Entities.dll CCannonRotating                -           345
+cannonstatic.ecl               TFNM Bin\Entities.dll CCannonStatic                  -           358
+catman.ecl                     TFNM Bin\Entities.dll CCatman                        -           -
+chainsawfreak.ecl              TFNM Bin\Entities.dll CChainsawFreak                 -           342
+christmasbox.ecl               TFNM Bin\Entities.dll CChristmasBoxItem              -           21171
+clanwarcastle.ecl              TFNM Bin\Entities.dll CClanWarCastle                 -           -
+clothholder.ecl                TFNM Bin\Entities.dll CClothHolder                   -           -
+copier.ecl                     TFNM Bin\Entities.dll CCopier                        -           225
+counter.ecl                    TFNM Bin\Entities.dll CCounter                       -           232
+cpeffect.ecl                   TFNM Bin\Entities.dll CCPEffect                      -           625
+cratebus.ecl                   TFNM Bin\Entities.dll CCrateBus                      -           352
+craterider.ecl                 TFNM Bin\Entities.dll CCrateRider                    -           341
+creditsholder.ecl              TFNM Bin\Entities.dll CCreditsHolder                 -           240
+cyborg.ecl                     TFNM Bin\Entities.dll CCyborg                        -           -
+cyborgbike.ecl                 TFNM Bin\Entities.dll CCyborgBike                    -           -
+damager.ecl                    TFNM Bin\Entities.dll CDamager                       -           229
+debris.ecl                     TFNM Bin\Entities.dll CDebris                        -           602
+demon.ecl                      TFNM Bin\Entities.dll CDemon                         -           359
+destroyablearchitecture.ecl    TFNM Bin\Entities.dll CDestroyableArchitecture       -           107
+destroyablearchitecture2.ecl   TFNM Bin\Entities.dll CDestroyableArchitecture2      -           109
+devil.ecl                      TFNM Bin\Entities.dll CDevil                         -           332
+devilmarker.ecl                TFNM Bin\Entities.dll CDevilMarker                   -           338
+devilprojectile.ecl            TFNM Bin\Entities.dll CDevilProjectile               -           -
+doorcontroller.ecl             TFNM Bin\Entities.dll CDoorController                -           221
+dragonman.ecl                  TFNM Bin\Entities.dll CDragonman                     -           -
+dropboxitem.ecl                TFNM Bin\Entities.dll CDropBoxItem                   -           21160
+dualistanimator.ecl            TFNM Bin\Entities.dll CDualistAnimator               -           1360
+dualistbomb.ecl                TFNM Bin\Entities.dll CDualistBomb                   -           1394
+dualistweapon.ecl              TFNM Bin\Entities.dll CDualistWeapon                 -           1359
+effectmarker.ecl               TFNM Bin\Entities.dll CEffectMarker                  -           611
+effector.ecl                   TFNM Bin\Entities.dll CEffector                      -           608
+elemental.ecl                  TFNM Bin\Entities.dll CElemental                     -           322
+enemybase.ecl                  TFNM Bin\Entities.dll CEnemyBase                     -           310
+enemycounter.ecl               TFNM Bin\Entities.dll CEnemyCounter                  -           339
+enemydive.ecl                  TFNM Bin\Entities.dll CEnemyDive                     -           313
+enemyfly.ecl                   TFNM Bin\Entities.dll CEnemyFly                      -           311
+enemymarker.ecl                TFNM Bin\Entities.dll CEnemyMarker                   -           302
+enemyruninto.ecl               TFNM Bin\Entities.dll CEnemyRunInto                  -           312
+enemyspawner.ecl               TFNM Bin\Entities.dll CEnemySpawner                  -           304
+entitystatedisplay.ecl         TFNM Bin\Entities.dll CEntityStateDisplay            -           233
+environmentbase.ecl            TFNM Bin\Entities.dll CEnvironmentBase               -           900
+environmentmarker.ecl          TFNM Bin\Entities.dll CEnvironmentMarker             -           901
+environmentparticlesholder.ecl TFNM Bin\Entities.dll CEnvironmentParticlesHolder    -           237
+environmentphysics.ecl         TFNM Bin\Entities.dll CEnvironmentPhysics            -           -
+eruptor.ecl                    TFNM Bin\Entities.dll CEruptor                       -           213
+eventitem.ecl                  TFNM Bin\Entities.dll CEventItem                     -           21173
+exotechlarva.ecl               TFNM Bin\Entities.dll CExotechLarva                  -           346
+exotechlarvabattery.ecl        TFNM Bin\Entities.dll CExotechLarvaBattery           -           351
+exotechlarvacharger.ecl        TFNM Bin\Entities.dll CExotechLarvaCharger           -           357
+expleffects.ecl                TFNM Bin\Entities.dll CExplEffect                    -           624
+eyeman.ecl                     TFNM Bin\Entities.dll CEyeman                        -           323
+fireeff.ecl                    TFNM Bin\Entities.dll CFireEff                       -           15535
+fish.ecl                       TFNM Bin\Entities.dll CFish                          -           337
+fishman.ecl                    TFNM Bin\Entities.dll CFishman                       -           -
+flame.ecl                      TFNM Bin\Entities.dll CFlame                         -           504
+floatingscore.ecl              TFNM Bin\Entities.dll CFloatingScore                 -           618
+fogmarker.ecl                  TFNM Bin\Entities.dll CFogMarker                     -           215
+freefallmodel.ecl              TFNM Bin\Entities.dll CFreeFallModel                 -           1131
+freeze.ecl                     TFNM Bin\Entities.dll CFreeze                        -           626
+ghostbusterray.ecl             TFNM Bin\Entities.dll CGhostBusterRay                -           -
+gizmo.ecl                      TFNM Bin\Entities.dll CGizmo                         -           335
+gradientmarker.ecl             TFNM Bin\Entities.dll CGradientMarker                -           230
+gravitymarker.ecl              TFNM Bin\Entities.dll CGravityMarker                 -           212
+gravityrouter.ecl              TFNM Bin\Entities.dll CGravityRouter                 -           227
+grunt.ecl                      TFNM Bin\Entities.dll CGrunt                         -           343
+guffy.ecl                      TFNM Bin\Entities.dll CGuffy                         -           344
+hazemarker.ecl                 TFNM Bin\Entities.dll CHazeMarker                    -           216
+headman.ecl                    TFNM Bin\Entities.dll CHeadman                       -           303
+healthitem.ecl                 TFNM Bin\Entities.dll CHealthItem                    -           801
+homing.ecl                     TFNM Bin\Entities.dll CHoming                        -           1185
+homingblazer.ecl               TFNM Bin\Entities.dll CHomingBlazer                  -           1186
+huanman.ecl                    TFNM Bin\Entities.dll CHuanman                       -           -
+hudpicholder.ecl               TFNM Bin\Entities.dll CHudPicHolder                  -           241
+icewind.ecl                    TFNM Bin\Entities.dll CIceWind                       -           1178
+indicator.ecl                  TFNM Bin\Entities.dll CIndicator                     -           21167
+invincible.ecl                 TFNM Bin\Entities.dll CInvincible                    -           5436
+item.ecl                       TFNM Bin\Entities.dll CItem                          -           800
+keyitem.ecl                    TFNM Bin\Entities.dll CKeyItem                       -           805
+kingskeletoneffect.ecl         TFNM Bin\Entities.dll CKingSkeletonEffect            -           1198
+larvaoffspring.ecl             TFNM Bin\Entities.dll CLarvaOffspring                -           353
+laser.ecl                      TFNM Bin\Entities.dll CLaser                         -           1328
+laserready.ecl                 TFNM Bin\Entities.dll CLaserReady                    -           1347
+light.ecl                      TFNM Bin\Entities.dll CLight                         -           200
+lightning.ecl                  TFNM Bin\Entities.dll CLightning                     -           607
+longbow.ecl                    TFNM Bin\Entities.dll CLongBow                       -           1136
+mageanimator.ecl               TFNM Bin\Entities.dll CMageAnimator                  -           1343
+magehold.ecl                   TFNM Bin\Entities.dll CMageHold                      -           15536
+mageweapon.ecl                 TFNM Bin\Entities.dll CMageWeapon                    -           1334
+magicbomb.ecl                  TFNM Bin\Entities.dll CMagicBomb                     -           15533
+magicmissile.ecl               TFNM Bin\Entities.dll CMagicMissile                  -           15534
+mamut.ecl                      TFNM Bin\Entities.dll CMamut                         -           -
+mamutman.ecl                   TFNM Bin\Entities.dll CMamutman                      -           -
+mantaman.ecl                   TFNM Bin\Entities.dll CMantaman                      -           -
+mapcp.ecl                      TFNM Bin\Entities.dll CMapCP                         -           -
+maphealth.ecl                  TFNM Bin\Entities.dll CMapHealth                     -           -
+mapitem.ecl                    TFNM Bin\Entities.dll CMapItem                       -           21169
+mapnpc.ecl                     TFNM Bin\Entities.dll CMapNpc                        -           1140
+marker.ecl                     TFNM Bin\Entities.dll CMarker                        -           202
+menucontroller.ecl             TFNM Bin\Entities.dll CMenuController                -           1205
+messageholder.ecl              TFNM Bin\Entities.dll CMessageHolder                 -           226
+messageitem.ecl                TFNM Bin\Entities.dll CMessageItem                   -           807
+messagemanager.ecl             TFNM Bin\Entities.dll CMessageManager                -           1004
+meteorshower.ecl               TFNM Bin\Entities.dll CMeteorShower                  -           615
+mirrormarker.ecl               TFNM Bin\Entities.dll CMirrorMarker                  -           247
+modeldestruction.ecl           TFNM Bin\Entities.dll CModelDestruction              -           217
+modelholder.ecl                TFNM Bin\Entities.dll CModelHolder                   -           203
+modelholder2.ecl               TFNM Bin\Entities.dll CModelHolder2                  -           210
+modelholder3.ecl               TFNM Bin\Entities.dll CModelHolder3                  -           242
+movingbrush.ecl                TFNM Bin\Entities.dll CMovingBrush                   -           101
+movingbrushmarker.ecl          TFNM Bin\Entities.dll CMovingBrushMarker             -           102
+musicchanger.ecl               TFNM Bin\Entities.dll CMusicChanger                  -           246
+musicholder.ecl                TFNM Bin\Entities.dll CMusicHolder                   -           222
+navigationmarker.ecl           TFNM Bin\Entities.dll CNavigationMarker              -           704
+ninjaanimator.ecl              TFNM Bin\Entities.dll CNinjaAnimator                 -           1344
+ninjaweapon.ecl                TFNM Bin\Entities.dll CNinjaWeapon                   -           1345
+npcalistar.ecl                 TFNM Bin\Entities.dll CNpcAlistar                    142         1332
+npcangelknight1.ecl            TFNM Bin\Entities.dll CNpcAngelKnight1               103         1120
+npcangelknight1exp.ecl         TFNM Bin\Entities.dll CNpcAngelKnight1Exp            156         1216
+npcangelknight2.ecl            TFNM Bin\Entities.dll CNpcAngelKnight2               115         1363
+npcangelknightbase.ecl         TFNM Bin\Entities.dll CNpcAngelKnightBase            -           1119
+npcarchangel.ecl               TFNM Bin\Entities.dll CNpcArchangel                  151         1387
+npcarchangelbase.ecl           TFNM Bin\Entities.dll CNpcArchangelBase              -           1386
+npcbase.ecl                    TFNM Bin\Entities.dll CNpcBase                       -           1101
+npcbasiceffects.ecl            TFNM Bin\Entities.dll CNpcBasicEffects               -           1111
+npcberserkerwolf.ecl           TFNM Bin\Entities.dll CNpcBerserkerWolf              106         1325
+npcberserkerwolfbase.ecl       TFNM Bin\Entities.dll CNpcBerserkerWolfBase          -           1324
+npcblackreindeer.ecl           TFNM Bin\Entities.dll CNpcReindeer3                  135         1314
+npcblackstar.ecl               TFNM Bin\Entities.dll CNpcBlackstar                  143         1333
+npcblazer.ecl                  TFNM Bin\Entities.dll CNpcBlazer1                    3           1121
+npcblazer2.ecl                 TFNM Bin\Entities.dll CNpcBlazer2                    21          1146
+npcblazer3.ecl                 TFNM Bin\Entities.dll CNpcBlazer3                    22          1147
+npcblazer4.ecl                 TFNM Bin\Entities.dll CNpcBlazer4                    23          1148
+npcblazerbase.ecl              TFNM Bin\Entities.dll CNpcBlazerBase                 -           1167
+npcbluedragon.ecl              TFNM Bin\Entities.dll CNpcBlueDragon                 86          1253
+npcbluedragonbase.ecl          TFNM Bin\Entities.dll CNpcBlueDragonBase             -           1252
+npcbluedragondummy.ecl         TFNM Bin\Entities.dll CNpcBlueDragondummy            -           -
+npcbluedragonstone.ecl         TFNM Bin\Entities.dll CNpcBlueDragon2                87          1269
+npcbombnak.ecl                 TFNM Bin\Entities.dll CNpcBombNak                    136         1316
+npcbombnakbase.ecl             TFNM Bin\Entities.dll CNpcBombNakBase                -           1315
+npcbull1.ecl                   TFNM Bin\Entities.dll CNpcBull1                      -           1188
+npcbull2.ecl                   TFNM Bin\Entities.dll CNpcBull2                      48          1189
+npcbull3.ecl                   TFNM Bin\Entities.dll CNpcBull3                      49          1190
+npcbull4.ecl                   TFNM Bin\Entities.dll CNpcBull4                      50          1191
+npcchick1.ecl                  TFNM Bin\Entities.dll CNpcChick1                     105         1122
+npcchocolatecake.ecl           TFNM Bin\Entities.dll CNpcChocolateCake              46          1180
+npccrossbow.ecl                TFNM Bin\Entities.dll CNpcCrossBow1                  2           1132
+npccrossbow2.ecl               TFNM Bin\Entities.dll CNpcCrossBow2                  18          1143
+npccrossbow3.ecl               TFNM Bin\Entities.dll CNpcCrossBow3                  19          1144
+npccrossbow4.ecl               TFNM Bin\Entities.dll CNpcCrossBow4                  20          1145
+npccrossbowbase.ecl            TFNM Bin\Entities.dll CNpcCrossBowBase               -           1166
+npcdemolition1.ecl             TFNM Bin\Entities.dll CNpcDemolition1                141         1331
+npcdemolition2.ecl             TFNM Bin\Entities.dll CNpcDemolition2                111         1354
+npcdemolition3.ecl             TFNM Bin\Entities.dll CNpcDemolition3                112         1355
+npcdemolitionbase.ecl          TFNM Bin\Entities.dll CNpcDemolitionBase             -           1330
+npcdeserthound.ecl             TFNM Bin\Entities.dll CNpcDesertHound                94          1266
+npcdeserthound2.ecl            TFNM Bin\Entities.dll CNpcDesertHound2               117         1365
+npcdeserthoundbase.ecl         TFNM Bin\Entities.dll CNpcDesertHoundBase            -           1265
+npcdeserthounddummy.ecl        TFNM Bin\Entities.dll CNpcDesertHound3               95          -
+npcdestroyer.ecl               TFNM Bin\Entities.dll CNpcDestroyer                  144         1335
+npcdestroyer2.ecl              TFNM Bin\Entities.dll CNpcDestroyer2                 102         1117
+npcdestroyer3.ecl              TFNM Bin\Entities.dll CNpcDestroyer3                 -           1367
+npcdestroyerbase.ecl           TFNM Bin\Entities.dll CNpcDestroyerBase              -           1329
+npcdiablo.ecl                  TFNM Bin\Entities.dll CNpcDiablo                     147         1382
+npcdiablo2.ecl                 TFNM Bin\Entities.dll CNpcBlackDiablo                148         1383
+npcdiablo3.ecl                 TFNM Bin\Entities.dll CNpcBlueDiablo                 149         1384
+npcdiablo4.ecl                 TFNM Bin\Entities.dll CNpcYellowDiablo               150         1385
+npcdiablobase.ecl              TFNM Bin\Entities.dll CNpcDiabloBase                 -           1381
+npcdragon.ecl                  TFNM Bin\Entities.dll CNpcDragon1                    9           1123
+npcdragon2.ecl                 TFNM Bin\Entities.dll CNpcDragon2                    39          1161
+npcdragon3.ecl                 TFNM Bin\Entities.dll CNpcDragon3                    40          1162
+npcdragon4.ecl                 TFNM Bin\Entities.dll CNpcDragon4                    41          1163
+npcdragonbase.ecl              TFNM Bin\Entities.dll CNpcDragonBase                 -           1172
+npcdragonhuman.ecl             TFNM Bin\Entities.dll CNpcDragonHuman                72          1219
+npcdragonhuman2.ecl            TFNM Bin\Entities.dll CNpcDragonHuman2               74          1260
+npcdragonhumanbase.ecl         TFNM Bin\Entities.dll CNpcDragonHumanBase            -           1218
+npcdragonhumandummy1.ecl       TFNM Bin\Entities.dll CNpcDragonHumandummy1          -           -
+npcdragonhumandummy2.ecl       TFNM Bin\Entities.dll CNpcDragonHumandummy2          75          -
+npcdragonhumanking.ecl         TFNM Bin\Entities.dll CNpcDragonHumanKing            73          1226
+npceventdefaultbase.ecl        TFNM Bin\Entities.dll CNpcEventDefaultBase           -           1104
+npcfallincupid.ecl             TFNM Bin\Entities.dll CNpcFallinCupid                154         1392
+npcfallincupid2.ecl            TFNM Bin\Entities.dll CNpcFallinCupid2               155         1393
+npcfallincupidbase.ecl         TFNM Bin\Entities.dll CNpcFallinCupidBase            -           1391
+npcfirebird.ecl                TFNM Bin\Entities.dll CNpcFireBird                   88          1255
+npcfirebird2.ecl               TFNM Bin\Entities.dll CNpcFireBird2                  -           1268
+npcfirebirdbase.ecl            TFNM Bin\Entities.dll CNpcFireBirdBase               -           1254
+npcfirebirddummy.ecl           TFNM Bin\Entities.dll CNpcFireBirddummy              -           -
+npcfirebirdhuman.ecl           TFNM Bin\Entities.dll CNpcFireBirdHuman              80          1223
+npcfirebirdhuman2.ecl          TFNM Bin\Entities.dll CNpcFireBirdHuman2             82          1261
+npcfirebirdhumanbase.ecl       TFNM Bin\Entities.dll CNpcFireBirdHumanBase          -           1222
+npcfirebirdhumanking.ecl       TFNM Bin\Entities.dll CNpcFireBirdHumanKing          81          1227
+npcfirebirdstone.ecl           TFNM Bin\Entities.dll CNpcFireBird2                  89          1268
+npcgargoyle.ecl                TFNM Bin\Entities.dll CNpcGargoyle                   113         1357
+npcgargoylebase.ecl            TFNM Bin\Entities.dll CNpcGargoyleBase               -           1356
+npcgoblin.ecl                  TFNM Bin\Entities.dll CNpcGoblin                     110         1353
+npcgoblinbase.ecl              TFNM Bin\Entities.dll CNpcGoblinBase                 -           1352
+npcgoldenwolf.ecl              TFNM Bin\Entities.dll CNpcGoldenWolf                 137         1319
+npcgoldgolem.ecl               TFNM Bin\Entities.dll CNpcGoldGolem                  11          1129
+npcgoldsnowman.ecl             TFNM Bin\Entities.dll CNpcSnowMan3                   134         1313
+npcgolem.ecl                   TFNM Bin\Entities.dll CNpcGolem1                     4           1128
+npcgolem2.ecl                  TFNM Bin\Entities.dll CNpcGolem2                     24          1149
+npcgolem3.ecl                  TFNM Bin\Entities.dll CNpcGolem3                     25          1150
+npcgolem4.ecl                  TFNM Bin\Entities.dll CNpcGolem4                     26          1151
+npcgolembase.ecl               TFNM Bin\Entities.dll CNpcGolemBase                  -           1168
+npcgolemstonedebris.ecl        TFNM Bin\Entities.dll CNpcGolemStoneDebris           -           1114
+npcgrimreaper.ecl              TFNM Bin\Entities.dll CNpcGrimReaper                 114         1362
+npcgrimreaperbase.ecl          TFNM Bin\Entities.dll CNpcGrimReaperBase             -           1361
+npchumanmonster.ecl            TFNM Bin\Entities.dll CNpcHumanMonster               120         1369
+npchumanmonsterbase.ecl        TFNM Bin\Entities.dll CNpcHumanMonsterBase           -           1368
+npcicewind.ecl                 TFNM Bin\Entities.dll CNpcIceWind1                   8           1174
+npcicewind2.ecl                TFNM Bin\Entities.dll CNpcIceWind2                   36          1175
+npcicewind3.ecl                TFNM Bin\Entities.dll CNpcIceWind3                   37          1176
+npcicewind4.ecl                TFNM Bin\Entities.dll CNpcIceWind4                   38          1177
+npcicewindbase.ecl             TFNM Bin\Entities.dll CNpcIceWindBase                -           1173
+npcknight.ecl                  TFNM Bin\Entities.dll CNpcKnight                     -           -
+npcleopardsoccer.ecl           TFNM Bin\Entities.dll CNpcLeopardSoccer              100         1115
+npcleopardsocceralg.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerALG           -           -
+npcleopardsoccerarg.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerARG           -           -
+npcleopardsocceraus.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerAUS           -           -
+npcleopardsoccerbase.ecl       TFNM Bin\Entities.dll CNpcLeopardSoccerBase          -           1278
+npcleopardsoccerbra.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerBRA           -           -
+npcleopardsoccerchi.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerCHI           -           -
+npcleopardsoccerciv.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerCIV           -           -
+npcleopardsoccercmr.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerCMR           -           -
+npcleopardsoccerden.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerDEN           -           -
+npcleopardsoccerdnk.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerDNK           -           -
+npcleopardsoccereng.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerENG           -           -
+npcleopardsocceresp.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerESP           -           -
+npcleopardsoccerfra.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerFRA           -           -
+npcleopardsoccerger.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerGER           -           -
+npcleopardsoccergha.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerGHA           -           -
+npcleopardsoccergre.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerGRE           -           -
+npcleopardsoccerhon.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerHON           -           -
+npcleopardsoccerita.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerITA           -           -
+npcleopardsoccerjpn.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerJPN           -           -
+npcleopardsoccerking.ecl       TFNM Bin\Entities.dll CNpcLeopardSoccerKing          133         1312
+npcleopardsoccerkor.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerKOR           -           -
+npcleopardsoccermex.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerMEX           -           -
+npcleopardsoccerned.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerNED           -           -
+npcleopardsoccernga.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerNGA           -           -
+npcleopardsoccernzl.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerNZL           -           -
+npcleopardsoccerpar.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerPAR           -           -
+npcleopardsoccerpor.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerPOR           -           -
+npcleopardsoccerprk.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerPRK           -           -
+npcleopardsoccerrsa.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerRSA           -           -
+npcleopardsoccersrb.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerSRB           -           -
+npcleopardsoccersui.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerSUI           -           -
+npcleopardsoccersvk.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerSVK           -           -
+npcleopardsoccersvn.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerSVN           -           -
+npcleopardsocceruru.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerURU           -           -
+npcleopardsoccerusa.ecl        TFNM Bin\Entities.dll CNpcLeopardSoccerUSA           -           -
+npcleopardsoccerwinner.ecl     TFNM Bin\Entities.dll CNpcLeopardSoccerWinner        132         1311
+npclizardman.ecl               TFNM Bin\Entities.dll CNpcLizardMan                  121         1371
+npclizardmanbase.ecl           TFNM Bin\Entities.dll CNpcLizardManBase              -           1370
+npclongbow.ecl                 TFNM Bin\Entities.dll CNpcLongBow1                   6           1135
+npclongbow2.ecl                TFNM Bin\Entities.dll CNpcLongBow2                   30          1155
+npclongbow3.ecl                TFNM Bin\Entities.dll CNpcLongBow3                   31          1156
+npclongbow4.ecl                TFNM Bin\Entities.dll CNpcLongBow4                   32          1157
+npclongbowbase.ecl             TFNM Bin\Entities.dll CNpcLongBowBase                -           1170
+npcloverscupid.ecl             TFNM Bin\Entities.dll CNpcLoversCupid                152         1389
+npcloverscupid2.ecl            TFNM Bin\Entities.dll CNpcLoversCupid2               153         1390
+npcloverscupidbase.ecl         TFNM Bin\Entities.dll CNpcLoversCupidBase            -           1388
+npcmadsnowman.ecl              TFNM Bin\Entities.dll CNpcMadSnowMan                 47          1320
+npcmastergolem.ecl             TFNM Bin\Entities.dll CNpcMasterGolem                10          1125
+npcmasternak.ecl               TFNM Bin\Entities.dll CNpcMasterNak                  71          21174
+npcmedusa.ecl                  TFNM Bin\Entities.dll CNpcMedusa                     107         1327
+npcmedusabase.ecl              TFNM Bin\Entities.dll CNpcMedusaBase                 -           1326
+npcnak.ecl                     TFNM Bin\Entities.dll CNpcNak1                       0           1126
+npcnak2.ecl                    TFNM Bin\Entities.dll CNpcNak2                       12          1137
+npcnak3.ecl                    TFNM Bin\Entities.dll CNpcNak3                       13          1138
+npcnak4.ecl                    TFNM Bin\Entities.dll CNpcNak4                       14          1139
+npcnakbase.ecl                 TFNM Bin\Entities.dll CNpcNakBase                    -           1164
+npcoldstonesoldier.ecl         TFNM Bin\Entities.dll CNpcOldStoneSoldier            61          1230
+npcoldstonesoldierking.ecl     TFNM Bin\Entities.dll CNpcOldStoneSoldierKing        62          1211
+npcpanzer.ecl                  TFNM Bin\Entities.dll CNpcPanzer1                    1           1127
+npcpanzer2.ecl                 TFNM Bin\Entities.dll CNpcPanzer2                    15          1179
+npcpanzer3.ecl                 TFNM Bin\Entities.dll CNpcPanzer3                    16          1141
+npcpanzer4.ecl                 TFNM Bin\Entities.dll CNpcPanzer4                    17          1142
+npcpanzerbase.ecl              TFNM Bin\Entities.dll CNpcPanzerBase                 -           1165
+npcpiratecaptain.ecl           TFNM Bin\Entities.dll CNpcPirateCaptain              108         1349
+npcpiratecaptainbase.ecl       TFNM Bin\Entities.dll CNpcPirateCaptainBase          -           1348
+npcprojectile.ecl              TFNM Bin\Entities.dll CNpcProjectile                 -           1113
+npcpumpkin1.ecl                TFNM Bin\Entities.dll CNpcPumpkin1                   145         1105
+npcpuppet.ecl                  TFNM Bin\Entities.dll CNpcPuppet                     125         1380
+npcpuppetbase.ecl              TFNM Bin\Entities.dll CNpcPuppetBase                 -           1379
+npcpuppeteer.ecl               TFNM Bin\Entities.dll CNpcPuppeteer                  124         1377
+npcpuppeteerbase.ecl           TFNM Bin\Entities.dll CNpcPuppeteerBase              -           1378
+npcreindeer1.ecl               TFNM Bin\Entities.dll CNpcReindeer1                  98          1276
+npcreindeer2.ecl               TFNM Bin\Entities.dll CNpcReindeer2                  99          1277
+npcreindeerbase.ecl            TFNM Bin\Entities.dll CNpcReindeerBase               -           1275
+npcsilverdragon.ecl            TFNM Bin\Entities.dll CNpcSilverDragon               122         1373
+npcsilverdragonbase.ecl        TFNM Bin\Entities.dll CNpcSilverDragonBase           -           1372
+npcskeletonmusketeer.ecl       TFNM Bin\Entities.dll CNpcSkeletonMusketeer1         51          1194
+npcskeletonmusketeer2.ecl      TFNM Bin\Entities.dll CNpcSkeletonMusketeer2         52          1195
+npcskeletonmusketeer3.ecl      TFNM Bin\Entities.dll CNpcSkeletonMusketeer3         53          1196
+npcskeletonmusketeer4.ecl      TFNM Bin\Entities.dll CNpcSkeletonMusketeer4         54          1197
+npcskeletonmusketeerbase.ecl   TFNM Bin\Entities.dll CNpcSkeletonMusketeerBase      -           1193
+npcskeletonsamurai1.ecl        TFNM Bin\Entities.dll CNpcSkeletonSamurai1           55          1201
+npcskeletonsamurai2.ecl        TFNM Bin\Entities.dll CNpcSkeletonSamurai2           56          1202
+npcskeletonsamurai3.ecl        TFNM Bin\Entities.dll CNpcSkeletonSamurai3           57          1203
+npcskeletonsamurai4.ecl        TFNM Bin\Entities.dll CNpcSkeletonSamurai4           58          1204
+npcskeletonsamuraibase.ecl     TFNM Bin\Entities.dll CNpcSkeletonSamuraiBase        -           1200
+npcsnowman.ecl                 TFNM Bin\Entities.dll CNpcSnowMan                    -           -
+npcsnowman1.ecl                TFNM Bin\Entities.dll CNpcSnowMan1                   96          1272
+npcsnowman2.ecl                TFNM Bin\Entities.dll CNpcSnowMan2                   97          1273
+npcsnowmanbase.ecl             TFNM Bin\Entities.dll CNpcSnowManBase                -           1271
+npcsnowmanstonedebris.ecl      TFNM Bin\Entities.dll CNpcSnowManStoneDebris         -           1274
+npcsoulcannon.ecl              TFNM Bin\Entities.dll CNpcSoulCannon1                5           1133
+npcsoulcannon2.ecl             TFNM Bin\Entities.dll CNpcSoulCannon2                27          1152
+npcsoulcannon3.ecl             TFNM Bin\Entities.dll CNpcSoulCannon3                28          1153
+npcsoulcannon4.ecl             TFNM Bin\Entities.dll CNpcSoulCannon4                29          1154
+npcsoulcannonbase.ecl          TFNM Bin\Entities.dll CNpcSoulCannonBase             -           1169
+npcspear.ecl                   TFNM Bin\Entities.dll CNpcSpear                      123         1376
+npcspearbase.ecl               TFNM Bin\Entities.dll CNpcSpearBase                  -           1375
+npcspider.ecl                  TFNM Bin\Entities.dll CNpcSpider                     -           -
+npcstonehorse.ecl              TFNM Bin\Entities.dll CNpcStoneHorse1                63          1206
+npcstonehorse2.ecl             TFNM Bin\Entities.dll CNpcStoneHorse2                64          1212
+npcstonehorse3.ecl             TFNM Bin\Entities.dll CNpcStoneHorse3                65          1208
+npcstonehorse4.ecl             TFNM Bin\Entities.dll CNpcStoneHorse4                66          1209
+npcstonehorsebase.ecl          TFNM Bin\Entities.dll CNpcStoneHorseBase             -           1199
+npcstonesoldier.ecl            TFNM Bin\Entities.dll CNpcStoneSoldier               59          1205
+npcstonesoldierbase.ecl        TFNM Bin\Entities.dll CNpcStoneSoldierBase           -           1207
+npcstonesoldierdummy.ecl       TFNM Bin\Entities.dll CNpcStoneSoldierDummy          -           -
+npcstonesoldierking.ecl        TFNM Bin\Entities.dll CNpcStoneSoldierKing           60          1210
+npcstrawberrycake.ecl          TFNM Bin\Entities.dll CNpcStrawberryCake             139         1321
+npcsuccubus1.ecl               TFNM Bin\Entities.dll CNpcSuccubus1                  146         1109
+npcsuccubus2.ecl               TFNM Bin\Entities.dll CNpcSuccubus2                  118         1110
+npcsuccubusbase.ecl            TFNM Bin\Entities.dll CNpcSuccubusBase               -           1108
+npctaurus.ecl                  TFNM Bin\Entities.dll CNpcTaurus1                    7           1130
+npctaurus2.ecl                 TFNM Bin\Entities.dll CNpcTaurus2                    33          1158
+npctaurus3.ecl                 TFNM Bin\Entities.dll CNpcTaurus3                    34          1159
+npctaurus4.ecl                 TFNM Bin\Entities.dll CNpcTaurus4                    35          1160
+npctaurusbase.ecl              TFNM Bin\Entities.dll CNpcTaurusBase                 -           1171
+npcturkey1.ecl                 TFNM Bin\Entities.dll CNpcTurkey1                    101         1116
+npcturtle.ecl                  TFNM Bin\Entities.dll CNpcTurtle                     84          1250
+npcturtle2.ecl                 TFNM Bin\Entities.dll CNpcTurtle2                    85          1262
+npcturtlebase.ecl              TFNM Bin\Entities.dll CNpcTurtleBase                 -           1215
+npcturtledummy.ecl             TFNM Bin\Entities.dll CNpcTurtledummy                -           -
+npcturtlehuman.ecl             TFNM Bin\Entities.dll CNpcTurtleHuman                76          1221
+npcturtlehuman2.ecl            TFNM Bin\Entities.dll CNpcTurtleHuman2               78          1259
+npcturtlehumanbase.ecl         TFNM Bin\Entities.dll CNpcTurtleHumanBase            -           1220
+npcturtlehumanking.ecl         TFNM Bin\Entities.dll CNpcTurtleHumanKing            77          1224
+npctwinheaddragon.ecl          TFNM Bin\Entities.dll CNpcTwinHeadDragon             92          1264
+npctwinheaddragonbase.ecl      TFNM Bin\Entities.dll CNpcTwinHeadDragonBase         -           1263
+npctwinheaddragondummy.ecl     TFNM Bin\Entities.dll CNpcTwinHeadDragondummy        93          -
+npcvalentinebox.ecl            TFNM Bin\Entities.dll CNpcValentineBox               104         1323
+npcvanillacake.ecl             TFNM Bin\Entities.dll CNpcVanillaCake                140         1322
+npcwatcher.ecl                 TFNM Bin\Entities.dll CNpcWatcher                    -           1103
+npcwhitetiger.ecl              TFNM Bin\Entities.dll CNpcWhiteTiger                 90          1257
+npcwhitetiger2.ecl             TFNM Bin\Entities.dll CNpcWhiteTiger2                -           1270
+npcwhitetigerbase.ecl          TFNM Bin\Entities.dll CNpcWhiteTigerBase             -           1256
+npcwhitetigerdummy1.ecl        TFNM Bin\Entities.dll CNpcWhiteTigerdummy1           -           -
+npcwhitetigerhuman.ecl         TFNM Bin\Entities.dll CNpcWhiteTigerHuman            67          1214
+npcwhitetigerhuman2.ecl        TFNM Bin\Entities.dll CNpcWhiteTigerHuman2           69          1258
+npcwhitetigerhumanbase.ecl     TFNM Bin\Entities.dll CNpcWhiteTigerHumanBase        -           1213
+npcwhitetigerhumandummy1.ecl   TFNM Bin\Entities.dll CNpcWhiteTigerHumanDummy1      -           -
+npcwhitetigerhumandummy2.ecl   TFNM Bin\Entities.dll CNpcWhiteTigerHumanDummy2      70          -
+npcwhitetigerhumanking.ecl     TFNM Bin\Entities.dll CNpcWhiteTigerHumanKing        68          1225
+npcwhitetigerstone.ecl         TFNM Bin\Entities.dll CNpcWhiteTiger2                91          1270
+npcwhitewolf.ecl               TFNM Bin\Entities.dll CNpcWhiteWolf                  138         1318
+npcyeti.ecl                    TFNM Bin\Entities.dll CNpcYeti                       109         1351
+npcyeti2.ecl                   TFNM Bin\Entities.dll CNpcYeti2                      119         1366
+npcyetibase.ecl                TFNM Bin\Entities.dll CNpcYetiBase                   -           1350
+obstruction.ecl                TFNM Bin\Entities.dll CObstruction                   -           -
+particlesholder.ecl            TFNM Bin\Entities.dll CParticlesHolder               -           223
+passive.ecl                    TFNM Bin\Entities.dll CPassive                       -           1057
+pendulum.ecl                   TFNM Bin\Entities.dll CPendulum                      -           106
+photoalbum.ecl                 TFNM Bin\Entities.dll CPhotoAlbum                    -           614
+pipebomb.ecl                   TFNM Bin\Entities.dll CPipebomb                      -           -
+player.ecl                     TFNM Bin\Entities.dll CPlayer                        -           410
+playeractionmarker.ecl         TFNM Bin\Entities.dll CPlayerActionMarker            -           -
+playeranimator.ecl             TFNM Bin\Entities.dll CPlayerAnimator                -           -
+playeranimatorbase.ecl         TFNM Bin\Entities.dll CPlayerAnimatorBase            -           1336
+playermarker.ecl               TFNM Bin\Entities.dll CPlayerMarker                  -           404
+playerview.ecl                 TFNM Bin\Entities.dll CPlayerView                    -           403
+playerweapons.ecl              TFNM Bin\Entities.dll CPlayerWeapons                 -           -
+playerweaponsbase.ecl          TFNM Bin\Entities.dll CPlayerWeaponBase              -           1340
+playerweaponseffects.ecl       TFNM Bin\Entities.dll CPlayerWeaponsEffects          -           -
+powerupitem.ecl                TFNM Bin\Entities.dll CPowerUpItem                   -           808
+projectile.ecl                 TFNM Bin\Entities.dll CProjectile                    -           501
+pwparticleemitter.ecl          TFNM Bin\Entities.dll CParticleEmitter               -           1001
+pwparticlemessage.ecl          TFNM Bin\Entities.dll CParticleMessage               -           1003
+pwparticleseed.ecl             TFNM Bin\Entities.dll CParticleSeed                  -           1002
+pyramidspaceship.ecl           TFNM Bin\Entities.dll CPyramidSpaceShip              -           609
+pyramidspaceshipmarker.ecl     TFNM Bin\Entities.dll CPyramidSpaceShipMarker        -           610
+qmarker.ecl                    TFNM Bin\Entities.dll CQMarker                       -           21164
+qstjudge.ecl                   TFNM Bin\Entities.dll CQstJudge                      -           21165
+qstnpcspawn.ecl                TFNM Bin\Entities.dll CQstNpcSpawn                   -           21163
+qstswitch.ecl                  TFNM Bin\Entities.dll CQstSwitch                     -           21161
+qsttrigger.ecl                 TFNM Bin\Entities.dll CQstTrigger                    -           21162
+rangeweapon.ecl                TFNM Bin\Entities.dll CRangeWeapon                   -           1050
+reminder.ecl                   TFNM Bin\Entities.dll CReminder                      -           703
+reversal.ecl                   TFNM Bin\Entities.dll CReversal                      -           5435
+robotdriving.ecl               TFNM Bin\Entities.dll CRobotDriving                  -           -
+robotfixed.ecl                 TFNM Bin\Entities.dll CRobotFixed                    -           -
+robotflying.ecl                TFNM Bin\Entities.dll CRobotFlying                   -           -
+rollingstone.ecl               TFNM Bin\Entities.dll CRollingStone                  -           604
+santa.ecl                      TFNM Bin\Entities.dll CSanta                         -           355
+savegamebooth.ecl              TFNM Bin\Entities.dll CSaveGameBooth                 -           245
+scorpman.ecl                   TFNM Bin\Entities.dll CScorpman                      -           306
+scrollholder.ecl               TFNM Bin\Entities.dll CScrollHolder                  -           238
+seriousbomb.ecl                TFNM Bin\Entities.dll CSeriousBomb                   -           354
+ship.ecl                       TFNM Bin\Entities.dll CShip                          -           103
+shipmarker.ecl                 TFNM Bin\Entities.dll CShipMarker                    -           104
+shooter.ecl                    TFNM Bin\Entities.dll CShooter                       -           345
+soulcannon.ecl                 TFNM Bin\Entities.dll CSoulCannon                    -           1134
+soulcharge.ecl                 TFNM Bin\Entities.dll CSoulCharge                    -           1054
+soundholder.ecl                TFNM Bin\Entities.dll CSoundHolder                   -           204
+spawnerprojectile.ecl          TFNM Bin\Entities.dll CSpawnerProjectile             -           507
+spine.ecl                      TFNM Bin\Entities.dll CSpine                         -           1053
+spinejut.ecl                   TFNM Bin\Entities.dll CSpineJut                      -           1055
+spinner.ecl                    TFNM Bin\Entities.dll CSpinner                       -           348
+stormcontroller.ecl            TFNM Bin\Entities.dll CStormController               -           606
+stun.ecl                       TFNM Bin\Entities.dll CStun                          -           1358
+summoner.ecl                   TFNM Bin\Entities.dll CSummoner                      -           360
+summonermarker.ecl             TFNM Bin\Entities.dll CSummonerMarker                -           350
+switch.ecl                     TFNM Bin\Entities.dll CSwitch                        -           209
+switchpointer.ecl              TFNM Bin\Entities.dll CSwitchPointer                 -           244
+swordmananimator.ecl           TFNM Bin\Entities.dll CSwordManAnimator              -           1339
+swordmanweapon.ecl             TFNM Bin\Entities.dll CSwordmanWeapon                -           1341
+tacticschanger.ecl             TFNM Bin\Entities.dll CTacticsChanger                -           236
+tacticsholder.ecl              TFNM Bin\Entities.dll CTacticsHolder                 -           235
+teleport.ecl                   TFNM Bin\Entities.dll CTeleport                      -           219
+terrain.ecl                    TFNM Bin\Entities.dll CTerrainEntity                 -           108
+textfxholder.ecl               TFNM Bin\Entities.dll CTextFXHolder                  -           239
+timecontroller.ecl             TFNM Bin\Entities.dll CTimeController                -           613
+touchfield.ecl                 TFNM Bin\Entities.dll CTouchField                    -           206
+treasureitem.ecl               TFNM Bin\Entities.dll CTreasureItem                  -           810
+tried.ecl                      TFNM Bin\Entities.dll CTried                         -           1182
+trigger.ecl                    TFNM Bin\Entities.dll CTrigger                       -           205
+twister.ecl                    TFNM Bin\Entities.dll CTwister                       -           512
+videoholder.ecl                TFNM Bin\Entities.dll CVideoHolder                   -           243
+voiceholder.ecl                TFNM Bin\Entities.dll CVoiceHolder                   -           231
+walker.ecl                     TFNM Bin\Entities.dll CWalker                        -           324
+watcher.ecl                    TFNM Bin\Entities.dll CWatcher                       -           700
+watchplayers.ecl               TFNM Bin\Entities.dll CWatchPlayers                  -           702
+water.ecl                      TFNM Bin\Entities.dll CWater                         -           -
+weakening.ecl                  TFNM Bin\Entities.dll CWeakening                     -           1267
+weaponeffect.ecl               TFNM Bin\Entities.dll CWeaponEffect                  -           1062
+weaponeffectbase.ecl           TFNM Bin\Entities.dll CWeaponEffectBase              -           1063
+weaponeffectemitter.ecl        TFNM Bin\Entities.dll CWeaponEffectEmitter           -           1065
+weaponeffectkit.ecl            TFNM Bin\Entities.dll CWeaponEffectKit               -           1067
+weaponeffectskeleton.ecl       TFNM Bin\Entities.dll CWeaponEffectSkeleton          -           1064
+weaponeffecttrail.ecl          TFNM Bin\Entities.dll CWeaponEffectTrail             -           1066
+weaponitem.ecl                 TFNM Bin\Entities.dll CWeaponItem                    -           802
+werebull.ecl                   TFNM Bin\Entities.dll CWerebull                      -           307
+wing.ecl                       TFNM Bin\Entities.dll CWing                          -           1068
+woman.ecl                      TFNM Bin\Entities.dll CWoman                         -           320
+worldbase.ecl                  TFNM Bin\Entities.dll CWorldBase                     -           100
+worldlink.ecl                  TFNM Bin\Entities.dll CWorldLink                     -           214
+worldsettingscontroller.ecl    TFNM Bin\Entities.dll CWorldSettingsController       -           605
+
+=== CLASES SIN REGISTRO EN EL DLL: 77 ===
+(instanciadas por el propio ENGINE via codigo, no por .ecl;
+ SOLO crashean si algun slot del creaturelist las apuntara)
+  acid.ecl -> Class: CAcid
+  airshockwave.ecl -> Class: CAirShockwave
+  airwave.ecl -> Class: CAirWave
+  blob.ecl -> Class: CBlob
+  catman.ecl -> Class: CCatman
+  clanwarcastle.ecl -> Class: CClanWarCastle
+  clothholder.ecl -> Class: CClothHolder
+  cyborg.ecl -> Class: CCyborg
+  cyborgbike.ecl -> Class: CCyborgBike
+  devilprojectile.ecl -> Class: CDevilProjectile
+  dragonman.ecl -> Class: CDragonman
+  environmentphysics.ecl -> Class: CEnvironmentPhysics
+  fishman.ecl -> Class: CFishman
+  ghostbusterray.ecl -> Class: CGhostBusterRay
+  huanman.ecl -> Class: CHuanman
+  mamut.ecl -> Class: CMamut
+  mamutman.ecl -> Class: CMamutman
+  mantaman.ecl -> Class: CMantaman
+  mapcp.ecl -> Class: CMapCP
+  maphealth.ecl -> Class: CMapHealth
+  npcbluedragondummy.ecl -> Class: CNpcBlueDragondummy
+  npcdeserthounddummy.ecl -> Class: CNpcDesertHound3
+  npcdragonhumandummy1.ecl -> Class: CNpcDragonHumandummy1
+  npcdragonhumandummy2.ecl -> Class: CNpcDragonHumandummy2
+  npcfirebirddummy.ecl -> Class: CNpcFireBirddummy
+  npcknight.ecl -> Class: CNpcKnight
+  npcleopardsocceralg.ecl -> Class: CNpcLeopardSoccerALG
+  npcleopardsoccerarg.ecl -> Class: CNpcLeopardSoccerARG
+  npcleopardsocceraus.ecl -> Class: CNpcLeopardSoccerAUS
+  npcleopardsoccerbra.ecl -> Class: CNpcLeopardSoccerBRA
+  npcleopardsoccerchi.ecl -> Class: CNpcLeopardSoccerCHI
+  npcleopardsoccerciv.ecl -> Class: CNpcLeopardSoccerCIV
+  npcleopardsoccercmr.ecl -> Class: CNpcLeopardSoccerCMR
+  npcleopardsoccerden.ecl -> Class: CNpcLeopardSoccerDEN
+  npcleopardsoccerdnk.ecl -> Class: CNpcLeopardSoccerDNK
+  npcleopardsoccereng.ecl -> Class: CNpcLeopardSoccerENG
+  npcleopardsocceresp.ecl -> Class: CNpcLeopardSoccerESP
+  npcleopardsoccerfra.ecl -> Class: CNpcLeopardSoccerFRA
+  npcleopardsoccerger.ecl -> Class: CNpcLeopardSoccerGER
+  npcleopardsoccergha.ecl -> Class: CNpcLeopardSoccerGHA
+  npcleopardsoccergre.ecl -> Class: CNpcLeopardSoccerGRE
+  npcleopardsoccerhon.ecl -> Class: CNpcLeopardSoccerHON
+  npcleopardsoccerita.ecl -> Class: CNpcLeopardSoccerITA
+  npcleopardsoccerjpn.ecl -> Class: CNpcLeopardSoccerJPN
+  npcleopardsoccerkor.ecl -> Class: CNpcLeopardSoccerKOR
+  npcleopardsoccermex.ecl -> Class: CNpcLeopardSoccerMEX
+  npcleopardsoccerned.ecl -> Class: CNpcLeopardSoccerNED
+  npcleopardsoccernga.ecl -> Class: CNpcLeopardSoccerNGA
+  npcleopardsoccernzl.ecl -> Class: CNpcLeopardSoccerNZL
+  npcleopardsoccerpar.ecl -> Class: CNpcLeopardSoccerPAR
+  npcleopardsoccerpor.ecl -> Class: CNpcLeopardSoccerPOR
+  npcleopardsoccerprk.ecl -> Class: CNpcLeopardSoccerPRK
+  npcleopardsoccerrsa.ecl -> Class: CNpcLeopardSoccerRSA
+  npcleopardsoccersrb.ecl -> Class: CNpcLeopardSoccerSRB
+  npcleopardsoccersui.ecl -> Class: CNpcLeopardSoccerSUI
+  npcleopardsoccersvk.ecl -> Class: CNpcLeopardSoccerSVK
+  npcleopardsoccersvn.ecl -> Class: CNpcLeopardSoccerSVN
+  npcleopardsocceruru.ecl -> Class: CNpcLeopardSoccerURU
+  npcleopardsoccerusa.ecl -> Class: CNpcLeopardSoccerUSA
+  npcsnowman.ecl -> Class: CNpcSnowMan
+  npcspider.ecl -> Class: CNpcSpider
+  npcstonesoldierdummy.ecl -> Class: CNpcStoneSoldierDummy
+  npcturtledummy.ecl -> Class: CNpcTurtledummy
+  npctwinheaddragondummy.ecl -> Class: CNpcTwinHeadDragondummy
+  npcwhitetigerdummy1.ecl -> Class: CNpcWhiteTigerdummy1
+  npcwhitetigerhumandummy1.ecl -> Class: CNpcWhiteTigerHumanDummy1
+  npcwhitetigerhumandummy2.ecl -> Class: CNpcWhiteTigerHumanDummy2
+  obstruction.ecl -> Class: CObstruction
+  pipebomb.ecl -> Class: CPipebomb
+  playeractionmarker.ecl -> Class: CPlayerActionMarker
+  playeranimator.ecl -> Class: CPlayerAnimator
+  playerweapons.ecl -> Class: CPlayerWeapons
+  playerweaponseffects.ecl -> Class: CPlayerWeaponsEffects
+  robotdriving.ecl -> Class: CRobotDriving
+  robotfixed.ecl -> Class: CRobotFixed
+  robotflying.ecl -> Class: CRobotFlying
+  water.ecl -> Class: CWater
+
+=== SLOTS SIN .ecl (creaturelist apunta a archivo inexistente) ===
+  slot 42 -> Classes\NpcBlackDragon.ecl (FALTA el archivo en el arbol del cliente)
+  slot 43 -> Classes\NpcBlackDragon2.ecl (FALTA el archivo en el arbol del cliente)
+  slot 44 -> Classes\NpcBlackDragon3.ecl (FALTA el archivo en el arbol del cliente)
+  slot 45 -> Classes\NpcBlackDragon4.ecl (FALTA el archivo en el arbol del cliente)
+  slot 79 -> Classes\npcturtlehumandummy2.ecl (FALTA el archivo en el arbol del cliente)
+  slot 83 -> Classes\npcfirebirdhumandummy2.ecl (FALTA el archivo en el arbol del cliente)

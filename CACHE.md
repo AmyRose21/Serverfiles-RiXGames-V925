@@ -8,7 +8,9 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**S23 (2026-12-03, latest)**: the SILENT crash after v3 root-caused and fixed (§6.18): with the v3 DLL (class ID 32011) the warning was gone but summoning the 8156 closed the client with NO message. Forensics verified EVERYTHING we own is byte-correct (both .exp2 methods disasm'd, record list-node zone, vtable, .exp2 RWX flags, .ecl both copies, creaturelist/creaturebook/npceffect/tex/items.dat/creatures.dat both trees, server = pure relay; full unicorn run of the New thunk with all 1214 IAT slots stubbed — our code 100 % fault-free). Root cause: the v3 ID 32011 sat ABOVE the retail max 21174 (census of all 419 _DLLClass records; NPC cluster 1001–1363) → engine registry overflow at load → silent corruption → crash at first use. Fix: `scripts/fix_angel_exp_id_1216.py` — ID **1216 (0x4C0)**, free AND inside the retail NPC cluster; v6 battery re-run ALL PASS. entitiesmp.dll v4 MD5 9d29238984a36d5d62888aae39f4046c.
+**S24 (2026-12-03, latest)**: RULE #10 born + the control dictionaries shipped (§14): `scripts/generar_diccionarios.py` regenerates 4 machine-extracted TXT dictionaries from the real artifacts — DICCIONARIO-CLASES-DLL.txt (419 clases: ID, export, clase, registro, New thunk, vtable), DICCIONARIO-ECL.txt (491 manifests: Package/Class/slots/ID resuelto; 6 slots con .ecl faltante), DICCIONARIO-ENTIDADES.txt (124 ítems criatura: cadena completa item→slot→.ecl→clase→ID), DICCIONARIO-HEX.txt (almanaque de offsets: registro CTClass, entidad, funciones, .exp2, protocolo). REGLA: tras cualquier cambio de DLL/datos, re-ejecutar el generador (edit → regenerar → zip); nada se teclea a mano. Hallazgos de datos: el 8116 WhiteDestroyer NO tiene línea en creaturelist; 6 slots (42-45 BlackDragon, 79, 83) apuntan a .ecl inexistentes en el árbol del cliente.
+
+**S23 (2026-12-03)**: the SILENT crash after v3 root-caused and fixed (§6.18): with the v3 DLL (class ID 32011) the warning was gone but summoning the 8156 closed the client with NO message. Forensics verified EVERYTHING we own is byte-correct (both .exp2 methods disasm'd, record list-node zone, vtable, .exp2 RWX flags, .ecl both copies, creaturelist/creaturebook/npceffect/tex/items.dat/creatures.dat both trees, server = pure relay; full unicorn run of the New thunk with all 1214 IAT slots stubbed — our code 100 % fault-free). Root cause: the v3 ID 32011 sat ABOVE the retail max 21174 (census of all 419 _DLLClass records; NPC cluster 1001–1363) → engine registry overflow at load → silent corruption → crash at first use. Fix: `scripts/fix_angel_exp_id_1216.py` — ID **1216 (0x4C0)**, free AND inside the retail NPC cluster; v6 battery re-run ALL PASS. entitiesmp.dll v4 MD5 9d29238984a36d5d62888aae39f4046c.
 
 **S22 (2026-12-03)**: the AngelKnightExp class-ID crash fixed (§6.17): the "two entity classes share the same class ID! 1120" warning = the Exp CTClass record byte-cloned the original class-id dword at +0x28; plus 24 rel32 calls in the copied methods were encoded without the image base, and one .ecl copy pointed at the wrong class. Fix: unique ID 0x7D0B, 24 calls re-based, both .ecl corrected — verified by export-table scan + capstone disasm + UNICORN emulation (zero faults, reads slot 156, fills all fields). entitiesmp.dll v3 MD5 cd967ec6e02e5c962d765a75d2705101.
 
@@ -2399,3 +2401,32 @@ change since v3 — if the user already installed v3's .ecl files, only the
 DLL needs replacing). DataSetup/creatures.dat unchanged from v2. PENDING
 live: replace the client DLL, summon the 8156, expect the Boss stats
 (vida ~525 Nv1).
+
+## 14. The control dictionaries (S24 — RULE #10, regenerables)
+
+**The rule (user's, 2026-12-03)**: every decompiled/identified fact (hex, IDs,
+names, offsets, wire formats) lives in MACHINE-EXTRACTED TXT dictionaries —
+nothing hand-typed. `scripts/generar_diccionarios.py` rebuilds them straight
+from the artifacts; rerun after ANY DLL/data change (edit → regenerar → zip).
+They ship in every zip. Four files at the repo root:
+
+| Archivo | Contenido | Fuente |
+|---|---|---|
+| `DICCIONARIO-CLASES-DLL.txt` | 419 clases `*_DLLClass`: ID (+0x28), export, clase, registro RVA, New-thunk RVA, vtable VA, IDs duplicados, rango | entitiesmp.dll export table + registros |
+| `DICCIONARIO-ECL.txt` | 491 manifests: Package, Class, slots creaturelist, ID de clase resuelto; clases solo-código del engine; slots con .ecl faltante | `datos de rakion/classes/*.ecl` + creaturelist |
+| `DICCIONARIO-ENTIDADES.txt` | 124 ítems criatura 8xxx: la cadena completa item → slot → .ecl → clase → ID | items.dat + creaturelist + DLL |
+| `DICCIONARIO-HEX.txt` | almanaque de offsets: secciones del DLL, layout del registro CTClass, campos de la entidad (0x38ac etc.), funciones clave, .exp2, protocolo | sesiones S16–S23 |
+
+**Resolución de nombres de clase (3 grafías, aprendido S24)**: el .ecl dice
+`CNpcNak1`, el string +0x20 del registro dice `NpcNak`, y el canónico es el
+nombre del EXPORT menos `_DLLClass`. Indexar las tres.
+
+**Hallazgos de datos (S24)**: el 8116 WhiteDestroyer (slot 116) NO tiene línea
+en creaturelist (ítem existe, criatura nunca invocable tal cual); 6 slots
+(42-45 = BlackDragon 1-4, 79 turtlehumandummy2, 83 firebirdhumandummy2)
+apuntan a .ecl que NO existen en el árbol del cliente.
+
+**Linux-traps del matching (S24, ver LEARNING S24)**: `os.path.basename` no
+corta backslashes en Linux (split manual), las comparaciones de existencia de
+archivos van en minúsculas (el FS del sandbox es case-sensitive, el del
+usuario no).

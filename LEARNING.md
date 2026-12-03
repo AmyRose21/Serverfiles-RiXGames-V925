@@ -6,6 +6,58 @@
 
 ---
 
+## Session 2026-12-03 (S24) — RULE #10 born: the machine-extracted dictionaries
+
+**User ask (new golden rule)**: "crear Archivos TXT con los nombre de todo lo
+descompilado identificado… los Hex y todo lo referente clave para poder tenerlo
+como un diccionario 100% preciso para llevar el control" — i.e. turn the
+scattered knowledge (CACHE prose, session notes) into a PRECISE, greppable
+control dictionary.
+
+### What was built
+`scripts/generar_diccionarios.py` — one script that re-extracts EVERYTHING from
+the real artifacts and writes 4 TXT dictionaries at the repo root (1,378
+lines total):
+- `DICCIONARIO-CLASES-DLL.txt` — all **419 `*_DLLClass`** class records:
+  ID (the +0x28 dword), export name, class-name string, record RVA, New-thunk
+  RVA, vtable VA, duplicate-ID census (345/1205/3531), range 0..21174.
+- `DICCIONARIO-ECL.txt` — all **491 .ecl manifests**: file, Package, Class,
+  the creaturelist slot(s) that use it, the resolved class ID; flags 77
+  engine-code classes (no .ecl-slot), and 6 slots whose creaturelist .ecl file
+  is MISSING from the client tree (42-45 BlackDragons, 79, 83).
+- `DICCIONARIO-ENTIDADES.txt` — the **124 creature items 8xxx** end-to-end:
+  item id, name, slot, .ecl, class, class ID. The full summon chain per row.
+- `DICCIONARIO-HEX.txt` — the hex almanac: section map, CTClass record
+  layout (+0x00..+0x3c and the −0x10 tail), entity field offsets (vtable,
+  0x100, 0x170, 0x38ac slot, 0x56c..0x7e0 stats, 0x640 levels), key
+  function RVAs, the .exp2 file-offset map, wire formats (33543 NPC-creation
+  / 0x830c events), the per-slot checklist for new creatures.
+
+### Lessons (3 matching bugs found while building it — all classic Linux-trap material)
+1. **`os.path.basename('Classes\\NpcX.ecl')` does NOT split on backslashes
+   on Linux** — it returned the whole path, so every creaturelist slot
+   matched NOTHING (all SLOTS '-'). Windows-path data on a Linux sandbox
+   must be split manually: `p.replace('\\','/').split('/')[-1]`.
+2. **Class names have THREE spellings**: the .ecl line says `CNpcNak1`, the
+   record's +0x20 string says `NpcNak` (no C, no digit), and the canonical
+   form is the EXPORT name minus `_DLLClass` (`CNpcNak1`). Resolution must
+   index all three — keying on only one yields false "SIN CLASE" rows.
+3. **File-existence checks must be case-insensitive**: the creaturelist
+   says `Classes\NpcNak.ecl`, the disk file is `npcnak.ecl` — 150 slots
+   looked "missing" until compared lowercase. (On the user's Windows box
+   case never matters; here it produced garbage.)
+4. The dictionaries found REAL data facts worth keeping: slot 116
+   (WhiteDestroyer 8116) has NO creaturelist line at all, and 6 creaturelist
+   slots point at .ecl files that don't exist in the tree (engine-code-only
+   classes never crash from being "unregistered" unless a slot points at
+   them — the earlier "crash seguro" wording was wrong, fixed).
+5. Machine-extracted beats hand-curated for CONTROL data: the first
+   hand-draft would have had typos; regenerating from the binaries after
+   every change (rule #10) means the dictionary can never drift from
+   reality. This is now the canonical workflow: edit → regenerar → zip.
+
+---
+
 ## Session 2026-12-03 (S23) — the SILENT crash after the ID fix: pick IDs INSIDE the retail range
 
 **User report**: after installing the S22 DLL (id 32011), the class-ID warning
@@ -603,6 +655,20 @@ server relay so it works even when attacker/victim simulations disagree.
    isn't broken. (This session: 14/14 unit + smoke + E2E passed. The E2E
    caught a real bug the others missed.)
 7. Every new fact about this Rakion server goes into CACHE.md §"knowledge".
+8. *(S22/S23)* Verification of any DLL/data edit = disassembly of every
+   copied instruction + emulation; "it loads" is never proof of "it works".
+9. *(S23)* Every hand-off ships a LEEME: what happened, the cause, the fix,
+   install steps, the rollback MD5, and what to do if it fails.
+10. *(S24, user's new rule)* THE DICTIONARY RULE: every decompiled/identified
+    fact (hex, IDs, names, offsets, wire formats) lives in machine-extracted
+    TXT dictionaries — `scripts/generar_diccionarios.py` regenerates them
+    straight from the binaries (entitiesmp.dll exports, .ecl manifests,
+    creaturelist, items.dat, creatures.dat) into `DICCIONARIO-CLASES-DLL.txt`
+    / `DICCIONARIO-ECL.txt` / `DICCIONARIO-ENTIDADES.txt` /
+    `DICCIONARIO-HEX.txt` at the repo root. Nothing hand-typed: they are the
+    100%-precise control dictionary, they ship in every zip, and they are
+    REGENERATED after any DLL/data change so the control never drifts from
+    reality.
 
 ### DELIVERED THIS SESSION (v1)
 

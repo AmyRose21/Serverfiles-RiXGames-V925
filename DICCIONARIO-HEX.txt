@@ -1,0 +1,83 @@
+DICCIONARIO HEX — offsets y estructuras decodificadas (almanaque)
+===================================================================
+Generado: 2026-12-03T10:51:53 | entitiesmp.dll MD5 9d29238984a36d5d62888aae39f4046c (v4)
+Cada entrada: OFFSET/VALOR | significado | de dónde se sacó (sesión)
+
+--- entitiesmp.dll: mapa general ---
+RVA 0x1000  .text   (codigo; SIZE 0x4bca00)
+RVA 0x4be000 .rdata (imports/IAT: Engine.dll 1036, MSVCR100 123, KERNEL32 36...)
+RVA 0x625000 .data  (registros CTClass de las 419 clases; vtables en 0x4e4xxx)
+RVA 0x913000 .reloc
+RVA 0x9a9000 .exp2  (seccion NUESTRA appended: vtable+metodos+registro de CNpcAngelKnight1Exp)
+EXPORTS: 7053 funciones | *_DLLClass: 419 registros de clase
+IMPORT DIR: RVA 0x5c27d4 | IAT total slots: 1214
+
+--- el registro CTClass (export *_DLLClass apunta AQUI; layout 100% verificado S22/S23) ---
++0x00  0x3565bb5c  ancla lista/modulo (iguales en todas las clases)
++0x08  0x3565bb60  ancla 2
++0x10  SELF        puntero al PROPIO registro (VA registro - 0x10... ver S23:
+                   es la cola del struct ANTERIOR; el valor = VA del registro-0x10)
++0x14  1
++0x18  0x3565bb80  ancla 3
++0x1c  1
++0x20  PTR         -> string del nombre de la clase ("NpcAngelKnight1")
++0x24  0x354c0ea0  global del engine (igual en todas)
++0x28  ID DWORD    *** EL ID DE CLASE *** (rango retail 0..21174; NPC 1001..1363)
++0x2c  0x35633b20  thunk del engine (igual en todas)
++0x30  PTR         -> thunk "New" (operator new 0x39b0 + ctor + vtable swap)
++0x34  0x35156200 stub ret (idem +0x38 0x35156210, +0x3c 0x35156220)
+-0x10 (cola del struct anterior): 01 ff ff ff ff <func> 0x354c0ea0
+
+--- IDs de clase decodificados (ejemplos clave) ---
+1119 (0x45f) CNpcAngelKnightBase | 1120 (0x460) CNpcAngelKnight1
+1363 (0x553) CNpcAngelKnight2  | 1216 (0x4c0) CNpcAngelKnight1Exp (NUESTRA, v4)
+IDs duplicados retail: 345, 1205, 3531 (tolerados)
+
+--- la entidad NPC (CNpcBase, layout verificado por disasm+emulacion) ---
+[ent+0x000]  vtable (156 entradas familia Knight; [130]=SetDefaultProperties)
+[ent+0x100]  lado (2 = network)
+[ent+0x170]  float del hover-init (0x354c1460)
+[ent+0x38ac] SLOT de stats (Knight1 escribe 0x67=103; Exp escribe 0x9c=156)
+[ent+0x618]  1 (flag)
+[ent+0x56c/0x570/0x574/0x578/0x57c/0x580/0x584/0x588/0x58c/0x7e0]
+             stats leidos de NpcData[slot].fila[nivel]: HP/AP/velocidades/rangos
+             (columnas del bloque 8316 B de creatures.dat: +0x24 golpe,
+             +0x28 HP?, +0x2c..., +0x4c otra; [0x57c]=2.0)
+[ent+0x640]  PTR -> array de niveles (index +0x16d = nivel)
+tamaño de entidad Knight = 0x39b0 (14576 B)
+
+--- funciones clave (RVA, VA = 0x35000000+RVA) ---
+0x1564e0 New thunk original CNpcAngelKnight1   (nuestra copia: 0x9a9420)
+0x156280 SetDefaultProperties original         (nuestra copia: 0x9a9270, slot 156)
+0x1777a0 ctor CNpcBase (cadena profunda; llama IAT Engine.dll)
+0x3fe9c0 operator new (0x39b0)
+0x15e940/0x15e950 GetLevel/GetNpcData | 0x15e980 GetFieldInfo | 0x16ef90 SetStateData
+0x3a9410 ?ReadNpcDataFromFile (160 slots) | 0x345ff0 ?ReadCreatureListFile
+0x3a59b0 ?Initialize@CConstItemData (parser items.dat cliente)
+
+--- la vtable family Knight (0x354e4784 orig; 0x359a9000 nuestra copia) ---
+156 entradas; UNICA diferencia intencional: [130] -> nuestra SetDefaultProperties
+
+--- .exp2 (nuestra seccion appended; offsets de archivo) ---
+file 0x6dcc00 = RVA 0x9a9000 (vtable copia)
+file 0x6dcc70 = 0x9a9270 SetDefaultProperties copia
+file 0x6dce20 = 0x9a9420 New thunk copia
+file 0x6dcec0 = 0x9a94c0 registro CTClass Exp
+file 0x6dceE8 = 0x9a94e8... registro+0x28 = ID de clase (AHORA 1216=0x4c0)
+file 0x6dcf00 = 0x9a9500 string "NpcAngelKnight1Exp"
+
+--- protocolo (server RakionWorldServer.dll, decomp S17+) ---
+UDP relay puro para invocaciones: UdpGameplay.ProcessDatagram -> RelayToField
+  -> RelayToUdpPeers (los datagramas 33543/33544/33545 = creacion NPC; el
+  CLIENTE crea la entidad localmente, el server solo repite)
+Eventos entidad 0x830c: 0x191000b grip | 0x19a0019 EBead | 0x19a001a ESpawnBead
+AmyRoseEnhancer reescribe SOLO esos tres (nunca el 33543)
+
+--- datos por-slot del cliente (checklist S18; TODO por criatura nueva) ---
+creaturelist.txt linea slot -> Classes\X.ecl (AMBAS copias)
+datasetup/creatures.dat bloque slot*8316 (AMBAS) + registro secundario
+  (1330560+slot*363)
+datasetup/items.dat registro 8xxx (AMBAS) + fila BD iteminfo
+texturessv/ui/cells/charged_<slot>.tex + uncharged_<slot>.tex
+datasetup/xml/creaturebook/creaturebook.xml <Creature ItemID="8xxx"/>
+scripts/item/npceffect/<slot>.xml (solo si la criatura lleva efecto)
