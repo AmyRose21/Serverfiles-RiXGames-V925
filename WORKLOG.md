@@ -11,6 +11,7 @@
 
 | # | Date | Versions shipped | Theme |
 |---|---|---|---|
+| S15 | 2026-12-03 | RakionAdmin.dll patch v1 | THE PANEL INVENTORY FIX: the admin panel read/wrote the LEGACY itembox table (empty since the world server migrates it to useriteminfo at boot) — the account page showed equipped items but NEVER the inventory, and added items needed a world restart to reach the player. Rewired to the real useriteminfo (SQL swap + UI filters + audited add/remove helpers via ILRepack-merge + dnlib surgery) + NEW page /account/{Id}/items with the item-level editor (+0..+20 equipment / Nv 1..99 creatures). LIVE-TESTED in-sandbox with MariaDB 10.5.27 (boot/login/render + 14/14 API checks incl. audit trail + equipped-row protection). CACHE §13 |
 | S14 | 2026-12-03 | CP1c (client-only) | THE CRASH FIX: CP1b's stub dereferenced the NULL field-state mirror [net+0x25530] at login/lobby → write at 0xF2 → client closed at channel entry; +3 more stub bugs (loop fall-through, stale eax, ecx-zeroed LEA). CP1c rebuilt+EMULATED (unicorn 10/10 incl. the crash scenario; the old exe faults reproduced) — server v3.1 UNCHANGED (§6.10) |
 | S13 | 2026-12-03 | v3.1 + CP1b | THE REAL dress fix: ACTIVE-zone 0xE7 (slots 0x80|celda) writes the equip/creature cells flashless at LOGIN — char-select preview EQUIPPED like the user demands; CP1 stub rewritten (reg-clobber fixed); DRESS/PRIME neutralized |
 | S12 | 2026-12-03 | v3.0 + CP1 | FLASHLESS login sync: rix.exe patched (0xE7 model-only path) + server v3.0 — character dressed at channel entry, no storage-room flash (§6.8) — DESIGN FLAW found in S13: box-only never dresses (see §6.9) |
@@ -24,6 +25,54 @@
 | S3 | 2026-12-02 | v1.1 | Repair of the v1.0 incomplete-fusion production bug |
 | S2 | 2026-12-01 | v1.0 | AmyRose puppet-grip buff (dnlib type-fusion workflow born) |
 | S1 | 2026-12-01 | — | Repo born (initial commit 3613034, pristine DLL) |
+
+---
+
+## S15 — 2026-12-03: the admin panel inventory fix + the item level editor
+
+**User report**: "panel admin en el apartado account — no muestra el inventario
+del personaje, muestra lo equipado pero no el inventario del mismo; tampoco hay
+un editor de niveles de los objetos (a +1 +15 etc)". (Verified working state
+carried from S14: CP1c client + v3.1 server — the channel crash is FIXED and
+login stays synced across server changes.)
+
+**Root cause (RakionAdmin.dll, decompiled)**: the panel's "Almacén" section
+queried the LEGACY `itembox` table; the World server migrates itembox →
+useriteminfo at every boot and DELETES the migrated rows, so the list was
+always empty. Add/remove wrote itembox too (items only reached the player at
+the next world boot). And no editor existed for `useriteminfo.level` (the +N
+enchant of equipment / the creature Lv).
+
+**Done** (new pipeline: helper classlib → ILRepack merge → dnlib surgery —
+§13.4 has the exact recipe):
+1. `AdminBoxItems` helper (fused into the DLL): audited writes through
+   ExecuteAuditedBatchAsync (reflection, private) — add (free cell, serial
+   8000000+id with canonical repair first), remove (characterid=0 only),
+   SetItemLevelAsync (clamp +0..+20 / Nv 1..99, exp handling), list reads with
+   level + type.
+2. `AccountItemsEditor` — new page `/account/{Id}/items` (Blazor Server,
+   InteractiveServer, [Authorize]) with equipped + inventory tables, per-row
+   level editor, remove buttons, add-by-ID. Discovered by the Router
+   (AppAssembly = the merged assembly).
+3. dnlib surgery on the merged DLL: ListBoxAsync SQL → useriteminfo
+   (characterid=0); 5 AccountDetail lambdas QSlot filters → Type filters
+   (non-potions grid / potions row); AddItemBoxAsync/DeleteBoxItemAsync stubs →
+   helper calls; link "Editor de niveles →" injected into the account page.
+4. Verification: decompile diff, structural diff (344→369 types, 0 missing, 0
+   donor refs), LIVE boot on portable MariaDB 10.5.27 + libaio/libtinfo5:
+   login OK, account page shows the REAL inventory (8 items, names resolved),
+   items page renders the levels, and a reflection API test against the real
+   DLL passed 14/14 (clamps, add, delete, audit rows, equipped protection).
+   Rolled into services/Panel/RakionAdmin.dll (MD5 b38c0e71d0989b6ef898c8e35f23784a → 6baaa66063c36c0aab27f3d566d911e9).
+
+**IN-GAME VALIDATION (user)**: replace `services/Panel/RakionAdmin.dll` ONLY
+(world server + rix.exe unchanged), restart the Panel (servidor.ps1 restart
+Panel), open the panel → Cuentas → the account → the "Almacén" now lists the
+character's inventory; click "Editor de niveles →" → the items page shows
++N/Lv per item with a level editor (type a level → Guardar; con la sesión del
+personaje abierta, reloggear el personaje para ver el cambio en el juego).
+Add-by-ID now lands in the inventory INSTANTLY (no world restart). Rollback:
+restore RakionAdmin.dll from git.
 
 ---
 

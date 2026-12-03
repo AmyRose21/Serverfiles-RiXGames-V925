@@ -8,9 +8,14 @@
 > those three (and ONLY modified/created files — never intact ones).**
 
 **Repository**: https://github.com/AmyRose21/Serverfiles-RiXGames-V925
-**Last updated**: 2026-12-03 (v3.4 — §6.10 added: CP1c — the CP1b crash root cause
-(NULL field-state mirror deref at login/lobby) + the fixed stub, EMULATION-verified
-10/10; server v3.1 UNCHANGED — client-only fix. §6.9's CP1b marked SUPERSEDED)
+**Last updated**: 2026-12-03 (v3.5 — §13 added: the ADMIN PANEL fix — RakionAdmin
+read/wrote the LEGACY `itembox` table (empty since the world server migrates it to
+useriteminfo at boot) so the account page showed equipped items but NEVER the
+inventory; S15 rewired it to the real useriteminfo + a NEW page /account/{Id}/items
+with the missing item-level editor (+0..+20 equipment / Lv 1..99 creatures). MD5
+b38c0e71d0989b6ef898c8e35f23784a -> 6baaa66063c36c0aab27f3d566d911e9, LIVE-TESTED
+against MariaDB 10.5.27 in the sandbox, 14/14 functional checks)
+(prior: v3.4 — §6.10 CP1c crash fix; v3.3 §6.9; v3.2 §6.8)
 (prior: v3.3 — §6.9 added: v3.1+CP1b the ACTIVE-cell dress fix; §6.8 corrected (see §6.9)
 (v3.0 server + CP1 client patch) that dresses the character at channel entry with
 NO storage-room flash and NO "Move Item" modal — the user's "como en el rakion
@@ -1615,3 +1620,131 @@ git show bce8441:services/World/RakionWorldServer.dll > v15base.dll   # rebuild 
 Re-verify each extraction against the MD5 column above before patching. The
 pristine is also the rollback for any failed future patch (README: revert with
 git).
+
+---
+
+## 13. The admin panel (RakionAdmin.dll) — internals + the S15 inventory fix
+
+### 13.1 What the panel IS (desglosamiento, done once)
+
+`services/Panel/RakionAdmin.dll` — a **Blazor Server (InteractiveServer)** app,
+.NET 9, ASP.NET shared framework + MySqlConnector 2.3.7 + RakionServer.Common.
+No source anywhere — everything below comes from decompiling (ilspycmd, §7).
+
+- `Program._Main`: cookie auth (`/auth/login`, 30-min sliding, "remember" 12 h),
+  culture es-VE default / en-US fallback (`Lang.T(es,en)` picks by UI culture),
+  rate-limited login (5/min), Razor components mapped with
+  `MapRazorComponents<App>().AddInteractiveServerRenderMode()`.
+- **Route discovery = `Router` with `AppAssembly = typeof(Program).Assembly`** —
+  any component with `[Route]` IN THIS ASSEMBLY is routable. That is how the S15
+  fused-in page gets found (§13.3).
+- `AdminDb` (scoped): all SQL. Reads open a connection directly; EVERY write
+  goes through `ExecuteAuditedAsync(...)` / `ExecuteAuditedBatchAsync(...)`
+  (private; permission Demand + before/after snapshot hash + `admin_audit` row,
+  one transaction). MySqlConnector allows extra unused params in a command.
+- Account page = `Components.Pages.AccountDetail` (`/account/{Id}`): loads
+  `GetAccountAsync` → (usergameinfo LEFT JOIN user/cash), `ListBoxAsync`,
+  `GetActiveCharAsync`, `ListEquipAsync`, `ListCharactersAsync`...
+- The item "levels": **`useriteminfo.level` IS the +N** — enchant level of
+  equipment (0..+20; +15 = the blacksmith cap, +20 = the cash item 10165) AND
+  the creature level (Nv 1..99 for itemid 8000..8999). `useritemgrade` is a
+  DIFFERENT thing (the D/C/B/A/S grade 1..5 + bless + 6×2 options — only created
+  by GradeUp; LEFT JOIN means no row = default). Do not confuse them.
+
+### 13.2 The S15 bug (user report, 2026-12-03)
+
+"el panel admin en el apartado account no muestra el inventario del personaje —
+muestra lo equipado pero no el inventario; tampoco hay un editor de niveles de
+los objetos (+1 +15 etc)."
+
+Root cause (all in the panel):
+1. `ListBoxAsync` read the **LEGACY `itembox` table** — but the World server
+   MIGRATES itembox → useriteminfo at every boot AND DELETES the migrated rows
+   (§ canonica, WorldDatabase). So the panel's "Almacén" was always empty and
+   added items only reached the player after a world restart (via migration).
+2. `AddItemBoxAsync`/`DeleteBoxItemAsync` wrote itembox (same dead table).
+3. The box UI filtered `QSlot==0` (legacy itembox semantics) — even with the
+   right table, the grid would show nothing.
+4. No level editor existed at all.
+
+### 13.3 The S15 fix (what shipped — MD5 b38c0e71… → 6baaa66063c36c0aab27f3d566d911e9)
+
+New pipeline (NOT the dnlib type-fusion of §5 — Blazor needs properties/
+attributes/state machines, so instead): **helper compiled as a normal classlib →
+ILRepack-merged into RakionAdmin.dll → dnlib surgery on the merged DLL.**
+
+A. **Helper (fused via ILRepack, namespace RakionServer.Admin):**
+   - `AdminBoxItems` (static): `AddItemAsync` (free cell 0..119, creature
+     level 1 / other 0, INSERT + `item_sn=8000000+id` two-step in-txn like the
+     world server, PLUS a canonical serial repair
+     `UPDATE ... SET item_sn=8000000+id WHERE item_sn<>8000000+id` first —
+     zero rows on a healthy DB, heals drift so the insert can't collide);
+     `DeleteItemAsync` (only `characterid=0` rows — equipped items protected);
+     `SetItemLevelAsync` (clamp +0..+20 equip / Nv 1..99 creature, resets
+     enchant exp for non-creatures, keeps creature XP); `ListInventoryAsync` /
+     `ListEquipRowsAsync` (id/itemid/slot/level/type from useriteminfo +
+     iteminfo join); `IsCreature`/`ClampLevel`/`LevelLabel` ("+N" vs "Nv N").
+     All writes go through `ExecuteAuditedBatchAsync` **via reflection** (it is
+     private) → permissions + audit trail preserved.
+   - `Components.Pages.AccountItemsEditor` — a NEW page at
+     **`/account/{Id}/items`** written as pure C# (hand-written
+     `BuildRenderTree`): equipped table + inventory table with the level column,
+     a per-row "Guardar" level editor, per-row remove (×), add-by-ID. Same CSS
+     classes as the rest of the panel.
+
+B. **dnlib surgery (scripts/s15_panel/patchpanel.cs):**
+   - P1 `ListBoxAsync` SQL → `SELECT ui.id, ui.itemid, ui.slot,
+     IFNULL(ii.type,-1) FROM useriteminfo ui LEFT JOIN iteminfo ii ... WHERE
+     ui.userid=@id AND ui.characterid=0 ORDER BY ui.slot, ui.id` (same 4
+     columns/param shape → zero structural change).
+   - P2 the 5 AccountDetail `<>c` lambdas: `QSlot==0` ×3 → `Type!=13` (box grid
+     = everything except potions), `QSlot>0` ×2 → `Type==13` (the "Espacio para
+     pociones" row = potions, ordered by the real cell). The `orderby QSlot`
+     key selector is untouched.
+   - P3 `AddItemBoxAsync`/`DeleteBoxItemAsync` stubs → 1-line bodies calling
+     `AdminBoxItems.AddItemAsync(this, …)` / `DeleteItemAsync(this, …)` (the
+     old async state machines stay as dead code — never invoked).
+   - P4 a link `<a href="/account/{Id}/items">Editor de niveles →</a>` injected
+     right after the "Inventario del juego" h2 in AccountDetail's render tree
+     (seq numbers 4401..4405; CloseElement takes NO sequence argument!).
+
+C. **Verification (this build was LIVE-TESTED, not just decompiled):**
+   portable MariaDB 10.5.27 (archive.mariadb.org bintar + libaio/libtinfo5 .debs
+   unpacked into its lib/ — see §7 commands), rixgames-base.sql imported, test
+   account TestUser/character AmyRose with 8 inventory rows + 3 equipped rows:
+   panel booted on the patched DLL, login OK, /account page showed the REAL
+   inventory (8 items with names from item_names.tsv), /account/{id}/items
+   rendered the levels (+9/+7/Nv 99 equipped; +12/+3/+15/Nv 45/Nv 1 storage),
+   and the API test (reflection on the merged DLL) passed **14/14**: level clamp
+   25→20 & 150→99, exp reset, add (cell 0, serial 8000000+id, sn_type 3,
+   permanent), delete, audit rows in admin_audit, equipped row NOT deletable.
+   Structural diff vs original: 344→369 types (25 added = helper + component +
+   state machines), 0 missing, all untouched types kept their method counts,
+   0 refs to the donor assembly. Pages /, /accounts, /clans, /servidor, /login
+   all 200 after the patch.
+
+### 13.4 How to rebuild this (S15 proven workflow)
+
+```
+# 1. helper: work/s15/helper (BoxFix31.csproj — classlib net9.0, refs the REAL
+#    RakionAdmin.dll + MySqlConnector.dll + <FrameworkReference
+#    Microsoft.AspNetCore.App>); dotnet build -c Release
+# 2. merge: ILRepack — the nuget global tool install FAILS (broken
+#    DotnetToolSettings.xml in the package!) — instead download the nupkg
+#    (nuget.org/api/v2/package/ILRepack/2.0.41), unzip, run its tools/ILRepack.exe
+#    directly:  dotnet ILRepack.exe /out:merged.dll RakionAdmin.dll BoxFix31.dll
+#    (refs to RakionAdmin from the donor get internalized automatically = no
+#    satellite problem, §5's satellite ban does NOT apply to a MERGE)
+# 3. surgery: work/s15/patcher/patchpanel.cs (dnlib 4.4.0 from nuget,
+#    /tmp/dnlibx/lib/net6.0/dnlib.dll) — anchors verified, aborts on mismatch
+# 4. verify: decompile (ilspycmd), structural diff (types/methods/donor refs),
+#    LIVE boot with MariaDB + curl login + prerendered HTML checks + reflection
+#    API test (work/s15/ftest)
+```
+
+Blazor render-tree rules learned the hard way (§ LEARNING S15): sequence
+numbers are parameters ONLY on OpenElement/AddAttribute/AddContent —
+**CloseElement()/CloseComponent() take NONE**; a stray `ldc.i4` before
+CloseElement leaves garbage on the eval stack → dnlib refuses to write the
+method ("Error calculating max stack") and if forced the JIT would fail. Audit
+hand-written trees with an open/close stack simulator BEFORE building.

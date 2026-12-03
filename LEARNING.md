@@ -1105,3 +1105,69 @@ MariaDB smoke boot + live UDP E2E skipped (portable gone; rebuild out of
 budget). Covered instead: full module GetTypes (1818 types, 0 loader
 exceptions), Apply execution against fakes + the real-plan member checks. The
 user's first boot + login is the final proof; rollback = env off + git.
+
+---
+
+## Session 2026-12-03 (S15) — the admin panel inventory fix: ILRepack, hand-written render trees, and CloseElement()
+
+**User ask**: the account page's items section never showed the character's
+inventory (only the equipped items) and there was no item-level editor (+1..+15).
+
+1. **Diagnose the DATA PATH before touching a panel.** The panel read the
+   legacy `itembox` table; the world server migrates itembox→useriteminfo at
+   every boot and deletes the rows. "Feature X shows nothing" can simply mean
+   X reads a table that the live server no longer uses — check what the LIVE
+   server reads before blaming the UI.
+
+2. **ILRepack beats dnlib type-fusion for adding Blazor pages.** §5's
+   satellite-DLL ban is about RUNTIME lazy resolution; a MERGE is different:
+   ILRepack internalizes the donor's references TO the primary assembly, so
+   the helper (which must reference AdminDb types for [Inject] properties) is
+   safe — exactly the thing hand-cloning gets wrong (properties, [Inject]/
+   [Route]/[Authorize] attribute rows, async state machines, records). Write
+   the helper as a normal classlib referencing the REAL RakionAdmin.dll,
+   merge, then do the small dnlib surgeries on the merged DLL.
+
+3. **The ILRepack nuget global tool is broken** ("DotnetToolSettings.xml was
+   not found") for every version tried. Workaround: download the nupkg
+   (nuget.org/api/v2/package/ILRepack/2.0.41), unzip, run tools/ILRepack.exe
+   directly with dotnet — works fine.
+
+4. **CloseElement() takes NO sequence number.** OpenElement(int, string),
+   AddAttribute(int, string, string) and AddContent(int, string) take one;
+   CloseElement/CloseComponent take NONE. I injected `ldc.i4 <seq>` before
+   CloseElement in the patcher and dnlib refused to write the method:
+   "Error calculating max stack value". Bisecting with minimal injections
+   (nop → ldstr+pop → single callvirt with receiver) pinpointed it in
+   minutes — a stack-simulation audit of ANY hand-written render tree
+   (python: track Open/Close, flag close-on-empty + leftovers) belongs in the
+   build loop, not the debugger: my first AccountItemsEditor tree had 3
+   unbalanced closes and Blazor threw "Stack empty" at CloseElement only at
+   render time.
+
+5. **dnlib ldstr operand: pass a `string`, NOT a UTF8String.** `new
+   Instruction(OpCodes.Ldstr, "span")` writes fine; `new UTF8String("span")`
+   → "Invalid instruction operand" at write time.
+
+6. **Reuse operand identities when injecting render-tree calls.** For
+   OpenElement/AddAttribute/AddContent/Lang::T I reused the MemberRef
+   operands from EXISTING instructions in the same body (identity guaranteed,
+   correct overload only if you match the signature — the first 3-param
+   AddAttribute in the body is the (int,string,MulticastDelegate) EVENT one,
+   not the string one; match params[2]=="System.String").
+
+7. **Portable MariaDB again (§7):** archive.mariadb.org/mariadb-10.5.27/
+   bintar-linux-x86_64 works; it needs libaio.so.1 (debian pool .deb, ar x +
+   tar xJf) and libtinfo.so.5 (only in the bullseye .deb — copy BOTH the
+   lib/x86_64-linux-gnu/libtinfo.so.5* variant) dropped into root/lib/.
+   With that, the panel was LIVE-tested in-sandbox (boot + login + prerendered
+   HTML + a 14-check reflection API test on the real DLL) — worth the extra
+   10 minutes every time a UI is hand-written; catching the render-tree
+   imbalance AND a serial-collision edge case paid for it twice.
+
+8. **The serial two-step can collide on drifted data.** The world server
+   assigns item_sn=8000000+id (id = auto_increment). If ANY row drifted
+   (imported by hand, old tools), a new row's serial collides on the unique
+   index. The world server self-heals at boot; the panel's add now runs the
+   same canonical repair inside its transaction (`WHERE item_sn<>8000000+id`
+   — a no-op with zero row locks on a healthy DB) before inserting.

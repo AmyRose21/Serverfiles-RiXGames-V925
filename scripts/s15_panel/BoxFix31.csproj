@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>BoxFix31</AssemblyName>
+    <RootNamespace>RakionServer.Admin</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>11.0</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="RakionAdmin">
+      <HintPath>/home/z/my-project/repos/Serverfiles-RiXGames-V925/services/Panel/RakionAdmin.dll</HintPath>
+    </Reference>
+    <Reference Include="MySqlConnector">
+      <HintPath>/home/z/my-project/repos/Serverfiles-RiXGames-V925/services/Panel/MySqlConnector.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
