@@ -1,0 +1,21 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v12.zip
+----------------------------------------------------
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — Speed 3.5; SOLO cambia el DLL creatures)
+1379fdfa85f8e36dbf715ecbd39ad3cd  entitiesmp.dll (v11 — SIN CAMBIOS, va igual)
+
+Bases:
+  creatures.dat v10/v11:   ac90e1f41340f746ed3b1310d698964b
+  creatures.dat ORIGINAL: (retail de fabrica)
+  entitiesmp.dll v11:      1379fdfa85f8e36dbf715ecbd39ad3cd
+  entitiesmp.dll v7 (vivo): c0ae03116a316cc176f69da301dfc6e7
+  entitiesmp.dll ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+
+Cambio v12 vs v10 (creatures):
+  Unica serie tocada: s6 (stat [0x56c], la que el panel muestra como "Speed")
+  del bloque 156: vuelve EXACTAMENTE a la curva retail del angel (bloque 103):
+  3.5 nv1 -> 13.2 nv99 (antes: 12.6 -> 47.5, doblada por el +100% de la v9).
+  379 bytes cambiados, todos dentro de 0x13d286..0x13d411 (area s6 bloque 156).
+  Ningun otro bloque/cambiado; bloque 103 byte-identico.
+
+Rollback: restaurar creatures.dat v10 (ac90e1f4) devuelve el speed a 12.6->47.5
+(deja todo lo demas igual). El DLL no participa en este cambio.

@@ -1,3 +1,183 @@
+## Session 2026-12-03 (S33) — v12: the Speed fix (panel stat s6 -> retail 3.5)
+
+### GOAL
+User sent an in-game stats-panel screenshot: "no cambiaste nada aqui la speed sigue enorme
+cuando deberia ser de 3.5".
+
+### ROOT CAUSE (tracked from the S32 panel values + git history)
+The panel "Speed" = series s6 of block 156 (row+0x28, entity stat [0x56c]). The v9 +100% pass
+(BOOST_X2 list) doubled it on top of the boss baseline: 6.3 -> 12.6 nv1, 47.5 nv99. v10/v11 never
+touched it — that's why the user saw "no cambiaste nada". Retail angel (block 103) s6: 3.5 nv1,
++0.1/lvl, 13.2 nv99.
+
+### FIX (v12, creatures.dat only — DLL v11 unchanged)
+scripts/fix_v12_creatures.py: copy block 103's s6 curve (99 floats, byte-exact) into block 156,
+in all 3 repo copies. Result: Speed 3.5 / 8.4 / 13.2 (nv1/50/99). MD5 e8540aa8fb5fd5bb1ed2a5b5874d82ec.
+
+### VERIFICATION (all PASS)
+- Loader-replica readout of the final file: s6 = 3.5/8.4/13.2.
+- Byte diff vs v10: 379 changed bytes, ALL inside the s6 area of block 156
+  (0x13d286..0x13d411); 0 diffs outside block 156; block 103 byte-identical.
+- 379 != 396 because 17 bytes coincide between old/new floats (per-byte coincidences,
+  verified: no LEVEL is byte-identical).
+
+### WHAT WORKED / RULES
+1. The panel maps: Speed = s6 [0x56c]; HP = s4; STR = s2; range = s5 (18.0 — from the same
+   screenshot, ranges stay boosted as the user asked +100%). Keep the panel-series table handy:
+   it is the fastest way to route "stat X is wrong" complaints to the exact series.
+2. When a user says "no cambiaste nada", diff THEIR live file series first — do not assume the
+   last session was the culprit; here the culprit was TWO sessions back (v9's x2 pass).
+
+
+## Session 2026-12-03 (S32) — v11: the CORRECT poison (expansive skill), after the user's correction
+
+### GOAL
+User: "No... mira el veneno es su ataque expansivo. No has visto como el lo hace para duplicar su
+poder? que es que el hace como una especie que sale una calavera (el efecto visual) y envenena a los
+que estan en rango? el nunca ha envenenado con ataques basicos."
+
+v10 was WRONG (poison on basic attacks). v11 = the real thing: the EXPANSIVE poison attack.
+
+### WHAT I FOUND (deep RE of the king's poison machinery)
+1. The king's poison is NOT a stat nor a damage type on basics: its THINK (musk2 vtable[73] =
+   0x215070) implements a periodic bomb: container of enemies at entity+0x3bcc (ctor 0x15af0),
+   accumulator +0x3bb8, next-tick +0x3bbc, sub-tick count +0x3bc0, damage +0x3bc4 (17.0), and
+   the generic CNpcBase-family poison tick 0x214d60: refills the container (AABB enumerator via
+   engine thunk [0x354be4b8] with the 0x15af0 container + enemy filter 0x33d9f0 comparing team byte
+   +0x26c), builds DamageInfo with FillDamageInfoParam(field 1) + stamps DamageInfo+0x50 = 0x70
+   (poison) at 0x214e05, applies distance falloff and FireOrHit per enemy => ESpawnPoison (ctor
+   0x162a0) -> CNpcBase::AcidPoison 0x168220 (thiscall: this, DamageInfo 0x78 BY VALUE, victim
+   ptr; proven by the ArchangelBase caller 0x15c9d4) = the skull-cloud entity (CAcidPoison,
+   acid.ecl/AcidPoison.ecl) + the poison DOT.
+2. The musketeer entity is BIGGER (alloc 0x3be0) than the angel's (0x39b0): the bomb fields
+   +0x3bb8..+0x3bd8 don't fit the retail angel. BUT the whole tick machinery is generic CNpcBase
+   code taking fields by OFFSET — enlarging the angel allocation makes every needed offset valid.
+3. Engine time without absolute refs: vtable[76] call (the king's think idiom
+   'mov edx,[vtable+0x130]; lea ecx,[esi+0x66c]; push ecx; mov ecx,esi; call edx' -> st0 float
+   time; callee cleans the arg). ASLR-safe through the already-relocated vtable.
+
+### WHAT I SHIPPED (v11, base = the user's LIVE v7 c0ae0311, MD5 1379fdfa85f8e36dbf715ecbd39ad3cd)
+1. REVERTED the v10 hook: 0x158493 = retail 'mov eax,1'; .text byte-identical to live v7 again.
+2. Angel alloc 0x39b0 -> 0x3c00 in our .exp2 New thunk ('push 0x39b0' at 0x9a9444 -> '0x3c00').
+3. .exp2 Main-wrapper @0x9a9700 (168B), installed in the .exp2 vtable copy slot[73]
+   (2 new HIGHLOW relocs: slot[73] dword + the fld [const6] operand — S27/S29 technique):
+   call original Main 0x158520 -> slot gate ([esi+0x38ac]==156 else plain exit) -> container ctor
+   once (+0x3bcc, check marker [+0x3bd8]==0x10) -> engine time (vtable[76]) -> if due
+   (time > [+0x3bbc]): re-arm (next = time + 6.0f const at 0x9a97a4, count=3, damage=17.0f,
+   accumulator=time) -> call the poison tick 0x214d60(entity). Two exits: the gate exit never
+   pushed the time slot so it skips the 'add esp,4'.
+
+### VERIFICATION (regla #6 — ALL PASS)
+- verifica_v11.py: 10/10 structural (hook reverted, alloc, vtable slot, .text == v7 byte-exact,
+  .exp2 diffs only in expected regions, both relocs present, const = 6.0f).
+- emu_v11_wrapper.py: unicorn FULL emulation at rebased base 0x606b0000 with relocs applied
+  in-memory and functional stubs (Main = ret, TICK = ret, CTRC = real reimplementation writing
+  the 0x10 marker, vtable[76] = stub returning a float):
+  A) slot156 due: Main called, container ctor executed, re-arm EXACT (next=106.0 for time=100,
+     count=3, damage=17.0, acc=100.0), tick called, ESP balanced.
+  B) slot156 next=999: waits, no tick, ESP balanced.
+  C) slot103: ONLY Main, nothing else, ESP balanced.
+  EMULATION ALL PASS.
+
+### WHAT WORKED (keep doing this)
+1. USER CORRECTIONS ARE GOLD: v10 shipped the wrong mechanic from a 1-line reading; the user's
+   description ("calavera + envenena en rango, nunca en basicos") was the precise spec.
+2. Reuse retail machinery by OFFSET when the class is bigger: enlarging the allocation makes
+   foreign-family field offsets valid — no copy of the function, no new relocs for it.
+3. Emulation BEFORE shipping: the unicorn 3-scenario harness caught FIVE bugs in my hand-assembly
+   (jcc operand at p+2, TEST AH encoding = f6 c4 41, jmp5 vs jcc6 fixup kinds, branch polarity
+   INVERTED twice — 'test ah,0x41; jne' is taken when time<next empirically —, and the two-exit
+   epilogue for stack balance). None of those would have been visible in static review.
+4. vtable[76] for time: no absolute refs, no new relocs.
+
+### WHAT FAILED / GOTCHAS (never do this again)
+1. Hand-assembly of x87 compares is a minefield: FCOM/FCOMP modrm (/2 = 96, /3 = 9E with esi),
+   FNSTSW+TEST AH masks (0x41) and the JNE polarity have bitten twice — ALWAYS verify with
+   emulation, not by reading the Intel tables.
+2. TEST AH, imm8 must be 'F6 C4 ib' (the 84 E4 ib form decodes differently in capstone).
+3. Multi-exit wrappers must account pushes per exit path (the gate exit must not free a slot it
+   never pushed).
+4. When the PE is loaded at a rebased base for emulation, apply OUR OWN new relocs manually to
+   the memory copy or absolute operands read unmapped addresses.
+5. str/bytes concat in bytes.fromhex(...) — again. Keep hex and pack() as separate operands.
+
+### DELIVERED (v11 zip = ONLY modified files + memory)
+- entitiesmp.dll v11 (MD5 1379fdfa85f8e36dbf715ecbd39ad3cd) — the ONLY binary that changed.
+- creatures.dat v10 unchanged (MD5 ac90e1f41340f746ed3b1310d698964b), included for convenience.
+- LEEME v11 + MANIFIESTO-MD5-v11 + memory pack (CACHE/LEARNING/WORKLOG/DICCIONARIOs) +
+  scripts (fix_v11_dll_poison_skill.py, verifica_v11.py, emu_v11_wrapper.py).
+
+## Session 2026-12-03 (S31) — v10: speed nerf + recovery-time buff + POISON as the angel's 3rd skill (the musketeer-king 8052 pattern, decoded)
+
+### GOAL
+User (after reverting the v8 DLL to v7 themselves): "nerf su velocidad.. es demasiada alta... la velocidad de movimiento debe ser nerf dejala como estaba antes. lo que si me interesa... buff su tiempo de recuperacion (recovery Time) ya que el del musqueter en si es de 1.0. Puedes colocarle una 3 habilidad al angel? el veneno que tiene el musketer (no el de diablo xq el de diablo pega mucho). solo debes buscar los datos del musketer king 8052."
+
+### WHAT I FOUND (the RE that unlocked all three)
+1. **REAL movement speed = series s20** (row+0x6c -> [NpcData+0xf0] -> entity+0x38b4, read by the 54 family
+   SetDefaultProperties via a family helper like 0x165130; angel = 100.0 const). **v9 did NOT touch s20** — the
+   "too fast" the user felt = the ACTION timers s8 (2.0->0.556) and s12 (3.0->0.833) that v9 divided by 2 ON TOP
+   of the boss tune (net x0.28 vs retail = frantically active angel). Fix: restore both to the BOSS-V2 recipe
+   (retail / 1.8): s8 = 1.111 const, s12 = 1.667 -> 0.556 curve (nv1->nv99).
+2. **Recovery Time (UI label 474) = series s10** (row+0x38 -> [0x570]; the creature-book stat list
+   Attack/Armor/Energy/Speed/AttackSpeed/VisionRange/SpeedDist/AttackSpeedD/RecoveryTime/CellPoint maps to the
+   series). Angel retail 4.0->13.7; **musketeer king (slot 52, item 8052) = 1.0 nv1, +0.1/level, 5.9 nv50,
+   10.8 nv99** — exactly the "1.0" the user quoted. Fix: copy the king's whole 99-value curve onto block 156.
+3. **The musketeer-king poison is NOT a stat** — it's code: the king's think (musk2 vtable[73] = 0x215070)
+   calls 0x214d60 every tick, which builds a DamageInfo and stamps **DamageInfo+0x50 = 0x70 (POISON damage
+   type)** (0x214e05), then applies it in a radius with distance falloff. CPlayer::ReceiveDamage dispatches on
+   that type value (range 0x70..0x82): 0x70 -> ESpawnPoison -> CNpcBase::AcidPoison = the poison DOT.
+   The ANGEL family's attack (0x1581e0, reached via angel vtable[73] = 0x158520) stamps **type = 1** at
+   0x158493 (`mov eax, 1` -> [ebp-0x68] = DamageInfo+0x50) with esi = the entity and [esi+0x38ac] = slot.
+4. items.dat confirms: MusketeerKing = item 0x1f74 = **8052** (model ZombiD.SMC). creatures.dat field
+   records: only type 0x01 exists in data (the poison 0x70 is hardcoded in the DLL, not data).
+
+### WHAT I SHIPPED (v10, both artifacts on top of the USER'S LIVE state = v7 DLL + v9 creatures)
+- **creatures.dat v10** (3 copies, MD5 ac90e1f41340f746ed3b1310d698964b): block 156 only — s8/s12 reverted
+  to boss-v2 (/1.8 of retail), s10 = musketeer-king recovery curve (1.0/5.9/10.8). Block 103 byte-intact;
+  every other series still holds v9 values; only 645 bytes changed vs v9 (all in block 156).
+- **entitiesmp.dll v10** (MD5 aeeac4c1932e1847c02ad7de37ea906f, built on the live v7 c0ae0311):
+  5-byte hook at 0x158493 (`mov eax,1` -> `e9 rel32`) -> .exp2 stub @0x9a9620:
+  `cmp [esi+0x38ac],156 / jne / mov eax,0x70 / jmp / mov eax,1 / nop / jmp 0x158498`.
+  Slot 156 (our King-Exp angel) -> every attack carries poison type 0x70 -> victim gets the poison DOT.
+  Any other creature using that shared code (original angel 103 etc.) -> type stays 1, ZERO behavior change.
+  rel32 both ways = position-independent = immune to ASLR/DYNAMICBASE; **no new .reloc entries needed**
+  (.reloc byte-identical to v7 — the S27 lesson applied by construction).
+
+### VERIFICATION (regla de oro #6 — all green)
+- verifica_v10.py: hook/target/stub disasm, code-after-hook byte-identical to v7, .reloc byte-identical to
+  v7, .text diff vs v7 = exactly the hook bytes, .exp2 diff = inside the 31-byte stub range, section count,
+  loader-replica values (s8 1.111 const; s12 1.667/0.889/0.556; s10 1.0/5.9/10.8), block 103 intact,
+  only-block-156-changed vs v9, 3 copies identical.
+- ASLR rebased math at the S27 dump base 0x606b0000: forward jmp lands on rebased stub, back-jmp on rebased
+  resume.
+- unicorn emulation (installed for this): stub alone AND the full hook chain at a REBASED base —
+  slot 156 -> eax=0x70, slots 103/52/0 -> eax=1. ALL PASS.
+
+### WHAT WORKED (keep doing this)
+1. Answering "which stat is X" by walking the CONSUMER disasm (SetDefaultProperties -> SetSpeedsToDesiredPosition;
+   GetFieldInfo math; ReceiveDamage type dispatch) instead of guessing from names.
+2. The 5-byte-inline-hook pattern for shared code: patch exactly one instruction that is already a 5-byte
+   `mov eax, imm` -> rel32 trampoline; no relocs needed (relative jumps rebase for free).
+3. Slot-gated patches: `cmp [esi+0x38ac], 0x9c` in the stub keeps the ORIGINAL angel (and every other family
+   user) byte-compatible — the user gets to keep both creatures.
+4. Building v10 on the USER'S LIVE DLL (origin/main v7) — not on our older v8 working copy. Fetch first, build
+   on the live state (rule #1/#17 applied to DLLs too).
+
+### WHAT FAILED / GOTCHAS (never do this again)
+1. Python str/bytes concat in bytes.fromhex('...' + struct.pack(...)) — TypeError; write hex prefix and
+   packed ints as separate `+=` operands.
+2. My own verification assertion expected "5 differing bytes" for the hook, but `b8 01 00 00 00` ->
+   `e9 88 11 85 00` shares a trailing 0x00: only 4 bytes differ. The patch was CORRECT; the assertion was
+   wrong — make byte-diff assertions tolerate coincidental equal bytes (check the RANGE, not the exact count).
+3. unicorn mem_write to esi+0x38ac failed with a 0x1000-sized map (offset 0x38ac > page size): when faking
+   an entity at an arbitrary address, map enough memory to cover the largest field offset you touch.
+
+### DELIVERED (v10 zip = ONLY modified files + memory)
+- creatures.dat v10 (one copy in zip; install to BOTH client DataSetup dirs) — MD5 ac90e1f41340f746ed3b1310d698964b
+- entitiesmp.dll v10 — MD5 aeeac4c1932e1847c02ad7de37ea906f
+- LEEME v10 + MANIFIESTO-MD5-v10 + CACHE/LEARNING/WORKLOG/DICCIONARIO updates + scripts
+  (fix_v10_creatures.py, fix_v10_dll_poison.py, verifica_v10.py, emu_v10_stub.py)
+
 # LEARNING.md — Session Memory (what worked, what failed, what I now know)
 
 > **Purpose**: my long-term memory across sessions. Every session must APPEND

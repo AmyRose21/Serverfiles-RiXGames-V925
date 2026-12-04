@@ -1,0 +1,26 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v13.zip
+----------------------------------------------------
+885fa38ab7115e00157cafd9d9f4a91d  entitiesmp.dll (v13 — hitbox vertical de la espada)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS, va igual)
+
+Bases:
+  entitiesmp.dll v12:      1379fdfa85f8e36dbf715ecbd39ad3cd
+  entitiesmp.dll v7 (vivo): c0ae03116a316cc176f69da301dfc6e7
+  entitiesmp.dll ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12:       e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v13 vs v12 (DLL):
+  Stub CanAttackEnemyWide en .exp2 0x9a9800 (67 B, zona antes vacia):
+    - slot [this+0x38ac] != 156 -> tail-jmp a CNpcBase::CanAttackEnemy
+      (0x170300) retail: resto del juego byte-identico.
+    - slot == 156 (angel Exp) -> IsInPlaneFrustum(enemy, 0.0) con umbral
+      cos 0 (acepta hasta 90 del eje frontal: enemigos del AIRE entran)
+      + IsVisibleCheckAll; ret 8.
+  Call sites redirigidos al stub (call rel32 -> 0x9a9800):
+    FireOrHit_01 0x172f7b y FireOrHit_13 0x173114 (antes call 0x170300).
+  Diff total: 59 bytes (stub + 2x5B de calls). .reloc byte-identico,
+  7053 exports intactos, headers intactos, vtable[73] del veneno v11
+  intacto (0x359a9700), class record intacto.
+
+Rollback: restaurar entitiesmp.dll v12 (1379fdfa) devuelve el cono retail
+de 30. El creatures.dat no participa en este cambio.

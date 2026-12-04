@@ -109,3 +109,65 @@ LINEAJE bloque 156: retail -> BOSS v2 (HP x2.1, stats x1.8, timers /1.8)
 MD5 v9 de creatures.dat (3 copias identicas): 89d579a97c2867686ccdfbbdba64ac58
 CUIDADO (regla #17): creatures.dat existe en 3 arboles; el DataSetup RAIZ
 es el que lleva el estado VIVO intencionado — difumina ANTES de parchear.
+
+--- v10 (S31) — veneno/recovery/speed: la serie final (dict actualizado) ---
+s10 4B row+0x38 -> [0x570] = RECOVERY TIME (UI 474; angel 4.0->13.7; king musk 8052
+    1.0->10.8; v10 bloque 156 = curva king)
+s20 4B row+0x6c -> [NpcData+0xf0] -> +0x38b4 = VELOCIDAD DE MOVIMIENTO real
+    (angel 100.0; king musk 220.0; NAK 60; la 2da sub+ de 0xf0)
+s8  4B row+0x30 -> [0x588] timer de acciones (v10 = retail/1.8 = 1.111)
+s12 4B row+0x40 -> [0x58c] timer curva 3.0->1.0 (v10 = /1.8)
+0x1581e0 = ataque familia angel (via vtable[73] 0x158520 -> jmp): DamageInfo+0x50
+    = tipo de dano; 'mov eax,1' @0x158493 (b8 01 00 00 00) — HOOK v10: e9 -> stub
+    0x9a9620: [esi+0x38ac]==0x9c(156)? eax=0x70 VENENO : eax=1; ret a 0x158498
+CPlayer::ReceiveDamage 0x2abe60: dispatch por DamageInfo+0x50 (rango 0x70..0x82);
+    0x70 = ESpawnPoison (ctor 0x162a0) -> CNpcBase::AcidPoison 0x168220 = DOT
+MusketeerKing 8052 (slot 52): veneno = aura: think vtable[73]=0x215070 -> 0x214d60
+    (cmp timer [ebx+0x3bbc]; DamageInfo+0x50=0x70 @0x214e05; radio +0x3bc8=6.0;
+    dano/tick +0x3bc4=17.0; falloff por distancia; FillDamageInfoParam campo 1)
+DamageInfo layout: +0x02/+0x04/+0x06/+0x08 u16 (FillDamageInfoParam 0x168980
+    desde tabla de campos GetFieldInfo 0x165140 = slot*0x3710+0x3390+idx*80;
+    byte campo+0x24 = tipo), +0x24 byte tipo, +0x50 dword TIPO DE DANO (1=basico,
+    0x70=veneno), +0x70 float (campo extra)
+tabla de campos = 11 registros x 33B en FILE 1330560+slot*363 (byte 8 = tipo campo;
+    king musk: field0=(80,40) floats 17/12; field1=(5,0) floats 25/20)
+entitiesmp.dll v10 MD5 aeeac4c1932e1847c02ad7de37ea906f (base v7 c0ae0311 + hook
+    veneno; .reloc intacto); creatures.dat v10 MD5 ac90e1f41340f746ed3b1310d698964b
+
+--- v11 (S32) — veneno expansivo del king 8052: la maquinaria completa ---
+KING MUSKETEER (musk2) think 0x215070 = vtable[73]:
+  cada tick: vtable[76](this,&[+0x66c]) -> st0 = tiempo (callee ret 4);
+  acumulador +0x3bb8 + tiempo > 2.0 -> ARM 0x214430 (ctor 0x19640 de esfera,
+  'Spine_Upper' bone + evento 0x4ab01 = el visual al ARMAR); luego SIEMPRE
+  tick 0x214d60 = LA BOMBA.
+TICK 0x214d60 (generico, funciona sobre CUALQUIER entity con estos offsets):
+  +0x3bb8 acumulador | +0x3bbc proximo sub-tick | +0x3bc0 sub-ticks restantes
+  +0x3bc4 dano/tick (king=17.0) | +0x3bcc contenedor 16B (ctor 0x15af0,
+  [+0xc]=0x10 = marcador de iniciado) | iteracion: 0xb0a0=count, 0xb070=Get(i)
+  filtro 0x33d9f0(equipo byte +0x26c distinto), apilado 0x4aff0 (array dinamico
+  push), FillDamageInfoParam campo 1, DamageInfo+0x50=0x70 @0x214e05, falloff
+  por distancia, FireOrHit por victima.
+APLICADOR 0x214910(this, contenedor&, float): AABB 0x11a50(puntos) +
+  enumerador [0x354be4b8](this, AABB, &cont, 1).
+AcidPoison@CNpcBase 0x168220: thiscall(this, DamageInfo 0x78 POR VALOR,
+  victima*) -> crea ESpawnPoison (ctor 0x162a0, entidad CAcidPoison = LA
+  CALAVERA/nube, acid.ecl 'Class: CAcidPoison') + DOT.
+ENTIDADES: musk alloc 0x3be0 | angel retail 0x39b0 -> v11 0x3c00 (campos veneno).
+ENGINE TIME sin relocs: vtable[76] (slot 0x130) con &[entity+0x66c] (ret 4).
+v11 wrapper @ .exp2 0x9a9700 (168B) en vtable copy slot[73] + 2 relocs HIGHLOW
+  (0x9a9124 slot dword, 0x9a976e operando fld [const 6.0f @0x9a97a4]);
+  re-arm cada 6s: [+0x3bbc]=time+6, [+0x3bc0]=3, [+0x3bc4]=17.0f, acc=time.
+ENCODINGS aprendidos: jcc6 disp32 en p+2; TEST AH,imm8 = f6 c4 ib; FCOM m32
+  [esi+d]=d8 96 d; FCOMP [esi+d]=d8 9e d; 'test ah,0x41 + jne' tomado cuando
+  st0 < m32 (EMPIRICO unicorn).
+entitiesmp.dll v11 MD5 1379fdfa85f8e36dbf715ecbd39ad3cd (base v7 c0ae0311,
+  .text INTACTO); creatures.dat v10 ac90e1f41340f746ed3b1310d698964b sin cambios.
+
+--- v12 (S33) — mapa panel de stats (bloque 156, layout loader 25 series) ---
+PANEL DE STATS IN-GAME -> series: s2=STR(110 nv1 boss x2) | s4=HP(1050 nv1)
+  | s5=range golpe(18) | s6=SPEED(3.5 retail tras v12; [0x56c], row+0x28;
+  v9 la doblo a 12.6->47.5 y v10/v11 no la tocaron) | s7=432 | s9=216
+  | s11=504 | s10=recovery(1.0 musk) | s8/s12=timers boss | s13=cono 180
+  | s20=100 velocidad MOVIMIENTO | s16=3.0.
+creatures.dat v12 MD5 e8540aa8fb5fd5bb1ed2a5b5874d82ec (solo s6 bloque 156
+  cambia; 379 bytes en 0x13d286..0x13d411). DLL v11 1379fdfa sin cambios.

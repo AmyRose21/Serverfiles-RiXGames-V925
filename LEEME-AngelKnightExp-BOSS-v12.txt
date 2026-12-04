@@ -1,0 +1,52 @@
+RiXGames-AngelKnightExp-BOSS-v12.zip — ARREGLO DEL SPEED (3.5) (2026-12-03)
+========================================================================
+
+TU REPORTE
+----------
+"No pos XD no cambiaste nada aqui la speed sigue enorme cuando deberia ser de 3.5"
+(con captura del panel de stats del juego: Speed enorme)
+
+DIAGNOSTICO (la causa exacta)
+-----------------------------
+El "Speed" que ves en el panel es la serie s6 del bloque 156 del creatures.dat
+(el stat [0x56c] del entity). Historia de esa serie:
+ - Angel retail (8103):        3.5 nv1  -> 13.2 nv99
+ - Tu boss (v9 le aplico +100% encima del boss): la v9 la DOBLO:
+   12.6 nv1 -> 47.5 nv99   <= el numero enorme que ves en el panel.
+La v10/v11 nunca la tocaron (por eso "no cambiaste nada aqui"): el desastre
+lo introdujo la v9 con el pase x2 general.
+
+QUE HACE v12
+------------
+SOLO eso: la serie s6 vuelve EXACTAMENTE a la curva retail del angel,
+byte a byte (copiada del bloque 103):
+   Speed nv1 = 3.5 | nv50 = 8.4 | nv99 = 13.2 (curva +0.1 por nivel)
+TODO lo demas queda como estaba (HP x2, STR x2, recovery del musketero,
+veneno expansivo del king, timers de tu boss, etc.).
+
+VERIFICACION (regla de oro: testear al 100%) — TODO PASS
+--------------------------------------------------------
+ - Replica del loader sobre el creatures.dat final: bloque 156 serie s6
+   = 3.5 / 8.4 / 13.2 (nv1/nv50/nv99), byte-exacta contra el bloque 103.
+ - Diff byte a byte contra tu v10: los 379 bytes cambiados caen TODOS dentro
+   del area de la serie s6 del bloque 156 (0x13d286..0x13d411); CERO cambios
+   en cualquier otro bloque; el bloque 103 (angel original) intacto.
+ - Las 3 copias del repo identicas (DataSetup / client-data / datos de rakion).
+ - El DLL v11 NO cambia en esta version (MD5 igual: 1379fdfa...).
+
+INSTALACION
+-----------
+ 1. CIERRA el juego y el launcher.
+ 2. Copia creatures.dat a la carpeta Data del cliente — reemplaza.
+    (entitiesmp.dll va igual que el v11: si ya lo instalaste, no lo toques.)
+ 3. Reinicia el mundo (World).
+
+MD5
+---
+ creatures.dat v12: e8540aa8fb5fd5bb1ed2a5b5874d82ec  (antes v10: ac90e1f4...)
+ entitiesmp.dll:   1379fdfa85f8e36dbf715ecbd39ad3cd  (v11 — SIN CAMBIOS)
+
+SI QUIERES OTRO VALOR
+---------------------
+La curva ahora es la retail del angel (3.5 + 0.1/nivel). Si prefieres otra
+base (por ej. 4.0) o una curva distinta, decime el numero y va en la v13.

@@ -1,0 +1,71 @@
+RiXGames-AngelKnightExp-BOSS-v13.zip — HITBOX DE LA ESPADA (golpea al aire) (2026-12-04)
+======================================================================================
+
+TU REPORTE
+----------
+"mejorar la hitbox del ataque del angel xq la hitbox solo esta cuando la
+espada impacta al suelo pero la propia espada el modelo no tiene hitbox y
+en si no puede golpear a los del aire... aunque pueda atacar no le hace
+dano a menos que esten lo suficientemente en tierra."
+
+DIAGNOSTICO (la causa exacta, desensamblando el motor del golpe)
+----------------------------------------------------------------
+El chequeo del golpe melee (FireOrHit del CNpcBase) tiene DOS partes:
+ 1) CollisionDist(this, enemigo) <= 18  <- distancia 3D: INCLUYE la altura.
+    Esta parte ya estaba bien (rango de golpe 18 del boss).
+ 2) CanAttackEnemy -> IsInPlaneFrustum(enemigo, cos 30): un CONO de 30
+    alrededor de la direccion a la que mira el angel. Esta es la que
+    RECHAZA a los enemigos del aire: un dragon/cupid que vuela por encima
+    de la cabeza del angel queda a 60-90 del eje de mirada -> FUERA del
+    cono -> el golpe nunca conecta, por mas que la distancia 3D sobre.
+    (El "golpea solo al impactar al suelo" que ves = los pasos de FireOrHit
+    con angulo estrecho que solo alcanzan enemigos pegados al plano.)
+
+QUE HACE v13 (DLL; creatures.dat v12 SIN CAMBIOS)
+------------------------------------------------
+Stub slot-gated (el mismo patron del veneno v11): CanAttackEnemyWide en
+.exp2 0x9a9800:
+ - Si quien golpea NO es el angel Exp (slot interno != 156): jmp directo a
+   la funcion retail original — TODO lo demas del juego queda 100% igual.
+ - Si es TU angel Exp: el frustum de ataque usa umbral cos 0.0 (acepta
+   hasta 90 del eje frontal). Resultado: la espada CONECTA con cualquier
+   enemigo dentro del rango 3D (18) del hemisferio frontal del angel,
+   INCLUSO LOS QUE VUELAN ARRIBA, siempre que haya linea de vision
+   (IsVisibleCheckAll se mantiene igual: no atraviesa muros).
+
+ Los DOS call sites del golpe (FireOrHit_01 y FireOrHit_13) redirigidos;
+ el resto del .text byte-identico. .reloc intacto (saltos relativos,
+ inmunes a ASLR). El veneno expansivo del v11 y todo lo anterior queda
+ INTACTO (wrapper v11 verificado byte-identico).
+
+VERIFICACION (regla de oro: testear al 100%) — TODO PASS
+--------------------------------------------------------
+ - Emulacion completa (unicorn) del stub parcheado en base reubicada
+   0x606b0000 (ASLR), 4 escenarios: angel+aire dentro (eax=1), angel
+   frustum falla (eax=0), OTRA criatura (toma camino retail intacto,
+   eax=0x5A del marcador), angel sin linea de vision (eax=0). Stack
+   balanceado en todos; esi/edi/ebp preservados.
+ - Diff vs v12: 59 bytes cambiados, TODOS dentro del stub (67B en .exp2,
+   zona antes vacia) + los 2 call sites (5B c/u). Cero cambios fuera.
+ - .reloc byte-identico, 7053 exports intactos, headers intactos,
+   vtable[73] (veneno v11) y class record intactos.
+
+INSTALACION
+-----------
+ 1. CIERRA el juego y el launcher.
+ 2. Copia entitiesmp.dll y creatures.dat a la carpeta Bin del cliente
+    (el creatures.dat es el mismo del v12; si ya lo tienes instalado,
+    con copiar el DLL basta).
+ 3. Reinicia el mundo (World).
+
+MD5
+---
+ entitiesmp.dll   v13: 885fa38ab7115e00157cafd9d9f4a91d  (antes v12: 1379fdfa...)
+ creatures.dat   v12: e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+SI QUERES CALIBRARLO
+---------------------
+El umbral nuevo es cos 0.0 = acepta hasta 90 del eje frontal (todo el
+hemisferio delante del angel). Si lo sentis demasiado generoso (golpea
+tambien muy atras/arriba de la espada) o demasiado corto, decime y en
+la v14 lo ajusto (p.ej. cos 0.3 ~ 72, o cos 0.5 = 60 exacto).
