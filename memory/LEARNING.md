@@ -1,3 +1,108 @@
+## Session 2026-12-04 (S37) — v16: sword-rain crash (missing 0x45f01)
+
+### USER EVIDENCE
+2x Event-1000, module "unknown", offsets 0x297/0x393 — "cuando empieza la caida
+de espadas (aparecen pero cuando van a caer)". Tiny EIP + unknown module = wild
+jump from a corrupted/garbage pointer (NOT an Engine.dll NULL-deref like S27/S28/S36).
+
+### DETOURS BURNED (documented so we don't repeat them)
+1. DamageAround 0xf9fe0 IS ret 0xc — but retail callers don't add esp either, so
+   the v14 stub's sub esp,0xc + callee-clean + add esp,0x38 is CORRECT arithmetic.
+   I patched add 0x38->0x2c and had to REVERT (it would have introduced a real
+   -0xc). Verify BOTH sides of a calling convention before "fixing" a balance.
+2. CFreeFallModel alloc = 0x510, fields +0x3a4/+0x3b8 are INSIDE (0x3b8 < 0x510) —
+   no heap overflow. Both are LIVE retail fields (SetDefaultProperties writes them;
+   +0x3b8 default 3.0 = the AABB half).
+3. The 'module unknown' shape means look for a HALF-CONSTRUCTED entity, not a NULL
+   vtable.
+
+### ROOT CAUSE (3rd occurrence of the S28 pattern)
+Attack_02 (0x1586b0, family-shared retail) creates each falling sword with
+CreateEntity(0x45f01) — the RETAIL angel's FreeFallModel component id. Our clone's
+record registered that node with our internal id 0x4c001 (which NO retail code
+asks for). ComponentForTypeAndID -> NULL -> half-created sword -> fall tick on
+garbage -> wild EIP. Swords APPEARED (model built via another path) and crashed
+when the fall tick ran.
+
+### THE FIX (1 byte!)
+The FreeFall node already exists and already builds FreeFallModel.ecl — only its
+LABEL was useless. Re-label: XCU 0x49a669 push 0x4c001 -> push 0x45f01. Zero relocs
+(no new instructions), zero BSS, count stays 3. The old id 0x4c001 remains only in
+the bull-donor PROPERTY (IAT 0x354be214, inert for the component walk).
+
+### FAMILY ASK-AUDIT (closed — rule #36)
+Initialize SetSkaModel 0x460a -> node1 (v7) | Attack_02 0x45f01 -> node0 (v16) |
+poison v11 0x4ab04 -> node2 (v15). Non-asks: 0x37c02/0x40000207 flags,
+0x5530a retail SkaModel, 0x46b01 = the SWORD's own record ask (CFreeFallModel
+registers its own). The angel family asks nothing else.
+
+### RULES BORN
+#39 'module unknown' + tiny EIP = wild jump: hunt a HALF-CONSTRUCTED entity
+     (missing component id), not a NULL class pointer.
+#40 Before "fixing" a stack imbalance, verify the callee's ACTUAL ret-N AND
+     retail call-site conventions — the apparent bug may be correct arithmetic
+     (my 0x2c patch would have CREATED the bug it claimed to fix).
+#41 The cheapest missing-component fix is a RE-LABEL: if a record node exists
+     with a useless self-invented id, point it at the id the retail code asks —
+     1 byte vs 30-byte thunks.
+
+## Session 2026-12-04 (S36) — v15: the INVOCATION crash (missing poison-cloud component)
+
+### USER EVIDENCE (gold)
+2x Event-1000 Engine.dll+0x13b46a c0000005 at INVOCATION near other creatures,
+dump rix.exe.5252 + analisis-dump.txt with the full stack. User also: "el angel
+jamas usa el veneno" and "ya estaba antes de la v14".
+
+### THE STACK WAS THE ANSWER
+engine!CEntity::CreateEntity+0x1a (mov eax,[eax+14], eax=NULL)
+<- EntitiesMP+0x2148a2 (push 0/-1/0x4ab04; GetPlacement; call [CreateEntity] = the
+   poison-cloud spawn inside the king's poison think)
+<- +0x215050 (tick 0x214d60) <- +0x9a979d (OUR v11 wrapper 0x9a9700).
+=> the v11 poison RUNS and fires whenever enemies are inside the AABB (summon near
+creatures = the trigger); the tick then tries to create the CLOUD entity and the
+engine's ComponentForTypeAndID(record, 3, 0x4ab04) = NULL because OUR clone's record
+only had 2 components. EXACTLY the S28 pattern (0x4600a) for the cloud id 0x4ab04.
+That also explains "jamás usa el veneno": it crashed BEFORE ever showing the cloud,
+since v11. (engine.dll was NOT in this clone's history — commits que/ajam gone —
+decoded from entitiesmp + known engine semantics.)
+
+### THE FIX v15 (31 bytes, all in our clone)
+King's record components (thunk 0x4a0250): {3,0x4ab01,BasicEffect.ecl},
+{3,0x4ab02,LongBow.ecl}, {3,0x4ab03,SoulCannon.ecl}, {3,0x4ab04,
+KingSkeletonEffect.ecl} <- THE CLOUD (CKingSkeletonEffect 1198), {5,0x4ab0a,model}.
+v15: rewrite the dead bull-donor thunk 0x49a6c0 as the poison-node registration
+CEntityComponent(0x3565d444, 3, 0, 0x4ab04, 'EFNMClasses\\KingSkeletonEffect.ecl');
+array-dtor 0x4b8f60 count 2->3; record+0x1c count 2->3. Nodes contiguous
+0x3565d414/0x3565d42c/0x3565d444.
+
+### RELOC-SAFE HAND ASSEMBLY (the hard part — burned 4 iterations)
+New absolute imms MUST land on offsets covered by reloc entries; non-VA imms must
+NOT. Covered offsets in the thunk window (0x6c0..0x6e0): 0x6c3, 0x6c8, 0x6ce, 0x6d3
+(+my new 0x6d7 in the zero slot [377] of the page-0x49a000 block, file 0x69ad84,
+N=378). Old entries 0x6ce/0x6d3 whose instructions no longer exist were ZEROED
+(else the loader adds delta to garbage = corruption at load).
+FINAL layout: 66 90 (nop2) | push file (imm@0x6c3) | mov ecx,BSS (imm@0x6c8) |
+push 0 | push id (no-VA, uncovered) | push 3 | call [ctor] (imm@0x6d7) | ret.
+PUSH ORDER = RETAIL (file,K2,id,type) => ctor stack [esp+4]=type, +8=id, +c=K,
++10=file — a swapped order silently passes id/file wrong (caught by arg-dump in
+the emulation).
+
+### RULES BORN
+#35 When a feature "never works" but a crash WER-report exists at feature time,
+    suspect it CRASHED before the visible effect — the stack names the missing
+    piece; do not re-patch the feature's logic first.
+#36 Cloning a class's COMPONENT REGISTRY is mandatory: enumerate EVERY id the
+    shared retail code will ask this entity for (model S28, cloud S36, ...):
+    read the DONOR family's XCU thunk registrations and clone them ALL (or the
+    crash-loop continues one id at a time).
+#37 Hand-written thunks inside existing reloc pages: plan instruction offsets so
+    every new VA imm32 sits on a covered offset (or add an entry in a zero slot);
+    REMOVE entries whose instructions disappeared; verify by emulating the loader
+    at a rebased base and DUMPING the actual pushed args.
+#38 The ctor ABI check: pushing args in the wrong ORDER still "runs" — dump the
+    callee's [esp+4..] in the emulator to catch swapped params.
+
+
 ## Session 2026-12-04 (S35) — v14: THE SWORD-RAIN HITBOX (the real ask)
 
 ### GOAL (user CORRECTION)

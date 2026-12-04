@@ -197,3 +197,32 @@ v14 stub @ .exp2 0x9a9900 (304B): hook 'call 0xfa2e0' @0xfa6e8; gates
 padding; dir .reloc 0x93864 SIN cambios). DLL v14 MD5 3302133c497fd5bc3fd4d9aad0e013b4.
 LECCIONES: 8b ce = mov ecx,esi (8b cd = ebp!); exits múltiples = auditar stack
 por salida; offset de página reloc = 12 bits (0x9a9934-0x9a9000=0x934).
+
+--- v15 (S36) — componentes del record + crash de la nube ---
+Componentes del KING (thunk XCU 0x4a0250, array 0x35661368 count 5):
+  {3,0x4ab01,BasicEffect.ecl} {3,0x4ab02,LongBow.ecl} {3,0x4ab03,SoulCannon.ecl}
+  {3,0x4ab04,KingSkeletonEffect.ecl = LA NUBE del veneno (CKingSkeletonEffect 1198)}
+  {5,0x4ab0a,ZombiD.SM}
+Crash 0x13b46a = CreateEntity(0x4ab04) con record sin ese componente (patrón S28).
+v15: thunk donor 0x49a6c0 -> registro CEntityComponent(0x3565d444,3,0,0x4ab04,
+KingSkeletonEffect.ecl); array-dtor 0x4b8f60 count 3; record count 3. Layout
+reloc-safe: imms VA en offsets cubiertos 0x6c3/0x6c8/0x6d7 (slot 377); viejos
+0x6ce/0x6d3 zeroed. Push order retail: file,K2,id,type => [esp+4]=type,+8=id,
++c=K,+10=file. DLL v15 MD5 b169ba3812ceab4acac24464789139c8.
+LECCIÓN: clonar el RECORD completo de componentes del dono (modelo S28, nube S36)
+o el crash-loop sigue un id a la vez.
+
+--- v16 (S37) — lluvia de espadas + crash módulo unknown ---
+Attack_02 0x1586b0: CreateEntity(0x45f01) por espada — id del angel retail
+  (1119), nodo {3,0x45f01,'EFNMClasses\FreeFallModel.ecl'} @0x3565bc30 (XCU
+  0x4987e0). El string 0x354e5000 = 'EFNMClasses\FreeFallModel.ecl'.
+CFreeFallModel (1131, record 0x62ed28, New 0xf9f70 alloc 0x510):
+  SetDefaultProperties 0xf9dd0 escribe +0x398..+0x3bc (incl. +0x3a4 int=0,
+  +0x3b8 float=3.0=AABB half). Su fall tick 0xfa2e0 crea el land-effect con
+  CreateEntity(0x46b01) sobre SU PROPIO record ({3,0x46b01,BasicEffect.ecl}
+  @0x35654930, XCU 0x48f040).
+DamageAround 0xf9fe0: ret 0xc (callee limpia); retail callers NO add esp.
+FindEntitiesInRange IAT 0x354be4b8: ret 0xc (50 call sites sin add esp).
+'module unknown' + EIP diminuto (0x297/0x393) = entidad a medias -> tick sobre
+basura -> salto salvaje. FIX v16 = 1 byte: XCU 0x49a669 push 0x4c001->0x45f01.
+LECCIÓN: re-label de nodo inútil > thunks nuevos.

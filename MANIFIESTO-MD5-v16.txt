@@ -1,0 +1,46 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v16.zip
+----------------------------------------------------
+163df1a707b30c0013ee0641b597cd95  entitiesmp.dll (v16 — id de la lluvia 0x45f01)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS)
+
+Bases:
+  entitiesmp.dll v15: b169ba3812ceab4acac24464789139c8
+  entitiesmp.dll v14: 3302133c497fd5bc3fd4d9aad0e013b4
+  entitiesmp.dll v13: 885fa38ab7115e00157cafd9d9f4a91d
+  entitiesmp.dll v12: 1379fdfa85f8e36dbf715ecbd39ad3cd
+  entitiesmp.dll v7 (vivo): c0ae03116a316cc176f69da301dfc6e7
+  entitiesmp.dll ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12:     e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v16 vs v15 (1 byte):
+  XCU del Exp 0x49a669: push 0x4c001 -> push 0x45f01. El nodo FreeFall de la
+  ficha del angel (0x3565d414, {3, id, EFNMClasses\FreeFallModel.ecl}) pasa a
+  responder al id que Attack_02 pide (CreateEntity(0x45f01) — el id del angel
+  retail 1119). El id interno 0x4c001 no lo pedía ningún código retail.
+
+ROOT CAUSE del crash "módulo unknown" offsets 0x297/0x393 (reporte del usuario,
+tras v15): Attack_02 (0x1586b0, familia AngelKnightBase compartida) crea cada
+espada con CreateEntity(0x45f01) sobre el record del invocador; ComponentForType
+AndID(record del Exp, 3, 0x45f01) = NULL (el clon registraba 0x4c001) ->
+entidad a medias -> el fall tick (0xfa2e0) corría sobre basura -> EIP salvaje
+-> módulo "unknown" con offsets diminutos. Las espadas APARECÍAN y crasheaban
+al empezar a caer. TERCERA aparición del patrón S28/S36 (modelo v7, nube v15,
+lluvia v16).
+
+Auditoría de ids de la familia (regla #36 — cerrados TODOS):
+  0x4600a SetSkaModel (Initialize)  ✓ nodo1 (v7)
+  0x45f01 CreateEntity (Attack_02) ✓ nodo0 (v16, este fix)
+  0x4ab04 CreateEntity (veneno v11) ✓ nodo2 (v15)
+  0x37c02/0x40000207 = flags de SetCollisionFlags/SetPhysicsFlags (no entities)
+  0x5530a = SetSkaModel del retail (no aplica al clon)
+  0x46b01 = lo que el tick de la ESPADA pide sobre SU propio record
+            (CFreeFallModel registra el suyo — no es del angel)
+
+Verificación:
+  unicorn XCU a base ASLR 0x606b0000 con loader-relocs: nodo0 = {3, 0x45f01,
+  'EFNMClasses\FreeFallModel.ecl'} — idéntico al retail (mismo string, mismo
+  imm cubierto por reloc 0x663). Diff 1B; exports/headers/v11/v13/v14/v15
+  intactos; record count sigue 3.
+
+Rollback: DLL v15 (b169ba38) = estado con el crash de la lluvia. creatures no
+participa.

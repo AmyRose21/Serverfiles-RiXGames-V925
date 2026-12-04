@@ -1,0 +1,72 @@
+RiXGames-AngelKnightExp-BOSS-v16.zip — FIX DEL CRASH DE LA LLUVIA DE ESPADAS (2026-12-04)
+==========================================================================================
+
+TU REPORTE
+----------
+Event 1000 x2: crash "módulo desconocido" (offsets 0x297/0x393) cuando "empieza
+la caida de espadas — aparecen pero cuando van a caer genera ese error".
+
+DIAGNÓSTICO
+-----------
+El módulo "unknown" con EIP diminuto = ejecución en dirección salvaje (puntero
+basura). La causa, decodificada del código:
+
+ 1. La lluvia la dispara Attack_02 (código retail compartido de la familia del
+    angel). Para crear CADA espada que cae, llama al motor con
+    CreateEntity(id 0x45f01) — el componente FreeFallModel del ANGEL RETAIL.
+ 2. El motor busca ese id en la "ficha de componentes" de NUESTRO angel clonado.
+    La ficha tenía el nodo FreeFall registrado con NUESTRO id interno (0x4c001)
+    — un id que NINGÚN código retail pide — así que el lookup daba NULL.
+ 3. Resultado: las espadas se creaban a medias (por eso LAS VES aparecer) y
+    cuando el tick de caída corría sobre la entidad mal creada, saltaba a basura
+    → crash retardado con módulo "unknown".
+
+Es el mismo patrón de los crash anteriores (el modelo en v7, la nube del veneno
+en v15): cada id que el código retail compartido pide y el clon no registró.
+Audité TODOS los ids que la familia del angel puede pedir sobre su ficha:
+ 0x4600a (modelo, Initialize) ✓ ya estaba | 0x45f01 (la lluvia) ← FALTABA,
+este era el último agujero. (Los otros valores que aparecen en el código —
+0x37c02/0x40000207 — son flags de física/colisión, no entidades.)
+
+EL FIX v16 (1 byte)
+-------------------
+La ficha ya TIENE el nodo FreeFall — solo estaba rotulado con el id interno
+inútil 0x4c001. Se re-rotuló al id que Attack_02 pide: 0x45f01. El nodo
+construye lo mismo de siempre (EFNMClasses\FreeFallModel.ecl) en el mismo lugar.
+Cambió exactamente 1 byte del DLL.
+
+RESULTADO: la lluvia crea las espadas completas; el tick de caída corre sobre
+la entidad correcta; el daño de área al caer (v14) y el hitbox del aire (v13)
+siguen intactos — ahora sobre entidades válidas.
+
+VERIFICACIÓN
+------------
+ - Emulación del arranque a base reubicada 0x606b0000 (ASLR) con los relocs
+   del loader: el nodo ahora se registra como {3, 0x45f01,
+   FreeFallModel.ecl} — idéntico al nodo del angel retail (mismísimo string).
+ - Diff vs v15: exactamente 1 byte (el low byte del id).
+ - Exports (7053), headers, veneno v11, melee v13, espadas v14, nube v15:
+   INTACTOS. Count de la ficha sigue 3 (no cambió).
+
+INSTALACIÓN
+-----------
+ 1. Cierra el juego y el launcher.
+ 2. Copia entitiesmp.dll a la carpeta del cliente (creatures.dat sin cambios —
+    el de la v12/v15 sigue).
+ 3. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll v16: 163df1a707b30c0013ee0641b597cd95  (antes v15: b169ba38)
+ creatures.dat    : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+ROLLBACK
+--------
+Restaurar el DLL v15 (b169ba38) devuelve el estado anterior (con el crash de la
+lluvia). El creatures.dat no participa.
+
+PRUEBA RECOMENDADA
+------------------
+Invoca al angel y suelta la lluvia de espadas cerca de enemigos (de pie y
+voladores). Las espadas deben caer completas, golpear al aire en el descenso
+(v13) y dañar en área al impactar (v14) — sin cierre del cliente.
