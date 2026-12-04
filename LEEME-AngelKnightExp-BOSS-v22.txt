@@ -1,0 +1,92 @@
+LEEME - RiXGames AngelKnightExp BOSS v22 (2026-12-04)
+=====================================================
+
+QUE SE ARREGLO EN v22
+---------------------
+Tu informe de las 01:07 (v21 instalada, crash a los 161.5 s) apuntaba a
+Engine.dll offset 0x13999d. Con tu engine.dll real (el del commit "que")
+ese offset es la funcion IsDerivedFromClass, linea +0xd:
+
+    mov eax, [entidad+0x78]     ; puntero a la CLASE de la entidad
+    mov eax, [eax+0x20]         ; <- CRASH (eax = NULL)
+
+LA CAUSA RAIZ (por fin, con nombre y apellidos): desde la v20 el stub de
+la lluvia de espadas llamaba a IsDerivedFromClass con los ARGUMENTOS
+INVERTIDOS. El juego real hace:
+
+    push registro-de-clase ; push victima        (orden retail 0xfa143)
+
+y el stub hacia:
+
+    push victima ; push registro-de-clase         (AL REVES)
+
+Resultado: el motor recibia el REGISTRO DE CLASE (0x35634a68, un puntero
+a datos del BSS) como si fuera la "entidad", leia [registro+0x78],
+encontraba NULL y reventaba EXACTAMENTE en 0x13999d. Ademas, cuando no
+crasheaba, el filtro devolvia basura y las victimas recibian danos
+duplicados (ese fue el crash anterior S41 con el 12.25f usado de puntero).
+
+ARREGLOS EXTRA ENCONTRADOS POR EL ANALISIS (todos desde v20):
+  1. El descriptor de dano se escribia en [espada+0x494], pisando el
+     ENCABEZADO del DamageInfo que el spawn ya llena con los escalares
+     de dano por nivel. El juego real solo escribe la POSICION de la
+     victima (+0x4ec/0x4f0/0x4f4) y la DIRECCION del golpe
+     (+0x4f8/0x4fc/0x500). v22 usa exactamente esos offsets y NO toca
+     el encabezado: el dano real de cada espada vuelve a ser el del
+     angel por nivel (antes se estaba mandando 3.0 fijo).
+  2. Dos comparaciones de bucle con el modrm invertido: el snapshot
+     solo procesaba la PRIMERA victima y el bucle de dano solo daniaba
+     una vez. Ahora itera todas las victimas de la caja.
+  3. Faltaba el guard "Count > 0" antes del bucle (el retail lo tiene):
+     con la caja vacia podia daniar una victima residual de memoria.
+  4. El indice del snapshot viva en edx a traves de llamadas cdecl que
+     pueden pisarlo: ahora se guarda en un slot del frame.
+  5. FALTABAN 5 RELOCS de los punteros IAT del bucle: tu sesion del
+     informe cargo el DLL en su base preferida y por eso funciono, pero
+     cualquier sesion con ASLR distinto habria crasheado igual. v22
+     las agrega todas (0 perdidas, 5 nuevas).
+
+QUE DEBERIAS NOTAR EN EL JUEGO
+------------------------------
+  * La lluvia de espadas ya no cierra el cliente (el caso del informe:
+    victima con clase NULL ahora se salta limpiamente).
+  * El dano aereo ahora golpea a TODAS las victimas en la caja (NPCs y
+    jugadores), no solo a la primera.
+  * El dano de cada espada pasa a ser el ESCALAR REAL del angel por
+    nivel (antes 3.0 fijo), y la direccion del empuje apunta desde la
+    espada hacia la victima como en el original.
+  * El veneno (v11) y el frustum ampliado (v13) siguen intactos.
+
+INSTALACION (2 pasos)
+---------------------
+1. Copia entitiesmp.dll a tu Client V925RiXGames\Bin\ sobrescribiendo
+   el v21. Verifica:
+       certutil -hashfile entitiesmp.dll MD5
+   debe dar:
+       65301dbec2b54a81ada61d75cada1846
+2. Nada mas. (creatures.dat, MonitorRix y el resto van igual que v21.)
+
+VERIFICACION HECHA (antes de entregarte esto)
+---------------------------------------------
+  - Emulacion completa del stub en base REUBICADA 0x606b0000 con las
+    relocations reales del loader: 7 escenarios PASS incluyendo el caso
+    exacto de tu crash (victima con clase NULL = se salta sin error),
+    stack balanceado y 0 fallos de memoria en todos.
+  - Diff v21 -> v22: 465 bytes, TODOS dentro del stub y sus relocs;
+    exports (7053), veneno v11, frustum v13, el hook y los headers:
+    byte-identicos.
+
+SI VUELVE A CRASHEAR
+--------------------
+Manda la carpeta informes\INFORME_* como siempre. Con el monitor v4 el
+informe trae MD5 de las DLL + modulo culpable + offset, y el
+DICCIONARIO-HEX ya tiene el mapa del DamageInfo completo decodificado.
+
+MD5 PARA REFERENCIA
+-------------------
+  v22  65301dbec2b54a81ada61d75cada1846  <- ACTUAL
+  v21  d44561f8be255aceb211d0ac7e0d6cbd  (crashea: args invertidos)
+  v20  43dc18f32b405a2d46f654c37f4def71  (crashea: fcomip mal codificado)
+  v19  13f116e5ea00c458591aacbe4df78c9b
+  v18  7d595d5871a1371b8a94dba8ba4b280f
+  v5   9b20bc25a930f6f6542e401ab4c4b446  (donante retail)
