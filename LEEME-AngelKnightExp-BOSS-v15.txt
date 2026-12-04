@@ -1,0 +1,91 @@
+RiXGames-AngelKnightExp-BOSS-v15.zip — FIX DEL CRASH DE INVOCACIÓN (2026-12-04)
+======================================================================================
+
+TU REPORTE
+----------
+Event 1000 (x2): Engine.dll+0x13b46a c0000005 al INVOCAR al angel cerca de otras
+criaturas. "ya estaba antes de la mod 14... el angel jamas usa el veneno".
+
+DIAGNÓSTICO (con tu dump rix.exe.5252 — el stack era la clave)
+-------------------------------------------------------------
+El stack del crash (traducido):
+  Engine!CEntity::CreateEntity+0x1a   ← la falla: clase NULL
+  EntitiesMP+0x2148a2                ← el código que CREA LA NUBE del veneno
+  EntitiesMP+0x215050                 ← el tick del veneno del rey
+  EntitiesMP+0x9a979d                 ← NUESTRO wrapper v11 (veneno del angel)
+
+Lo que pasa (cadenas completa):
+ 1. El veneno del angel SÍ ESTÁ instalado y SÍ SE DISPARA: el wrapper del Main
+    (v11) llama al tick del veneno del rey cada 6 segundos SIEMPRE que haya
+    enemigos dentro del rango del AABB.
+ 2. El tick encuentra enemigos cerca de tu angel ("lo invocaste cerca de otras
+    criaturas" = exactamente el disparador) y manda crear LA NUBE: la calavera
+    de veneno expansivo (entidad KingSkeletonEffect, id 0x4ab04).
+ 3. AHÍ crasheaba: el motor busca esa entidad en la "ficha de componentes" del
+    record de NUESTRO angel clonado — la ficha solo tenía 2 componentes
+    (la espada FreeFall y el modelo del angel). El componente de LA NUBE nunca
+    fue clonado → puntero NULL → crash 0x13b46a.
+ 4. Por eso "el angel jamas usa el veneno" y nunca viste la nube: cada vez que
+    iba a soltarla, el cliente se cerraba ANTES de crearla. Y por eso el error
+    "ya estaba antes de la v14": viene de la v11 (cuando instalé el veneno).
+
+Es EXACTAMENTE el mismo patrón del crash del modelo que arreglamos en la v7
+(aquella vez faltaba el componente del modelo 0x4600a; esta vez falta el de la
+nube 0x4ab04). Cada eslabón que el código retail compartido pide y el clon no
+registró.
+
+QUE HACE v15 (31 bytes, todo en NUESTRO clon)
+---------------------------------------------
+ 1. Registra el componente de la nube en la ficha del angel:
+    {tipo 3, id 0x4ab04, Classes\KingSkeletonEffect.ecl} — el MISMO que el rey
+    tiene (su ficha registra 5 componentes; el 4º es la nube). Ahora la del
+    angel tiene 3: espada FreeFall + modelo + NUBE.
+ 2. El destructor del array de componentes destruye 3 (no 2) al descargar.
+ 3. El record del angel expone count=3 al motor.
+ 4. Entradas de reloc del bloque de la página ajustadas: las 3 direcciones
+    absolutas del nuevo registro (archivo .ecl, nodo BSS, ctor del engine) usan
+    offsets ya cubiertos por los relocations del archivo original (0x6c3/0x6c8)
+    + 1 entrada nueva en un slot de padding (0x6d7); las 2 entradas viejas del
+    thunk donor (0x6ce/0x6d3) se retiraron porque sus instrucciones ya no
+    existen (si quedaran, el loader corrupto bytes al azar).
+
+RESULTADO: la invocación cerca de criaturas ya no crashea, y por fin VAS A VER
+la nube del veneno (la calavera) aparecer alrededor del angel cuando haya
+enemigos cerca — el veneno que instalamos en la v11 pero que nunca pudiste
+presenciar. El DOT sigue funcionando igual (daño de veneno 17.0, 3 sub-ticks
+cada 6 s, area 3D alrededor del angel).
+
+VERIFICACIÓN
+------------
+ - Emulación completa del arranque del DLL en base reubicada 0x606b0000
+   (ASLR, la lección del crash de la v6) CON los relocations del loader
+   aplicados: los 3 componentes quedan registrados con sus direcciones
+   rebaseadas: {3,0x4c001} {5,0x4600a} {3,0x4ab04 @nuevo nodo, file=
+   KingSkeletonEffect.ecl}.
+ - Diff vs v14: 31 bytes, todos dentro del thunk reescrito + 3 entradas de
+   reloc + 1 byte del destructor + 1 dword del record. Exports (7053),
+   headers, veneno v11, melee v13 y espadas v14: INTACTOS.
+
+INSTALACIÓN
+-----------
+ 1. CIERRA el juego y el launcher.
+ 2. Copia entitiesmp.dll a la carpeta del cliente (creatures.dat igual al
+    v12/v14 — si ya lo tienes, basta el DLL).
+ 3. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll  v15: b169ba3812ceab4acac24464789139c8  (antes v14: 3302133c)
+ creatures.dat      : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+ROLLBACK
+--------
+ Restaurar el DLL v14 (3302133c) devuelve el estado anterior (con el crash de
+ la nube). El creatures.dat no participa.
+
+PRUEBA RECOMENDADA
+------------------
+ Invoca al angel EN MEDIO de criaturas enemigas (la condición del crash) y
+ déjalo 15+ segundos: deberías ver la calavera de veneno expandirse y a los
+ enemigos cercanos envenenándose (daño periódico). Si no hay enemigos cerca,
+ la nube no se dispara (es la condición del tick retail del rey).

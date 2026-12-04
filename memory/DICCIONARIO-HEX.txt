@@ -183,3 +183,17 @@ v13 stub CanAttackEnemyWide @ .exp2 0x9a9800 (67B): gate [this+0x38ac]==156
   0x173114 (antes call 0x170300). DLL v13 MD5 885fa38ab7115e00157cafd9d9f4a91d.
 ENCODING LESSON: jcc rel32 de 6 bytes (0f85/0f84) escribe disp en +2, no +0;
   'mov ecx,esi' = 8b ce (8b cd = mov ecx,ebp!). Re-desensambla SIEMPRE.
+
+--- v14 (S35) — la lluvia de espadas + su hitbox ---
+Attack_02 0x1586b0 (familia, no exportado): spawn CFreeFallModel (0x45f01,
+FreeFall.ecl) en target+7.5 de altura; [0x628]=owner; solo AngelKnight la usa.
+CFreeFallModel: vtable 0x4d885c; Main=vt73 0xfa650; fall tick 0xfa2e0 (rayo
+Blade_Start->Blade_End, para SOLO en mundo RenderType==4); stop -> DamageAround
+0xf9fe0: AABB half [sword+0x3b8]=3.0 via FindEntitiesInRange (IAT 0x354be4b8)
++ filtros Moving Brush/clases; daño via vtable[+0x110].
+v14 stub @ .exp2 0x9a9900 (304B): hook 'call 0xfa2e0' @0xfa6e8; gates
+[latch 0x3a4]/[owner 0x364]/[owner+0x38ac]==156; si angel: AABB en pos ACTUAL
+-> daño + latch. 2 relocs HIGHLOW page 0x9a9000 offsets 0x934/0x9d4 (reusan
+padding; dir .reloc 0x93864 SIN cambios). DLL v14 MD5 3302133c497fd5bc3fd4d9aad0e013b4.
+LECCIONES: 8b ce = mov ecx,esi (8b cd = ebp!); exits múltiples = auditar stack
+por salida; offset de página reloc = 12 bits (0x9a9934-0x9a9000=0x934).

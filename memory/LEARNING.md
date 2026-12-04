@@ -1,3 +1,56 @@
+## Session 2026-12-04 (S35) — v14: THE SWORD-RAIN HITBOX (the real ask)
+
+### GOAL (user CORRECTION)
+"me referia a la habilidad del angel. La que invoca unas espadas... me referia a esa hitbox..."
+The v13 melee-cone patch was aimed at the WRONG feature. The ask = the Attack_02 sword rain.
+
+### THE FULL SKILL CHAIN (decoded top to bottom)
+- Attack_02 handler 0x1586b0 (family-internal, unexported): target pos + rand*4 horizontal
+  + 7.5 HEIGHT + pitch 360/heading -90 -> CreateEntity(0x45f01) = CFreeFallModel
+  (FreeFall.ecl, class 1131) per falling sword; sets [0x628]=owner, [0x364]=spawner,
+  [0x368]=target, pos/dir. Only the AngelKnight family spawns it (sites 0x1588a4 +
+  XCU thunks 0x4987a0/0x498809).
+- CFreeFallModel (vtable 0x4d885c): Main = vtable slot 73 @0xfa650; fall tick 0xfa2e0:
+  cast ray Blade_Start->Blade_End, stops ONLY on world (GetRenderType==4 = brush) —
+  entities never stop it; on stop: state 2 + ESpawnEffect(0x46b01) + DamageAround
+  (0xf9fe0): AABB centered at the STOP point, half-extents [sword+0x3b8]=3.0, via
+  Engine!FindEntitiesInRange (IAT 0x354be4b8) + filters (Moving Brush, class records
+  0x35634a68/0x35641a90) + vtable[+0x110] apply damage with dir into [0x4ec..0x500].
+- ROOT CAUSE of "no golpea a los del aire": the stop box is at the GROUND point; a flyer
+  above +3 never enters it; the falling sword itself has NO entity hitbox.
+
+### FIX v14 (slot-gated by OWNER)
+Stub 0x9a9900 (.exp2, 304B): hook 'call 0xfa2e0' @0xfa6e8 in Main.
+  gates: latch [0x3a4] / owner [0x364]==NULL / [owner+0x38ac]!=156 -> retail tail-jmp.
+  else: AABB 3.0^3 at the sword's CURRENT pos (GetPlacement) -> FindEntitiesInRange ->
+  victims? -> DamageAround(x,y,z) + latch=1 (ONE area-hit per sword while falling);
+  no victims -> keep falling (retry each tick). Ground-impact damage unchanged.
+  Two separate tails (frame/gate) — early exits must NOT 'add esp,0x38'.
+2 HIGHLOW relocs added for the stub's two IAT imm32 derefs ([GetPlacement],
+[FindEntitiesInRange]) REUSING zero padding slots in the existing page-0x9a9000 block
+(dir size unchanged). Page-offset math: 0x9a9934 - 0x9a9000 = 0x934 (12-bit!).
+
+### VERIFICATION
+unicorn ASLR end-to-end at 0x606b0000 WITH loader relocs applied: 5/5 PASS
+(damage exactly at sword's current pos; latch once; no-victim/latch/NULL/other-knight
+= retail). Diff vs v13 = 268B all inside stub+call site+2 reloc words; exports/headers/
+v11 wrapper/v13 stub intact.
+
+### RULES BORN
+#31 A user's 'la habilidad' can be a DIFFERENT subsystem than the last one patched —
+    enumerate the creature's actual attack set (melee think 0x1581e0 / skill handlers
+    0x1586b0 / poison v11) BEFORE choosing the hook point; ask which one when ambiguous
+    in the SAME reply that ships the best-guess patch.
+#32 Unexported family-internal handlers (the 0x156d60-0x158bc0 zone) are found via the
+    class vtable (dump entries pointing into the region) — export tables never list them.
+#33 EVERY hand-written stub with multiple exits needs a stack-path audit per exit
+    (frame allocated? add esp matches? ecx restored?) — this stub burned 4 assembly bugs:
+    8b-cd-vs-8b-ce x4, early-exit freeing an unallocated frame, jle to wrong tail, and
+    reloc page-offset miscomputed (0x9934 -> must be 0x934).
+#34 IAT absolute derefs inside .exp2 stubs REQUIRE HIGHLONG relocs (rule #16 restated);
+    prefer reusing padding slots so the .reloc directory size stays unchanged.
+
+
 ## Session 2026-12-04 (S34) — v13: the sword's hitbox reaches AIR enemies
 
 ### GOAL

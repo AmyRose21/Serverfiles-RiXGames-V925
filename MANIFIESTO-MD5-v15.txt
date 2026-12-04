@@ -1,0 +1,41 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v15.zip
+----------------------------------------------------
+b169ba3812ceab4acac24464789139c8  entitiesmp.dll (v15 — componente de la nube de veneno)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS, va igual)
+
+Bases:
+  entitiesmp.dll v14: 3302133c497fd5bc3fd4d9aad0e013b4
+  entitiesmp.dll v13: 885fa38ab7115e00157cafd9d9f4a91d
+  entitiesmp.dll v12: 1379fdfa85f8e36dbf715ecbd39ad3cd
+  entitiesmp.dll v7 (vivo): c0ae03116a316cc176f69da301dfc6e7
+  entitiesmp.dll ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12:     e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v15 vs v14 (31 bytes, todo en el clon):
+  Thunk donor 0x49a6c0 (antes CTFileName muerto del bull) = registro del nodo
+  de veneno: CEntityComponent(0x3565d444, type=3, id=0x4ab04,
+  'EFNMClasses\KingSkeletonEffect.ecl') vía IAT 0x354be218. Push order retail
+  (file,K2,id,type) => [esp+4]=type,+8=id,+c=K,+10=file (verificado con emulación).
+  Los 3 nodos quedan contiguos: 0x3565d414 / 0x3565d42c / 0x3565d444.
+  Destructor del array 0x4b8f60: push 2 -> push 3 (byte +7).
+  Record del Exp 0x9a94c0 +0x1c: count 2 -> 3 (el walk del engine).
+  Relocs bloque page-0x49a000 (file 0x69ad84, 378 entradas): ent[155] 0x36ce->0
+  y ent[156] 0x36d3->0 (instrucciones viejas del donor que ya no existen), ent[377]
+  0->0x36d7 (el imm del call [ctor] nuevo). El directorio .reloc NO crece.
+
+ROOT CAUSE del crash Engine.dll+0x13b46a (dump rix.exe.5252):
+  stack = CreateEntity+0x1a <- 0x2148a2 (spawn nube) <- 0x215050 (tick veneno)
+          <- 0x9a979d (wrapper v11). El tick del veneno del rey crea la nube con
+  CreateEntity(0x4ab04); ComponentForTypeAndID(record del angel, 3, 0x4ab04) ->
+  NULL (la ficha del clon no tenía ese componente) -> [eax+0x14] crash.
+  Mismo patrón S28 (0x4600a). El crash existía desde v11 (cuando instalé el
+  veneno) — de ahí que "ya estaba antes de la v14" y que el angel "jamás usaba
+  el veneno": crasheaba ANTES de mostrar la nube.
+
+Verificación:
+  unicorn XCU a base ASLR 0x606b0000 con loader-relocs aplicados: 3 nodos
+  registrados con this/imms REBASEADOS — (3,0x4ab04) con file 0x60b9d420 =
+  KingSkeletonEffect.ecl. Diff 31B limpio; exports/headers/v11/v13/v14 intactos.
+
+Rollback: DLL v14 (3302133c) = estado con el crash de la nube. creatures no
+participa.
