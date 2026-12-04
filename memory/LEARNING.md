@@ -1,3 +1,45 @@
+## Session 2026-12-04 (S41) — v20: live damage crash (EIP garbage, freed-heap retaddr)
+
+### EVIDENCE (dump 23:57, post-v19)
+Crash CHANGED: EIP=0x28a (unaligned garbage), return address in a FREED
+heap block (IP_IN_FREE_BLOCK), edx=0x41441690 = 12.25f (a damage amount!),
+engine!UpdateAllEntities above. => NOT the box bug (v19 killed that one);
+this is damage applied live while the engine iterates: victims die
+mid-iteration, the engine keeps calling into freed objects.
+
+### ROOT CAUSE
+v14/v18 stub called the FULL retail DamageAround (0xf9fe0) from a bare
+frame mid-tick. Retail only ever calls it from the ground-impact state
+with a proper ebp+SEH frame (0xfa5b9). Damage during UpdateAllEntities
+=> iterator invalidation => freed-object call => EIP garbage.
+
+### FIX v20 (replica endurecida of retail victim loop 0xfa134..0xfa2b3)
+1. SNAPSHOT victims to a stack array FIRST (retail class filters
+   IsDerivedFrom 0x35634a68 / 0x35641a90), damage the COPY after —
+   dead iteration, immune to engine mutation.
+2. Damage descriptor [sword+0x494..0x4a0] = victim position + amount
+   [0x3b8] (retail layout).
+3. OnDamage vtable+0x110, thiscall 2 stack args (callee cleans 8).
+4. Retail dtor 0x15b40; preamble early-exits re-pointed to the new
+   epilogue (they still targeted the v18 tail address!).
+
+### MonitorRix v3 (the 'no detecta' complaint)
+PS 64-bit CANNOT see the 32-bit game DLLs via .NET Process.Modules
+(WoW64 limitation — CSV had 6 rows: rix.exe + wow64 only). Fix:
+CreateToolhelp32Snapshot with TH32CS_SNAPMODULE|MODULE32 (the
+Sysinternals listdlls trick) — sees the 32-bit modules of the child.
+
+### RULES BORN
+#54 Never call a big retail function (with its own SEH/re-queries) from
+    a bare hook frame: replicate the INNER loop instead with a SNAPSHOT
+    of the iteratees, then act on the copy (iterator invalidation kills).
+#55 WoW64: a 64-bit parent's Process.Modules does NOT list the 32-bit
+    child's DLLs — use CreateToolhelp32Snapshot(TH32CS_SNAPMODULE|MODULE32).
+#56 Emulator fakes must preserve callee-saved registers (my box-copy
+    fake clobbered esi/edi and corrupted the sword pointer mid-run).
+#57 SIB bytes: [base+idx*4] scale=10 → SIB=0xBB(edi)/0x93(edx)/0x53 was
+    ×2 (scale 01). Hand-assembled SIBs need a decode pass before use.
+
 ## Session 2026-12-04 (S40) — v19: THE REAL sword bug: my AABB layout was wrong since v14
 
 ### EVIDENCE (user's best dump yet, 23:37)
@@ -2536,3 +2578,15 @@ modulos_pid*.csv, and the .dmp (+ analisis-dump.txt if cdb exists).
 5. **Post-mortem waits 3 s before collecting** so WER finishes writing
    the dump; the dump is COPIED into the incident folder (LocalDumps
    keeps up to DumpCount=10 originals).
+
+### Session 2026-12-04 (S41b) — MonitorRix parse error: em-dash sin BOM
+Windows PowerShell 5.1 lee los .ps1 SIN BOM como ANSI: el em-dash UTF-8
+(3 bytes E2 80 94) se convierte en 'â€"' con comilla tipografica '"' —
+PowerShell trata las comillas tipograficas como delimitadores de string
+→ la cadena se rompe → cascada de errores de parseo ('token MB
+inesperado', llaves sin cerrar, etc.) que señalan líneas correctas.
+### RULE #58
+Todo .ps1 que entregues debe ser ASCII PURO (fold em-dash→'-', acentos→
+sin acento) + BOM UTF-8. ASCII puro parsea igual en cualquier codepage;
+el BOM cubre futuras ediciones del usuario. NUNCA reescribir un .ps1 sin
+verificar encoding con: open(f,'rb').read()[:3] == BOM + scan bytes>127.

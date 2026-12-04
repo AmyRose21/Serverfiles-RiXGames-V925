@@ -1,23 +1,27 @@
 ================================================================
- MONITOR RIX - kit de diagnostico del cierre del cliente (S26)
+ MONITOR RIX - kit de diagnostico del cierre del cliente (v4/S41b)
 ================================================================
 
 PARA QUE SIRVE
 --------------
-Tu cliente (rix.exe) se cierra al invocar la criatura y el sistema de
-logs no dice POR QUE (el "Exception!!" viene del Engine.dll y se traga
-el detalle antes de que Windows lo vea). Este kit pone OJOS EXTERNOS al
-proceso y captura:
+Tu cliente (rix.exe) se cierra y el sistema de logs no dice POR QUE
+(el "Exception!!" viene del Engine.dll y se traga el detalle antes de
+que Windows lo vea). Este kit pone OJOS EXTERNOS al proceso y captura:
 
   * DUMP COMPLETO de memoria del proceso al momento del cierre
     (WER LocalDumps - integrado en Windows, no hay que instalar nada)
-  * Que DLLs tenia cargadas y su MD5 (confirma que entitiesmp.dll v5
-    es la que esta en juego - si tu MD5 no es 9b20bc25... el parche no
-    llego al cliente!)
+  * Que DLLs tenia cargadas y su MD5: v4 ARREGLA la enumeracion que
+    dejaba el CSV en 6 filas (struct incompleto), y ademas toma el MD5
+    de EntitiesMP.dll / Engine.dll / GameMP.dll / GameGUIMP.dll
+    DIRECTO DEL DISCO aunque la enumeracion en vivo falle: con eso
+    atribuimos el crash a la version exacta que estaba en juego
   * El TEXTO COMPLETO de cualquier dialogo que el juego muestre antes
     de morir (el "Exception!!" con su contexto completo)
   * Del Event Log de Windows: modulo culpable, codigo de excepcion y
     offset exacto del fallo
+  * El informe traduce el offset: si cae en 0x9a9800-0x9a9b40 te dice
+    que es NUESTRO stub, y si la excepcion es 0xC000001D (instruccion
+    ilegal) explica que es un encoding x87 invalido (el bug de v20)
   * Opcional: traza de TODOS los movimientos (archivos/registro/red)
     con ProcMon, o traza de TODAS las excepciones con stack (cdb)
   * Un INFORME_*.txt que resume el veredicto en texto claro
@@ -25,6 +29,13 @@ proceso y captura:
 No modifica el juego ni al cliente: SOLO observa. Lo unico que toca
 del sistema es una clave de registro (WER LocalDumps) que se puede
 quitar con la opcion 7 del menu.
+
+SOBRE Engine.dll / Entities.dll (v4)
+------------------------------------
+Engine.dll SI existe y SI la vigila: rix.exe y EntitiesMP.dll la
+importan (FindEntitiesInRange, IsDerivedFromClass, GetBonePositionAbs
+viven ahi). "Entities.dll" NO existe como archivo: es la ambiguedad
+del nombre de EntitiesMP.dll - el juego no crea DLLs temporales.
 
 REQUISITOS
 ----------
@@ -55,28 +66,34 @@ QUE MANDARME DESPUES
 --------------------
 Todo el contenido de la carpeta INFORME_* del incidente (menos el .dmp
 si es muy grande) - en particular:
-  * INFORME.txt
+  * INFORME.txt (trae la linea "DLL en juego al morir" con los MD5)
   * dialogos-capturados.txt
   * reporte-wer.txt
   * modulos_pidXXXX.csv
 
 CON ESO el kit dice, por ejemplo:
-  "Modulo culpable: entitiesmp.dll, offset 0x123456, 0xC0000005
-   acceso violado" -> dire EXACTAMENTE que instruccion nuestra falla.
+  "Modulo culpable: EntitiesMP.dll, offset 0x9a99fa, 0xC000001D
+   instruccion ilegal" -> dire EXACTAMENTE que instruccion nuestra falla
+   (ese caso fue v20: fcomip mal codificado; v21 lo corrige).
   o
-  "Modulo culpable: engine.dll" -> el motor se atraganto con datos que
+  "Modulo culpable: Engine.dll" -> el motor se atraganto con datos que
    le mando una clase (y el dialogo capturado dira cual).
 
 IMPORTANTE: CONFIRMA LA VERSION DEL DLL
 --------------------------------------
-Cuando rix.exe arranque, el monitor imprime las DLLs con su MD5.
-Tu entitiesmp.dll debe ser una de:
-    9b20bc25a930f6f6542e401ab4c4b446  = v5 (S25, donante)  <- ACTUAL
+Cuando rix.exe arranque, el monitor imprime las DLLs con su MD5 (y el
+informe final trae la linea "DLL en juego al morir"). Tu
+entitiesmp.dll debe ser una de:
+    d44561f8be255aceb211d0ac7e0d6cbd  = v21 (S41b) <- ACTUAL
+    43dc18f32b405a2d46f654c37f4def71  = v20 - CRASHA (0xC000001D)
+    13f116e5ea00c458591aacbe4df78c9b  = v19 (S40)
+    7d595d5871a1371b8a94dba8ba4b280f  = v18 (S39)
+    9b20bc25a930f6f6542e401ab4c4b446  = v5 (S25, donante)
     9d29238984a36d5d62888aae39f4046c  = v4 (S23)
     cd967ec6e02e5c962d765a75d2705101  = v3 (S22)
-Si aparece otra MD5 (o "no aparece en la lista de modulos"), el parche
-que crees tener instalado NO es el que esta cargando el juego - ese
-seria el primer problema a arreglar (ruta del Bin\ del launcher).
+Si aparece otra MD5, el parche que crees tener instalado NO es el que
+esta cargando el juego - ese seria el primer problema a arreglar
+(ruta del Bin\ del launcher).
 
 OPCIONES DEL MENU
 -----------------
@@ -99,4 +116,15 @@ NOTAS
  * Si WerSvc no esta corriendo, el monitor te lo avisara (los dumps
    necesitan ese servicio: net start WerSvc).
  * Para abortar el vigia: cierra su ventana (Ctrl+C).
+
+HISTORICO
+---------
+ v4 (S41b): struct Toolhelp32 completo (szExePath) = arregla el CSV de
+   6 filas; MD5 del disco de las 4 criticas SIEMPRE en el informe;
+   Engine.dll vigilada; tabla MD5 con v21; mapeo RVA del crash a la
+   region de stubs; explicacion del 0xC000001D.
+ v3.1 (S41): fix de parseo (ASCII + BOM UTF-8).
+ v3 (S41): Toolhelp32 para ver las DLL 32-bit del proceso WoW64.
+ v2 (S40): espera de 90 s a que el juego cargue sus DLL.
+ v1 (S26): kit inicial (WER LocalDumps + dialogos + eventos).
 ================================================================

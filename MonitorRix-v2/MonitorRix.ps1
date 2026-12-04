@@ -1,6 +1,7 @@
 ﻿# ============================================================
 #  MonitorRix.ps1  -  Kit de monitoreo y diagnostico de rix.exe
-#  Sesion S26 (2026-12-03). Companero: MONITOR_RIX.bat
+#  v4 (S41b): struct Toolhelp32 completo (szExePath) + MD5 del disco
+#  + Engine.dll vigilada + tabla v21. Companero: MONITOR_RIX.bat
 #
 #  QUE HACE:
 #    - Instala captura automatica de dumps (WER LocalDumps) para rix.exe
@@ -176,20 +177,23 @@ public static class ModEnum {
         public uint modBaseSize;
         public IntPtr hModule;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst=256)]
-        public string szModulePath;
+        public string szModule;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)]
+        public string szExePath;
     }
     public static List<string[]> List(uint pid) {
         var outl = new List<string[]>();
         const uint SNAP = 0x00000008 | 0x00000010;  // MODULE | MODULE32
         IntPtr snap = CreateToolhelp32Snapshot(SNAP, pid);
-        if (snap == IntPtr.Zero || snap == (IntPtr)(-1)) return outl;
+        if (snap == IntPtr.Zero || snap == (IntPtr)(-1)) return outl;  // error en GetLastError()
         var me = new MODULEENTRY32W(); me.dwSize = (uint)Marshal.SizeOf(typeof(MODULEENTRY32W));
         if (Module32FirstW(snap, ref me)) {
             do {
                 outl.Add(new string[] {
-                    me.szModulePath,
+                    me.szExePath,
                     me.modBaseAddr.ToString("X"),
-                    me.th32ProcessID.ToString()
+                    me.th32ProcessID.ToString(),
+                    me.modBaseSize.ToString()
                 });
             } while (Module32NextW(snap, ref me));
         }
@@ -205,6 +209,7 @@ function Get-ModuleRows {
     $rows = @()
     try {
         # 1) Toolhelp32: SI ve los modulos 32-bit dentro del proceso WoW64
+        #    (struct completo v4: dwSize correcto; v3 fallaba silencioso)
         $mods = [ModEnum]::List([uint32]$proc.Id)
         if ($mods.Count -gt 0) {
             foreach ($m in $mods) {
@@ -244,6 +249,33 @@ function Get-ModuleRows {
             }
         }
     } catch { return $null }
+
+    # 3) red de seguridad v4: DLL criticas DIRECTO DEL DISCO (Bin\).
+    #    Aunque la enumeracion en vivo falle, el MD5 queda en el CSV:
+    #    con eso atribuimos el crash a la version que toca.
+    if ($proc -and $proc.Path) {
+        $bin = Split-Path -Parent $proc.Path
+        $criticas = @('EntitiesMP.dll','Engine.dll','GameMP.dll','GameGUIMP.dll',
+                      'UIToolKit.dll','KeyHook.dll','Buddy2.dll','libtcmalloc_minimal.dll')
+        foreach ($dll in $criticas) {
+            $p = Join-Path $bin $dll
+            if (Test-Path -LiteralPath $p) {
+                $md5 = ''
+                try { $md5 = (Get-FileHash -LiteralPath $p -Algorithm MD5 -ErrorAction Stop).Hash } catch { $md5 = '(sin acceso)' }
+                $ver = ''
+                try { $ver = ([System.Diagnostics.FileVersionInfo]::GetVersionInfo($p)).FileVersion } catch { }
+                if (-not ($rows | Where-Object { $_.Modulo -ieq $dll })) {
+                    $rows += [pscustomobject]@{
+                        Modulo    = $dll
+                        Ruta      = $p
+                        Version   = $ver
+                        Base      = '(en disco)'
+                        MD5       = $md5
+                    }
+                }
+            }
+        }
+    }
     return $rows
 }
 
@@ -258,7 +290,11 @@ function Save-ModuleSnapshot {
     }
     $deadline = (Get-Date).AddSeconds(90)
     $seenFirst = $false
-    while (-not ($rows | Where-Object { $_.Modulo -like '*entitiesmp*' })) {
+    # v4: la fila del DISCO (Base '(en disco)') llega al instante; esperamos
+    # la enumeracion VIVA (Base real de ASLR, util para leer el dump):
+    while ($true) {
+        $vivo = $rows | Where-Object { $_.Modulo -like '*entitiesmp*' -and $_.Base -ne '(en disco)' }
+        if ($vivo) { break }
         if ((Get-Date) -gt $deadline) { break }
         if (-not $seenFirst) {
             Log "Esperando a que el juego cargue EntitiesMP.dll (reintentando hasta 90 s)..."
@@ -284,7 +320,8 @@ function Save-ModuleSnapshot {
     }
     # Las versiones conocidas (parche RiX + donantes):
     $mapa = @{
-        '43DC18F32B405A2D46F654C37F4DEF71' = 'v20 (S41: snapshot de victimas) <-- ACTUAL'
+        'D44561F8BE255ACEB211D0AC7E0D6CBD' = 'v21 (S41b: encodings fcomip/fsubrp) <-- ACTUAL'
+        '43DC18F32B405A2D46F654C37F4DEF71' = 'v20 (S41) - CRASHA: #UD 0xC000001D @ 0x9a99fa'
         '13F116E5EA00C458591AACBE4DF78C9B' = 'v19 (S40: box per-eje + capacity)'
         '7D595D5871A1371B8A94DBA8BA4B280F' = 'v18 (S39: guard spawn-zone)'
         'CAC0B11DE9986A3EE7CC295C9FE08401' = 'v19-beta (capacity sin box fix)'
@@ -296,6 +333,13 @@ function Save-ModuleSnapshot {
         $k = ($e.MD5 -replace '-', '')
         if ($mapa.ContainsKey($k)) { Log ("-> esa entitiesmp.dll es la {0}" -f $mapa[$k]) }
         else { Log "-> MD5 de entitiesmp.dll NO esta en la tabla: $k (mandalo para identificarla)" }
+    }
+    # Vigilancia v4 de Engine.dll y GameMP.dll (motor nativo):
+    $eng = $rows | Where-Object { $_.Modulo -ieq 'Engine.dll' }
+    if ($eng) {
+        Log ("DLL EN JUEGO: {0}  MD5 {1}  Base {2} (motor nativo)" -f $eng.Ruta, $eng.MD5, $eng.Base)
+    } else {
+        Log 'AVISO: Engine.dll no aparece en la enumeracion (revisala en el CSV).'
     }
 }
 
@@ -504,6 +548,17 @@ function Invoke-PostMortem {
         $lines += "o el propio engine cerro la conexion antes de morir)."
     }
     $lines += ""
+    # MD5 de las DLL criticas al morir (atribucion de version):
+    $lines += "DLL en juego al morir (MD5 del Bin):"
+    if ($script:dllMd5Snapshot) {
+        foreach ($k in @('EntitiesMP.dll','Engine.dll','GameMP.dll','GameGUIMP.dll')) {
+            $v = $script:dllMd5Snapshot[$k]
+            if ($v) { $lines += "  $k : $v" }
+        }
+    } else {
+        $lines += "  (no capturado: el proceso no arranco bajo vigilancia)"
+    }
+    $lines += ""
     if ($modCulpa) {
         $lines += "Modulo culpable (WER): $modCulpa"
         $lines += "Codigo de excepcion : $excCode"
@@ -513,6 +568,16 @@ function Invoke-PostMortem {
             $lines += ""
             $lines += ">>> El crash esta DENTRO de entitiesmp.dll (NUESTRO parche)."
             $lines += ">>> RVA aproximado del fallo = $faultOff (offset desde la base del modulo)."
+            $offN = 0
+            try { $offN = [Convert]::ToInt64(($faultOff -replace '^0x',''), 16) } catch { }
+            if ($offN -ge 0x9a9800 -and $offN -lt 0x9a9b40) {
+                $lines += ">>> ESE RVA CAE EN NUESTRO STUB (.exp2 0x9a9800-0x9a9b40):"
+                $lines += ">>>   0x9a9800 = hitbox aerea v13 | 0x9a9900 = bucle de dano v14-v21"
+            }
+            if ($excCode -match 'c000001d') {
+                $lines += ">>> 0xC000001D = INSTRUCCION ILEGAL: encoding x87 invalido en el stub"
+                $lines += ">>> (v20 tenia fcomip mal codificado en 0x9a99fa; v21 lo corrige)."
+            }
         } elseif ($modCulpa -match 'engine') {
             $lines += ""
             $lines += ">>> El crash esta DENTRO de Engine.dll (motor nativo, no lo tocamos)."
@@ -575,6 +640,17 @@ function Start-Watchdog {
                 Log "rix.exe ARRANCO (pid $($p.Id)) a las $startedAt"
                 Log "Volcando los modulos cargados (con MD5)..."
                 Save-ModuleSnapshot -proc $p -destCsv (Join-Path $outDir ("modulos_pid$($p.Id).csv"))
+                # MD5 de las criticas para el informe post-mortem:
+                $script:dllMd5Snapshot = @{}
+                if ($p.Path) {
+                    $bin = Split-Path -Parent $p.Path
+                    foreach ($dll in @('EntitiesMP.dll','Engine.dll','GameMP.dll','GameGUIMP.dll')) {
+                        $pf = Join-Path $bin $dll
+                        if (Test-Path -LiteralPath $pf) {
+                            try { $script:dllMd5Snapshot[$dll] = (Get-FileHash -LiteralPath $pf -Algorithm MD5 -ErrorAction Stop).Hash } catch { $script:dllMd5Snapshot[$dll] = '(sin acceso)' }
+                        } else { $script:dllMd5Snapshot[$dll] = '(no existe en Bin)' }
+                    }
+                }
 
                 # iniciar ProcMon si se pidio
                 if ($procMonPath) {

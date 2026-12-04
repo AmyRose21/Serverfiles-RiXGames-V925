@@ -1,0 +1,59 @@
+LEEME - RiXGames AngelKnightExp BOSS v21 (2026-12-04)
+=====================================================
+
+QUE SE ARREGLO EN v21
+---------------------
+Tu ultimo informe (cierre a los 106.8 s, excepcion 0xC000001D
+"instruccion ilegal" en EntitiesMP.dll offset 0x9a99fa) encontro al
+culpable con nombre y apellidos: UN BYTE del parche v20.
+
+En el stub del bucle de dano escribimos la instruccion FCOMIP ST(1)
+(encoding x87) con los bytes EQUIVOCADOS: 'df e1' en vez de 'df f1'.
+'df e1' no es ninguna instruccion para la CPU -> #UD -> excepcion
+0xC000001D con EIP exactamente en 0x9a99fa. El informe de Windows
+senalo el byte exacto.
+
+De regalo, el analisis destapo un 2o bug al lado: la instruccion de
+resta del guard de altura tenia el signo invertido (calculaba
+1-spawn en vez de spawn-1), con lo que el guard de zona baja casi
+nunca se activaba y el dano aereo salia siempre. Tambien corregido.
+
+Total: 2 bytes cambiados en todo el archivo. El resto de v20 (que ya
+tenia el snapshot de victimas del bucle retail) queda intacto.
+
+INSTALACION (2 pasos)
+---------------------
+1. Copia entitiesmp.dll a tu Client V925RiXGames\Bin\ sobrescribiendo
+   el anterior (el v20 que crashea). Verifica:
+       certutil -hashfile entitiesmp.dll MD5
+   debe dar:
+       d44561f8be255aceb211d0ac7e0d6cbd
+2. Copia la carpeta MonitorRix-v2 entera (viene el monitor v4: la
+   enumeracion de modulos estaba rota desde el principio - solo veia
+   6 DLL del sistema y nunca te mostro ni EntitiesMP.dll ni
+   Engine.dll; ahora si, y ademas te imprime el MD5 de las DLL
+   criticas en cada informe).
+
+QUE VIGILA EL MONITOR v4
+-------------------------
+  * Tu entitiesmp.dll (identifica la version por MD5)
+  * Engine.dll (SI existe y SI importa: el motor nativo del juego;
+    FindEntitiesInRange y las funciones que usa nuestro parche viven
+    en Engine.dll, no en una "Entities.dll" - esa no existe, el juego
+    no crea DLLs temporales)
+  * GameMP.dll, GameGUIMP.dll y el resto del Bin
+
+SI VUELVE A CRASHEAR
+---------------------
+Manda la carpeta informes\INFORME_* completa (menos el .dmp si pesa
+mucho). Con el monitor v4 el informe trae: MD5 de las DLL al morir,
+modulo culpable, offset (traducido: te dice si cae en nuestro stub) y
+la explicacion del codigo de excepcion.
+
+MD5 PARA REFERENCIA
+-------------------
+  v21  d44561f8be255aceb211d0ac7e0d6cbd  <- ACTUAL
+  v20  43dc18f32b405a2d46f654c37f4def71  (crashea: fcomip mal codificado)
+  v19  13f116e5ea00c458591aacbe4df78c9b
+  v18  7d595d5871a1371b8a94dba8ba4b280f
+  v5   9b20bc25a930f6f6542e401ab4c4b446  (donante retail)

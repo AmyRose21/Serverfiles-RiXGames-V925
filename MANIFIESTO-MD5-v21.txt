@@ -1,0 +1,60 @@
+MANIFIESTO MD5 - RiXGames AngelKnightExp BOSS v21 (2026-12-04 S41b)
+===================================================================
+
+ENTIDAD PRINCIPAL
+------------------
+entitiesmp.dll     d44561f8be255aceb211d0ac7e0d6cbd   (v21 - INSTALAR)
+
+QUE CORRIGE v21 RESPECTO A v20
+-------------------------------
+El crash de las 00:35 (WER: excepcion 0xC000001D "instruccion ilegal"
+en EntitiesMP.dll offset 0x9a99fa) era UN BYTE de nuestro stub v20:
+el encoding de FCOMIP ST(1). Emitimos 'df e1' (x87 indefinido -> la
+CPU levanta #UD); el encoding correcto es 'df f1'. 2 bytes corregidos:
+  0x9a99fa: df e1 -> df f1   FCOMIP st(1) real
+  0x9a99f5: de e1 -> de e9   FSUBRP st(1): umbral de altura = spawn-1
+             (v20 tenia el signo invertido: umbral 1-spawn -> el guard
+             casi nunca se activaba y el dano aereo salia SIEMPRE)
+
+El resto del archivo es BYTE A BYTE identico a v20 (2 bytes diff).
+
+VERIFICACION v21
+-----------------
+  * GNU as (ground truth): fcomip st(1) = df f1; fsubrp st(1) = de e9
+  * unicorn: guard de altura con las 3 relaciones (mayor/menor/igual)
+  * emulacion del bucle completo (motor fiel): PASS A-E + BOX OK
+  * auditoria x87 de TODA la region de stubs: 0 encodings indefinidos
+  * MD5 verificado dos veces tras regenerar desde el script
+
+COMPANEROS (sin cambios de contenido, versiones nuevas del kit)
+---------------------------------------------------------------
+MonitorRix-v2\MONITOR_RIX.bat                       (igual que v20)
+MonitorRix-v2\MonitorRix.ps1    v4: enumeracion de modulos ARREGLADA
+  (struct Toolhelp32 completo: era el bug del CSV de 6 filas), MD5 de
+  EntitiesMP/Engine/GameMP/GameGUIMP del disco SIEMPRE en el informe,
+  Engine.dll vigilada, tabla MD5 actualizada con v21, mapeo del RVA
+  del crash a la region de stubs.
+MonitorRix-v2\LEEME.txt         v4 (como usarlo + historico)
+
+REFERENCIAS DEL CLIENTE RETAIL (no tocar)
+-----------------------------------------
+rix.exe      bae5928c657cc4bc2a41e88ffc85c94f   (tu CSV coincide: intacto)
+Engine.dll   (no esta en este repo; el del Bin de tu cliente - el
+              monitor v4 te imprime su MD5 para referencia futura)
+GameMP.dll   4705a6f83fd5786cd0f78d4810edfc9b
+GameGUIMP.dll cd09e6917f761327f17b6d198421362f
+creatures.dat (cliente) - sin cambios desde v12
+
+INSTALACION
+-----------
+Copia entitiesmp.dll a tu Client V925RiXGames\Bin\ (sobrescribe el
+v20 que crashea). Verifica: certutil -hashfile entitiesmp.dll MD5
+debe dar d44561f8be255aceb211d0ac7e0d6cbd. Copia tambien la carpeta
+MonitorRix-v2 completa (el v4 del monitor).
+
+SI VUELVE A CRASHEAR
+---------------------
+Manda la carpeta informes\INFORME_* completa. El monitor v4 ahora
+imprime la version exacta de las DLL al morir (MD5) y traduce el
+offset del crash: sabremos al instante si es de nuestro stub o del
+motor nativo.
