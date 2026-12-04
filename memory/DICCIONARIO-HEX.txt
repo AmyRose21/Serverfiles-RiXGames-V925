@@ -212,17 +212,33 @@ reloc-safe: imms VA en offsets cubiertos 0x6c3/0x6c8/0x6d7 (slot 377); viejos
 LECCIÓN: clonar el RECORD completo de componentes del dono (modelo S28, nube S36)
 o el crash-loop sigue un id a la vez.
 
---- v16 (S37) — lluvia de espadas + crash módulo unknown ---
-Attack_02 0x1586b0: CreateEntity(0x45f01) por espada — id del angel retail
-  (1119), nodo {3,0x45f01,'EFNMClasses\FreeFallModel.ecl'} @0x3565bc30 (XCU
-  0x4987e0). El string 0x354e5000 = 'EFNMClasses\FreeFallModel.ecl'.
-CFreeFallModel (1131, record 0x62ed28, New 0xf9f70 alloc 0x510):
-  SetDefaultProperties 0xf9dd0 escribe +0x398..+0x3bc (incl. +0x3a4 int=0,
-  +0x3b8 float=3.0=AABB half). Su fall tick 0xfa2e0 crea el land-effect con
-  CreateEntity(0x46b01) sobre SU PROPIO record ({3,0x46b01,BasicEffect.ecl}
-  @0x35654930, XCU 0x48f040).
-DamageAround 0xf9fe0: ret 0xc (callee limpia); retail callers NO add esp.
-FindEntitiesInRange IAT 0x354be4b8: ret 0xc (50 call sites sin add esp).
-'module unknown' + EIP diminuto (0x297/0x393) = entidad a medias -> tick sobre
-basura -> salto salvaje. FIX v16 = 1 byte: XCU 0x49a669 push 0x4c001->0x45f01.
-LECCIÓN: re-label de nodo inútil > thunks nuevos.
+--- v17 (S38) — crash persistente = colisión BSS v15 ---
+Cadena veneno (final): wrapper v11 0x9a9700 -> 0x214d60 (driver 0x2145e0..0x21506b:
+FireOrHit por enemigo; al final 'lea eax,[ebx+0x3bcc]; call 0x214850') -> helper
+nube 0x214850: GetPlacement; push 0x4ab04; CreateEntity -> ComponentForTypeAndID
+en el record del INVOCADOR.
+0x4ab01 (BasicEffect, fn 0x214430) y 0x4ab03 (SoulCannon, fn 0x213d63+) = caminos
+del think-tick MUSKETEER 0x215070 — NO del angel.
+Tabla XCU (CRT RVA 0x4bfc1c..): ...0x49a610(property bull) 0x49a640(Exp nodos)
+0x49a6c0(nube v15->v17 .exp2) 0x49a6e0(property vecina 0x3565d450) 0x49a6f0
+(LongBow 0x4620a @0x3565d470)... — el ORDEN importa: el vecino PISA 12B del slot
+0x3565d444 si alguien lo usa.
+BSS donor zone 0x3565d000..0x3565d900: PACKED (sin ventanas de 0x48B).
+FIX v17: nodos del Exp en .exp2 0x9a9b00/18/30; reloc nueva = zero slot [181]
+(bloque page-0x9a9000, file 0x6da4f4, entry idx 181 -> offset 0x94d8).
+LECCIONES: emular TODOS los escritores de la tabla XCU (no solo el propio);
+slot libre = ningun ctor LATERAL escribe dentro; re-dump tras reverts.
+
+--- v18 (S39) — CFreeFallModel decodificado + UAF espadas ---
+CFreeFallModel fields (Initialize 0xf9dd0 + creation 0x158a88):
+[0x364]owner [0x368]target [0x36c..0x374]pos [0x380]fuse [0x384]STATE
+(0=spawn; event 1 -> 1=falling; Main gates on ==1) [0x388..0x394]VELOCITY
+[0x398..0x3a4]SPAWN-XYZ (Initialize 0xf9ee9 + creación 0x158a42)
+[0x3b0/0x3b4/0x3b8]params (0x3b8=radio box) [0x3c0]placement.
+Event dispatcher 0xf9750: eax==1 (de Initialize(e,event,1)) -> [0x384]=1.
+Attack_02 = 7 espadas por casteo ('cmp eax,7; jl').
+Huecos PROBADOS muertos: 0x3c4..0x407 (cero refs en todo .text) — latch v18 = 0x3c8.
+FPU x86: fsubrp st(1),st(0) = de e1 = st1:=st0-st1 (INVERTIDA!); fsubp = de e9
+= st1:=st1-st0. fcomi = df e1 (sin pop); fcomip = df f1 (pop). Emular SIEMPRE.
+UAF firma: IP_IN_FREE_BLOCK + EIP diminuto + registro con retaddr preservado
+= doble-muerte en el mismo tick -> liberación prematura en el sweep.

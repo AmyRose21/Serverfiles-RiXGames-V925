@@ -1,0 +1,71 @@
+RiXGames-AngelKnightExp-BOSS-v18.zip — FIX DEL CRASH DE LA LLUVIA DE ESPADAS (2026-12-04)
+========================================================================================
+
+TU REPORTE
+----------
+Crashes a las 22:43 y 22:46 (94s de sesión) — esta vez SÍ llegó el dump con el
+stack del crash, y con él encontré la causa de verdad. Gracias: ese
+analisis-dump.txt fue la pista que faltaba.
+
+DIAGNÓSTICO
+-----------
+El dump muestra el fallo DENTRO del motor: "UpdateAllEntities" (el bucle que
+cada frame recorre todas las entidades del mundo) haciendo una llamada sobre
+memoria de entidad YA LIBERADA (bloque de heap 3c9ba400, marcado como
+"IP_IN_FREE_BLOCK"). El valor de edi preservado en el crash es exactamente la
+dirección de retorno del hook de la espada — el crash pasa por el camino de
+la lluvia de espadas.
+
+Mecanismo: el daño aéreo de mi parche v14 y el daño normal de la espada al
+tocar el suelo podían golpear A LAS MISMAS VÍCTIMAS EN EL MISMO TICK (cuando
+la espada está por aterrizar con enemigos debajo). Doble golpe simultáneo =
+doble procesado de muerte en un mismo frame = una entidad se libera antes de
+tiempo mientras el motor seguía iterándola = el crash con "módulo unknown".
+
+EL FIX v18
+----------
+1. GUARD DE ALTURA: el daño aéreo de la espada ahora solo funciona en la
+   parte ALTA de la caída (donde están los enemigos voladores — que era lo
+   que pediste originalmente). Cuando la espada baja de cierta altura, mi
+   daño se apaga solo y el daño normal de la espada al tocar el suelo se
+   hace cargo: NUNCA los dos en el mismo tick. La lluvia funciona igual:
+   los voladores alto se siguen golpeando al caer, y lo que está abajo
+   recibe el daño del impacto en el suelo como siempre.
+2. LATCH REUBICADO a una casilla interna de la entidad que está demostrado
+   que nadie usa (la que usaba antes la tocaba el constructor del modelo).
+3. Dos bugs de ensamblado de la FPU corregidos (los cazó la emulación:
+   una instrucción de comparación estaba mal codificada y una resta estaba
+   invertida — el guard habría comparado al revés).
+
+VERIFICACIÓN
+------------
+Emulación completa con ASLR (5 escenarios): espada alta con víctimas → daño
++latch correctos; espada baja → SIN daño aéreo (el retail cubre); ya dañada
+→ pasa de largo; propietario no-angel → pasa de largo; sin víctimas → sin
+daño. Pila balanceada en los 5 caminos. Diff total contra v17: solo el
+propio stub de la espada (279 bytes); veneno v11, melee v13, nodos v17,
+exportaciones (7053) y headers intactos.
+
+INSTALACIÓN
+-----------
+ 1. Cierra el juego y el launcher.
+ 2. Copia entitiesmp.dll a la carpeta del cliente. creatures.dat SIN CAMBIOS.
+ 3. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll v18: 7d595d5871a1371b8a94dba8ba4b280f  (antes v17: 60f47a18)
+ creatures.dat    : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+PRUEBA RECOMENDADA
+------------------
+1. Suelta la lluvia de espadas sobre un grupo con enemigos voladores ALTOS
+   (deben recibir el daño en el aire, como antes).
+2. Suelta la lluvia sobre enemigos en el suelo (reciben el daño del
+   impacto, como siempre).
+3. Deja al angel peleando varios minutos con la lluvia activa — el crash
+   era a los ~90 segundos, así que 3-5 minutos limpios ya son señal buena.
+
+Si vuelve a crashear: mándame el analisis-dump.txt NUEVO (el monitor lo
+genera en MonitorRix\informes) — con esta base el siguiente diagnóstico
+es directo.

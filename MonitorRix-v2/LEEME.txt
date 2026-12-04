@@ -1,0 +1,102 @@
+================================================================
+ MONITOR RIX - kit de diagnostico del cierre del cliente (S26)
+================================================================
+
+PARA QUE SIRVE
+--------------
+Tu cliente (rix.exe) se cierra al invocar la criatura y el sistema de
+logs no dice POR QUE (el "Exception!!" viene del Engine.dll y se traga
+el detalle antes de que Windows lo vea). Este kit pone OJOS EXTERNOS al
+proceso y captura:
+
+  * DUMP COMPLETO de memoria del proceso al momento del cierre
+    (WER LocalDumps - integrado en Windows, no hay que instalar nada)
+  * Que DLLs tenia cargadas y su MD5 (confirma que entitiesmp.dll v5
+    es la que esta en juego - si tu MD5 no es 9b20bc25... el parche no
+    llego al cliente!)
+  * El TEXTO COMPLETO de cualquier dialogo que el juego muestre antes
+    de morir (el "Exception!!" con su contexto completo)
+  * Del Event Log de Windows: modulo culpable, codigo de excepcion y
+    offset exacto del fallo
+  * Opcional: traza de TODOS los movimientos (archivos/registro/red)
+    con ProcMon, o traza de TODAS las excepciones con stack (cdb)
+  * Un INFORME_*.txt que resume el veredicto en texto claro
+
+No modifica el juego ni al cliente: SOLO observa. Lo unico que toca
+del sistema es una clave de registro (WER LocalDumps) que se puede
+quitar con la opcion 7 del menu.
+
+REQUISITOS
+----------
+  Windows 7 o mas nuevo, PowerShell 5.1 (viene de fabrica), y ejecutar
+  como Administrador (el .bat se auto-eleva solo).
+  ProcMon / cdb son OPCIONALES (mejoran la traza si los tienes).
+
+COMO USARLO (3 pasos)
+---------------------
+ 1. Descomprime esta carpeta DONDE QUIERAS (puede ser el escritorio).
+    Ejecuta MONITOR_RIX.bat (clic derecho > Ejecutar como
+    administrador si no se eleva solo).
+
+ 2. Elige la opcion 1 (INSTALAR TODO + VIGIA). Deja esa ventana abierta.
+    Abre el juego normal (con tu launcher de siempre), entra a una
+    partida, e INVOCa la 8156 hasta que se cierre el cliente.
+
+ 3. En cuanto rix.exe muera, el monitor arma la carpeta
+    informes\INFORME_<fecha>\ con:
+       INFORME.txt            <- veredicto en texto claro
+       dialogos-capturados.txt<- el texto exacto del "Exception!!"
+       eventos-aplicacion.txt <- Eventos de Windows del crash
+       reporte-wer.txt        <- datos que reporto WER
+       modulos_pidXXXX.csv    <- DLLs cargadas + MD5 (ver abajo)
+       (si hubo dump) <nombre>.dmp + analisis-dump.txt
+
+QUE MANDARME DESPUES
+--------------------
+Todo el contenido de la carpeta INFORME_* del incidente (menos el .dmp
+si es muy grande) - en particular:
+  * INFORME.txt
+  * dialogos-capturados.txt
+  * reporte-wer.txt
+  * modulos_pidXXXX.csv
+
+CON ESO el kit dice, por ejemplo:
+  "Modulo culpable: entitiesmp.dll, offset 0x123456, 0xC0000005
+   acceso violado" -> dire EXACTAMENTE que instruccion nuestra falla.
+  o
+  "Modulo culpable: engine.dll" -> el motor se atraganto con datos que
+   le mando una clase (y el dialogo capturado dira cual).
+
+IMPORTANTE: CONFIRMA LA VERSION DEL DLL
+--------------------------------------
+Cuando rix.exe arranque, el monitor imprime las DLLs con su MD5.
+Tu entitiesmp.dll debe ser una de:
+    9b20bc25a930f6f6542e401ab4c4b446  = v5 (S25, donante)  <- ACTUAL
+    9d29238984a36d5d62888aae39f4046c  = v4 (S23)
+    cd967ec6e02e5c962d765a75d2705101  = v3 (S22)
+Si aparece otra MD5 (o "no aparece en la lista de modulos"), el parche
+que crees tener instalado NO es el que esta cargando el juego - ese
+seria el primer problema a arreglar (ruta del Bin\ del launcher).
+
+OPCIONES DEL MENU
+-----------------
+  1  Instala todo + vigia (recomendado)
+  2  Vigia solo (sin tocar registro de Windows)
+  3  Todo + traza ProcMon (si tienes Sysinternals; pregunta ruta)
+  4  Analiza el ULTIMO crash (si llegaste tarde y no habia vigia)
+  5  Historial de todos los cierres de rix.exe registrados por Windows
+  6  (avanzado) Lanza el juego BAJO cdb: traza de TODAS las
+     excepciones con stack completo. Requiere Debugging Tools for
+     Windows (winget install Microsoft.WinDbg). La traza queda en
+     informes\cdb-traza_*.txt - pesada pero TOTAL.
+  7  Desinstala LocalDumps (limpieza)
+
+NOTAS
+-----
+ * El vigia escribe MonitorRix.log en esta carpeta (todo lo que pasa).
+ * La primera vez que se dispare un dump puede tardar unos segundos
+   en cerrarse el juego: es Windows guardando la memoria del proceso.
+ * Si WerSvc no esta corriendo, el monitor te lo avisara (los dumps
+   necesitan ese servicio: net start WerSvc).
+ * Para abortar el vigia: cierra su ventana (Ctrl+C).
+================================================================

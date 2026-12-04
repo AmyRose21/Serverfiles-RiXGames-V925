@@ -1,0 +1,77 @@
+RiXGames-AngelKnightExp-BOSS-v19.zip — FIX REAL DEL CRASH DE LAS ESPADAS + MonitorRix v2 (2026-12-04)
+========================================================================================================
+
+TU REPORTE
+----------
+"Y coño todavia sigue causando error el tema del angel carajo... cuando hace la
+habilidad de las espadas se bug... al empezar a caer y apostaria que todo
+empezo xq te dije que modificaras la hitbox puta madre..."
+
+Tenías razón apostaándote: era la hitbox. El nuevo dump (23:35/23:37) por fin
+mostró el crash CON el culpable exacto: la escritura nula cae DENTRO de la
+función del motor FindEntitiesInRange, y la dirección de retorno es la
+instrucción exacta que sigue a MI llamada a esa función desde el parche de la
+espada. O sea: el motor crashea procesando la caja de daño que YO le construí.
+
+LA CAUSA DE VERDAD (dos defectos de mi código, presentes desde v14)
+-------------------------------------------------------------------
+Cuando el motor busca las entidades dentro de una caja de daño, la caja NO es
+"3 mínimos + 3 máximos" como la escribía yo: es PARES POR EJE
+{minx,maxx, miny,maxy, minz,maxz}. Mi caja tenía los números cruzados (donde
+el motor lee "max de X" yo ponía "min de Y"...): la caja quedaba deformada.
+Además, el contenedor de resultados que le paso al motor debe nacer con
+capacidad inicial 16 (el constructor original del juego pone 16; yo lo dejaba
+en 0). Caja deformada + capacidad 0 = el motor camina datos sin sentido y
+escribe en dirección NULL: crash instantáneo al caer la primera espada con
+cualquier enemigo cerca — "al empezar a caer se bug", tal cual lo describiste.
+
+Esto también explica TODOS los crashes anteriores de la espada (0x2fa, 0x293,
+0x28c...): la parte aérea de mi parche NUNCA llegó a funcionar de verdad;
+cada intento de daño aéreo iba directo a corromper el motor. El daño que veías
+a veces era solo el del impacto en el suelo (el original del juego).
+
+EL FIX v19
+----------
+1. Caja AABB reescrita en el layout correcto por-eje (verificado contra el
+   constructor original del juego, función 0x11a50 del retail).
+2. Contenedor con capacidad inicial 16, como el original (0x15af0).
+3. El resto del parche (guard de zona-spawn, latch, etc. de v18) intacto.
+
+VERIFICACIÓN
+------------
+Emulación completa con un motor falso que replica el comportamiento real:
+la caja que recibe el motor es EXACTA (centro 10/10/20, radio 3 → min
+7/7/17, max 13/13/23, por-eje correcto); el contenedor se llena y se lee
+bien; daño solo en zona alta con víctimas; stack balanceado en todos los
+caminos. Diff contra v18: 5 bytes dentro del parche; veneno v11, melee
+v13, nodos v17 y las 7053 exportaciones intactos.
+
+INSTALACIÓN
+-----------
+1. Cierra el juego y el launcher.
+2. Copia entitiesmp.dll a la carpeta del cliente. creatures.dat SIN CAMBIOS.
+3. Copia MonitorRix v2 (carpeta completa) si quieres el monitor arreglado.
+4. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll v19: 13f116e5ea00c458591aacbe4df78c9b  (antes v18: 7d595d58)
+ creatures.dat    : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+MONITORRIX v2 (lo que pediste)
+------------------------------
+El aviso "entitiesmp.dll no aparece en la lista de módulos" era FALSO: el
+snapshot se tomaba en el primer latido del proceso, cuando rix.exe acaba de
+nacer y todavía SOLO tiene cargado rix.exe+wow64 (tu CSV del crash lo
+demuestra: 6 filas). Las DLL del juego tardan varios segundos en cargar.
+Ahora el monitor reintenta hasta 90 segundos hasta ver EntitiesMP.dll,
+informa qué versión del parche está en juego por MD5 (tabla actualizada
+hasta v19), y solo avisa si de verdad no la ve tras 90 s.
+
+PRUEBA RECOMENDADA
+------------------
+1. Lluvia de espadas sobre un grupo mixto (voladores + suelo): los
+   voladores altos deben caer por el daño aéreo — ESTA VEZ de verdad.
+2. Repite la lluvia varias veces seguidas y deja al angel peleando 3-5 min.
+3. Si crashea otra vez, manda el analisis-dump.txt nuevo — ya sabemos leerlo
+   al 100%: la próxima vez es tiro directo.

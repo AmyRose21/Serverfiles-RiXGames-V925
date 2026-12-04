@@ -1,0 +1,47 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v17.zip
+----------------------------------------------------
+60f47a180a0b8969039c8fb76677c0f9  entitiesmp.dll (v17 — nodos a .exp2 sin colisión)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS)
+
+Bases:
+  v16: 163df1a707b30c0013ee0641b597cd95
+  v15: b169ba3812ceab4acac24464789139c8
+  v14: 3302133c497fd5bc3fd4d9aad0e013b4
+  v13: 885fa38ab7115e00157cafd9d9f4a91d
+  ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12: e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v17 vs v15 (18 bytes, todo dirigido):
+  XCU 0x49a66a: push 0x4c001 -> push 0x45f01        (re-label lluvia = v16,
+   perdido durante el revert del falso-positivo 'add esp 0x2c', REAPLICADO)
+  XCU 0x49a671: mov ecx 0x3565d414 -> 0x359a9b00    (nodo espadas a .exp2)
+  XCU 0x49a68a: mov ecx 0x3565d42c -> 0x359a9b18    (nodo modelo a .exp2)
+  XCU 0x49a6c8: mov ecx 0x3565d444 -> 0x359a9b30    (nodo nube a .exp2)
+  array-dtor 0x4b8f6b: push 0x3565d414 -> 0x359a9b00 (unload apunta a lo nuevo)
+  record 0x9a94c0+0x18: 0x3565d414 -> 0x359a9b00    (la ficha apunta a lo nuevo)
+  reloc: zero slot [181] del bloque page-0x9a9000 -> HIGHLOW offset 0x94d8
+   (para que el loader rebace el nuevo puntero del record)
+
+ROOT CAUSE del crash persistente (evidencia 22:17/22:19, módulo unknown EIP
+0x293/0x2fa): el nodo de la nube de v15 en BSS 0x3565d444..0x3565d45c
+SOLAPA 12 bytes con la CEntityProperty de la clase vecina (0x3565d450, ctor
+XCU 0x49a6e0 — corre INMEDIATAMENTE después del nuestro en la tabla XCU,
+CRT RVA 0x4bfc20 -> 0x4bfc24). El ctor vecino pisa id+file del nodo nube ->
+lookup (3,0x4ab04) NULL -> engine CreateEntity [NULL+0x14] -> crash.
+La v16 no tocaba la nube; el crash de espadas v16 era otro agujero que TAMBIÉN
+quedó cerrado (id 0x45f01).
+
+Nota de proceso: el commit 'eeeb32d' de v16 se perdió del historial local
+durante la tormenta de reverts; v17 lo reintegra (el id re-label está dentro
+de los 18 bytes).
+
+Verificación:
+  unicorn ASLR 0x606b0000 con loader-relocs, ejecutando EN ORDEN REAL los
+  thunks XCU 0x49a640 + 0x49a6c0 + EL VECINO 0x49a6e0 (el asesino): los 3
+  nodos quedan en .exp2 0x9a9b00/18/30 con ids {0x45f01, 0x4600a, 0x4ab04}
+  y strings correctos; el vecino escribe en 0x3565d450-rebased sin tocarlos;
+  record+0x18 = array nuevo, count 3. Battery: diff 18B, 0 unexpected;
+  exports 7053; headers/v11/v13/v14 intactos; área de nodos en .exp2
+  inicialmente cero (la construye el ctor en runtime).
+
+Rollback: cualquier DLL anterior restaura su estado propio.

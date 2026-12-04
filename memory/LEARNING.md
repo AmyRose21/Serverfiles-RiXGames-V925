@@ -1,50 +1,127 @@
-## Session 2026-12-04 (S37) — v16: sword-rain crash (missing 0x45f01)
+## Session 2026-12-04 (S40) — v19: THE REAL sword bug: my AABB layout was wrong since v14
 
-### USER EVIDENCE
-2x Event-1000, module "unknown", offsets 0x297/0x393 — "cuando empieza la caida
-de espadas (aparecen pero cuando van a caer)". Tiny EIP + unknown module = wild
-jump from a corrupted/garbage pointer (NOT an Engine.dll NULL-deref like S27/S28/S36).
+### EVIDENCE (user's best dump yet, 23:37)
+engine!CWorld::FilterEntitiesBySpawnFlags+0x2460 (RVA 0xdc690): 'mov [ecx+
+eax*4-4],edx' with ecx=0, eax=1 => NULL WRITE, INSIDE
+engine!CEntity::FindEntitiesInRange+0x95b — and the return address of that
+frame is 0x359a99d8 = the instruction right after MY 'call [FindEntitiesInRange]'
+in the sword stub. The crash is the ENGINE choking on the box/container I built.
 
-### DETOURS BURNED (documented so we don't repeat them)
-1. DamageAround 0xf9fe0 IS ret 0xc — but retail callers don't add esp either, so
-   the v14 stub's sub esp,0xc + callee-clean + add esp,0x38 is CORRECT arithmetic.
-   I patched add 0x38->0x2c and had to REVERT (it would have introduced a real
-   -0xc). Verify BOTH sides of a calling convention before "fixing" a balance.
-2. CFreeFallModel alloc = 0x510, fields +0x3a4/+0x3b8 are INSIDE (0x3b8 < 0x510) —
-   no heap overflow. Both are LIVE retail fields (SetDefaultProperties writes them;
-   +0x3b8 default 3.0 = the AABB half).
-3. The 'module unknown' shape means look for a HALF-CONSTRUCTED entity, not a NULL
-   vtable.
+### ROOT CAUSE (two defects present since v14 — air-damage NEVER worked)
+1. AABBox layout: the retail ctor 0x11a50 writes PER-AXIS PAIRS
+   {minx,maxx,miny,maxy,minz,maxz} ([ecx+0],[ecx+4],[ecx+c],[ecx+10],
+   [ecx+8],[ecx+14] order by writes: +0,+c,+4,+10,+8,+14). My stub wrote
+   by-vectors {minx,miny,minz,maxx,maxy,maxz} — HALF THE BOX CROSSED.
+2. Container capacity: retail ctor 0x15af0 sets [eax+0xc]=0x10 (16) initial
+   capacity; I zeroed all 4 dwords. Deformed box + cap 0 => the engine's
+   spatial query walks garbage and writes to NULL.
+All previous sword crashes (0x2fa/0x293/0x28c offsets) = the same family.
 
-### ROOT CAUSE (3rd occurrence of the S28 pattern)
-Attack_02 (0x1586b0, family-shared retail) creates each falling sword with
-CreateEntity(0x45f01) — the RETAIL angel's FreeFallModel component id. Our clone's
-record registered that node with our internal id 0x4c001 (which NO retail code
-asks for). ComponentForTypeAndID -> NULL -> half-created sword -> fall tick on
-garbage -> wild EIP. Swords APPEARED (model built via another path) and crashed
-when the fall tick ran.
+### FIX v19 (5 bytes inside the stub)
+- 4 displacement bytes of the fstp sequence -> per-axis layout.
+- [esp+0x24] = 0x10 instead of 0.
+Unicorn with a FAITHFUL fake engine (models per-axis box + container alloc +
+Count semantics [ecx+8]) proves the engine receives EXACTLY min(7,7,17) /
+max(13,13,23) for center (10,10,20) r=3.
 
-### THE FIX (1 byte!)
-The FreeFall node already exists and already builds FreeFallModel.ecl — only its
-LABEL was useless. Re-label: XCU 0x49a669 push 0x4c001 -> push 0x45f01. Zero relocs
-(no new instructions), zero BSS, count stays 3. The old id 0x4c001 remains only in
-the bull-donor PROPERTY (IAT 0x354be214, inert for the component walk).
-
-### FAMILY ASK-AUDIT (closed — rule #36)
-Initialize SetSkaModel 0x460a -> node1 (v7) | Attack_02 0x45f01 -> node0 (v16) |
-poison v11 0x4ab04 -> node2 (v15). Non-asks: 0x37c02/0x40000207 flags,
-0x5530a retail SkaModel, 0x46b01 = the SWORD's own record ask (CFreeFallModel
-registers its own). The angel family asks nothing else.
+### MonitorRix v2 (user request)
+'entitiesmp.dll no aparece' was a FALSE alarm: snapshot taken at the process'
+first heartbeat — only rix.exe+wow64 loaded (crash CSV had 6 rows). Fix:
+retry up to 90 s until EntitiesMP appears, updated MD5 table through v19.
 
 ### RULES BORN
-#39 'module unknown' + tiny EIP = wild jump: hunt a HALF-CONSTRUCTED entity
-     (missing component id), not a NULL class pointer.
-#40 Before "fixing" a stack imbalance, verify the callee's ACTUAL ret-N AND
-     retail call-site conventions — the apparent bug may be correct arithmetic
-     (my 0x2c patch would have CREATED the bug it claimed to fix).
-#41 The cheapest missing-component fix is a RE-LABEL: if a record node exists
-     with a useless self-invented id, point it at the id the retail code asks —
-     1 byte vs 30-byte thunks.
+#51 NEVER hand-roll a struct a retail ctor builds — first DUMP the retail
+    ctor and copy its exact layout (field order AND initializer constants).
+    The 0x15af0 container ctor literally ENCODED the answer ([c]=0x10).
+#52 A null-write crash INSIDE an engine API called by my hook, with the
+    return address in MY stub = my ARGUMENTS are malformed, not the engine.
+    Check the argument OBJECTS' layouts before blaming call discipline.
+#53 Monitor snapshots of a just-spawned process see only bootstrap modules;
+    retry until the DLL-of-interest loads (game DLLs load seconds later).
+
+## Session 2026-12-04 (S39) — v18: sword-rain UAF — the FIRST real stack dump changed everything
+
+### EVIDENCE (the user finally attached a dump WITH stack)
+INFORME_20261203_224655: crash in engine!CSessionState::UpdateAllEntities+0x64,
+virtual call on FREED heap block (IP_IN_FREE_BLOCK 3c9ba400, EIP 0x28c), edi
+preserved = 0x350fa6ed = THE SWORD HOOK's return address (0xfa6ed+base).
+Classic UAF: an entity freed while still in the sweep list.
+
+### ROOT CAUSE (consistent mechanism)
+v14's air-damage (box centered on the falling sword) + the retail stop-branch
+ground damage can hit the SAME victims in the SAME tick (sword near ground,
+enemies below): double TakeDamage in one frame -> double death-processing ->
+an entity freed early while the engine still iterates it -> UAF at the sweep.
+Also fixed as belt-and-braces: the v14 latch field [0x3a4] is written by
+CFreeFallModel::Initialize (0xf9f0d) — moved to [0x3c8] (gap 0x3c4..0x407 has
+ZERO refs in all .text; ctor zeroes it).
+
+### FIELDS LEARNED (CFreeFallModel, from Initialize 0xf9dd0 + creation 0x158a88)
+[0x364]=owner [0x368]=target [0x36c..0x374]=position; [0x380]=fuse/param;
+[0x384]=STATE (0 spawn; event 1 -> 1=falling; Main gates on ==1);
+[0x388..0x394]=VELOCITY (NOT landing point!); [0x398..0x3a4]=SPAWN POINT
+(3 floats, double-source: Initialize AND creation code); [0x3b0/0x3b4/0x3b8]
+=params (0x3b8=radius); [0x3a0]=also written... [0x3c0]=placement. Attack_02
+spawns 7 swords (cmp eax,7 jl). Event dispatcher 0xf9750: event value 1 sets
+[0x384]=1 (sent via Initialize(edi,event,1)).
+
+### RULES BORN
+#46 'fsubrp st(1),st(0)' = REVERSED subtract (st1:=st0-st1) vs 'fsubp' — a
+    one-bit opcode (de e1 vs de e9) flips the whole comparison; ALWAYS
+    emulate float guards BEFORE shipping.
+#47 'fcomi' (df e1) vs 'fcomip' (df f1): the P matters for FPU stack balance;
+    wrong one = invalid insn or growing FPU stack.
+#48 When gates jump to a 'SKIP' label, retarget them when the tail layout
+    changes — a stale jump into the middle of the new code = stack shredder.
+#49 An absolute .rdata float const inside a .exp2 stub needs a RELOC — with a
+    FULL reloc block, compute constants from operands instead (fld1+subtract,
+    or compare field-vs-field).
+#50 UAF signature to memorize: IP_ON_HEAP/IP_IN_FREE_BLOCK + tiny EIP + a
+    preserved return-address register = entity freed while the engine still
+    iterates: look for DOUBLE damage/death paths in the same tick.
+
+## Session 2026-12-04 (S38) — v17: THE PERSISTENT CRASH WAS MY OWN v15 BUG (BSS overlap)
+
+### USER EVIDENCE
+2x Event-1000 22:17/22:19 module "unknown" EIP 0x293/0x2fa ("sigue apareciendo el error" after v16).
+The attached dump (analisis-dump.txt) was from the EARLIER 20:50 session (pid 5252) —
+the OLD cloud crash; new crashes had NO dump.
+
+### THE REAL ROOT CAUSE (geometric, not a missing id this time)
+v15 placed the poison-cloud node at BSS 0x3565d444..0x3565d45c (0x18 bytes). The
+NEXT BSS object — the neighbor class's CEntityProperty at 0x3565d450 — is constructed
+by XCU thunk 0x49a6e0 which runs IMMEDIATELY AFTER ours in the CRT XCU table
+(RVA 0x4bfc20 -> 0x4bfc24). Its ctor writes 0x3565d450..0x3565d45c = the LAST 12
+bytes of our node (id + file fields) -> node corrupt at runtime ->
+ComponentForTypeAndID(3,0x4ab04)=NULL -> engine CreateEntity [NULL+0x14] -> crash.
+The v15 emulation 'PASSED' because it verified OUR ctor's ARGS, never executed the
+NEIGHBOR ctor that follows in the same table.
+
+### DETOURS (both burned hours)
+1. 'add esp 0x38->0x2c' false fix (S37 detour already documented) — reverted.
+2. During the revert storm the v16 commit VANISHED from local history and the id
+   re-label (0x4c001->0x45f01) was silently LOST — caught only by re-dumping the
+   thunk before v17 verification. Always re-dump the LIVE bytes after any revert.
+
+### THE FIX (18 bytes vs v15)
+Move ALL 3 record nodes to .exp2 (RW section) free zeroed space 0x9a9b00/18/30
+(contiguous stride 0x18, no neighbor within 0x48 bytes): XCU imms 0x49a671/0x49a68a/
+0x49a6c8 re-pointed; record 0x9a94c0+0x18 -> 0x359a9b00 (NEW reloc entry: zero
+slot [181] of page-0x9a9000 block, offset 0x94d8); array-dtor 0x4b8f6b re-pointed
+(same count 3); v16's id reapplied. The old BSS slots are simply abandoned (the
+neighbor happily builds its property there now).
+
+### RULES BORN
+#42 When your emulation passes but the game crashes, emulate the OTHER writers:
+    the XCU table runs ALL thunks in order — run the NEIGHBOR ctor that executes
+    right after yours and diff the memory you care about. Verify MEMORY, not args.
+#43 BSS slot arithmetic: a 'free' slot is only free if NO later ctor writes inside
+    [slot, slot+size). Map the whole XCU table order before choosing a slot.
+#44 After any revert/detour, re-dump the exact bytes of every patch you believe
+    is applied — the working tree lies (v16's id fix silently disappeared).
+#45 Moving a record's node array is legal if CONTIGUITY+stride is preserved and
+    the record pointer, all ctor 'mov ecx' imms, the array-dtor base, and one
+    reloc entry (for the record's array VA) are updated together.
 
 ## Session 2026-12-04 (S36) — v15: the INVOCATION crash (missing poison-cloud component)
 

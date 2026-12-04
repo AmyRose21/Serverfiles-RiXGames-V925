@@ -1,0 +1,30 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v20.zip
+----------------------------------------------------
+43dc18f32b405a2d46f654c37f4def71  entitiesmp.dll (v20)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS)
+
+Bases:
+  v20: 43dc18f32b405a2d46f654c37f4def71   (snapshot de victimas + convencion retail)
+  v19: 13f116e5ea00c458591aacbe4df78c9b
+  v18: 7d595d5871a1371b8a94dba8ba4b280f
+  ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+
+CAMBIO v20 vs v19 (296 bytes, solo dentro del stub de la espada):
+  Reemplazo del post-FindEntities por el bucle retail endurecido:
+  1. SNAPSHOT de victimas al stack (filtros IsDerivedFrom retail
+     0x35634a68 / 0x35641a90) antes de daniar — iteracion muerta.
+  2. Descriptor de dano [esi+0x494..0x4a0] = pos victima + importe
+     [esi+0x3b8]; OnDamage vtable+0x110 thiscall 2 args (callee 8).
+  3. dtor retail 0x15b40; guard zona-spawn + latch + owner intactos.
+  4. Early-exits del preambulo re-apuntados al epilogo nuevo.
+
+ROOT CAUSE (dump 23:57: EIP=0x28a, retaddr en heap LIBERADO, edx=12.25f):
+  v18 llamaba a DamageAround retail (0xf9fe0) desde un marco sin SEH/ebp
+  en mitad del tick del arma: el dano mataba entidades mientras el motor
+  las iteraba (UpdateAllEntities) -> llamada a objeto liberado -> EIP
+  basura. v19 arreglo el NULL-write de la caja; esta era la pieza restante.
+
+VERIFICACION: emulacion con motor fiel 5/5 (dano/latch/stack/box exactos);
+battery 296 bytes (0 fuera del stub); exports 7053; headers/v11/v13/v17
+intactos. MonitorRix v3: modulos WoW64 via Toolhelp32 (TH32CS_SNAPMODULE|
+MODULE32) + MD5 table hasta v20.

@@ -1,0 +1,51 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v18.zip
+----------------------------------------------------
+7d595d5871a1371b8a94dba8ba4b280f  entitiesmp.dll (v18)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS)
+
+Bases:
+  v17: 60f47a180a0b8969039c8fb76677c0f9
+  v16: 163df1a707b30c0013ee0641b597cd95
+  v15: b169ba3812ceab4acac24464789139c8
+  v14: 3302133c497fd5bc3fd4d9aad0e013b4
+  ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+
+CAMBIO v18 vs v17 (SOLO el stub de la espada 0x9a9900..0x9a9a44; el
+resto de la zona hasta 0x9a9b00 son int3 de limpieza; NADA fuera de esa
+página cambió):
+  1. LATCH del daño aéreo: [esi+0x3a4] -> [esi+0x3c8]
+     (0x3c8 = dword del hueco 0x3c4..0x407 con CERO referencias en TODO
+     .text — escaneado; [0x3a4] es un slot que el Initialize del
+     CFreeFallModel escribe (0xf9f0d, arg) — mejor no tocarlo).
+  2. GUARD DE ZONA-SPAWN (nuevo, entre el count y el DamageAround):
+       daño aéreo solo si boneY >= [esi+0x39c] - 1.0
+     ([esi+0x39c] = Y del punto de spawn — doble fuente verificada:
+     Initialize 0xf9ee9 y creación 0x158a42). Cerca del suelo NO hay daño
+     aéreo: el stop-branch retail (daño del suelo) es el dueño del tramo
+     final => NUNCA hay doble TakeDamage en el mismo tick.
+  3. Gates del stub re-apuntados al tail común (el early-exit v14 saltaba a
+     una dirección que ahora es otra instrucción — corregido).
+  4. FPU corregida: fcomi->fcomip (df e1 -> df f1) y fsubrp->fsubp
+     (de e1 -> de e9) — 2 bugs de ensamblado manual capturados por la
+     emulación unicorn (regla #28 viva y bien).
+
+ROOT CAUSE del crash persistente (dump real INFORME_20261203_224655):
+UAF en el sweep del engine (UpdateAllEntities+0x64 -> bloque heap liberado
+3c9a400; edi=0x350fa6ed = retorno del hook de la espada). El mecanismo
+consistente: daño aéreo del stub + daño retail del suelo EN EL MISMO tick
+sobre las mismas víctimas => doble muerte procesada => liberación
+prematura de una entidad que seguía en la lista del sweep. La v17 cerró el
+lookup del veneno (ese ya no crashea); este es el defecto de la ESPADA.
+
+VERIFICACIÓN:
+  unicorn ASLR 0x606b0000 con loader-relocs: 5/5 escenarios PASS —
+  (A) espada alta + 2 víctimas: DamageAround con los 3 floats del bone,
+      latch=1, stack delta 0; (B) espada baja (y < spawn-1): SIN daño,
+      latch=0; (C) latch activo: passthrough; (D) owner no-156:
+      passthrough; (E) 0 víctimas: sin daño. Battery: 279B diff (stub +
+  int3 de limpieza), exports 7053, headers/v11/v13/v17-nodos/XCU/record/
+  tick retail intactos; hook 0xfa6e8 intacto apuntando a 0x9a9900.
+
+Nota de uso: la parte BAJA de la caída (últimos ~2 ticks) ahora no daña
+por aire — el daño del suelo (retail) cubre ese tramo. Los enemigos
+voladores ALTO se siguen golpeando (zona spawn, +7.5).

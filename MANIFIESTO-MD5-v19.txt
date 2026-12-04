@@ -1,0 +1,31 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v19.zip
+----------------------------------------------------
+13f116e5ea00c458591aacbe4df78c9b  entitiesmp.dll (v19)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS)
+
+Bases:
+  v19: 13f116e5ea00c458591aacbe4df78c9b   (box per-eje + capacity 0x10)
+  v18: 7d595d5871a1371b8a94dba8ba4b280f
+  v17: 60f47a180a0b8969039c8fb76677c0f9
+  ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+
+CAMBIO v19 vs v18 (5 bytes, solo dentro del stub de la espada):
+  1. Layout del AABB PER-EJE (el ctor retail 0x11a50 demuestra el formato
+     {minx,maxx,miny,maxy,minz,maxz}): 4 displacement bytes de los fstp.
+  2. Contenedor: [esp+0x24] = 0x10 (capacidad inicial, como el ctor retail
+     0x15af0 que pone [eax+0xc]=0x10; yo ponía 0).
+
+ROOT CAUSE (dump 23:37, crash dentro de engine!FindEntitiesInRange con
+retaddr 0x359a99d8 = mi call): caja AABB mal construida (layout cruzado
+por-vectores) + capacity 0 → el broad-phase del motor degrada a punteros
+inservibles y escribe en NULL: 'mov [ecx+eax*4-4],edx' con ecx=0, eax=1.
+Presente desde v14 — la parte aérea nunca funcionó; cada drop con enemigos
+cerca crasheaba (0x2fa/0x293/0x28c/0x28c-offsets = misma familia).
+
+VERIFICACIÓN: unicorn con fake engine fiel (box validada por-eje centro
+(10,10,20) r=3 → min 7/7/17 max 13/13/23 EXACTO; contenedor {flag=1,
+buffer alloc, count, cap=0x10} escrito y leído; Count con la semántica real
+[ecx+8]); 5/5 escenarios semánticos; battery 5 bytes diff (0 fuera del
+stub); exports 7053; headers/nodos v17/v11/v13 intactos; hook intacto.
+
+MonitorRix v2 (reintenta módulos 90 s + tabla MD5 hasta v19 incluida).

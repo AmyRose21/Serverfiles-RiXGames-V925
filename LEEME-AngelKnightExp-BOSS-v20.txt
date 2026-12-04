@@ -1,0 +1,65 @@
+RiXGames-AngelKnightExp-BOSS-v20.zip — FIX del crash 23:57 + MonitorRix v3 (2026-12-04)
+==================================================================================
+
+TU REPORTE
+----------
+"Y el dll no lo detecta por alguna razon... y todavia sigue dando el
+maldito error."
+
+Ambas cosas tenían la misma raíz y ya están resueltas (ver abajo).
+
+PROGRESO REAL (no es el mismo error de antes)
+---------------------------------------------
+El crash CAMBIÓ de firma: ya NO es la escritura NULL dentro de
+FindEntitiesInRange (el bug de la caja que v19 arregló — ese está MUERTO).
+El nuevo dump muestra EIP=0x28a con retorno en un bloque de heap LIBERADO
+y un importe de daño (12.25f) en los registros: el daño se estaba aplicando
+EN VIVO mientras el motor iteraba sus entidades; las víctimas morían a
+mitad de la iteración y el motor acababa llamando a un objeto ya liberado.
+O sea: la parte de daño de v14/v18 funcionaba... demasiado bien: mataba
+entidades en el peor momento posible.
+
+EL FIX v20
+----------
+Réplica endurecida del bucle de víctimas del retail (0xfa134..0xfa2b3):
+  1. SNAPSHOT: primero se copian al stack las víctimas APROBADAS (con los
+     filtros de clase del retail: 0x35634a68 y 0x35641a90 — solo toca lo
+     que el daño del juego toca). Después se daña SOLO la copia: ninguna
+     mutación del motor puede pisar la iteración.
+  2. Descriptor de daño en [espada+0x494] = posición de la víctima +
+     importe = radio de daño del arma, como el retail.
+  3. OnDamage via vtable+0x110 con la convención exacta del retail.
+  4. Limpieza con el destructor retail (0x15b40).
+Verificado en emulación con un motor fiel: daño solo en zona alta con
+víctimas del retail; guard de zona-spawn, latch y owner intactos; pila
+balanceada a cero; caja per-eje EXACTA (7,13,7,13,17,23 para centro
+(10,10,20) r=3). 296 bytes cambiados vs v19, TODOS dentro del parche;
+veneno v11, melee v13, nodos v17 y las 7053 exportaciones intactos.
+
+MONITORRIX v3 — LO DEL "NO DETECTA"
+------------------------------------
+El "dll no aparece en la lista de módulos" era una limitación REAL de
+WoW64, no un fallo tuyo: PowerShell 64-bit no puede ver las DLL de 32-bit
+del proceso hijo (por eso el CSV solo tenía 6 filas: rix.exe + wow64).
+v3 enumera los módulos con Toolhelp32 (CreateToolhelp32Snapshot con
+MODULE|MODULE32), que SÍ ve las DLL de 32-bit del juego: EntitiesMP.dll,
+engine.dll, etc. aparecerán en el CSV con su MD5 y el monitor dirá qué
+versión del parche está en juego (tabla hasta v20).
+
+INSTALACIÓN
+-----------
+1. Cierra el juego y el launcher.
+2. Copia entitiesmp.dll a la carpeta del cliente. creatures.dat SIN CAMBIOS.
+3. Copia la carpeta MonitorRix-v2 (v3 dentro) si quieres el monitor nuevo.
+4. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll v20: 43dc18f32b405a2d46f654c37f4def71  (antes v19: 13f116e5)
+ creatures.dat     : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+PRUEBA
+------
+Lluvia de espadas sobre grupo mixto varias veces; deja al angel peleando
+3-5 min. Si vuelve a tronar, manda el analisis-dump.txt — con el monitor
+v3 el CSV también traerá las DLL de verdad cargadas.

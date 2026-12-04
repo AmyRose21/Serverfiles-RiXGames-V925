@@ -1,0 +1,83 @@
+RiXGames-AngelKnightExp-BOSS-v17.zip — FIX DEL CRASH PERSISTENTE (veneno/nube) (2026-12-04)
+==========================================================================================
+
+TU REPORTE
+----------
+Eventos 1000 a las 22:17 y 22:19 (módulo "unknown", offsets 0x293/0x2fa): el
+error seguía apareciendo tras la v16.
+
+DIAGNÓSTICO REAL
+-----------------
+La v16 arregló el id de la lluvia de espadas, pero el crash del VENENO tenía
+una causa distinta y escondida: un bug MÍO de la v15.
+
+Cuando registré el componente de la nube de veneno (v15), lo coloqué en el
+slot de memoria BSS 0x3565d444. Ese slot parece libre, pero sus últimos 12
+bytes (0x3565d450..0x3565d45c) SON la primera parte de una "propiedad" que
+la clase vecina construye en 0x3565d450 — y su constructor corre
+INMEDIATAMENTE después del nuestro en la tabla de inicialización del DLL:
+
+   nodo de la nube:  0x3565d444 ─────────────── 0x3565d45c
+   objeto vecino:              0x3565d450 ─────────────── ...
+   SOLAPE:                      ← 12 BYTES →
+
+Resultado: al cargar el juego, el constructor vecino PISA los campos id y
+archivo de nuestro nodo → la nube queda corrupta → cuando el angel la invoca
+(el ataque expansivo con enemigos cerca), el motor busca (3, 0x4ab04), lee el
+nodo corrupto, no lo encuentra → puntero NULL → crash con módulo "unknown".
+
+Por eso la v15 "estaba bien" en mi emulación (verifiqué los argumentos del
+constructor nuestro) pero crasheaba en el juego real: nunca ejecuté el
+constructor VECINO que viene después en la misma tabla y escribe sobre
+nuestros bytes.
+
+EL FIX v17 (18 bytes)
+---------------------
+Mudé los TRES componentes del angel (espadas, modelo, nube) desde la zona
+conflictiva del BSS a una zona propia y contigua dentro de la sección
+nuestra (.exp2, 0x9a9b00..0x9a9b48):
+   nodo 0: {3, 0x45f01, FreeFallModel.ecl}   (la lluvia — fix v16 intacto)
+   nodo 1: {5, 0x4600a, AngelKnight (modelo)} (fix v7 intacto)
+   nodo 2: {3, 0x4ab04, KingSkeletonEffect.ecl} (la nube — ahora en zona
+           propia, el vecino ya no la toca)
+La ficha del angel (record) y el destructor de descarga apuntan ahora al
+sitio nuevo. El constructor vecino sigue haciendo su vida en su propio sitio,
+sin tocar nada nuestro.
+
+VERIFICACIÓN
+------------
+ - Emulación de carga completa a base reubicada 0x606b0000 (ASLR) ejecutando
+   en ORDEN REAL: nuestro registro de los 3 nodos + EL CONSTRUCTOR VECINO
+   (el que causaba el desastre). Los 3 nodos quedan intactos con sus ids
+   correctos y sus archivos ('EFNMClasses\FreeFallModel.ecl',
+   'EFNMModels\NPC\AngelKnight', 'EFNMClasses\KingSkeletonEffect.ecl').
+ - Diff total vs v15: 18 bytes, todos en los 5 punteros re-dirigidos + la
+   nueva entrada de reubicación. Cero cambios inesperados.
+ - Exports (7053), headers, veneno v11, melee v13, espadas v14: INTACTOS.
+
+INSTALACIÓN
+-----------
+ 1. Cierra el juego y el launcher.
+ 2. Copia entitiesmp.dll a la carpeta del cliente. creatures.dat SIN CAMBIOS.
+ 3. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll v17: 60f47a180a0b8969039c8fb76677c0f9  (antes v16: 163df1a7)
+ creatures.dat    : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+ROLLBACK
+--------
+Restaurar el DLL de cualquier versión anterior devuelve su estado.
+
+PRUEBA RECOMENDADA
+------------------
+1. Invoca al angel con enemigos CERCA y déjalo usar el ataque expansivo
+   (el de la calavera que envenena en rango) varias veces — sin crash y con
+   la nube de veneno visible + daño por tick en los enemigos.
+2. Suelta la lluvia de espadas sobre enemigos de pie y voladores.
+3. Deja el angel peleando 2-3 minutos (el crash era periódico, no instantáneo).
+
+Si vuelve a crashear: mándame el NUEVO "analisis-dump.txt" que genere tu
+monitor (el INFORME_20261203_221924 de la carpeta MonitorRix\informes) — con
+el stack del crash lo cierro en una pasada.
