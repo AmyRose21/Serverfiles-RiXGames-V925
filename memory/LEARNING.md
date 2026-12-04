@@ -1,3 +1,90 @@
+## Session 2026-12-04 (S50) — skill state per-instance (read-only RE #2)
+
+### USER QUESTIONS
+1. "La skill del angel es individual por angel o todos comparten el mismo buff?" (they plan
+   per-angel tuning). 2. Context recap: dragons/sky-blazers fly too high for the swords to
+   hit (the 13-version crash history).
+
+### VERDICT (disasm-proven, read-only)
+PER-INSTANCE EVERYTHING: (a) v11 poison wrapper 0x9a9700 touches only [esi+0x3bbc..0x3bcc]
+inside the angel's own alloc, gated by its OWN stats slot [esi+0x38ac]==156; (b) sword-rain
+0x158670 uses [esi+0x7d0]/[esi+0x7c4] and spawns 7 FreeFall entities (loop 0x158775..0x158ad8,
+cmp eax,7), each with own owner/target/pos/spawn-point fields; (c) AcidPoison 0x168220 keeps
+per-VICTIM latch [victim+0x396c] and cloud ptr [victim+0x3968] — the cloud is one entity per
+victim (ESpawnPoison ctor 0x162a0, vtable 0x354c4140). NO per-class/global mutable state in any
+skill path; the only absolute addresses are .rdata consts + IAT + security cookie.
+
+### GRANULARITY TABLE (what tuning level each lever has)
+- creatures.dat series: per-SLOT (all AngelKnightExp share stats; two angels same slot = same
+  damage curve). NO per-individual stat exists in data.
+- entity fields ([0x3bbc] etc.): per-ANGEL-INSTANCE (written at runtime by the wrapper).
+- spawned sword/cloud entities: per-SUMMON (each sword/cloud independent, own timers).
+=> "shared buff" would only be possible by writing a GLOBAL — none exists today (and creating
+one = the forbidden DLL-code path that crashed v18-v22).
+
+### THE DRAGON REACH QUESTION (data, not code)
+s22 flying: dragon family 9/39/40/41, BlackDragons 42-45, Blazer3 22, IceWinds 8/36/37,
+firebirds 80/81/82/88/89, twinheads 92/93, gargoyle 113 all =1; angel 103/156 =0. s18 hitdex
+nv1: angelExp 2880 / dragon 3000 / blazer 1200 / IceWind 1500. The swords' problem vs flyers
+is GEOMETRY (fall trajectory Y+7.5, model-frame-sized collision box, dragon above the arc) +
+the v13 melee cone (widened to cos 0 = 90 deg) still bound by 3D range [this+0x580] — not a
+stat deficit. Lessons #54/#55: #54 a "is X shared?" question is answered by WHERE the state
+lives (fields vs globals) — enumerate both before answering; #55 creatures.dat granularity =
+per-SLOT; per-angel individuality only exists as runtime entity fields.
+
+## Session 2026-12-04 (S49) — The sword-rain hitbox map (read-only RE: "su dex y todo")
+
+### GOAL
+User: "averigua su dex y todo si queremos modificarla ESTA VEZ sin que el juego
+explode, ni lleguemos a un callejon sin salida". Read-only investigation of how the
+angel's sword-rain hitboxes work, BEFORE touching anything.
+
+### THE CHAIN (fully decoded, 33/33 static checks in verifica_hitbox_espadas.py)
+skill 0x158670 (7x FreeFall 0x45f01, shape consts 4.0/1.5/7.5/90/360/0.75, damage
+field 1) -> FreeFall 0x45f (vtable 0x4e5034: Main 0x15b1c0 = base 0x176780 state
+machines + FIRE_Flag/'R Hand' bones + 50.0 range; ShouldHit vt[104] 0x15c520 reads
+GetCurrentColisionBox = the animated model's box + series s18 per level + range
+triple; Fire vt+0x278 0x15c1e0 = FillDamageInfoParam(1) + DamageInfo type 0x72 +
+CreateEntity 0x56a01) -> CIceWind 0x56a (IceWind.ecl, alloc 0x39c8, SAME vtable
+family; FIRE 0x15bc30/0x15b100 sends event 8000 timer*0.3 to the owner slot).
+Damage math: stat u16 * 0.01 [0x354c0ed8] then *0.65 [0x354e5f38] inside
+FillDamageInfoParam 0x168980. Victim side vt[68] 0x15c840 dispatches by
+DamageInfo+0x50 {0x72 sword-stagger 0x175690, 0x70 AcidPoison 0x168220, 0x7f,
+0x81, 0x83} with golem exemptions.
+
+### THE ANSWER to "where is the hitbox"
+NOT in the DLL as data: ShouldHit reads GetCurrentColisionBox (0x166680 ->
+CModelInstance::GetCurrentColisionBox IAT) — the collision box of the CURRENT
+ANIMATION FRAME of the model (IceWind .mdl / AngelKnight_Sword_Free_Fire.SMC).
+Plus per-level hitdex u16 = series s18 (nivel*0x84+0x48 of creatures.dat) and the
+entity range triple [ent+0x57c..0x584] vs [ent+0x5a8].
+
+### SAFE LEVERS (ranked, no hand-assembly anywhere)
+1. DAMAGE: creatures.dat series (s14 mult already boss-tuned 3.0, s18 2880->5760)
+   — the fully-proven path (12 sessions of stat edits never crashed).
+2. RAIN SHAPE: .rdata float consts (7-count 0x354cab68, dispersion 0x354c5f10,
+   lateral 0x354c8600, height 0x354cf180) — floats need NO relocations: a const
+   edit is DWORD-safe (re-verify with the XCU-load emulation anyway).
+3. HITBOX SIZE: edit the .mdl/.SMC collision-box ASSET — zero DLL bytes touched.
+4. FORBIDDEN: redirecting call sites / stub code (the v14 sword stub = the exact
+   v18-v22 crash chain the user just escaped).
+
+### WHAT WORKED
+1. Followed the DATA, not the names: vtable-slot archaeology (find fn ref -> find
+   vtable start -> find the CTClass record via the ctor's vtable stamp) identified
+   FreeFall 0x45f and CIceWind 0x56a in minutes.
+2. The '(class_id<<8)|kind' id rule decoded every CreateEntity on sight.
+3. Read-only battery (verifica_hitbox_espadas.py) pins every offset/const so a
+   future edit session can diff against a verified baseline.
+
+### GOTCHAS
+1. FreeFall and CIceWind SHARE vtable 0x4e5034 — same code family, different
+   alloc size (0x39b0 vs 0x39c8) and .ecl; don't assume one vtable = one class.
+2. The angle const 0x354c5f20 is +90 (pitch), NOT -90 — sign matters for the spawn
+   orientation; verify float vs double reads (fld reads 4 bytes, fcomp 8).
+3. CEntityProperty thunks (0x48ee40+) are PER-CLASS field-offset maps: class 0x46b
+   (CBasicEffect) fields 0x46b00-0x46b15 -> offsets 0x364-0x3c0 — the pattern to
+   dump ANY entity class layout in seconds.
 ## Session 2026-12-04 (S48) — THE FUSION v23: swords from v13 + poison from v17, user-directed merge
 
 ### GOAL
@@ -64,6 +151,51 @@ veneno bueno". Mission: v13 (swords retail-clean) + v17's poison-node fix = v23.
   creatures.dat v12 (e8540aa8) rides along unchanged for convenience.
 - LEEME v23 + MANIFIESTO-MD5-v23 + memory pack (LEARNING/WORKLOG/CACHE + dictionaries)
   + scripts (fix_v23_fusion.py, verifica_v23.py, emu_v23_xcu.py).
+
+## Session 2026-12-04 (S34) — v13: the sword's hitbox reaches AIR enemies
+
+### GOAL
+User: "mejorar la hitbox del ataque del angel xq la hitbox solo esta cuando la espada impacta al
+suelo... no puede golpear a los del aire... aunque pueda atacar no le hace dano a menos que esten
+lo suficientemente en tierra."
+
+### ROOT CAUSE (disasm of the melee hit chain)
+CNpcBase::FireOrHit_01 (0x172ee0) and FireOrHit_13 (0x1730b0):
+  CollisionDist(this,enemy) <= [this+0x580]   <- 3D incl. height (was fine: 18)
+  && CanAttackEnemy(this,enemy,Cos(30)) (0x170300) -> IsInPlaneFrustum (0x16f800)
+     = a 30-degree CONE around the angel's heading. Flying enemies overhead sit at 60-90 from
+     the facing axis -> OUTSIDE the cone -> hit never lands. Also: the "cosf" argument is
+     PRE-COMPUTED by the caller (fld 30.0 -> Engine!Cos via IAT 0x354be74c), 5.0 for _13.
+     CollisionDist (0x16a2f0): 3D dist minus half of both bounding boxes (factor 0.5),
+     includes Y. IsInPlaneFrustum works in the NPC's local frame (rot by [this+0x184] matrix).
+
+### FIX (v13, DLL only; creatures v12 unchanged)
+Slot-gated stub CanAttackEnemyWide at .exp2 0x9a9800 (67B, previously zeros):
+  [this+0x38ac]!=156 -> tail-jmp retail 0x170300 (ret 8 compatible stack)
+  ==156 -> IsInPlaneFrustum(enemy, 0.0) (cos 0 = accepts up to 90 deg of the frontal axis)
+           && IsVisibleCheckAll -> eax
+Two call sites redirected (call rel32 -> 0x9a9800): FireOrHit_01 0x172f7b, _13 0x173114.
+
+### VERIFICATION (all PASS)
+- unicorn emulation at rebased 0x606b0000, 4 scenarios (air-hit=1, frustum-fail=0,
+  other-creature takes retail path (marker 0x5A), visible-fail=0); stack balanced; ASLR-immune.
+- Diff vs v12: 59 bytes (67B stub area + 2x5B calls), nothing else; .reloc identical;
+  7053 exports; headers identical; v11 wrapper + vtable[73] + class record intact.
+- TWO hand-assembly bugs caught before shipping: jne/je rel32 disp written at +0 instead of
+  +2 (six-byte 0f85/0f84 forms), and 'mov ecx,esi' encoded as 8b cd (=mov ecx,ebp) instead of
+  8b ce. Both caught by RE-DISASSEMBLING the stub with capstone and by the esp hand-simulation.
+
+### WHAT WORKED / RULES
+1. The melee hit chain map: FireOrHit_01..13 (event ids 0x44d004f..0x44d005b) ->
+   CollisionDist(3D) <= [0x580] + CanAttackEnemy(cos 30/5) -> damage. Attack cone is
+   HARD-CODED per FireOrHit step (30.0/5.0 consts at [0x354c1a4c]/[0x354c0ea4]); no
+   creatures.dat field feeds it -> DLL stub is the only way to widen it.
+2. Rule #28: after writing any hand-assembled stub, ALWAYS re-disassemble it (capstone) AND
+   hand-simulate esp before applying — this session's two bugs were both visible in the
+   re-disassembly (garbage at 0x9a980d / 'mov ecx,ebp').
+3. Rule #29: slot-gate at [this+0x38ac] (the stats slot S22 found) generalizes: it is THE
+   identity test for 'is this entity our angel Exp' in any CNpcBase shared-code hook.
+
 
 ## Session 2026-12-03 (S33) — v12: the Speed fix (panel stat s6 -> retail 3.5)
 

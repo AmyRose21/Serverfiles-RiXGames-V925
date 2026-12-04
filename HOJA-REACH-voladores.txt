@@ -1,0 +1,26 @@
+HOJA DE REACH — voladores vs espadas del angel (S50, datos de creatures.dat)
+=========================================================================
+FLAG s22 flying (1 = vuela):
+  slot 9, 39, 40, 41   NpcDragon 1-4
+  slot 42-45           NpcBlackDragon 1-4
+  slot 22              NpcBlazer3 (sky blazer)
+  slot 8, 36, 37       NpcIceWind 1-3
+  slot 80, 81, 82,     npcfirebirdhuman (+king, +2)
+  slot 88, 89          npcfirebird, npcfirebirdstone
+  slot 92, 93          twinheaddragon (+dummy)
+  slot 113             NpcGargoyle
+  slot 103, 156        ANGEL retail / Exp = 0 (no vuela)
+
+s18 HITDEX nv1 (serie que lee ShouldHit vt[104] por nivel):
+  angelExp 2880  |  dragon 3000  |  blazer3 1200  |  IceWind 1500
+  (nota: el hitdex del angel Exp ya esta x2 del retail por el tune boss)
+
+s5 rango melee [0x580]: angelExp 9.0 | dragon 16.0 | blazer3 10.0 | IceWind 5.0
+s9 rango deteccion:     angelExp 108 (x2) | IceWind 100
+
+CONCLUSION: el angel NO pierde por stats contra los voladores; pierde por
+geometria de la trayectoria de la lluvia (Y+7.5, dispersion 4.0) y por la
+altura de vuelo del objetivo. Levers por-slot seguros: s18/s5/s9 en el bloque
+156 (misma ruta ya probada 12 veces sin crash). Para alcanzar mas alto sin
+tocar codigo: subir la CONSTANTE de altura de la lluvia (0x354cf180, float
+.rdata, sin relocations) — ya documentada y rankeada como lever #2.

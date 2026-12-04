@@ -199,3 +199,63 @@ entitiesmp.dll v23 MD5 31afe1ecb394ec2183a225e6965332b1 (base = v13 885fa38a
   = repo HEAD c8707e2); creatures.dat v12 e8540aa8 SIN CAMBIOS.
 CTor CEntityComponent (thiscall, 4 args): [ecx+0]=type,[ecx+4]=id,[ecx+8]=file,
   arg3=0; ret 16 = C2 10 00. Emulacion XCU reutilizable: emu_v23_xcu.py.
+<<<<<<< HEAD
+
+--- v23 (S49) — MAPA COMPLETO DE LAS ESPADAS DEL ANGEL (hitbox/dex, RE solo-lectura) ===
+CADENA RETAIL (5 niveles, todo verificado 33/33 por scripts/verifica_hitbox_espadas.py):
+ 1. SKILL del angel "lluvia" fn 0x158670 (Attack_02, sonido SoundsSV\Npcs\NpcAngelKnight\Attack_02.wav,
+    Attack_01 = 0x158540 hermana): GetPlacement del enemigo [esi+0x368], pwRandF*4.0
+    [0x354c5f10] dispersion + RangeRand(0..1.5)+[0x354c8600] lateral + Y+7.5 [0x354cf180],
+    pitch 90 [0x354c5f20], azimut RangeRand 360 [0x354d3ae8] => CreateEntity 0x45f01
+    (FreeFall) x7 por volea (cmp eax,7 @0x158ad5), delay 0.75 s entre espadas
+    [0x354cab68]; cada espada recibe owner(+0x364)/target(+0x368)/nombre-target(+0x378)/
+    pos-target(+0x36c..0x374)/dir(+0x398..0x3a0)/damage(+0x380 via FillDamageInfoParam
+    field 1) y se Initialize con _eeVoid.
+ 2. FREESWORD (FreeFall, clase 0x45f, EFNMClasses\FreeFallModel.ecl — el mismo nodo que
+    el record de nuestro Exp registra como {3,0x45f01}!): New thunk 0x157fe0 alloc
+    0x39b0; ctor 0x1777a0 (vtable base 0x354e5fe4) y RE-stamp vtable REAL 0x354e5034
+    @0x158fab. vtable 0x4e5034: Main vt[73]=0x15b1c0, ShouldHit vt[104]=0x15c520,
+    Fire vt+0x278=0x15c1e0, ReceiveDamage vt[68]=0x15c840.
+    - Main 0x15b1c0: llama base 0x176780 (3 maquinas de estado timer +0x3920/+0x3934/
+      +0x3948, SetPhysics/SetModelColor/PauseAnimation) + FIRE_Flag [0x354e4f84] /
+      "R Hand" [0x354e562c] (bones del modelo!) + dispara con rango 50.0 [0x354c2580].
+    - ShouldHit 0x15c520 (vt[104]): GetPlacement + GetCurrentColisionBox (0x166680
+      = LEE LA COLISION BOX DEL MODELO ANIMADO: struct {min[3],max[3],CTString,0x1c})
+      + GetSectorFromPoint + lee serie s18 (u16 @ nivel*0x84+0x48 = el "hitdex" por
+      nivel) + rangos [ent+0x57c..0x584] vs [ent+0x5a8] => retorna 1/0.
+    - Fire 0x15c1e0 (vt+0x278): FillDamageInfoParam(1) 0x168980 + DamageInfo+0x50=0x72
+      (@0x15c24f) + sqrt dir al target + DirectionVectorToAngles + CreateEntity 0x56a01
+      (CIceWind) + Initialize(ev) => LA ESPADA VISIBLE/DAÑINA = CIceWind.
+ 3. CIceWind (clase 0x56a, EFNMClasses\IceWind.ecl): New thunk 0x15c7d0 alloc 0x39c8,
+    MISMA vtable 0x354e5034 (familia de codigo compartida). FIRE 0x15bc30/0x15b100
+    (segun [ent+0x7c4]==2/3): IsLocalEntity + GetMySlotNumber del owner [ent+0x628]
+    + event id 8000 (0x1f40) via 0x2832f0 con timer*0.3 [0x354e5660].
+ 4. DAMAGE: FillDamageInfoParam 0x168980 (thiscall, field): lee stat u16 de NpcData
+    ([slot]+0xc nivel, +2/+4 par de stats), stat*0.01 [0x354c0ed8] * factor, guarda
+    u16; factor final 0.65 [0x354e5f38]. DamageInfo 0x78 bytes: +0x50=TIPO (0x72=espada,
+    0x70=veneno ESpawnPoison, 0x7f, 0x81, 0x83), +0x70=valor float.
+ 5. RECEIVE (vt[68] 0x15c840): dispatch por [DamageInfo+0x50]: 0x72->stagger 0x175690
+    (timer 0x158f40 + 0x170230 knockdown), 0x70->AcidPoison 0x168220 (por valor 0x78),
+    0x7f->0x167f80, 0x81->0x1680c0, 0x83->0x175410; golems (NpcMasterGolem/NpcGoldGolem
+    [0x354e570c/0x354e56fc]) exentos de efectos.
+HITBOX REAL = GetCurrentColisionBox 0x166680 (IAT 0x354beb9c ?GetCurrentColisionBox@
+CModelInstance): la caja viene DEL MODELO ANIMADO (AngelKnight_Sword_Free_Fire.SMC /
+IceWind .mdl por frame de anim actual) — NO es una constante del DLL.
+LEVERS SEGUROS (sin re-ensamblar nada): (a) daño por nivel = series creatures.dat del
+angel (s14 mult daño 1.5->3.0 ya boss, s18 2880->5760); (b) forma de la lluvia =
+consts .rdata {7 espadas: 0x354cab68-0.75 delay|dispersion 4.0|+1.5 lateral|+7.5 Y};
+(c) hitbox = editar la colision box del .mdl/.SMC del IceWind (asset, fuera del DLL).
+RIESGO: si se quiere cambiar la CONST 7->N espadas o los floats de la lluvia hay que
+tocar .rdata consts (reloc-free: floats no usan relocs, DWORD-safe) — jamas re-dirigir
+codigo (el stub v14 crash-chain).
+=======
+>>>>>>> d8218136b621781698f9d966a33d4ac3e7c12965
+
+--- S50: skill-state map (per-instance verdict) ---
+0x9a9700 wrapper veneno v11 | campos [esi+0x3bbc]=next-time, +0x3bc0=sub-ticks, +0x3bc4=dmg, +0x3bcc=contenedor (ctor 0x15af0) | POR-ANGEL (alloc propio)
+0x158670 lluvia | [esi+0x7d0]=0, [esi+0x7c4]=1 contadores skill; loop 0x158775..0x158ad8 (cmp eax,7) | POR-ANGEL
+0x158775 cuerpo loop espada | espada: owner [edi+0x364], target [edi+0x368]=[angel+0x628], pos [edi+0x36c..374], spawn [edi+0x398..3a4] | POR-ESPADA (7 independientes)
+0x168220 AcidPoison | [victim+0x396c]=latch DOT, [victim+0x3968]=ptr nube; rama 0x18365 re-usa nube vieja (flags test 8) | POR-VICTIMA
+0x162a0 ESpawnPoison ctor | vtable 0x354c4140; +0x8/+0xc CTSkull/params; const 0x4a00000 | POR-NUBE (una por victima)
+creatures.dat s22 flying | dragones 9/39-41, black 42-45, blazer3 22, icewind 8/36/37, firebirds 80-82/88-89, twinhead 92/93, gargoyle 113 = 1 | angel 103/156 = 0
+creatures.dat s18 hitdex nv1 | angelExp 2880 / dragon 3000 / blazer3 1200 / IceWind 1500 | POR-SLOT

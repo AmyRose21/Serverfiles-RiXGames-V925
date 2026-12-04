@@ -1,0 +1,87 @@
+TARJETA DE DATOS — RiXGames AngelKnightExp BOSS v23 FUSION (2026-12-04)
+=======================================================================
+
+QUE ES v23
+----------
+La version UNICA de la fusion que pediste: ESPADAS de la v13 (lluvia 100%% retail,
+sin stub de hitbox = sin la cadena de crashes v18-v22) + VENENO de la v17 (nube
+KingSkeletonEffect registrada en zona propia .exp2, sin crash de invocacion).
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra juego y launcher.
+2. Copia entitiesmp.dll a Client V925RiXGames\Bin\
+   (creatures.dat es el v12 que ya tienes — NO hace falta copiarlo).
+   Verifica:  certutil -hashfile entitiesmp.dll MD5
+   debe dar:  31afe1ecb394ec2183a225e6965332b1
+3. (Por si acaso) reinicia el World.
+
+ROLLBACK (si algo sale mal)
+--------------------------
+- Restaurar la v13 (tu estado funcional): entitiesmp.dll MD5 885fa38ab7115e00157cafd9d9f4a91d
+- Cualquier version anterior tambien restaura su propio estado.
+
+TABLA MAESTRA MD5 (para saber QUE version tienes instalada)
+----------------------------------------------------------
+  MD5 (mayusculas)        VERSION                    QUE ES
+  31AFE1ECB394EC2183A...  v23  <- ACTUAL            fusion espadas v13 + veneno v17
+  885FA38AB7115E00157...  v13                       tu rollback funcional (espadas buenas)
+  60F47A180A0B8969039C...  v17                       veneno bueno / espadas bug
+  43DC18F32B405A2D46F6...  v20                       stub endurecido (crasheo igual)
+  D44561F8BE255ACEB211...  v22 (commit aja 01:05)    ultima de la cadena fallida
+  13F116E5EA00C458591A...  v19                       AABB layout fix (aun crasheo)
+  1379FDFA85F8E36DBF71...  v11                       base del veneno (sin lluvia fix)
+  C0AE031116A316CC176F...  v7                        primer version que invoco OK
+  2C57D065BFB9D6815AB3...  v8                        lifesteal/fear/stats
+  9B20BC25A930F6F6542E...  v5                        metadata-donor fix
+  9D29238984A36D5D6288...  v4                        ID 1216
+  CD967EC6E02E5C962D7D...  v3                        class-ID fix
+  creatures.dat:
+  e8540aa8fb5fd5bb1ed2a5b5874d82ec  v12 (ACTUAL — no cambia en la v23)
+  89d579a97c2867686ccdfbbdba64ac58  v9  (+100%% stats)
+  ac90e1f41340f746ed3b1310d698964b  v10 (recovery king)
+
+NOTA DE LOS CRASHES NOCTURNOS (informes 02:29-02:48 del 2026-12-04)
+-------------------------------------------------------------------
+El ultimo crash (02:48) ocurrio con la v13 instalada (885FA38A) y offset 0x291
+(modulo desconocido). El de 01:07 (offset 0x139999d) = v22 (D44561F8). El de
+02:29/02:35 = MD5 65301DBE que NO es ninguna version nuestra: o una instalacion
+corrupta o un DLL editado a mano. Si la v23 te llega a crashear, manda el
+INFORME_* de MonitorRix como siempre.
+
+SKILL DEL ANGEL: INDIVIDUAL O COMPARTIDO? (verificado en disasm, solo lectura)
+------------------------------------------------------------------------------
+TODO ES POR-INSTANCIA. Ningun angel comparte buff/timer/estado con otro angel:
+  - VENENO: cada angel lleva sus propios campos [+0x3bbc..+0x3bcc] (su proximo
+    disparo, sus 3 sub-ticks, su dano). Dos angeles = dos venenos independientes.
+  - LLUVIA: cada angel escribe SUS contadores y crea 7 espadas que son ENTIDADES
+    INDEPENDIENTES (cada una con su owner/target/posicion/punto de caida).
+  - ACIDO EN LA VICTIMA: cada victima tiene su propio latch y SU propia nube
+    (una nube POR victima, no un buff de area compartido).
+  - Los unicos datos globales que tocan las skills son constantes .rdata
+    (dispersion 4.0, altura +7.5, etc.) e imports del engine: iguales para todos
+    pero NO son estado mutable.
+
+MATIZ IMPORTANTE para tus planes:
+  - creatures.dat = POR-SLOT: todos los AngelKnightExp comparten las mismas
+    curvas de stats (dano, HP, hitdex s18...). No existe stat por-individuo en data.
+  - Si quieres "cada angel diferente" (ej. uno mas danyero que otro), eso
+    requiere campo de entidad en runtime — el camino del DLL que ya sabemos
+    que es la zona prohibida (v18-v22). Alternativa segura: crear OTRO slot
+    (otra criatura) con otros stats y usarla para la variante.
+
+DRAGONES / SKY BLAZERS MUY ALTOS — por que las espadas no llegan (datos)
+------------------------------------------------------------------------
+  - creatures.dat flag s22 (flying): dragones (9/39/40/41), BlackDragons
+    (42-45), Blazer3 (22), IceWinds (8/36/37), firebirds (80/81/82/88/89),
+    twinheads (92/93) y gargoyle (113) = 1. El angel (103/156) = 0.
+  - s18 hitdex nv1: angelExp 2880 / dragon 3000 / blazer3 1200 / IceWind 1500
+    (el hitdex del angel ya esta a la par del dragon: NO es deficit de stat).
+  - La razon REAL es GEOMETRIA: la espada cae desde Y+7.5 con dispersion 4.0 y
+    su hitbox es la del MODELO animado por frame (GetCurrentColisionBox); si el
+    dragon vuela por encima de la trayectoria, la caja nunca lo toca. Y el
+    melee basico (el cono v13 a 90 grados) sigue limitado por el rango 3D.
+  - PALANCAS SEGURAS ya rankeadas (sin tocar codigo): stats (creatures.dat:
+    s18 hitdex, s5 rango, s9 deteccion), forma de la lluvia (constantes float
+    .rdata: altura 0x354cf180, dispersion 0x354c5f10), hitbox fisica (editar el
+    .mdl/.SMC del IceWind/espada — fuera del DLL).
