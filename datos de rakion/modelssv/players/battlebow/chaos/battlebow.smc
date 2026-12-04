@@ -1,0 +1,18 @@
+NAME "Battlebow";
+{
+  MESH       	TFNM "modelssv\players\battlebow\chaos\Body.bm";
+  TEXTURES   
+  {
+    "Battlebow_Chaos"	TFNM "modelssv\players\battlebow\chaos\Battlebow_Chaos.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\battlebow\chaos\Battlebow.bs";
+  ANIMSET   	TFNM "modelssv\players\battlebow\chaos\Battlebow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.45,0,-0.4,0.45,2.2,0.4;}
+  }
+
+  PARENTBONE	"HairPonytail_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Battlebow\Chaos\Ponytail\Hair_Ponytail.SMC"
+}

@@ -1,0 +1,15 @@
+NAME "cake";
+{
+  MESH       	TFNM "ModelsSV\npc\VanillaCake\VanillaCake.bm";
+  TEXTURES   
+  {
+    "cake"	TFNM "ModelsSV\npc\VanillaCake\VanillaCake.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\VanillaCake\VanillaCake.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\VanillaCake\VanillaCake.ba";
+  ALLFRAMESBBOX	-3.75,0,-3.75,3.75,6.5,3.75;
+  COLISION
+  {
+    "stand"  {-2.25,0,-2.25,2.25,6,2.25;}
+  }
+}

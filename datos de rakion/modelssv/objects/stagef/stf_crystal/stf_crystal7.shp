@@ -1,0 +1,45 @@
+SHADER_PARAMS 1.0;
+SHADER_SURFACES 2
+{
+  SHADER_SURFACE "Material #11";
+  {
+    SHADER_NAME "Shaders\Base.sha";
+    SHADER_TEXTURES 1
+    {
+      "STF_wall";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xFFFFFFFF;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000001;
+  };
+  SHADER_SURFACE "Material #12";
+  {
+    SHADER_NAME "Shaders\Base.sha";
+    SHADER_TEXTURES 1
+    {
+      "CozY_ob2";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xFFFFFFD3;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000002;
+  };
+};
+SHADER_PARAMS_END

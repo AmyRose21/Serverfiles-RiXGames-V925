@@ -1,0 +1,18 @@
+NAME "Blazer";
+{
+  MESH       	TFNM "modelssv\npc\blazer\Body.bm";
+  TEXTURES   
+  {
+    "Blazer_Face"	TFNM "modelssv\npc\Blackblazer\Blazer_Face.tex";
+    "Blazer_Body"	TFNM "modelssv\npc\Blackblazer\Blazer_Body.tex";
+    "Blazer_Weapon"	TFNM "modelssv\npc\Blackblazer\Blazer_Weapon.tex";
+    "Blazer_LOD"	TFNM "ModelsSV\NPC\BlackBlazer\Blazer_LOD.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\blazer\Blazer.bs";
+  ANIMSET   	TFNM "modelssv\npc\blazer\Blazer.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.75,0.5,2.3,0.75;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+}

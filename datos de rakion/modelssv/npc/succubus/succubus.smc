@@ -1,0 +1,22 @@
+NAME "Succubus";
+{
+  MESH       	TFNM "modelssv\npc\succubus\Succubus.bm";
+  TEXTURES   
+  {
+    "Succubus2"	TFNM "modelssv\npc\succubus\Succubus2.tex";
+    "Succubus1"	TFNM "modelssv\npc\succubus\Succubus1.tex";
+  }
+  MESH       	TFNM "modelssv\npc\succubus\Succubus_parts.bm";
+  TEXTURES   
+  {
+    "Succubus2"	TFNM "modelssv\npc\succubus\Succubus2.tex";
+    "Succubus1"	TFNM "modelssv\npc\succubus\Succubus1.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\succubus\Succubus.bs";
+  ANIMSET   	TFNM "modelssv\npc\succubus\Succubus.ba";
+  ALLFRAMESBBOX	-0.4,0,-0.25,0.4,1.9,0.25;
+  COLISION
+  {
+    "Collision"  {-0.4,0,-0.25,0.4,1.9,0.25;}
+  }
+}

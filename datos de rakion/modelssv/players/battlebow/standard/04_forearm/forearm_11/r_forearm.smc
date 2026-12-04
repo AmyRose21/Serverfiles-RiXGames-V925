@@ -1,0 +1,15 @@
+NAME "R_Forearm";
+{
+  MESH          TFNM "modelssv\players\battlebow\standard\04_forearm\forearm_10\R_Forearm.bm";
+  TEXTURES
+  {
+    "Battlebow_Forearm"    TFNM  "modelssv\players\battlebow\standard\04_forearm\forearm_11\Battlebow_Forearm.tex";
+  }
+  SKELETON    TFNM  "modelssv\players\battlebow\standard\04_forearm\forearm_00\R_Forearm.bs";
+  ANIMSET     TFNM  "modelssv\players\battlebow\standard\04_forearm\forearm_00\R_Forearm.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.2,-0.12,-0.15,0.2,0.18,0.15;}
+  }
+}

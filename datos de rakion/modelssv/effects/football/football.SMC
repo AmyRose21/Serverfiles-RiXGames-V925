@@ -1,0 +1,15 @@
+NAME "football";
+{
+  MESH          TFNM "ModelsSV\effects\football\Foot_ball.bm";
+  TEXTURES
+  {
+    "foot_ball"    TFNM  "ModelsSV\effects\football\foot_ball.tex";
+  }
+  SKELETON    TFNM  "ModelsSV\effects\football\football.bs";
+  ANIMSET     TFNM  "ModelsSV\effects\football\football.ba";
+  ALLFRAMESBBOX	-0.25,-0.25,-0.25,0.25,0.25,0.25;
+  COLISION
+  {
+    "Default"  {-0.25,-0.25,-0.25,0.25,0.25,0.25;}
+  }
+}

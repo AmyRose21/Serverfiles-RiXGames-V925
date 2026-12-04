@@ -1,0 +1,15 @@
+NAME "FireBall";
+{
+  MESH       	TFNM "modelssv\npc\dragon\weapon\fireball\Sphere02.bm";
+  TEXTURES   
+  {
+    "dragon"	TFNM "modelssv\npc\BlackDragon2nd\weapon\fireball\dragon.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\dragon\weapon\fireball\FireBall.bs";
+  ANIMSET   	TFNM "modelssv\npc\dragon\weapon\fireball\FireBall.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.3,0.5,1,1.7;}
+  }
+}

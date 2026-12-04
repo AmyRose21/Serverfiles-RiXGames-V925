@@ -1,0 +1,45 @@
+SHADER_PARAMS 1.0;
+SHADER_SURFACES 2
+{
+  SHADER_SURFACE "1 - Default";
+  {
+    SHADER_NAME "Shaders\Base.sha";
+    SHADER_TEXTURES 1
+    {
+      "dragon_torch01";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xA5A5A5FF;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000000;
+  };
+  SHADER_SURFACE "2 - Default";
+  {
+    SHADER_NAME "Shaders\Translucent.sha";
+    SHADER_TEXTURES 1
+    {
+      "dragon_torch02";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xAFAFAFFF;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000000;
+  };
+};
+SHADER_PARAMS_END

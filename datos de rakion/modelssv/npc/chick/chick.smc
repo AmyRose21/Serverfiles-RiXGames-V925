@@ -1,0 +1,15 @@
+NAME "Chick";
+{
+  MESH       	TFNM "modelssv\npc\chick\Chick.bm";
+  TEXTURES   
+  {
+    "Chick"	TFNM "modelssv\npc\chick\chick.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\chick\Chick.bs";
+  ANIMSET   	TFNM "modelssv\npc\chick\Chick.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-1.4,0,-1.5,1.4,5.8,1.3;}
+  }
+}

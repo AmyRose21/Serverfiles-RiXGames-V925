@@ -1,0 +1,16 @@
+NAME "Hp_item";
+{
+  MESH       	TFNM "modelssv\effects\cphp_item\hp_item\Cp.bm";
+  TEXTURES   
+  {
+    "hp02"	TFNM "modelssv\effects\cphp_item\hp_item\hp02.tex";
+    "hp"	TFNM "modelssv\effects\cphp_item\hp_item\hp.tex";
+  }
+  SKELETON  	TFNM "modelssv\effects\cphp_item\hp_item\Hp_item.bs";
+  ANIMSET   	TFNM "modelssv\effects\cphp_item\hp_item\Hp_item.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,1,0.5;}
+  }
+}

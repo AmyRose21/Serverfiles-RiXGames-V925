@@ -1,0 +1,16 @@
+NAME "L_Shoulder";
+{
+  MESH       	TFNM "modelssv\players\battlebow\standard\03_shoulder\shoulder_02\L_Shoulder.bm";
+  TEXTURES   
+  {
+    "Battlebow_Shoulder"	TFNM "ModelsSV\Players\Battlebow\Standard\03_Shoulder\Shoulder_02\Battlebow_Shoulder.tex";
+    "battlebow_shoulder_Gray"	TFNM "ModelsSV\players\battlebow\standard\03_shoulder\shoulder_02\battlebow_shoulder_Gray.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\battlebow\standard\03_shoulder\shoulder_00\L_Shoulder.bs";
+  ANIMSET   	TFNM "modelssv\players\battlebow\standard\03_shoulder\shoulder_00\L_Shoulder.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.2,-0.1,-0.15,0.1,0.2,0.15;}
+  }
+}

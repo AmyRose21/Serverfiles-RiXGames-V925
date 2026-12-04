@@ -1,0 +1,17 @@
+NAME "Body";
+{
+  MESH       	TFNM "modelssv\players\dualist\costume\01_body\body_03\Body.bm";
+  TEXTURES   
+  {
+    "Head"	TFNM "modelssv\players\dualist\costume\01_body\body_03\Head.tex";
+    "Body"	TFNM "modelssv\players\dualist\costume\01_body\body_03\Body.tex";
+    "back"	TFNM "modelssv\players\dualist\costume\01_body\body_03\back.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\dualist\costume\01_body\body_03\Body.bs";
+  ANIMSET   	TFNM "modelssv\players\dualist\standard\01_body\body_00\Body.ba";
+  ALLFRAMESBBOX	-0.375,0,-0.25,0.375,1.9,0.25;
+  COLISION
+  {
+    "Collision"  {-0.375,0,-0.25,0.375,1.9,0.25;}
+  }
+}

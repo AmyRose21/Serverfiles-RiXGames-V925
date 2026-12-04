@@ -1,0 +1,20 @@
+NAME "Heart_effect";
+{
+  MESH       	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart_effect.bm";
+  TEXTURES   
+  {
+    "Hart_effect"	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart_effect.tex";
+  }
+  MESH       	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart.bm";
+  TEXTURES   
+  {
+    "heart"	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart_effect.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\Succubus\Heart_effect\Heart_effect.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.75,-0.3,0.2,0.75,0.4,1.2;}
+  }
+}

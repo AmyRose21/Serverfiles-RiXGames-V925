@@ -1,0 +1,19 @@
+NAME "body";
+{
+  MESH          TFNM "modelssv\players\ninja\standard\01_body\body_45\Body.bm";
+  TEXTURES
+  {
+    "Texture_Ninja_Torso_Summer"    TFNM  "modelssv\players\ninja\standard\01_body\body_45\Texture_Ninja_Torso_Summer.tex";
+    "Ninja_Head"    TFNM  "modelssv\players\ninja\standard\01_body\body_45\Ninja_Head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\ninja\standard\01_body\body_00\Ninja.bs";
+  ANIMSET   	TFNM "modelssv\players\ninja\standard\01_body\body_00\Ninja.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.8,0.5;}
+  }
+
+  PARENTBONE	"Helmet_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Ninja\Standard\02_Helmet\Hair\Hair.SMC"
+}

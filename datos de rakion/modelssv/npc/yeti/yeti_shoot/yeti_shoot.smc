@@ -1,0 +1,15 @@
+NAME "yeti_shoot";
+{
+  MESH       	TFNM "modelssv\npc\yeti\yeti_shoot\yeti_shoot.bm";
+  TEXTURES   
+  {
+    "ice_ball"	TFNM "modelssv\npc\yeti\yeti_shoot\ice_ball0.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\yeti\yeti_shoot\yeti_shoot.bs";
+  ANIMSET   	TFNM "modelssv\npc\yeti\yeti_shoot\yeti_shoot.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+}

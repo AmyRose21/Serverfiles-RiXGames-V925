@@ -1,0 +1,24 @@
+NAME "AngelKnight";
+{
+  MESH       	TFNM "modelssv\npc\AngelKnight\AngelKnight.bm";
+  TEXTURES   
+  {
+    "angelknight1"	TFNM "modelssv\npc\AngelKnight\AngelKnight1.tex";
+    "angelknight2"	TFNM "modelssv\npc\AngelKnight\AngelKnight2.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\AngelKnight\AngelKnight.bs";
+  ANIMSET   	TFNM "modelssv\npc\AngelKnight\AngelKnight.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.6,0,-0.43,0.6,2.4,0.37;}
+  }
+
+  PARENTBONE	"EffectBone_03";
+  OFFSET    	0,0,0,0,90,0;
+  #INCLUDE	TFNM "ModelsSV\npc\AngelKnight\Wing_left\Wing_left.SMC"
+
+  PARENTBONE	"EffectBone_02";
+  OFFSET    	0,0,0,0,90,0;
+  #INCLUDE	TFNM "ModelsSV\npc\AngelKnight\wing_right\wing_right.SMC"
+}

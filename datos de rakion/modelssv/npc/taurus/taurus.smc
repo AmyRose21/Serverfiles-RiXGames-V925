@@ -1,0 +1,17 @@
+NAME "Taurus";
+{
+  MESH       	TFNM "modelssv\npc\taurus\Body.bm";
+  TEXTURES   
+  {
+    "Taurus_body"	TFNM "modelssv\npc\taurus\Taurus_body.tex";
+    "Taurus_Head"	TFNM "modelssv\npc\taurus\Taurus_Head.tex";
+    "Taurus_LOD"	TFNM "ModelsSV\NPC\Taurus\Taurus_LOD.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\taurus\Taurus.bs";
+  ANIMSET   	TFNM "modelssv\npc\taurus\Taurus.ba";
+  ALLFRAMESBBOX	-2,0,-3,2,3.5,3;
+  COLISION
+  {
+    "Stand"  {-1,0,-1,1,3,1;}
+  }
+}

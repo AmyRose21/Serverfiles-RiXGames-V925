@@ -1,0 +1,15 @@
+NAME "Goblin";
+{
+  MESH       	TFNM "modelssv\npc\goblin\Goblin.bm";
+  TEXTURES   
+  {
+    "Goblin"	TFNM "modelssv\npc\goblin\Goblin.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\goblin\Goblin.bs";
+  ANIMSET   	TFNM "modelssv\npc\goblin\Goblin.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,1,0.5;
+  COLISION
+  {
+    "Collision"  {-0.35,0,-0.35,0.35,1.45,0.35;}
+  }
+}

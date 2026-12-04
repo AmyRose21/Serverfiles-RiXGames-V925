@@ -1,0 +1,23 @@
+NAME "body";
+{
+  MESH       	TFNM "modelssv\players\battlebow\standard\01_body\body_54\Body.bm";
+  TEXTURES   
+  {
+    "Head"	TFNM "modelssv\players\battlebow\standard\01_body\body_61\Head.tex";
+    "body"	TFNM "modelssv\players\battlebow\standard\01_body\body_61\Body.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\battlebow\standard\01_body\body_54\body.bs";
+  ANIMSET   	TFNM "modelssv\players\battlebow\standard\01_body\body_00\Battlebow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+
+  PARENTBONE	"HairPonytail_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Battlebow\Standard\01_Body\ponytail_04\Hair_Ponytail.SMC"
+
+  PARENTBONE	"Helmet_D";
+  OFFSET    	0,0.003,0.007,0,2,0;
+  #INCLUDE	TFNM "ModelsSV\Players\Battlebow\Standard\02_Helmet\Hair06\Hair.SMC"
+}

@@ -1,0 +1,16 @@
+NAME "Dragon";
+{
+  MESH       	TFNM "modelssv\npc\dragon\Body.bm";
+  TEXTURES   
+  {
+    "Dragon_LOD"	TFNM "ModelsSV\NPC\Dragon\Dragon_LOD.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\dragon\Dragon.bs";
+  ANIMSET   	TFNM "modelssv\npc\dragon\Dragon.ba";
+  ALLFRAMESBBOX	-5,-3,-5,5,7,5;
+  COLISION
+  {
+    "Stand"  {-1.75,0,-2.75,1.75,2.5,2.75;}
+    "CollisionDie"  {-0.5,1,-2.5,0.5,1.4,1.5;}
+  }
+}

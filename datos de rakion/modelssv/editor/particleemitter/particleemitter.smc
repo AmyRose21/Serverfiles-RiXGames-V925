@@ -1,0 +1,15 @@
+NAME "ParticleEmitter";
+{
+  MESH       	TFNM "modelssv\editor\ParticleEmitter\Box01.bm";
+  TEXTURES   
+  {
+    "particle001"	TFNM "modelssv\editor\ParticleEmitter\ParticleEmitter.tex";
+  }
+  SKELETON  	TFNM "modelssv\editor\ParticleEmitter\ParticleEmitter.bs";
+  ANIMSET   	TFNM "modelssv\editor\ParticleEmitter\ParticleEmitter.ba";
+  ALLFRAMESBBOX	-2,-2,-2,2,2,2;
+  COLISION
+  {
+    "Default"  {-0.25,0,-0.25,0.25,0.5,0.25;}
+  }
+}

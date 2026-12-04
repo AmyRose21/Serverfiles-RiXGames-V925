@@ -1,0 +1,15 @@
+NAME "BlackDemolition";
+{
+  MESH       	TFNM "modelssv\npc\demolition\Demolition.bm";
+  TEXTURES   
+  {
+    "battle_gorilla"	TFNM "ModelsSV\npc\BlackDemolition\BlackDemolition.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\demolition\Demolition.bs";
+  ANIMSET   	TFNM "modelssv\npc\demolition\Demolition.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-1.6,0,-1.15,1.6,3.2,0.85;}
+  }
+}

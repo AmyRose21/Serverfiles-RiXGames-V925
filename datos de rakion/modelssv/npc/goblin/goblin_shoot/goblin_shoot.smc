@@ -1,0 +1,15 @@
+NAME "goblin_shoot";
+{
+  MESH          TFNM "modelssv\npc\goblin\goblin_shoot\goblin_ball.bm";
+  TEXTURES
+  {
+    "CU_ORE1"    TFNM  "modelssv\npc\goblin\goblin_shoot\CU_ORE1.tex";
+  }
+  SKELETON    TFNM  "modelssv\npc\goblin\goblin_shoot\goblin_shoot.bs";
+  ANIMSET     TFNM  "modelssv\npc\goblin\goblin_shoot\goblin_shoot.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+}

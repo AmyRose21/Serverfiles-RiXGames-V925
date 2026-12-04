@@ -1,0 +1,15 @@
+NAME "Spear";
+{
+  MESH       	TFNM "modelssv\npc\panzer\weapon\Spear.bm";
+  TEXTURES   
+  {
+    "Panzer"	TFNM "ModelsSV\NPC\Panzer\Panzer.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\panzer\weapon\Spear.bs";
+  ANIMSET   	TFNM "modelssv\npc\panzer\weapon\Spear.ba";
+  ALLFRAMESBBOX	-1,0,-3.25,1,3,1.25;
+  COLISION
+  {
+    "Collision"  {-0.3,-0.6,-0.15,0.3,1.9,0.15;}
+  }
+}

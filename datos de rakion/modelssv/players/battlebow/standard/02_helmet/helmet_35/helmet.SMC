@@ -1,0 +1,16 @@
+NAME "helmet";
+{
+  MESH          TFNM "modelssv\players\battlebow\standard\02_helmet\helmet_35\helmet.bm";
+  TEXTURES
+  {
+    "Battlebow_Head"    TFNM  "modelssv\players\battlebow\standard\02_helmet\helmet_35\Battlebow_Head.tex";
+    "Battlebow_Helmet"    TFNM  "modelssv\players\battlebow\standard\02_helmet\helmet_35\Battlebow_Helmet.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\battlebow\standard\02_helmet\helmet_00\Helmet.bs";
+  ANIMSET   	TFNM "modelssv\players\battlebow\standard\02_helmet\helmet_00\Helmet.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.2,-0.1,-0.2,0.2,0.25,0.2;}
+  }
+}

@@ -1,0 +1,16 @@
+OFFSET    	0,0,0,90,-15,90;
+NAME "ThrowStone";
+{
+  MESH       	TFNM "ModelsSV\npc\GoldSnowMan\weapon\stone\ThrowStone.bm";
+  TEXTURES   
+  {
+    "Stone"	TFNM "ModelsSV\npc\GoldSnowMan\weapon\stone\snow_stone.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\GoldSnowMan\weapon\stone\ThrowStone.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\GoldSnowMan\weapon\stone\ThrowStone.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-1.5,-1,-1,1.5,1,1;}
+  }
+}

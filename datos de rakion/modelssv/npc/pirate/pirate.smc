@@ -1,0 +1,20 @@
+NAME "Pirate";
+{
+  MESH       	TFNM "modelssv\npc\pirate\Pirate_Armor.bm";
+  TEXTURES   
+  {
+    "Pirate02"	TFNM "ModelsSV\npc\Pirate\Pirate02.tex";
+  }
+  MESH       	TFNM "modelssv\npc\pirate\pirate.bm";
+  TEXTURES   
+  {
+    "Pirate01"	TFNM "ModelsSV\npc\Pirate\Pirate01.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\pirate\Pirate.bs";
+  ANIMSET   	TFNM "modelssv\npc\pirate\Pirate.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.45,0,-0.28,0.45,1.95,0.42;}
+  }
+}

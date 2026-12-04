@@ -1,0 +1,16 @@
+NAME "Destroyer";
+{
+  MESH       	TFNM "modelssv\npc\destroyer\Destroyer.bm";
+  TEXTURES   
+  {
+    "arm"	TFNM "modelssv\npc\destroyer\Destroyer_arm.tex";
+    "body"	TFNM "modelssv\npc\destroyer\Destroyer_body.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\destroyer\Destroyer.bs";
+  ANIMSET   	TFNM "modelssv\npc\destroyer\Destroyer.ba";
+  ALLFRAMESBBOX	-2.5,0,-1,2.5,5.5,1;
+  COLISION
+  {
+    "Collision"  {-2.5,0,-1,2.5,5.5,1;}
+  }
+}

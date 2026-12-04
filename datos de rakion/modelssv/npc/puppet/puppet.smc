@@ -1,0 +1,15 @@
+NAME "Puppet";
+{
+  MESH       	TFNM "modelssv\npc\puppet\Puppet.bm";
+  TEXTURES   
+  {
+    "pupet"	TFNM "modelssv\npc\puppet\pupet.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\puppet\Puppet.bs";
+  ANIMSET   	TFNM "modelssv\npc\puppet\Puppet.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.45,0,-0.8,0.45,1.5,0.4;}
+  }
+}

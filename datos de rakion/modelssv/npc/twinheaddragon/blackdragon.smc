@@ -1,0 +1,17 @@
+NAME "BlackDragon";
+{
+  MESH       	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon.bm";
+  TEXTURES   
+  {
+    "BlackDragon_Head"	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon_Head.tex";
+    "BlackDragon_Body"	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon_Body.tex";
+    "BlackDragon_Wing"	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon_Wing.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\TwinHeadDragon\BlackDragon.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+}

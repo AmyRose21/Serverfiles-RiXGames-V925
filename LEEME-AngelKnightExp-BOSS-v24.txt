@@ -1,0 +1,69 @@
+LEEME - RiXGames AngelKnightExp BOSS v24 - 10 ESPADAS (2026-12-04)
+===================================================================
+
+QUE ES v24
+----------
+La v23 (tu fusion estable: espadas v13 + veneno v17) + UN cambio de
+EXACTAMENTE 1 BYTE en el conteo de espadas de la lluvia:
+
+    7 espadas -> 10 espadas por volatera.
+
+COMO SE HIZO (sin magia: 1 byte puro)
+--------------------------------------
+El conteo es un inmediato del codigo retail:
+
+    .text 0x35158ad5: cmp eax,7   (bytes 83 f8 07)
+                          -> cmp eax,10  (bytes 83 f8 0a)
+
+El byte 0x158ad7 (RVA) es el imm8 del cmp. Nada mas cambia en todo el
+DLL: diff byte a byte v23 vs v24 = 1 byte exacto, verificado.
+
+POR QUE ES SEGURO
+-----------------
+  * Misma instruccion, mismo largo (3 bytes), mismo jmp jl que sigue:
+    el flujo del loop no cambia, solo cuantas veces repite (7 -> 10).
+  * El imm8 NO participa en NINGUNA relocation (verificado: ninguna
+    entrada .reloc apunta ahi) -> ASLR no lo puede romper.
+  * No hay stub, no hay codigo inyectado, no hay punteros: esto es
+    exactamente la familia de edits "imm/constante" ya probada.
+  * Memoria: 10 espadas x ~0x39b0 (FreeFall) + CreateEntity cada una
+    ~= 150KB por volatera. El retail ya spawnea hasta 60 entidades en
+    otros loops: presupuesto de sobra.
+
+IMPORTANTE - ESTO ES COMPARTIDO
+-------------------------------
+El angel RETAIL (NpcAngelKnight1 normal) y el Exp corren EL MISMO
+codigo de la lluvia (tabla de eventos compartida, sin gate de slot).
+Con esta version, ambos tiran 10 espadas por volatera. Tu lo aceptaste
+asi ("ok coloquemos 10") — es el precio de la ruta 100% segura.
+
+QUE DEBERIAS VER EN EL JUEGO
+----------------------------
+  * La lluvia ahora tiene 10 espadas por volatera (antes 7): misma
+    dispersion 4.0 m, misma altura Y+7.5, mismo dano retail x espada
+    (cada espada sigue haciendo FillDamageInfoParam field 1).
+  * Todo lo demas EXACTAMENTE como la v23: veneno expansivo, melee
+    90, auto-recurrencia de la volatera por timer del angel.
+  * La volatera sigue re-armandose por timer mientras el angel viva
+    (Jump/Return/SetTimerAfter — cadena FSM decodificada en S51).
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra el juego y el launcher.
+2. Copia entitiesmp.dll a tu Client V925RiXGames\Bin\ (creatures.dat
+   NO cambia en v24 — el del zip es el mismo v12; si ya tienes la v23
+   instalada SOLO reemplaza el DLL).
+
+ROLLBACK (si algo sale mal)
+---------------------------
+Restaura el DLL v23: 31afe1ecb394ec2183a225e6965332b1
+(viene en este mismo zip no — usa tu zip de la v23). El estado del
+repo SIEMPRE guarda cada version: cualquier rollback es copiar el
+binario de turno del historial.
+
+QUE SE INVESTIGO ANTES DE TOCAR (S51)
+--------------------------------------
+Conteo = imm8 del cmp (no hay constante .rdata de conteo; la skill NO
+lee el nivel del angel — por eso "15 +1 cada 3 niveles" requeria stub
+y fue descartado). Tabla de eventos del angel decodificada completa:
+22 eventos en 0x356339c8..0x35633b28, dueño NpcAngelKnight1 ID 1120.

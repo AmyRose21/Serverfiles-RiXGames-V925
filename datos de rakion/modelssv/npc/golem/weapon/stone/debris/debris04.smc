@@ -1,0 +1,15 @@
+NAME "debris04";
+{
+  MESH       	TFNM "modelssv\npc\golem\weapon\stone\debris\golemstone.bm";
+  TEXTURES   
+  {
+    "1"	TFNM "modelssv\npc\golem\weapon\stone\debris\1.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\golem\weapon\stone\debris\debris04.bs";
+  ANIMSET   	TFNM "modelssv\npc\golem\weapon\stone\debris\debris04.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.35,-0.3,-0.35,0.35,0.4,0.35;}
+  }
+}

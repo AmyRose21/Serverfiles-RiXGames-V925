@@ -1,0 +1,22 @@
+NAME "Body";
+{
+  MESH       	TFNM "modelssv\players\dualist\standard\01_body\body_00\Body.bm";
+  TEXTURES   
+  {
+    "Body"	TFNM "modelssv\players\dualist\standard\01_body\body_00\Body.tex";
+    "Head"	TFNM "modelssv\players\dualist\standard\01_body\body_00\Head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\dualist\standard\01_body\body_00\Body.bs";
+  ANIMSET   	TFNM "modelssv\players\dualist\standard\01_body\body_00\Body.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+
+  PARENTBONE	"HairPonytail_D";
+  #INCLUDE	TFNM "ModelsSV\players\Dualist\standard\02_Helmet\Hair_00\hair_ponytail.SMC"
+
+  PARENTBONE	"Case_D";
+  #INCLUDE	TFNM "ModelsSV\players\Dualist\standard\weapon_secondary\Bomb\000\Bomb_Case.SMC"
+}

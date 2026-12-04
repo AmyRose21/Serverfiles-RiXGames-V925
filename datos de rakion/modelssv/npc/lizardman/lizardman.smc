@@ -1,0 +1,20 @@
+NAME "lizardman";
+{
+  MESH       	TFNM "modelssv\npc\lizardman\body.bm";
+  TEXTURES   
+  {
+    "lizardman"	TFNM "modelssv\npc\lizardman\lizardman.tex";
+  }
+  MESH       	TFNM "modelssv\npc\lizardman\weapon.bm";
+  TEXTURES   
+  {
+    "lizardman"	TFNM "modelssv\npc\lizardman\lizardman.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\lizardman\lizardman.bs";
+  ANIMSET   	TFNM "modelssv\npc\lizardman\lizardman.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.75,0,-1.05,0.75,3,0.45;}
+  }
+}

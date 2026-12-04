@@ -1,0 +1,15 @@
+NAME "TurtleCreature2";
+{
+  MESH       	TFNM "ModelsSV\npc\Turtle\TurtleCreature.bm";
+  TEXTURES   
+  {
+    "Turtle"	TFNM "ModelsSV\npc\Turtle\TurtleStone.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\Turtle\TurtleCreature.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\Turtle\TurtleCreature.ba";
+  ALLFRAMESBBOX	-1,0,-1,1,2,1;
+  COLISION
+  {
+    "Default"  {-1.5,0,-1.5,1.5,2,1.5;}
+  }
+}

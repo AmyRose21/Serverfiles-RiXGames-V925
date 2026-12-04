@@ -1,0 +1,18 @@
+NAME "Panzer";
+{
+  MESH       	TFNM "modelssv\npc\panzer\Body.bm";
+  TEXTURES   
+  {
+    "Panzer"	TFNM "ModelsSV\NPC\WhitePanzer\Panzer.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\panzer\Panzer.bs";
+  ANIMSET   	TFNM "modelssv\npc\panzer\Panzer.ba";
+  ALLFRAMESBBOX	-1,0,-3.5,1,3,3.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.8,0.5;}
+  }
+
+  PARENTBONE	"R_Weapon";
+  #INCLUDE	TFNM "ModelsSV\NPC\Panzer\Weapon\Spear.SMC"
+}

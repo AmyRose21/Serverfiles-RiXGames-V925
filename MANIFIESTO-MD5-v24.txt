@@ -1,0 +1,32 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v24.zip (10 ESPADAS)
+-------------------------------------------------------------------
+
+c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24 = v23 + imm8 7->10)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS, va igual)
+
+Bases:
+  v23 (base de v24):  31afe1ecb394ec2183a225e6965332b1
+  v13 (rollback ok):  885fa38ab7115e00157cafd9d9f4a91d
+  v17:                60f47a180a0b8969039c8fb76677c0f9
+  v12 creatures.dat:  e8540aa8fb5fd5bb1ed2a5b5874d82ec
+  ORIGINAL:           775ac542e99f6941dac8ddee2b39c9c2
+
+Cambio v24 vs v23 (1 byte — TODO el cambio de esta version):
+  .text 0x35158ad5  cmp eax,7 -> cmp eax,10  (bytes 83 f8 07 -> 83 f8 0a)
+     = el conteo de espadas de la lluvia por volatera. RVA del byte
+       editado: 0x158ad7 (imm8). Ninguna otra region cambia.
+
+VERIFICACIONES HECHAS (bateria completa):
+  1. Diff byte a byte v23->v24 = exactamente 1 byte (el imm8).
+  2. Re-disasm capstone: cmp eax,0xa size 3, jl intacto, loop igual.
+  3. Ninguna entrada .reloc apunta a 0x158ad5..ad7 -> ASLR-safe.
+  4. PE re-parsea: 5 secciones, checksum header intacto.
+  5. Precedente: retail spawnea hasta 60 en otros loops; 10 espadas
+     ~= 150KB por volatera, presupuesto ok.
+
+LO QUE NO SE TOCA:
+  - Todo el fix del veneno v17 fusionado (8 zonas de la v23 intacto).
+  - El stub melee v13 0x9a9800 y wrapper veneno v11 0x9a9700.
+  - creatures.dat (sigue siendo v12), 7053 exports, headers.
+
+Rollback: DLL v23 31afe1ec = restaurar tu estado previo exacto.

@@ -1,0 +1,17 @@
+NAME "Icewind";
+{
+  MESH       	TFNM "modelssv\npc\icewind\Body.bm";
+  TEXTURES   
+  {
+    "Icewind_Body"	TFNM "modelssv\npc\BlackIceWind\Icewind_Body.tex";
+    "Icewind_Head"	TFNM "modelssv\npc\BlackIceWind\Icewind_Head.tex";
+    "Icewind_LOD"	TFNM "ModelsSV\NPC\BlackIceWind\Icewind_LOD.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\icewind\Icewind.bs";
+  ANIMSET   	TFNM "modelssv\npc\icewind\Icewind.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,2,0.5;}
+  }
+}

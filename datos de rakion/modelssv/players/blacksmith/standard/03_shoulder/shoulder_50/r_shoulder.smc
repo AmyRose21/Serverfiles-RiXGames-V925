@@ -1,0 +1,16 @@
+NAME "R_Shoulder";
+{
+  MESH       	TFNM "modelssv\players\blacksmith\standard\03_shoulder\shoulder_50\R_Shoulder.bm";
+  TEXTURES   
+  {
+    "Shoulder"	TFNM "modelssv\players\blacksmith\standard\03_shoulder\shoulder_50\Shoulder.tex";
+    "Shoulder_gray"	TFNM "ModelsSV\players\blacksmith\standard\03_shoulder\Shoulder_50\Shoulder_gray.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\blacksmith\standard\03_shoulder\shoulder_00\R_Shoulder.bs";
+  ANIMSET   	TFNM "modelssv\players\blacksmith\standard\03_shoulder\shoulder_00\R_Shoulder.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.25,-0.24,-0.3,0.25,0.26,0.3;}
+  }
+}

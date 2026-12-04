@@ -1,0 +1,16 @@
+NAME "Reindeer";
+{
+  MESH       	TFNM "ModelsSV\npc\BlackReindeer\BReindeer.bm";
+  TEXTURES   
+  {
+    "Body"	TFNM "ModelsSV\npc\BlackReindeer\Body.tex";
+    "Head"	TFNM "ModelsSV\npc\BlackReindeer\Head.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\BlackReindeer\BReindeer.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\BlackReindeer\BReindeer.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,2.5,0.5;}
+  }
+}

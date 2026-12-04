@@ -1,0 +1,22 @@
+NAME "Zombieking";
+{
+  MESH       	TFNM "modelssv\players\zombie\zombieking\zombieking.bm";
+  TEXTURES   
+  {
+    "Zombieking1"	TFNM "modelssv\players\zombie\zombieking\Zombieking1.tex";
+    "Zombieking2"	TFNM "modelssv\players\zombie\zombieking\Zombieking2.tex";
+  }
+  MESH       	TFNM "modelssv\players\zombie\zombieking\zombieking_shoulder.bm";
+  TEXTURES   
+  {
+    "Zombieking1"	TFNM "modelssv\players\zombie\zombieking\Zombieking1.tex";
+    "Zombieking2"	TFNM "modelssv\players\zombie\zombieking\Zombieking2.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\zombie\zombieking\zombieking.bs";
+  ANIMSET   	TFNM "modelssv\players\zombie\zombieking\zombieking.ba";
+  ALLFRAMESBBOX	-0.75,0,-0.5,0.75,2.5,0.5;
+  COLISION
+  {
+    "Collision"  {-0.75,0,-0.5,0.75,2.5,0.5;}
+  }
+}

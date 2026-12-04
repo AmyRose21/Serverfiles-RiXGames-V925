@@ -1,0 +1,55 @@
+SHADER_PARAMS 1.0;
+SHADER_SURFACES 2
+{
+  SHADER_SURFACE "Body";
+  {
+    SHADER_NAME "Shaders\MultiLayer.sha";
+    SHADER_TEXTURES 2
+    {
+      "Swordman_Chaos";
+      "lightning";
+    };
+    SHADER_UVMAPS 2
+    {
+      0;
+      0;
+    };
+    SHADER_COLORS 2
+    {
+      0xFFFFFFFF;
+      0xFFFFFFFF;
+    };
+    SHADER_FLOATS 2
+    {
+      1;
+      1;
+    };
+    SHADER_FLAGS 0x00000000;
+  };
+  SHADER_SURFACE "Body_2";
+  {
+    SHADER_NAME "Shaders\MultiLayer.sha";
+    SHADER_TEXTURES 2
+    {
+      "Swordman_Chaos";
+      "lightning";
+    };
+    SHADER_UVMAPS 2
+    {
+      0;
+      0;
+    };
+    SHADER_COLORS 2
+    {
+      0xFFFFFFFF;
+      0xFFFFFFFF;
+    };
+    SHADER_FLOATS 2
+    {
+      1;
+      1;
+    };
+    SHADER_FLAGS 0x00000000;
+  };
+};
+SHADER_PARAMS_END

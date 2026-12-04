@@ -1,0 +1,19 @@
+NAME "Blacksmith";
+{
+  MESH       	TFNM "modelssv\players\blacksmith\standard\01_body\body_09\Body.bm";
+  TEXTURES   
+  {
+    "Blacksmith_Body"	TFNM "modelssv\players\blacksmith\standard\01_body\body_09\Blacksmith_Body.tex";
+    "Blacksmith_Head"	TFNM "modelssv\players\blacksmith\standard\01_body\body_00\Blacksmith_Head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\blacksmith\standard\01_body\body_00\Blacksmith.bs";
+  ANIMSET   	TFNM "modelssv\players\blacksmith\standard\01_body\body_00\Blacksmith.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,2.3,0.5;}
+  }
+
+  PARENTBONE	"Helmet_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Blacksmith\Standard\02_Helmet\Hair\Hair.SMC"
+}

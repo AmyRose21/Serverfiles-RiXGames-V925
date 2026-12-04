@@ -1,0 +1,15 @@
+NAME "AttachStone";
+{
+  MESH       	TFNM "modelssv\npc\SnowMan2\weapon\stone\AttackStone.bm";
+  TEXTURES   
+  {
+    "Stone"	TFNM "modelssv\npc\SnowMan2\weapon\stone\snow_stone.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\SnowMan2\weapon\stone\AttachStone.bs";
+  ANIMSET   	TFNM "modelssv\npc\SnowMan2\weapon\stone\AttachStone.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.5,-0.85,-2.65,1.5,1.15,0.35;}
+  }
+}

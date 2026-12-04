@@ -1,0 +1,27 @@
+NAME "Golem";
+{
+  MESH       	TFNM "modelssv\npc\golem\event\Body.bm";
+  TEXTURES   
+  {
+    "Golem_Body"	TFNM "modelssv\npc\golem\event\Golem_Body.tex";
+    "Golem_Weapon"	TFNM "modelssv\npc\golem\event\Golem_Weapon.tex";
+    "Golem_Head"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head.tex";
+    "Golem_Head_1"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_1.tex";
+    "Golem_Head_1_1"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_1_1.tex";
+    "Golem_Head_2"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_2.tex";
+    "Golem_Head_2_1"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_2_1.tex";
+    "Golem_Head_3"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_3.tex";
+    "Golem_Head_3_1"	TFNM "ModelsSV\npc\golem\event\texture\Golem_Head_3_1.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\golem\event\Golem.bs";
+  ANIMSET   	TFNM "modelssv\npc\golem\event\Golem.ba";
+  ALLFRAMESBBOX	-3,0,-5,3,6,5;
+  COLISION
+  {
+    "Stand"  {-1.4,0,-1.25,1.4,4.2,1.25;}
+    "CollisionDie"  {-0.05,0,-0.05,0.05,0.1,0.05;}
+  }
+
+  PARENTBONE	"FIRE_Point00";
+  #INCLUDE	TFNM "ModelsSV\NPC\Golem\Weapon\HandAttack.SMC"
+}

@@ -1,0 +1,26 @@
+NAME "body";
+{
+  MESH       	TFNM "ModelsSV\players\mage\standard\01_body\body_50\body.bm";
+  TEXTURES   
+  {
+    "body"	TFNM "ModelsSV\players\mage\standard\01_body\body_50\body.tex";
+    "face"	TFNM "ModelsSV\players\mage\standard\01_body\body_50\Face.tex";
+    "Body_Gray"	TFNM "ModelsSV\players\mage\standard\01_body\body_50\body_gray.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\players\mage\standard\01_body\body_50\body.bs";
+  ANIMSET   	TFNM "modelssv\players\mage\standard\01_body\body_00\Mage.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.1,0.5;}
+  }
+
+  PARENTBONE	"Helmet_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Mage\Standard\02_Helmet\Hair\Hair.SMC"
+
+  PARENTBONE	"Helmet_D";
+  #INCLUDE	TFNM "ModelsSV\players\mage\standard\01_body\ponytail_12\Ponytail_12.SMC"
+
+  PARENTBONE	"Ponytail_D";
+  #INCLUDE	TFNM "ModelsSV\players\mage\standard\01_body\body_50\Cape.SMC"
+}

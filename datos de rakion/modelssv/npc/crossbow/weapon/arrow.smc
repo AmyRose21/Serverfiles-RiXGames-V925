@@ -1,0 +1,15 @@
+NAME "Arrow";
+{
+  MESH       	TFNM "modelssv\npc\crossbow\weapon\Arrow.bm";
+  TEXTURES   
+  {
+    "Crossbow_Weapon"	TFNM "modelssv\npc\crossbow\Crossbow_Weapon.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\crossbow\weapon\Arrow.bs";
+  ANIMSET   	TFNM "modelssv\npc\crossbow\weapon\Arrow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.075,-0.07,-0.75,0.075,0.08,0.05;}
+  }
+}

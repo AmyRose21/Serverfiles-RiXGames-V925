@@ -1,0 +1,17 @@
+NAME "Snowman";
+{
+  MESH       	TFNM "ModelsSV\npc\SnowMan2\Snowman.bm";
+  TEXTURES   
+  {
+    "Head007"	TFNM "ModelsSV\npc\SnowMan2\Head007.tex";
+    "Body007"	TFNM "ModelsSV\npc\SnowMan2\Body007.tex";
+    "Sec-_rev_accessories"	TFNM "ModelsSV\npc\SNOWMAN2\Sec-_rev_accessories.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\SnowMan2\Snowman.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\SnowMan2\Snowman.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-1,0,-1,1,3,1;}
+  }
+}

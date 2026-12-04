@@ -1,0 +1,19 @@
+NAME "Yeti";
+{
+  MESH       	TFNM "modelssv\npc\yeti\Yeti.bm";
+  TEXTURES   
+  {
+    "Yeti"	TFNM "modelssv\npc\yeti\Yeti.tex";
+  }
+  MESH       	TFNM "ModelsSV\npc\Yeti\Yeti_Armor.bm";
+  TEXTURES   
+  {
+  }
+  SKELETON  	TFNM "modelssv\npc\yeti\Yeti.bs";
+  ANIMSET   	TFNM "modelssv\npc\yeti\Yeti.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-1.05,0,-0.82,1.05,3.1,0.68;}
+  }
+}

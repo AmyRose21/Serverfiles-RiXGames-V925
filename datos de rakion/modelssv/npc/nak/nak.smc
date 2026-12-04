@@ -1,0 +1,15 @@
+NAME "Nak";
+{
+  MESH       	TFNM "modelssv\npc\nak\Body.bm";
+  TEXTURES   
+  {
+    "Nak_LOD"	TFNM "ModelsSV\NPC\Nak\Nak_LOD.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\nak\Nak.bs";
+  ANIMSET   	TFNM "modelssv\npc\nak\Nak.ba";
+  ALLFRAMESBBOX	-1,0,-1,1,2,1;
+  COLISION
+  {
+    "Stand"  {-1,0,-1,1,1.8,1;}
+  }
+}

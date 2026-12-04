@@ -1,0 +1,15 @@
+NAME "DragonSoccer";
+{
+  MESH       	TFNM "ModelsSV\npc\DragonSoccer\DragonSoccer.bm";
+  TEXTURES   
+  {
+    "DragonHuman2"	TFNM "ModelsSV\npc\DragonSoccer\DragonSoccer.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\DragonSoccer\DragonSoccer.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\DragonSoccer\DragonSoccer.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.25,0,-0.5,0.25,2,0.5;}
+  }
+}

@@ -1,0 +1,15 @@
+NAME "Bow";
+{
+  MESH          TFNM "modelssv\players\battlebow\standard\weapon_secondary\secondary_08\Bow.bm";
+  TEXTURES
+  {
+    "Battlebow_Bow"    TFNM  "modelssv\players\battlebow\standard\weapon_secondary\secondary_19\Battlebow_Bow_Wind.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\battlebow\standard\weapon_secondary\secondary_00\Bow.bs";
+  ANIMSET   	TFNM "modelssv\players\battlebow\standard\weapon_secondary\secondary_00\Bow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.35,-0.85,-0.15,0.45,0.95,0.15;}
+  }
+}

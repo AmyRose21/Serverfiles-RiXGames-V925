@@ -1,0 +1,16 @@
+OFFSET    	0,0,0,-90,0,0;
+NAME "Arrow";
+{
+  MESH       	TFNM "modelssv\npc\longbow\weapon\Arrow.bm";
+  TEXTURES   
+  {
+    "Longbow"	TFNM "modelssv\npc\longbow\Longbow.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\longbow\weapon\Arrow.bs";
+  ANIMSET   	TFNM "modelssv\npc\longbow\weapon\Arrow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.1,-0.1,-1.3,0.1,0.1,0.1;}
+  }
+}

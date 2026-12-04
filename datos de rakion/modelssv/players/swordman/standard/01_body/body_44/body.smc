@@ -1,0 +1,20 @@
+NAME "body";
+{
+  MESH          TFNM "modelssv\players\swordman\standard\01_body\body_44\body.bm";
+  TEXTURES
+  {
+    "SM_Easter_body"    TFNM  "modelssv\players\swordman\standard\01_body\body_44\SM_Easter_body.tex";
+    "Swordman_Head"    TFNM  "modelssv\players\swordman\standard\01_body\body_44\Swordman_Head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\swordman\standard\01_body\body_00\Swordman.bs";
+  ANIMSET   	TFNM "modelssv\players\swordman\standard\01_body\body_00\Swordman.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.9,0.5;}
+  }
+
+  PARENTBONE	"Helmet_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Swordman\Standard\02_Helmet\Hair\Hair.SMC"
+}
+

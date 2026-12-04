@@ -1,0 +1,15 @@
+NAME "football";
+{
+  MESH          TFNM "ModelsSV\effects\goldenball\golden_ball.bm";
+  TEXTURES
+  {
+    "foot_ball"    TFNM  "ModelsSV\effects\goldenball\golden_ball.tex";
+  }
+  SKELETON    TFNM  "ModelsSV\effects\goldenball\goldenball.bs";
+  ANIMSET     TFNM  "ModelsSV\effects\goldenball\goldenball.ba";
+  ALLFRAMESBBOX	-0.25,-0.25,-0.25,0.25,0.25,0.25;
+  COLISION
+  {
+    "Default"  {-0.25,-0.25,-0.25,0.25,0.25,0.25;}
+  }
+}

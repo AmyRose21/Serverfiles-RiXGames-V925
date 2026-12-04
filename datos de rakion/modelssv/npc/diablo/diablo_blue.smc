@@ -1,0 +1,15 @@
+NAME "Diablo";
+{
+  MESH       	TFNM "modelssv\npc\diablo\Diablo.bm";
+  TEXTURES   
+  {
+    "Diablo"	TFNM "modelssv\npc\diablo\diablo_Blue.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\diablo\Diablo.bs";
+  ANIMSET   	TFNM "modelssv\npc\diablo\Diablo.ba";
+  ALLFRAMESBBOX	-1,0,-1.1,1,3.9,1.3;
+  COLISION
+  {
+    "Default"  {-1,0,-1.1,1,3.9,1.3;}
+  }
+}

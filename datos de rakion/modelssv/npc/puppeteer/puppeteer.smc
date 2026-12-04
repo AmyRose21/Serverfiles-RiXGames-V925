@@ -1,0 +1,25 @@
+NAME "Puppeteer";
+{
+  MESH       	TFNM "modelssv\npc\puppeteer\master.bm";
+  TEXTURES   
+  {
+    "master"	TFNM "modelssv\npc\puppeteer\master.tex";
+  }
+  MESH       	TFNM "modelssv\npc\puppeteer\Slave.bm";
+  TEXTURES   
+  {
+    "hand_puppet"	TFNM "modelssv\npc\puppeteer\hand_puppet.tex";
+  }
+  MESH       	TFNM "modelssv\npc\puppeteer\master_skirt.bm";
+  TEXTURES   
+  {
+    "master"	TFNM "modelssv\npc\puppeteer\master.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\puppeteer\Puppeteer.bs";
+  ANIMSET   	TFNM "modelssv\npc\puppeteer\Puppeteer.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-0.5,0.5,1.5,0.5;}
+  }
+}

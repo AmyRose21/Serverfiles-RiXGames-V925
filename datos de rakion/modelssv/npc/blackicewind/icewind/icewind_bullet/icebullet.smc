@@ -1,0 +1,15 @@
+NAME "icebullet";
+{
+  MESH       	TFNM "ModelsSV\npc\icewind\icewind\icewind_bullet\bullet.bm";
+  TEXTURES   
+  {
+    "curst"	TFNM "ModelsSV\npc\BlackIceWind\icewind\icewind_bullet\curst.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\icewind\icewind\icewind_bullet\icebullet.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\icewind\icewind\icewind_bullet\icebullet.ba";
+  ALLFRAMESBBOX	-0.5,-0.5,-0.5,0.5,0.5,1.5;
+  COLISION
+  {
+    "Default"  {-0.5,-0.5,-0.5,0.5,0.5,1.5;}
+  }
+}

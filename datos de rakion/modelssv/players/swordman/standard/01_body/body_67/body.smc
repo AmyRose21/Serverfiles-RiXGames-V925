@@ -1,0 +1,17 @@
+NAME "Body";
+{
+  MESH       	TFNM "modelssv\players\swordman\standard\01_body\body_67\body.bm";
+  TEXTURES   
+  {
+    "Body"	TFNM "ModelsSV\players\swordman\standard\01_body\body_67\body.tex";
+    "Body_gray"	TFNM "ModelsSV\players\swordman\standard\01_body\body_67\body_gray.tex";
+    "Swordman_Head"	TFNM "ModelsSV\players\swordman\standard\01_body\body_67\Swordman_Head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\swordman\standard\01_body\body_67\Body.bs";
+  ANIMSET   	TFNM "modelssv\players\swordman\standard\01_body\body_00\Swordman.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.5,0,-0.5,0.5,1.9,0.5;}
+  }
+}

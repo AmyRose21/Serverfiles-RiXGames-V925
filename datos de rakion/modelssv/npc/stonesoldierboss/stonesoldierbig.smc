@@ -1,0 +1,15 @@
+NAME "StoneSoldierBig";
+{
+  MESH       	TFNM "ModelsSV\npc\StoneSoldierBoss\StoneSoldierBig.bm";
+  TEXTURES   
+  {
+    "Stone_Soldier"	TFNM "ModelsSV\npc\StoneSoldier\Stone_Soldier.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\npc\StoneSoldierBoss\StoneSoldierBig.bs";
+  ANIMSET   	TFNM "ModelsSV\npc\StoneSoldierBoss\StoneSoldierBig.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.5,0,-1,0.5,3.5,1;}
+  }
+}

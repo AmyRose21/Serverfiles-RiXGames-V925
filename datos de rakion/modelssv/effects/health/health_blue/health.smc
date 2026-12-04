@@ -1,0 +1,15 @@
+NAME "health";
+{
+  MESH       	TFNM "modelssv\effects\health\health_blue\Plane01.bm";
+  TEXTURES   
+  {
+    "blue"	TFNM "modelssv\effects\health\health_blue\blue.tex";
+  }
+  SKELETON  	TFNM "modelssv\effects\health\health_blue\health.bs";
+  ANIMSET   	TFNM "modelssv\effects\health\health_blue\health.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Default"  {-0.05,0,-0.05,0.05,0.1,0.05;}
+  }
+}

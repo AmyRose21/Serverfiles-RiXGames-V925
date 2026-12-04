@@ -1,0 +1,15 @@
+NAME "Bow";
+{
+  MESH       	TFNM "modelssv\npc\longbow\weapon\Bow.bm";
+  TEXTURES   
+  {
+    "Longbow"	TFNM "modelssv\npc\longbow\Longbow.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\longbow\weapon\Bow.bs";
+  ANIMSET   	TFNM "modelssv\npc\longbow\weapon\Bow.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.325,-0.95,-0.05,0.325,1.05,0.05;}
+  }
+}

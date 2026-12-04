@@ -1,0 +1,16 @@
+NAME "zombienormal";
+{
+  MESH       	TFNM "modelsSV\players\zombie\zombienormal\zombienormal.bm";
+  TEXTURES   
+  {
+    "Zombienormal1"	TFNM "modelssv\players\zombie\zombienormal\Zombienormal1.tex";
+    "zombienormal"	TFNM "modelssv\players\zombie\zombienormal\Zombienormal2.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\zombie\zombienormal\zombienormal.bs";
+  ANIMSET   	TFNM "modelssv\players\zombie\zombienormal\zombienormal.ba";
+  ALLFRAMESBBOX	-0.6,0,-0.5,0.6,2.2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.6,0,-0.5,0.6,2.2,0.5;}
+  }
+}

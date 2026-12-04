@@ -1,0 +1,20 @@
+NAME "BerserkerWolf";
+{
+  MESH       	TFNM "modelssv\npc\berserkerwolf\BerserkerWolf.bm";
+  TEXTURES   
+  {
+    "BerserkerWolf"	TFNM "modelssv\npc\berserkerwolf\berserkerwolf.tex";
+  }
+  MESH       	TFNM "modelssv\npc\berserkerwolf\BerserkerWolf_armour.bm";
+  TEXTURES   
+  {
+    "berserker_wolf"	TFNM "modelssv\npc\berserkerwolf\berserkerwolf.tex";
+  }
+  SKELETON  	TFNM "modelssv\npc\BerserkerWolf\berserkerwolf.bs";
+  ANIMSET   	TFNM "modelssv\npc\BerserkerWolf\BerserkerWolf.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.8,0,-1.5,0.8,2,0.5;}
+  }
+}

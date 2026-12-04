@@ -1,3 +1,45 @@
+## Session 2026-12-04 (S51) — the sword COUNT question (read-only RE #3)
+
+### USER ASK
+"15 espadas y +1 cada 3 niveles?" — one change at a time, fear of another crash chain.
+
+### THE COUNT MECHANISM (fully decoded, zero DLL bytes touched)
+The "7" is an IMMEDIATE: `cmp eax,7` at 0x35158ad5, bytes `83 f8 07` inside the
+event handler 0x35158670 (event 0x45f000c of the angel class). There is NO .rdata
+count constant (the float 7.0 @ 0x354c38a8 has 73 unrelated refs — measurement noise).
+All 7 swords spawn in ONE call (loop 0x158775..0x158ad8); the skill fn does NOT read
+the angel's level anywhere (the only [esi+0x39ac] read = the CTString of the target).
+
+### THE VOLLEY RE-ARM CHAIN (why the rain "keeps falling" while the angel lives)
+0x158670 tail: SetTimerAfter([0x354be278]) → timer fires → event 0x45f000b →
+handler 0x35157950 does Return(event 0x45f000a) → event 0x45f000c (the rain) fires →
+its handler ends with Jump(0x45f000b, 0x45f000c, 0) via [0x354be050 =
+CRationalEntity::Jump] = SELF-CHAINING FSM by timer (not re-entrancy: one volley at
+a time, each scheduled by the previous one's timer).
+
+### THE ANGEL'S EVENT TABLE (new, complete)
+22 entries {handler, global, event-id, param} at 0x356339c8..0x35633b28; owner =
+class record 'NpcAngelKnight1' ID 1120 @ 0x356338a8 (the Exp clone runs the SAME
+retail code — a count change hits BOTH classes; no [slot]-gate exists in this path).
+
+### ROUTES RANKED
+A) imm 7→15: ONE byte (83 f8 07 → 83 f8 0f), no stub, no reloc, ASLR-immune,
+   same-shape instruction. Fails "level scaling" (count fixed) and hits retail
+   AngelKnight1 too (shared code — acceptable? the Exp is the boss summon).
+B) 15 + level/3: requires reading the level + arithmetic = hand-built stub =
+   THE FORBIDDEN PATH (exactly the v18-v22 family).
+C) No data-driven hybrid exists: NO creatures.dat series feeds the count.
+
+### RULES BORN
+#56 a "how many X does Y spawn" question is an imm-count question: find the
+    `cmp reg,N` of the spawn loop and check whether ANY .rdata const or series
+    feeds it BEFORE proposing data edits — here neither does.
+#57 the FSM's Jump/Return/SetTimerAfter IAT trio (0x354be050/0x354be288/
+    0x354be278) is the re-arm idiom: skills that "repeat forever" chain themselves
+    by timer; changing CADENCE = SetTimerAfter argument, changing AMOUNT = the imm.
+#58 shared retail event tables (no slot-gate in the path) mean class-wide changes:
+    retail + clone change TOGETHER — state it to the user before they pick.
+
 ## Session 2026-12-04 (S50) — skill state per-instance (read-only RE #2)
 
 ### USER QUESTIONS

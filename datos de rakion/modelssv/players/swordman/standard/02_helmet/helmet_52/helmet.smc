@@ -1,0 +1,16 @@
+NAME "Helmet";
+{
+  MESH       	TFNM "modelssv\players\swordman\standard\02_helmet\helmet_48\helmet.bm";
+  TEXTURES   
+  {
+    "helmet "	TFNM "modelssv\players\swordman\standard\02_helmet\helmet_52\helmet.tex";
+    "Head"	TFNM "modelssv\players\swordman\standard\02_helmet\helmet_52\head.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\swordman\standard\02_helmet\helmet_48\Helmet.bs";
+  ANIMSET   	TFNM "modelssv\players\swordman\standard\02_helmet\helmet_48\Helmet.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Collision"  {-0.2,-0.2,-0.2,0.2,0.2,0.2;}
+  }
+}

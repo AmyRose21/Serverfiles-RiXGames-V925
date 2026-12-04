@@ -1,0 +1,16 @@
+NAME "body";
+{
+  MESH       	TFNM "modelssv\players\swordman\costume\01_body\body_09\poilice_Swordman.bm";
+  TEXTURES   
+  {
+    "upper"	TFNM "modelssv\players\swordman\costume\01_body\body_09\upper.tex";
+    "lower"	TFNM "modelssv\players\swordman\costume\01_body\body_09\lower.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\swordman\costume\01_body\body_09\body.bs";
+  ANIMSET   	TFNM "modelssv\players\swordman\standard\01_body\body_00\Swordman.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.9,0.5;}
+  }
+}

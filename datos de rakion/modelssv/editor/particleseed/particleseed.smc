@@ -1,0 +1,15 @@
+NAME "ParticleSeed";
+{
+  MESH       	TFNM "modelssv\editor\ParticleSeed\Box01.bm";
+  TEXTURES   
+  {
+    "particle001"	TFNM "modelssv\editor\ParticleSeed\ParticleSeed.tex";
+  }
+  SKELETON  	TFNM "modelssv\editor\ParticleSeed\ParticleSeed.bs";
+  ANIMSET   	TFNM "modelssv\editor\ParticleSeed\ParticleSeed.ba";
+  ALLFRAMESBBOX	-2,-2,-2,2,2,2;
+  COLISION
+  {
+    "Default"  {-0.25,0,-0.25,0.25,0.5,0.25;}
+  }
+}

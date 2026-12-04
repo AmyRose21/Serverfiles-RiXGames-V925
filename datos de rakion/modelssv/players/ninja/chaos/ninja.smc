@@ -1,0 +1,18 @@
+NAME "Ninja";
+{
+  MESH       	TFNM "modelssv\players\ninja\chaos\Body.bm";
+  TEXTURES   
+  {
+    "Ninja_Chaos"	TFNM "modelssv\players\ninja\chaos\Ninja_Chaos.tex";
+  }
+  SKELETON  	TFNM "modelssv\players\ninja\chaos\Ninja.bs";
+  ANIMSET   	TFNM "modelssv\players\ninja\chaos\Ninja.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.45,0,-0.4,0.45,1.95,0.4;}
+  }
+
+  PARENTBONE	"Ponytail_D";
+  #INCLUDE	TFNM "ModelsSV\Players\Ninja\Chaos\Ponytail\Hair_Ponytail.SMC"
+}

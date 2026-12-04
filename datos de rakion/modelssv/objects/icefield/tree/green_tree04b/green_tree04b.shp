@@ -1,0 +1,45 @@
+SHADER_PARAMS 1.0;
+SHADER_SURFACES 2
+{
+  SHADER_SURFACE "vvv";
+  {
+    SHADER_NAME "Shaders\Base.sha";
+    SHADER_TEXTURES 1
+    {
+      "tree_01n";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xFFFFFFFF;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000000;
+  };
+  SHADER_SURFACE "nnn";
+  {
+    SHADER_NAME "Shaders\BaseTransparent.sha";
+    SHADER_TEXTURES 1
+    {
+      "tree_01f2";
+    };
+    SHADER_UVMAPS 1
+    {
+      0;
+    };
+    SHADER_COLORS 1
+    {
+      0xFFFFFFFF;
+    };
+    SHADER_FLOATS 0
+    {
+    };
+    SHADER_FLAGS 0x00000001;
+  };
+};
+SHADER_PARAMS_END

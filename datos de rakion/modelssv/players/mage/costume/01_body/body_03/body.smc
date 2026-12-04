@@ -1,0 +1,15 @@
+NAME "Body";
+{
+  MESH       	TFNM "modelssv\players\mage\costume\01_body\body_03\body.bm";
+  TEXTURES   
+  {
+    "Body"	TFNM "modelssv\players\swordman\costume\01_body\body_03\Body.tex";
+  }
+  SKELETON  	TFNM "ModelsSV\players\mage\costume\01_body\body_03\body.bs";
+  ANIMSET   	TFNM "ModelsSV\players\mage\costume\01_body\body_01\body.ba";
+  ALLFRAMESBBOX	-0.5,0,-0.5,0.5,2,0.5;
+  COLISION
+  {
+    "Stand"  {-0.5,0,-0.5,0.5,1.8,0.5;}
+  }
+}
