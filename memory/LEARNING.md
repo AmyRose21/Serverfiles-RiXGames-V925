@@ -1,3 +1,48 @@
+## Session 2026-12-04 (S34) — v13: the sword's hitbox reaches AIR enemies
+
+### GOAL
+User: "mejorar la hitbox del ataque del angel xq la hitbox solo esta cuando la espada impacta al
+suelo... no puede golpear a los del aire... aunque pueda atacar no le hace dano a menos que esten
+lo suficientemente en tierra."
+
+### ROOT CAUSE (disasm of the melee hit chain)
+CNpcBase::FireOrHit_01 (0x172ee0) and FireOrHit_13 (0x1730b0):
+  CollisionDist(this,enemy) <= [this+0x580]   <- 3D incl. height (was fine: 18)
+  && CanAttackEnemy(this,enemy,Cos(30)) (0x170300) -> IsInPlaneFrustum (0x16f800)
+     = a 30-degree CONE around the angel's heading. Flying enemies overhead sit at 60-90 from
+     the facing axis -> OUTSIDE the cone -> hit never lands. Also: the "cosf" argument is
+     PRE-COMPUTED by the caller (fld 30.0 -> Engine!Cos via IAT 0x354be74c), 5.0 for _13.
+     CollisionDist (0x16a2f0): 3D dist minus half of both bounding boxes (factor 0.5),
+     includes Y. IsInPlaneFrustum works in the NPC's local frame (rot by [this+0x184] matrix).
+
+### FIX (v13, DLL only; creatures v12 unchanged)
+Slot-gated stub CanAttackEnemyWide at .exp2 0x9a9800 (67B, previously zeros):
+  [this+0x38ac]!=156 -> tail-jmp retail 0x170300 (ret 8 compatible stack)
+  ==156 -> IsInPlaneFrustum(enemy, 0.0) (cos 0 = accepts up to 90 deg of the frontal axis)
+           && IsVisibleCheckAll -> eax
+Two call sites redirected (call rel32 -> 0x9a9800): FireOrHit_01 0x172f7b, _13 0x173114.
+
+### VERIFICATION (all PASS)
+- unicorn emulation at rebased 0x606b0000, 4 scenarios (air-hit=1, frustum-fail=0,
+  other-creature takes retail path (marker 0x5A), visible-fail=0); stack balanced; ASLR-immune.
+- Diff vs v12: 59 bytes (67B stub area + 2x5B calls), nothing else; .reloc identical;
+  7053 exports; headers identical; v11 wrapper + vtable[73] + class record intact.
+- TWO hand-assembly bugs caught before shipping: jne/je rel32 disp written at +0 instead of
+  +2 (six-byte 0f85/0f84 forms), and 'mov ecx,esi' encoded as 8b cd (=mov ecx,ebp) instead of
+  8b ce. Both caught by RE-DISASSEMBLING the stub with capstone and by the esp hand-simulation.
+
+### WHAT WORKED / RULES
+1. The melee hit chain map: FireOrHit_01..13 (event ids 0x44d004f..0x44d005b) ->
+   CollisionDist(3D) <= [0x580] + CanAttackEnemy(cos 30/5) -> damage. Attack cone is
+   HARD-CODED per FireOrHit step (30.0/5.0 consts at [0x354c1a4c]/[0x354c0ea4]); no
+   creatures.dat field feeds it -> DLL stub is the only way to widen it.
+2. Rule #28: after writing any hand-assembled stub, ALWAYS re-disassemble it (capstone) AND
+   hand-simulate esp before applying — this session's two bugs were both visible in the
+   re-disassembly (garbage at 0x9a980d / 'mov ecx,ebp').
+3. Rule #29: slot-gate at [this+0x38ac] (the stats slot S22 found) generalizes: it is THE
+   identity test for 'is this entity our angel Exp' in any CNpcBase shared-code hook.
+
+
 ## Session 2026-12-03 (S33) — v12: the Speed fix (panel stat s6 -> retail 3.5)
 
 ### GOAL

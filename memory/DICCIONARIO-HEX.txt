@@ -171,3 +171,15 @@ PANEL DE STATS IN-GAME -> series: s2=STR(110 nv1 boss x2) | s4=HP(1050 nv1)
   | s20=100 velocidad MOVIMIENTO | s16=3.0.
 creatures.dat v12 MD5 e8540aa8fb5fd5bb1ed2a5b5874d82ec (solo s6 bloque 156
   cambia; 379 bytes en 0x13d286..0x13d411). DLL v11 1379fdfa sin cambios.
+
+--- v13 (S34) — mapa del golpe melee + stub hitbox ---
+CONE DEL GOLPE: hard-coded por paso: FireOrHit_01 usa [0x354c1a4c]=30.0,
+  _13 usa [0x354c0ea4]=5.0 -> Cos (IAT 0x354be74c) -> CanAttackEnemy
+  (0x170300) -> IsInPlaneFrustum (0x16f800, cono local via matriz [this+0x184]).
+  CollisionDist (0x16a2f0): 3D con bbox de ambos, factor 0.5 [0x354c1a30].
+v13 stub CanAttackEnemyWide @ .exp2 0x9a9800 (67B): gate [this+0x38ac]==156
+  (0x9c); no-156 -> jmp 0x170300 retail; 156 -> IsInPlaneFrustum(enemy,0.0)
+  (90 frontal) + IsVisibleCheckAll(0x166880); ret 8. Call sites: 0x172f7b y
+  0x173114 (antes call 0x170300). DLL v13 MD5 885fa38ab7115e00157cafd9d9f4a91d.
+ENCODING LESSON: jcc rel32 de 6 bytes (0f85/0f84) escribe disp en +2, no +0;
+  'mov ecx,esi' = 8b ce (8b cd = mov ecx,ebp!). Re-desensambla SIEMPRE.

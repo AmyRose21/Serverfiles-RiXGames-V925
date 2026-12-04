@@ -1,0 +1,90 @@
+RiXGames-AngelKnightExp-BOSS-v14.zip — HITBOX DE LAS ESPADAS DE LA HABILIDAD (2026-12-04)
+======================================================================================
+
+TU REPORTE
+----------
+"me referia a la habilidad del angel. La que invoca unas espadas... me
+referia a esa hitbox... la hitbox solo esta cuando la espada impacta al
+suelo pero la propia espada el modelo no tiene hitbox y no puede golpear
+a los del aire."
+
+DIAGNOSTICO (desensamble COMPLETO de la habilidad)
+--------------------------------------------------
+La lluvia de espadas = Attack_02 (0x1586b0): por cada espada crea una
+entidad "FreeFall" (CFreeFallModel, id 0x45f01) en pos del objetivo + 7.5
+de altura, cayendo en vertical. Mientras cae:
+  - la espada lanza un rayo interno que SOLO se detiene en el MUNDO
+    (GetRenderType==4 = suelo/brushes). Los enemigos NO la frenan.
+  - al parar (tocar suelo), aplica un area de dano = caja 3x3x3 centrada
+    en el PUNTO DE PARADA.
+=> Un enemigo VOLANDO a mas de ~3 del suelo recibe la espada POR ENCIMA
+   pero nunca entra en la caja: la espada "no tiene hitbox" al caer.
+   EXACTAMENTE lo que describias.
+
+QUE HACE v14 (DLL; creatures.dat SIN CAMBIOS)
+--------------------------------------------
+Stub slot-gated por dueno (patron del veneno v11):
+ - Si la espada NO fue invocada por TU angel Exp (slot interno != 156):
+   comportamiento retail 100% intacto (los otros knights ni se enteran).
+ - Si es de TU angel: mientras cae, cada tick la espada monta su caja 3D
+   (3 de radio) en SU POSICION ACTUAL a esa altura, y busca enemigos con
+   el mismo enumerador 3D del motor (FindEntitiesInRange). En cuanto hay
+   alguien en la caja, dispara el MISMO dano de area retail
+   (DamageAround) centrado en esa posicion y pone un latch (una sola
+   area-hit por espada en vuelo).
+RESULTADO: la espada daña a los enemigos del AIRE que atraviesa al caer,
+a CUALQUIER altura (la caja va bajando con la espada). Si no cruza a
+nadie, sigue cayendo normal y suelta el daño de suelo retail al impactar.
+La espada sigue SIN atravesar muros (la caja es física, no a través de
+paredes: FindEntitiesInRange respeta el mundo igual que el veneno del rey).
+
+DETALLE SEGURO
+--------------
+CFreeFallModel solo lo usa la familia AngelKnight (spawners: Attack_02 de
+la familia + los thunks de registro del propio juego). Ningún otro bicho
+del juego cambia.
+
+VERIFICACION — TODO PASS
+------------------------
+ - Emulación completa (unicorn) en base reubicada 0x606b0000 CON los
+   relocations del loader aplicados (ASLR end-to-end, la lección del
+   crash de la v6): 5/5 escenarios — angel+víctima en el AIRE (daño
+   exactamente en la posición actual de la espada, latch=1), sin
+   víctimas (sigue cayendo, sin latch), latch gastado, owner nulo, y
+   OTRO knight (retail puro). Stack balanceado, registros preservados,
+   ecx restaurado antes del salto al tick retail.
+ - Se atraparon y corrigieron 4 bugs de ensamblado a mano antes de
+   entregar: 'mov ecx,esi' mal codificado (8b cd vs 8b ce, 4 veces), el
+   early-exit que liberaba un frame no reservado (stack corrupto en las
+   salidas rápidas), el jle sin-víctimas apuntando al tail sin 'add esp'
+   y los relocations con offset de página mal calculado.
+ - Diff vs v13: 268 bytes, todos dentro del stub nuevo (0x9a9900) + el
+   call site (0xfa6e8) + 2 entradas de reloc (reutilizando slots de
+   padding: el directorio .reloc NO crece). Exports (7053), headers,
+   vtable[73] del veneno v11 y el stub v13 del melee INTACTOS.
+
+INSTALACION
+-----------
+ 1. CIERRA el juego y el launcher.
+ 2. Copia entitiesmp.dll y creatures.dat a la carpeta del cliente (el
+    creatures.dat es el mismo del v12/v13; si ya lo tienes, basta el DLL).
+ 3. Reinicia World.
+
+MD5
+---
+ entitiesmp.dll  v14: 3302133c497fd5bc3fd4d9aad0e013b4  (antes v13: 885fa38a)
+ creatures.dat      : e8540aa8fb5fd5bb1ed2a5b5874d82ec  (SIN CAMBIOS)
+
+SOBRE LA v13 (el cono del melee)
+---------------------------------
+La v13 ampliaba el cono del golpe BÁSICO (melee) a 90°. Como tu reclamo
+era sobre la HABILIDAD, la v14 la dejé INSTALADA encima (no interfiere:
+es otro parche en otra zona) — pero si quieres el melee 100% retail,
+dímelo y te mando el DLL con la v13 revertida.
+
+CALIBRACIÓN
+-----------
+La caja en vuelo usa el mismo radio que el daño de suelo (3.0, el campo
+[espada+0x3b8]). Si quieres que las espadas dañen en un radio mayor
+ mientras caen, o que puedan dañar mas de una vez en vuelo, dímelo y lo
+ajusto en la v15.

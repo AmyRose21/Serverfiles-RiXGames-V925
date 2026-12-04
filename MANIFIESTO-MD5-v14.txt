@@ -1,0 +1,37 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v14.zip
+----------------------------------------------------
+3302133c497fd5bc3fd4d9aad0e013b4  entitiesmp.dll (v14 — hitbox de las espadas al caer)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS, va igual)
+
+Bases:
+  entitiesmp.dll v13: 885fa38ab7115e00157cafd9d9f4a91d
+  entitiesmp.dll v12: 1379fdfa85f8e36dbf715ecbd39ad3cd
+  entitiesmp.dll v7 (vivo): c0ae03116a316cc176f69da301dfc6e7
+  entitiesmp.dll ORIGINAL: 775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12:     e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v14 vs v13 (DLL):
+  Stub SwordHitAir en .exp2 0x9a9900 (304B, zona antes vacia):
+    - latch [sword+0x3a4]!=0 | owner ([sword+0x364]) NULL o slot!=156
+      -> tail-jmp al tick retail 0xfa2e0 (espadas de otros knights intactas).
+    - espada del angel Exp: caja AABB 3.0^3 (half = [sword+0x3b8]) en la
+      posicion ACTUAL (GetPlacement) -> FindEntitiesInRange -> si hay
+      candidatos: DamageAround(0xf9fe0, thiscall x,y,z) + latch=1;
+      si no, sigue cayendo (reintenta por tick). Container zeroeado a mano
+      + clear 0x15b10. Dos tails separados (frame/gate) para no corromper
+      el stack en las salidas rapidas.
+  Call site redirigido: Main(CFreeFallModel) 0xfa6e8 'call 0xfa2e0' ->
+    'call 0x9a9900' (rel32, ASLR-inmune).
+  Relocs: 2 entradas HIGHLOW nuevas (page 0x9a9000, offsets 0x934/0x9d4
+    = los dos imm32 de IAT [GetPlacement]/[FindEntitiesInRange]) reusando
+    slots de padding del bloque existente: el directorio .reloc NO crece
+    (0x93864 igual).
+  Diff total: 268 bytes. Exports 7053 intactos, headers intactos,
+  vtable[73] del veneno v11 intacto, stub v13 melee intacto.
+
+Emulación (unicorn) ASLR end-to-end base 0x606b0000 con loader-relocs
+aplicados: 5/5 PASS (daño en la posición exacta de la espada al caer,
+latch una vez; sin víctimas / latch / owner nulo / otro knight = retail).
+
+Rollback: restaurar entitiesmp.dll v13 (885fa38a) devuelve el
+comportamiento retail de la espada. El creatures.dat no participa.
