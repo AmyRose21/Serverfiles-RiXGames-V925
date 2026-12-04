@@ -1,0 +1,36 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v23.zip (LA FUSION)
+-------------------------------------------------------------------
+
+31afe1ecb394ec2183a225e6965332b1  entitiesmp.dll (v23 = v13 + veneno v17)
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (v12 — SIN CAMBIOS, va igual)
+
+Bases:
+  v13 (tu rollback):  885fa38ab7115e00157cafd9d9f4a91d  <- BASE de v23
+  v17:                60f47a180a0b8969039c8fb76677c0f9  <- donante del fix veneno
+  v12 DLL:            1379fdfa85f8e36dbf715ecbd39ad3cd
+  v7 (vivo):          c0ae03116a316cc176f69da301dfc6e7
+  ORIGINAL:           775ac542e99f6941dac8ddee2b39c9c2
+  creatures.dat v12:  e8540aa8fb5fd5bb1ed2a5b5874d82ec
+
+Cambio v23 vs v13 (49 bytes, 8 zonas — TODO el fix del veneno de v17):
+  .text 0x49a669  push 0x4c001 -> push 0x45f01   (id lluvia que el
+                     Attack_02 retail pide; fix v16 de la cadena v17)
+  .text 0x49a670  ecx 0x3565d414 -> 0x359a9b00   (nodo espada a .exp2)
+  .text 0x49a689  ecx 0x3565d42c -> 0x359a9b18   (nodo modelo a .exp2)
+  .text 0x49a6c0  thunk nube nuevo: {3, 0x4ab04, KingSkeletonEffect.ecl}
+                     -> nodo .exp2 0x359a9b30, via IAT 0x354be218 (fix v15+v17)
+  .text 0x4b8f66  array-dtor 2 -> 3 nodos; ptr -> 0x359a9b00
+  .exp2  0x9a94d8 record+0x18 -> 0x359a9b00 | +0x1c count 2 -> 3
+  .reloc retiradas 0x49a6ce/0x49a6d3 (codigo ya no existe) | nueva 0x49a6d7
+  .reloc page-0x9a9000 slot[181] = 0xb4d8 (dummy type 11, copia v17)
+
+LO QUE NO SE TOCA (deuda de la fusion):
+  - call 0xfa6e8 -> RETAIL 0xfa2e0 (el stub v14 de espadas Quedo FUERA:
+    esa era la cadena de crashes v18-v22)
+  - .exp2 0x9a9900 = 314 bytes de ceros (stub ausente) + relocs slots
+    177/180 = 0
+  - wrapper veneno v11 0x9a9700 y stub melee v13 0x9a9800 byte-identicos
+  - 7053 exports, headers, .text resto, relocs S27 (0x9a9426/0x9a948e)
+
+Rollback: restaurar el DLL v13 (885fa38a) = tu estado actual; cualquier
+version anterior restaura su propio estado.

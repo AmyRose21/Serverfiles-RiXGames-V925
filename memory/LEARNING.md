@@ -1,3 +1,70 @@
+## Session 2026-12-04 (S48) — THE FUSION v23: swords from v13 + poison from v17, user-directed merge
+
+### GOAL
+User rolled back to v13 and gave the definitive diagnosis with BOTH zips uploaded:
+"v17 tiene el bug de veneno resuelto pero las espadas bug; la v13 tiene las espadas
+buenas pero el veneno bug... haz una sola version que tenga las espadas buenas y el
+veneno bueno". Mission: v13 (swords retail-clean) + v17's poison-node fix = v23.
+
+### THE METHOD (diff-driven merge — no re-derivation)
+1. Byte-diff v13 vs v17 = exactly 10 regions, 317 bytes. Five regions = the poison fix
+   (XCU thunk re-id 0x4c001->0x45f01 + node relocation BSS 0x3565d4xx -> .exp2
+   0x359a9b00/18/30, third-node thunk for the cloud {3,0x4ab04}, array-dtor 2->3 nodes,
+   record +0x18/+0x1c count 3, reloc edits: 2 stale entries removed, 1 new, slot[181]
+   dummy type-11). Five regions = the v14 sword stub (call site 0xfa6e8 -> 0x9a9900,
+   314B stub, relocs slots 177/180) = the crash chain v18-v22 the user is escaping.
+2. Fusion = copy v17's 5 poison regions onto v13, leave the sword regions at v13 values.
+   Auto-checked both directions: fusion differs from v17 ONLY in stub regions, differs
+   from v13 ONLY in poison regions. 49 bytes changed, MD5 31afe1ecb394ec2183a225e6965332b1.
+
+### VERIFICATION (regla #6 — all green)
+- Structural battery (verifica_v23.py): 24/24 PASS — PE/sections, 7053 exports, Exp
+  export present, diff containment both ways, stub area 314B zeros, call 0xfa6e8 ->
+  retail 0xfa2e0 (NOT the stub), reloc slots 177/180 = 0 (v14 gone), S27 relocs
+  (0x9a9426/0x9a948e) intact, record decode (array 0x359a9b00, count 3, class-id 1216),
+  thunk disasm exact, v11 wrapper + v13 melee stub byte-identical.
+- unicorn emulation at REBASED base 0x606b0000 (emu_v23_xcu.py): full image mapped,
+  295,387 HIGHLOW relocs applied, IAT slot for the CEntityComponent ctor stubbed, the
+  3 XCU thunks executed in real order; the NEIGHBOR ctor (the v15 killer) simulated
+  writing 0x18 bytes over 0x3565d450-rebased; nodes land in .exp2 with {type,id,file}
+  all correct and the engine-style ComponentForTypeAndID walk FINDS (3,0x45f01),
+  (5,0x4600a), (3,0x4ab04) and correctly NULLs the old 0x4c001.
+
+### WHAT WORKED (keep doing this)
+1. **User-directed merge with both zips in hand = the cleanest possible input**: the
+   two binary states themselves are the spec; diff them, attribute each region to a
+   feature, take the union by feature. No RE re-derivation needed — the golden rule
+   're-analyze only what changed' applies to merges too.
+2. **Two-directional diff containment** is the strongest static guarantee for a merge:
+   fusion-vs-A must differ only in B's regions and vice versa. It catches missed
+   regions AND accidental over-copies at once.
+3. The XCU-load emulation (3 thunks + killer neighbor + engine walk) is now a reusable
+   one-file battery for ANY future component-record change.
+
+### GOTCHAS (banked while building the emulation)
+1. unicorn 32-bit: `mem_map(BASE, 16MB)` then writing a RELOCATED image requires the
+   image built at RVA offsets (sections placed at their VAs), NOT raw-concatenated;
+   relocs must be applied at RVA offsets too (raw-file offsets gave 0 applied).
+2. DataDirectory offset = optional_header+0x60+index*8 (I read +0x90+... and got 0 relocs).
+3. CEntityComponent ctor is thiscall with 4 args (type,id,0,file): file = arg4 = [esp+0x10]
+   — the literal 0 pushed third is arg3. `ret 16` = C2 10 00 (C2 04 00 = ret 4!).
+4. Emulating retail thunks: skip the SEH prologue by starting after it (0x49a662) and
+   give EBP a mapped address; the epilogue's CRT atexit call (0x3fea8e) needs full CRT —
+   stop the emulation before it (it only registers the unload dtor, checked statically).
+5. My own python one-liner `a if x == [] and ...` chained-comparison bug produced a
+   silent '0 bytes changed' PASS — always re-print the computed diff count from the
+   real arrays in a second pass.
+6. Emulator stub-code assembled in THREE overlapping code-block edits — the one that
+   ACTUALLY ran was the LAST assignment; when hand-building stubs in python, build ONE
+   clean block (isolated-test it first) — the inline-isolated-stub test (synthetic
+   stack + fake node) caught the arg4/ret16 bugs in 2 minutes.
+
+### DELIVERED (v23 zip = ONLY modified files + memory, regla #2)
+- entitiesmp.dll v23 (MD5 31afe1ecb394ec2183a225e6965332b1) — the ONLY binary changed;
+  creatures.dat v12 (e8540aa8) rides along unchanged for convenience.
+- LEEME v23 + MANIFIESTO-MD5-v23 + memory pack (LEARNING/WORKLOG/CACHE + dictionaries)
+  + scripts (fix_v23_fusion.py, verifica_v23.py, emu_v23_xcu.py).
+
 ## Session 2026-12-03 (S33) — v12: the Speed fix (panel stat s6 -> retail 3.5)
 
 ### GOAL

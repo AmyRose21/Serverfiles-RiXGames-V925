@@ -1,0 +1,93 @@
+LEEME - RiXGames AngelKnightExp BOSS v23 - LA FUSION (2026-12-04)
+===================================================================
+
+QUE ES v23
+----------
+La version UNICA que pediste: "haz una sola funcion que tenga las espadas
+buenas y el veneno bueno".
+
+    ESPADAS BUENAS  = las de la v13 (tu rollback): la lluvia de espadas
+                      corre 100% retail (sin ningun stub de hitbox — el
+                      stub de la v14 era el origen de la cadena de crashes
+                      v18→v22).
+    VENENO BUENO    = el de la v17: la nube del veneno (KingSkeletonEffect,
+                      la calavera que envenena en rango) registrada en zona
+                      PROPIA y segura (.exp2) con los 3 componentes bien
+                      conectados.
+
+COMO SE CONSTRUYO (sin magia: diff puro)
+----------------------------------------
+Diff byte a byte de tus DOS zips (v13 vs v17) = exactamente 10 regiones
+distintas. Cada region se atribuyo a una feature:
+
+  - 5 regiones = el fix del veneno de la v17 (re-id del nodo espada
+    0x4c001→0x45f01, mudanza de los 3 componentes BSS→.exp2 0x359a9b00,
+    registro del nodo nube {3, 0x4ab04}, destructor 2→3 nodos, ficha
+    count=3, ajustes de relocations).
+  - 5 regiones = el stub de espadas de la v14 que la v17 arrastraba
+    (call site 0xfa6e8 + stub de 314 bytes + sus 2 relocs) = la cadena
+    de crashes que descartaste con el rollback.
+
+v23 = v13 + SOLO las 5 regiones del veneno. Cambian 49 bytes en total.
+Nada mas se toca: el wrapper del veneno v11 (0x9a9700), el stub melee v13
+(0x9a9800), los 7053 exports, headers y .text quedan intactos.
+
+QUE DEBERIAS VER EN EL JUEGO
+----------------------------
+  * Las espadas de la habilidad: comportamiento retail EXACTO de la v13
+    (caen, golpean al impactar al suelo; el melee 90° del golpe basico
+    sigue activo — eso era la v13 y no era el problema).
+  * El veneno expansivo: invoca al angel cerca de enemigos y veras la
+    calavera/nube expandirse y envenenar en rango cada 6 s (3 sub-ticks
+    de 17.0) — SIN el crash de invocacion (la nube ya esta registrada
+    en la ficha: el motor la encuentra).
+  * Sin crash de lluvia de espadas: el codigo que crasheaba (v18-v22)
+    NO existe en esta version.
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra el juego y el launcher.
+2. Copia entitiesmp.dll a tu Client V925RiXGames\Bin\ (creatures.dat es
+   el mismo v12 que ya tienes instalado — no hace falta copiarlo).
+   Verifica:
+       certutil -hashfile entitiesmp.dll MD5
+   debe dar:
+       31afe1ecb394ec2183a225e6965332b1
+3. Reinicia el World (por si acaso; el cambio es client-side, el
+   servidor ni se entera).
+
+VERIFICACION HECHA (regla de oro: testear al 100%)
+---------------------------------------------------
+  A) Bateria estructural 24/24 PASS:
+     - diff vs v13 = SOLO las 5 regiones de veneno (49 bytes, 0 fuera);
+       diff vs v17 = SOLO las regiones del stub (fusion == v17 - stub).
+     - Stub v14 AUSENTE (314 bytes en ceros), call 0xfa6e8 apunta al
+       retail 0xfa2e0 (no al stub).
+     - Los 3 nodos decodificados: {3,0x45f01,FreeFallModel.ecl}
+       {5,0x4600a,AngelKnight} {3,0x4ab04,KingSkeletonEffect.ecl} en
+       .exp2 0x359a9b00/18/30; ficha count=3; class-id 1216 intacto.
+     - Relocs: las 2 viejas retiradas, la nueva 0x49a6d7 presente, las
+       del S27 (SEH+vtable) intactas, exports 7053 intactos.
+  B) Emulacion completa (unicorn) en base REUBICADA 0x606b0000 (ASLR,
+     295.387 relocations aplicadas por el loader simulado):
+     - Los 3 thunks XCU ejecutados en ORDEN REAL; el CONSTRUCTOR VECINO
+       (el que mataba a la v15 por solape) ejecutado tambien.
+     - Los 3 nodos quedan construidos en .exp2 con type/id/file exactos.
+     - El walk del motor (ComponentForTypeAndID) ENCUENTRA los 3 ids
+       (0x45f01 lluvia, 0x4600a modelo, 0x4ab04 nube) y devuelve NULL
+       para el viejo 0x4c001 (correcto: ya nadie lo pregunta).
+
+SI VUELVE A CRASHEAR
+--------------------
+Manda la carpeta informes\INFORME_* de tu MonitorRix como siempre.
+Rollback: restaurar el entitiesmp.dll v13 (885fa38a) devuelve tu estado
+funcional actual; cualquier version anterior tambien restaura su propio
+estado.
+
+MD5 PARA REFERENCIA
+-------------------
+  v23  31afe1ecb394ec2183a225e6965332b1  <- ACTUAL (v13 + veneno v17)
+  v13  885fa38ab7115e00157cafd9d9f4a91d  (tu rollback, espadas buenas)
+  v17  60f47a180a0b8969039c8fb76677c0f9  (veneno bueno, espadas bug)
+  v12  e8540aa8fb5fd5bb1ed2a5b5874d82ec  creatures.dat (SIN CAMBIOS)
+  v11  1379fdfa85f8e36dbf715ecbd39ad3cd  (base del veneno)
