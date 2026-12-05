@@ -1,0 +1,123 @@
+================================================================================
+ AngelKnightExp BOSS — v31 — LA ESPADA GOLPEA EN EL AIRE (FIX DE LA v30)
+ (RiXGames V925 — serverfiles — 2026-12-05)
+================================================================================
+
+QUE PASO CON LA v30 (la que instalaste: video 2026-12-04 22:36)
+---------------------------------------------------------------
+Tu video lo decia todo y tenias razon: las espadas ATRAVESABAN al dragon y
+no pasaba nada. Diagnostico completo (reversing del porque):
+
+ EL STUB v30 LLAMABA IsValidForEnemy(THIS=LA ESPADA, target=dragon). Esa
+ funcion NO era para una espada:
+   - revisa [this+0x7e8] y [this+0x628]: campos que un combatiente real
+     mantiene y una espada visual no garantiza;
+   - y lo decisivo: el TEAM CHECK (0x3533d9f0) compara el byte de equipo
+     [ent+0x26c] de AMBOS. La lluvia NO le pone equipo a la espada (solo
+     escribe owner [0x364] y target [0x368]) => equipo por defecto =>
+     "mismo lado que el dragon" => IsValidForEnemy devolvia 0 CADA TICK
+     => el stub se salia SIN entregar dano. Cero golpes, cero errores,
+     el juego seguia perfectamente normal (exactamente tu video).
+
+ Por que no lo atrapamos: la emulacion v30 tenia IsValidForEnemy MARCADO
+ (mock que devolvia lo que el test queria). La bateria v31 ya no tiene
+ ese mock: ejecuta el IsValidForEnemy REAL de la imagen (con su TEAM
+ CHECK real) — y contra el DLL v30 reproduce exactamente tu fallo
+ (cero entregas), y contra la v31 pasa 17/17.
+
+ Ademas, la v31 corrige DOS bugs latentes de la v30 que nunca llegaron
+ a verse porque el IsValidForEnemy cortaba antes:
+   1) LEAK DEL FPU: el compare dejaba 1 registro flotante en la pila x87
+      por tick (a los 8 checks se llena y el motor entero se llena de
+      NaN). v31: pila FPU balanceada en TODOS los caminos (probe
+      dedicado en la emulacion).
+   2) CENTINELA: si el target no es un modelo (render type != 9/0xA),
+      CollisionDist devuelve -1.0 y la v30 lo contaba como contacto
+      (hit desde cualquier distancia). v31: dist < 0 => NO hay golpe.
+
+QUE HACE LA v31 (1 solo cambio: entitiesmp.dll)
+------------------------------------------------
+Cada espada de la lluvia DEL BOSS revisa cada tick mientras cae y le
+descarga el dano AL TOCAR a su objetivo guardado (el dragon al que se
+lanzo la lluvia), EN PLENO VUELO:
+ - MISMO dano que el fire: misma fuente de stats (FillDamageInfoParam con
+   la espada, exactamente la receta que usa el Fire retail al armar su
+   DamageInfo) y mismo tipo de golpe 0x72 con tumbon.
+ - Validacion minima y correcta (sin IsValidForEnemy): target vivo
+   (?IsDead@CEntity por el thunk de import 0x3fd980, ASLR-seguro) y
+   CollisionDist en [0, 4.0] unidades entre superficies.
+ - 1 golpe-aire por espada (latch en el campo muerto [0x39b8], que solo
+   el init de la espada toca y nadie lee).
+ - LA DIFERENCIA QUE PEDISTE: la espada que golpea NO pierde su fire del
+   suelo. El target queda intacto => su FIRE/explosion sale IGUAL que
+   siempre. "No solamente la explosion": ahora es AMBAS — el cuerpo de
+   la espada dana al volador en el aire Y el fire del suelo sigue
+   funcionando para todo lo demas.
+ - La espada NO se destruye al golpear (no es un proyectil que se gasta):
+   sigue cayendo con su animacion y su ciclo retail normal.
+ - SOLO las espadas del BOSS (slot 156). El angel retail (103), las
+   IceWind (cuerpo y balas), los fires y todo lo demas pasa DIRECTO por
+   el codigo original.
+
+SEGURIDAD (el mismo patron vivo del veneno v11 y el melee v13)
+--------------------------------------------------------------
+- Mismos 4 bytes del slot vt[73] + un stub de 237 B en la vieja zona de
+  ceros de .exp2. El .text, el .reloc y los headers quedan BYTE-IDENTICOS
+  al v24 (verificado).
+- El stub es 100% reloc-free: calls rel32 (incluida la llamada al THUNK
+  de import de ?IsDead, cuyo jmp [IAT] ya esta cubierto por el .reloc
+  original) + vtable-indirect + immediatos.
+- Emulacion unicorn 17/17: gates (fire/latch/nuestro latch/sin target/
+  angel retail/sin owner/target muerto/lejos/4.1), centinela -1.0 NO-hit,
+  NaN NO-hit, contacto 0.5/3.9/4.0 hit, rebase ASLR 0x60000000, LOOP x12
+  (detector de leak del FPU: 12/12 entregas), y probe de pila FPU limpia
+  en TODOS los escenarios.
+- Test negativo: la misma bateria contra el DLL v30 reproduce el fallo
+  de tu video (cero entregas por el TEAM CHECK real). Si la v31 tuviera
+  el mismo defecto, saltaria ahi.
+
+MODELOS: SIN CAMBIOS vs v30 (van incluidos por si vienes de la v27/v29)
+-----------------------------------------------------------------------
+Copia la carpeta modelssv/ encima de la del servidor SI todavia tienes
+cajas gigantes de la v27/v29 instaladas. Son las MISMAS 3 restauraciones
+retail de la v30:
+ 1. michael.smc -> ORIGINAL
+ 2. angelknight_sword_fire.smc -> ORIGINAL
+ 3. angelknight_sword_fire_b.smc -> ORIGINAL
+La caja retail de la espada entra en el calculo de CollisionDist (resta
+la mitad del largo de su caja): con la caja v27 (47) la espada golpearia
+"desde lejos". Con retail, el toque es un toque real.
+
+creatures.dat NO cambia (sigue la v12 que ya tienes).
+
+COMO INSTALAR
+-------------
+1. Copia entitiesmp.dll (reemplaza el actual del servidor; si tenias la
+   v30, este lo sustituye).
+2. (Solo si vienes de v25-v29) copia la carpeta modelssv/ con las 3
+   restauraciones.
+3. Reinicia el mundo / el servidor.
+
+QUE MIRAR EN EL JUEGO
+---------------------
+- El dragon volando recibe el golpe de cada espada que lo TOQUE en su
+  recorrido de caida, en pleno vuelo, con dano y tumbon (0x72).
+- La espada que golpea sigue cayendo normal y su fire del suelo sale
+  igual que siempre (no se cancela: es la parte que pediste conservar).
+- Si el dragon esta lejos del recorrido de una espada, ESA espada no lo
+  toca (radio ~4 unidades entre superficies). Las 10 espadas de la
+  volatera caen repartidas: las que pasan por el dragon, lo sienten.
+- Nota honesta: la espada golpea SOLO a su objetivo guardado (el blanco
+  de la lluvia, igual que el fire retail: apunta a quien apunta el
+  boss). Si quieres que golpee a CUALQUIER enemigo en su camino de
+  caida, o un radio mas generoso (6/8), es un cambio chico para la v32.
+
+MD5
+---
+entitiesmp.dll v31 .......................... 67d466cacbc32820ec68cba480acbab6
+stub v31 (@0x9a9900, 237 B) ................. 97c6fa81762d203632d9c42dcc301fa3
+michael.smc (original) ....................... 842791c91fea65b3c96257d3fe85e19a
+angelknight_sword_fire.smc (original) ........ 7bb1368fc869fa4f68c567ec68179e18
+angelknight_sword_fire_b.smc (original) ...... 97e81f5e7d3605bef532f0b22d5796c3
+(base v24 intocada para comparar ............. c486cc10f7a403cc7cb1515fece09308)
+(v30 superada — NO la uses ................. 52729380ea250dfc6a57d942b6018e0e)

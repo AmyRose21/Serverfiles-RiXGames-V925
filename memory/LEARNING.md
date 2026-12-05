@@ -1,3 +1,43 @@
+## Session 2026-12-05 (S58) — v31: the v30 shipped and the LIVE game said NO (the mock-callee trap, the FPU leak, the sentinel)
+
+### USER FEEDBACK (the video)
+"coloque el entitiesmp pero no veo que la espada le haga daño al dragon... se nota que algunas espadas más bien traspasan al dragon... no era convertir esa espada en un ataque? que pueda golpear de forma independiente al fire... y claro que no se destruya como si fuera un proyectil... el cuerpo de la espada debía ser dañina obviamente que no solamente la explosion." — the user installed v30, recorded the golden dragon in stage 7-4 Super: the swords VISIBLY PASS THROUGH the dragon, zero damage, and the game stays perfectly stable (the dragon keeps flying/smooth). The stability was the key diagnostic clue: a stub that reaches its FPU code every tick with a leak would have NaN-flooded the whole engine within seconds — the game did NOT break => the stub was exiting through a gate BEFORE any FPU work.
+
+### ROOT CAUSE (proven by re-running the emu against the v30 DLL with the REAL callees)
+The v30 stub called IsValidForEnemy(0x35166b20) with THIS=THE SWORD. The real function (fully decoded this session):
+```
+IsValidForEnemy(this=ecx, candidate=[ebp+8]) ret4:
+  [this+0x7e8] != 0            -> return 0
+  [IAT ?IsDead@CEntity](cand)  -> must be 0 (alive)     <- this one PASSED
+  candidate == [this+0x628]     -> return 0
+  0x3533d9f0(candidate, this)  -> TEAM CHECK: compares byte [ent+0x26c] of BOTH;
+                                   equal -> "same side" -> return 0
+  IsOfClass "MapItem"/"BoxItem"-> return 0 ; "Player" with [ent+0xb9c]!=0 -> 0
+  return 1
+```
+The rain spawner (0x158775..0x158ad8) writes ONLY owner[0x364], target[0x368], DI[0x4e4]/[0x4e8], delay[0x380] — NEVER the team byte [0x26c]. So the sword (a visual FreeFall effect) carries the DEFAULT team => same side as the NPC dragon => the team check fails => IsValidForEnemy returns 0 EVERY TICK => zero deliveries, zero errors, retail continues (exactly the video). The retail caller inside the family is ShouldHit (vt[104]) with THIS=THE FIRE (CIceWind) — a real combatant with an inherited team. A sword is not a fire; #77's latch and #76's delivery were right, but the VALIDATION callee belonged to a different this-class.
+
+Why the emu didn't catch it: the callee was MOCKED (mov eax, <test-controlled value>). The stub's LOGIC was correct; the LIVE DATA semantics were not. This session's emu runs the REAL IsValidForEnemy from the mapped image (only IsDead is mocked, injected into the real IAT slot like the loader) — and the same battery against the v30 DLL reproduces the video exactly (all 5 hit scenarios deliver 0). Fidelity of mocks > number of scenarios.
+
+### TWO LATENT BUGS FOUND BY STUB AUDIT (never went live — IsValidForEnemy cut first)
+1. **The FPU leak**: after CollisionDist (st0=dist) + fld 4.0 (st0=4.0, st1=dist) + fcom, both paths had ONE fstp — which pops the 4.0 and LEAVES THE dist on the x87 stack. One register per check; after 8 checks the stack is full and every fld in the whole engine returns QNaN indefinite (masked IE). v31: two fstp on the compare paths, one on the sentinel path — and a dedicated FPU probe in EVERY emu scenario.
+2. **The −1.0 sentinel**: CollisionDist returns −1.0 when the target's GetRenderType ∉ {9,0xA}; "−1.0 <= 4.0" counts as CONTACT => a hit from ANY distance. v31 guards with ftst (C0 = dist<0 => nohit).
+
+### THE v31 EDIT (fix_v31_swordhit.py; same slot, stub 237 B)
+Same gates as v30 (state==1 / retail latch==0 / target!=0 / owner-slot==156) + NEW gate [sword+0x39b8]==0 (our one-shot). Validation: target->?IsDead()==0 via the import THUNK 0x353fd980 (jmp [0x354be59c], bytes FF 25 9C E5 4B 35 — .text original, reloc-covered; OUR call is rel32 => ASLR-safe) — IsValidForEnemy REMOVED. Touch: CollisionDist in [0,4.0] with the sentinel guard. Delivery: the exact Fire recipe (DI ctor 0x78 B — the ctor writes to +0x74, verified — + Fill(sword,&DI,1) + 0x72 + victim->vt[68](sword,&DI)). One-shot: [sword+0x39b8]=1 — a DEAD FIELD (in the whole family only the sword-state init 0x15b2e0 — event {0x15b2e0, 0x354ce0a0, 0x56a0008, -1} at 0x35633c98 — writes it =0, nobody reads it; and [0x7c4]=1 is set ONLY by that same init => every sword is born with the latch clean). THE TARGET IS NOT NILLED: the sword that hits mid-air KEEPS its stored target => its ground fire STILL spawns (the user's explicit ask: the sword body hits AND the explosion keeps working). The sword is never destroyed: it keeps falling with its retail cycle.
+
+### RULES BORN
+#80 NEVER let a stub call a retail function with a `this` of a different class than the original retail caller (ShouldHit calls IsValidForEnemy with this=FIRE, a combatant): this-based checks (team byte [0x26c], [0x7e8], [0x628]) silently fail for an effect entity. If the validation must run against a non-combatant, do the minimal checks INLINE (IAT ?IsDead on the target is class-agnostic) — the stored target was already validated by the spawner's real combatant.
+#81 A mocked callee only validates YOUR assumptions, not the game's data: for any callee whose behavior depends on the `this`-fields of a live entity, run the REAL function from the mapped image (mock only imports via their real IAT slots, like the loader). A battery that passes with mocks is a logic test, not a live test — always add the negative control: run the SAME battery against the previous broken build and confirm it reproduces the reported failure.
+#82 x87 discipline for stubs: count pushes/pops on EVERY path. CollisionDist returns st0 (+1); a fld-based compare adds +1; the idiom needs as many fstp st(0) as pushes BEFORE the delivery — and remember `fstp st(0)` pops the LAST pushed (the 4.0), NOT the function result. Test with a behavioral probe (8×fld1 + fcom st(7) + fnstsw: clean <=> (FSW-hi & 0x44)==0x40 — unicorn does NOT model the fnstenv tag word, it returns 0x0000 constant) and a 12-iteration loop (a leak kills iterations 9+: the NaN unordered compare turns hits into no-hits).
+
+### NEXT IF THE TEST FALLS SHORT
+- If the dragon takes hits but TOO FEW: raise the contact radius (one immediate: 0x40800000 → 6.0f=0x40C00000 / 8.0f=0x41000000).
+- If the user wants ANY enemy in the fall path (not just the stored target): the AABB enemy-enumeration recipe (the poison tick's container + the 0x354be4b8 enumerator + team filter on the OWNER's team) — a bigger stub, same pattern.
+- If NOTHING hits in game again: the first suspect is now the [0x368] target at volley time (a log stub writing to [0x39b8]=2 at gate-exit would prove the path without a debugger).
+
+
+
 ## Session 2026-12-05 (S57) — v30: the sword finally hits mid-air (the Main-wrapper pattern on the FreeFall family)
 
 ### USER FEEDBACK

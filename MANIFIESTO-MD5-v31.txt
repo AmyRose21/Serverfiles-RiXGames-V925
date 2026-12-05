@@ -1,0 +1,37 @@
+MANIFIESTO MD5 — RiXGames AngelKnightExp BOSS v31 (2026-12-05)
+==============================================================================
+v31 = FIX DE LA v30 QUE NO GOLPEABA EN VIVO (SWORDHIT-FIREKEEP)
+
+ARCHIVOS DEL ZIP:
+  LEEME-AngelKnightExp-BOSS-v31.txt ......................... 41f8c3d67cd7167e0de2dd1eac877bb7
+  entitiesmp.dll ............................................ 67d466cacbc32820ec68cba480acbab6
+  modelssv/npc/michael/michael.smc .......................... 842791c91fea65b3c96257d3fe85e19a
+  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire.smc .. 7bb1368fc869fa4f68c567ec68179e18
+  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc .. 97e81f5e7d3605bef532f0b22d5796c3
+  scripts/fix_v31_swordhit.py ............................... 88b5963e374bf3d20ca56986dfaf25f5
+  scripts/emu_v31_sword.py .................................. 2745b6bec143b40248a4882520fcc39f
+  scripts/verifica_v31.py ................................... 723909c79ca167c817f90827a1f0acfa
+  scripts/fix_v30_swordhit.py ............................... ebe22cacd4c210d8c9b4d8176295104e
+  scripts/emu_v30_sword.py .................................. 981da3dbf7b63f4c2c4b766c2686cfae
+  scripts/deep5_swordhit.py ................................. b375904cb7c0445dd78ba6af0359e5ca
+  scripts/deep5b_entrega.py ................................. b711c5dd16ec599f3fb5fc5403b51525
+  scripts/deep5c_stubcheck.py ............................... f6e2f885e4d69e2a4fbb251198171129
+  scripts/stub_v31.bin ...................................... 97c6fa81762d203632d9c42dcc301fa3
+  memory/CACHE.md ........................................... 53cf75e59ee25f07dc8228a94fedcb07
+  memory/LEARNING.md ........................................ e6887bc0011a4f4e78f96257e3b9b01c
+  memory/WORKLOG.md ......................................... 887bbde2ad3d3c47abb858bd95f70aba
+  memory/DICCIONARIO-HEX.txt ................................ e565ffb92da02387e406a0dddde42dcf
+  memory/DICCIONARIO-MODELOS-COLISION.txt ................... d95e457789bb25367aeea098b7b331ef
+
+REFERENCIAS (no incluidos):
+  entitiesmp.dll v24 (base intocada) ......... c486cc10f7a403cc7cb1515fece09308
+  stub v31 (@0x9a9900, 237 B) ............... 97c6fa81762d203632d9c42dcc301fa3
+  entitiesmp.dll v30 (SUPERADA — no usar) .... 52729380ea250dfc6a57d942b6018e0e
+  creatures.dat v12 (SIN CAMBIOS, no incluida)  e8540aa8fb5fd5bb1ed2a5b5874d82ec
+  v27 sword .smc (superadas: restaurar) ...... ddef208f8c7487588f1f851c575a7a76 / 00c34e2074b800822e32f44fe29c1d84
+  v29 michael.smc (superada: restaurar) ...... d3a9784778a79b64b1371390a3ed7002
+
+EL UNICO CAMBIO vs v24: slot vt[73] @0x354e5158 (4 B) + stub 237 B @0x9a9900.
+.text / .reloc / headers BYTE-IDENTICOS. Verificado: verifica_v31.py ALL PASS,
+emu_v31_sword.py 17/17 (gates, centinela, NaN, contacto, latch, ASLR, LOOP x12,
+probe de pila FPU) + test negativo vs v30 reproduciendo el fallo del video.
