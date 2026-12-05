@@ -1,0 +1,141 @@
+================================================================================
+DICCIONARIO-DIABLO — Registro completo descompilado del NPC Diablo (S65)
+================================================================================
+Generado: 2026-12-05  (sesion S65, solo lectura)| DLL MD5 04524894 (v36) | base VA 0x35000000
+Verificador: scripts/verifica_diablo.py (24/24 OK) | Evidencia: work/s65/*.txt
+Compañero del LEEME-DIABLO-RESEARCH.txt (el informe narrativo) — esto es la CHAPA
+DE DIRECCIONES: donde vive cada cosa del Diablo para encontrarla en 1 mirada.
+
+================================================================================
+1. IDENTIDAD / REGISTROS
+================================================================================
+item 8147 "Diablo"       slot creatures.dat 147  ecl Classes\NpcDiablo.ecl  clase C++ CNpcDiablo       DLLClass id 1382 (0x566)  registro RVA 0x636A00
+item 8148 "BlackDiablo"  slot 148  ecl NpcDiablo2.ecl  CNpcBlackDiablo      id 1383 (0x567)  RVA 0x636AF8
+item 8149 "BlueDiablo"   slot 149  ecl NpcDiablo3.ecl  CNpcBlueDiablo       id 1384 (0x568)  RVA 0x636B78
+item 8150 "YellowDiablo" slot 150  ecl NpcDiablo4.ecl  CNpcYellowDiablo     id 1385 (0x569)  RVA 0x636BF8
+base comun NpcDiabloBase  — — — CNpcDiabloBase      id 1381 (0x565)  RVA 0x637228  parent=NpcBase(0x634a68)
+ECL texto: "Package: TFNM Bin\Entities.dll / Class: CNpcXxx"
+items.dat: tipo 8, Class 63, nivel 90, modelo por variante Diablo{,_Black,_Blue,_Yellow}.SMC
+BD iteminfo: (8147..8150, 8, 63, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+creaturebook.xml: SOLO 8149/8150 (8147 y 8148 FALTAN)
+
+================================================================================
+2. CREATURES.DAT — MAPA DE LOS BLOQUES 147-150
+================================================================================
+Primario: slot*8316 (99 niveles x 84 B serie-major, 25 series). Secundario: 1330560 + slot*363.
+Series (offset in-block / ancho): s0@0 s1@396 s2@792 s3@990 s4@1188 s5@1386 s6@1782 s7@2178
+s8@2574 s9@2970 s10@3366 s11@3762 s12@4158 s13@4554 s14@4950 s15@5148 s16@5544 s17@5940
+s18@6138 s19@6336 s20@6534 s21@6930 s22@7326 s23@7524 s24@7920 (4B float: 0,1,5,6,7,8,9,10,
+11,12,13,15,16,20,21,23,24 / u16: 2,3,4,14,17,18,19,22 / s23-s24 leer como u32 en bruto).
+- s15@5148 = [this+0x7e0] timer de ciclo ("F13"/v1.4) — rampa 2.0/1.45/0.9 (constantes por variante identicas)
+- s13@4554 = cono watcher grados (300) | s14@4950 = bracket ShouldHit (1)
+- s22@7326 = flying (0) | s23@7524 = ground-attack (1) | s24@7920 = sky-attack (1)
+- Difieren ENTRE variantes: s0(sentinel), s1(EXP), s2(STR), s4(HP), s17, s18 (s18=20*s17 siempre)
+- Valores nv1: rojo STR100/HP8000, negro 70/600, azul 60/550, amarillo 60/550
+Secundario (11 skills x 33 B cada uno): u16 hit2, u16 hit1, u16 hit4, u16 hit3, u8 flag,
+f32 x6 geometria. Parser real: entitiesmp 0x3a9990 (ReadNpcDataFromFile), DmgParam en memoria
+NPCData + 0x3390 + skill*80 (stride slot 0x3710), consumido por GetDmgParamForSkill 0x165140.
+Skills armados (hit1/hit2): s1=30/50, s2=60/40, s4=30/60, s5=10/10, s6=100/80, s7=60/40,
+s9=20/25, s10=50/45 (rojo; negro/azul/amarillo escalados, ver LEEME §3). Skills 0,3,8 = cero.
+
+================================================================================
+3. ENTITIESMP.DLL — CODIGO DE LA FAMILIA (region 0x19b400..0x1a3c00)
+================================================================================
+EXPORTS:
+0x19B460 SetDefaultProperties@CNpcDiablo      (jmp 0x1A1860 = base)
+0x19BB00 SetDefaultProperties@CNpcBlackDiablo (jmp base)
+0x19C160 SetDefaultProperties@CNpcBlueDiablo  (jmp base)
+0x19C790 SetDefaultProperties@CNpcYellowDiablo(jmp base)
+0x1A1860 SetDefaultProperties@CNpcDiabloBase — [0x39a8]=0, [0x39ac]=6.0,
+         [0x39b0]=CTString FlameThrowerGradient.tex, [0x39b8..0x39c0]=RGB(2.5),
+         [0x39c4]=8.0, [0x39c8/39cc]=0 -> llama CNpcBase::SetDefaultProperties
+NEW/CTOR/VTABLES (stamp 'mov [esi],imm'):
+ rojo   New 0x19B770 alloc 0x3A88 ctor 0x19B7F0 stamp vtable 0x354EC654
+ negro  New 0x19BF80 idem ctor      stamp 0x354EC96C
+ azul   New 0x19C5B0                stamp 0x354ECC34
+ amar.  New 0x19CBF0                stamp 0x354ECEF4
+ base   New 0x1A17F0 (sin re-stamp) stamp del ctor 0x354EC3C4
+ ctor comun 0x19B7F0: CNpcBase::ctor 0x1777A0 + memset 3 arrays x 0x3C en
+   [esi+0x39d0 / 0x3a0c / 0x3a48] (datos de los 3 tipos de sub-entidad)
+InitializeVar override (vt[130]) por variante — slot de stats + carga:
+ rojo   0x19B520: [esi+0x38ac]=147   negro 0x19BD30: =148
+ azul   0x19C360: [esi+0x38ac]=149   amar. 0x19C9A0: =150
+  (todos: [0x618]=1; nivel desde tabla de bytes [FieldInfo + (item+0x16d)*28] via
+   SetLevel 0x15E920; SetStateData 0x16EF90; flame CTString [0x39b0] + RGB 2.5 +
+   8.0; copia por nivel row+0x28->[0x56c], +0x2c->[0x574], +0x38->[0x570],
+   +0x3c->[0x578], [0x57c]=0.4 CONST, +0x24->[0x580], +0x34->[0x584],
+   +0x30->[0x588], +0x40->[0x58c], +0x4c->[0x7e0]; [0x170]=500.0; luego 0x19CF20
+   = [0x38b0]=1, [0x38b4]=GetMass, hover 1.6/1.6/1.1)
+ReceiveDamage OVERRIDE (el ANTI-STAGGER):
+ vt[68] = 0x351A31D0 (las 4 variantes + base) vs compartido CNpcBase 0x35176B10.
+ Flujo: IsValidReceiveDamage 0x16A660 / DI!=0 / [0x39a0]==0 -> loop efectos
+ [0x38d4] (0x2E4EF0 por elemento) -> si tipo!=0x32/0x80 MdlHitEffect 0x1693B0(DI+0x58)
+ -> PlaySoundWeapon 0x15E850 -> vt[150] notify -> [0xb8]=atacante [0xbc]=timer ->
+ AddCP 0x26EE70 al atacante (bonus u16 [FieldCharInfo+0x5b9]) -> si [0x83c]==1 o
+ [0x7ec]==1 NO resta HP -> [0x270]-=word[DI+2], [0x278]-=word[DI+4] (0x158F40) ->
+ ENpcBaseDeath si HP<=0 (vt[87]) -> si [0x3920]!=0 y [0x3948]!=0 RET -> CalcPlaneDelta
+ 0x16F380 -> KickEntity (x DI+0xc/0x10/0x14) -> sangre si gam_iBlood (CShell
+ GetINDEX 0x354BE4BC, string 0x354E56C4) -> vt[120](DI+0x58, DI+0x64).
+ NO CONTIENE (verificado por calls): stagger 0x175690 / AcidPoison 0x168220 /
+ Weakening 0x1680C0 / Stun 0x175410 / Tried 0x167F80.
+ Dispatch compartido (referencia): 0x35176B10, ramas 0x72->stagger call 0x176C10
+ (hoy stub v33 0x9A9A60), 0x7f/0x70/0x81/0x83, exenciones IsOfClass golem
+ (IAT 0x354BE07C, strings 0x354E570C/0x354E56FC).
+Main override vt[73] = 0x19CE00: Update 0x176780 + dispatcher por bone flags:
+ HIT_Flag(0x354E4F90): [0x828] in {1,2,4}->vt[156] 0x1A1CD0 | 6->vt[157] 0x1A2B90
+ FIRE_Flag(0x354E4F84): 7 && [0x82c]==4 -> vt[158] 0x1A0600
+ R_WEAPON(0x354EC334): 5->vt[159] 0x1A2370 | {9,10}->vt[160] 0x1A2DE0
+Handlers de ataque:
+ vt[156] 0x1A1CD0: 3 trazos de hojas (GetBonePositionAbs 0x166EF0 de Blade_*),
+   IsValidForEnemy 0x166B20, GetDamageInfoParam x3, entrega via IAT 0x354BE078
+ vt[157] 0x1A2B90: skill 6 paso [0x82c]==5: GetPlacement, helper busqueda 0x1A1950
+   (ESpawnEffect tipo 0x47 -> CreateEntity EID 0x56500 [IAT 0x354BE06C], tamano
+   [ent+0x244]) + helper dano area 0x1A2730
+ vt[158] 0x1A0600: skill 7 paso [0x82c]==4: hueso FIRE_Point(0x354E9D84), escala
+   40.0 (0x354C6EA0), ELaunchProjectile 0x2CC3B0 + GetDamageInfoParam ->
+   CreateEntity EID 0x56502 (self-clase serial 2 = PROYECTIL DE FUEGO)
+ vt[159] 0x1A2370 (skill 5) / vt[160] 0x1A2DE0 (skills 9/10): dano directo
+EIDs self-clase (clase 0x565=1381): 0x56500=area-effect (serial 0), 0x56502=
+proyectil fuego (serial 2). Formato EID=(classId<<8)|serial; eventos clase:
+(classId<<16)|codigo — 0x5650026 EffectAttack->estado 9, 0x5650029 LongDistance->
+7, 0x565002C Overall->10 (setters 0x1A107C/0x1A114C/0x1A121C con SendE*AttackEvent
+0x165F80/0x166250/0x166070/0x166160/0x166340 y anims ChangeAnimation 0x16AC00).
+Setters de estado [0x828]: 1@0x19DACA 2@0x19DB11(via 0x19DA80 con Attack_02+Attack02.wav)
+ 4@0x1A08D1 5@0x1A0F18 6@0x1A0FE8 7@0x1A1188 9@0x1A0B40/0x1A10B8 10@0x1A1258
+[0x7e0] (s15) se lee en 0x19D6A8 como delay del Jump FSM cuando [0x7dc]==2.
+Constantes: 0.4=0x354C39A4 (rango min melee), 6.0=0x354C802C, 8.0=0x354C40B0,
+2.5=0x354C3934, 500=0x354C1460, 40.0=0x354C6EA0, 1e-6=0x354C19E8, 1.2=0x354C53F4.
+Strings: anims 0x354ED240-0x354ED40C (Attack01/02, Effect/Overall/Range1-3/
+Distance_Attack_01 .wav), huesos 0x354E4F78 R_WEAPON / 0x354E4F84 FIRE_Flag /
+0x354E4F90 HIT_Flag / 0x354E9D84 FIRE_Point, sangre gam_iBlood 0x354E56C4.
+
+================================================================================
+4. MODELO (modelssv/npc/diablo/)
+================================================================================
+diablo.smc / diablo_black.smc / diablo_blue.smc / diablo_yellow.smc — mismo
+NAME "Diablo", MESH Diablo.bm, SKELETON Diablo.bs, ANIMSET Diablo.ba; solo la
+TEXTURE difiere. COLISION = ALLFRAMESBBOX = {-1,0,-1.1, 1,3.9,1.3}.
+Animset (20 + base): diablo/Scorpion/Struck_Back/Struck_Front/Struck_Left/
+Struck_Right/Walking/Attack_01/Attack_02/Die/Distance_Attack_01/Effect_Attack_01/
+Idle00/Idle01/Overall_Attack_01/Range_Attack_01/Range_Attack_02/Range_Attack_03/
+Run/Recall. Huesos: FIRE_Point, Blade_Start00-02, Blade_End00-02, flags
+NoAnimation_Switch NoDamage_Switch HIT FIRE HOLD FLAME SPARK STEAM BLADE.
+
+================================================================================
+5. CONTENIDO / SPAWNS
+================================================================================
+chaosdungeon61..69 (9 salas): NpcSpawn class=[Diablo] level=[50] varset
+"dropitem, marked as boss" npcname room7_npcdiablo destino room7_diablo + Switch
+room7_deathcheckdiablo (condition death). Retratos cells/charged+uncharged_147-150
+OK. creaturebook FALTA 8147/8148 (solo estan 8149/8150).
+
+================================================================================
+6. PALANCAS SEGURAS (resumen ejecutivo)
+================================================================================
+- stats por nivel -> creatures.dat s-series (4 bloques, 4 copias identicas del .dat)
+- dano por golpe -> secundaria slot*363 (hit1..hit4 u16)
+- cadencia -> s15 (rampa v1.4)
+- fuego (color/tamano/escala) -> consts de SetDefaultProperties/InitializeVar
+- quitar anti-stagger a UNA variante -> 4 bytes de su vtable slot 68
+  (rojo @0x354EC654+0x110 = 0x354EC76C) -> 0x35176b10
+- agregar al libro -> creaturebook.xml (ambas copias)

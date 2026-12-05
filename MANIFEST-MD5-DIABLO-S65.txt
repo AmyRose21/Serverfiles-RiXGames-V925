@@ -1,0 +1,66 @@
+MANIFEST-MD5-DIABLO-S65 — RiXGames-DIABLO-RESEARCH-S65 (2026-12-05)
+======================================================================================
+
+QUE ES ESTE ZIP
+---------------
+Investigacion COMPLETA del NPC Diablo (S65, SOLO LECTURA: no se modifica NINGUN
+archivo del juego — no hay que instalar nada para jugar; todo es documentacion,
+herramientas de verificacion y memoria para futuras sesiones).
+
+Anti-stagger: VERIFICADO 24/24 (scripts/verifica_diablo.py) sobre el estado vivo
+del repo (HEAD 132a95de): entitiesmp.dll v36 04524894bab51c240107a5dbfcbc51b7,
+creatures.dat v35-data be1d0bd9d9a2ddd1faf049d69481a0cb. Lee primero:
+LEEME-DIABLO-RESEARCH.txt (informe) y memory/DICCIONARIO-DIABLO.txt (chapa de
+direcciones).
+
+ARCHIVOS CREADOS
+----------------
+LEEME-DIABLO-RESEARCH.txt            informe completo (stats, ataques, efectos,
+                                      anti-stagger, contenido, palancas)
+memory/DICCIONARIO-DIABLO.txt        diccionario hex/direcciones 100% preciso
+scripts/re_diablo_stats.py            dump 25 series x 99 niveles x 4 variantes
+scripts/re_diablo_raw.py              verificaciones raw (s2/s0/s21 + git history)
+scripts/re_diablo_vtables.py          explorador de registros DLLClass
+scripts/re_diablo_vt3.py              vtables completas + overrides vs CNpcBase
+scripts/re_diablo_secondary.py        decodificador de la tabla de 11 skills
+scripts/re_diablo_scan.py             escaneo de la region de codigo diablo
+scripts/verifica_diablo.py            BATERIA DE VERIFICACION (24/24 OK)
+work/s65/*.txt (15 archivos)          evidencia: desensamblados anotados
+
+ARCHIVOS MODIFICADOS
+--------------------
+memory/WORKLOG.md                     entrada S65
+memory/PROJECT_MEMORY.md               §10 Diablo + §11 indice de sesiones
+memory/HEXDICT.txt                     seccion [DIABLO FAMILY — S65]
+memory/LEARNING.md                     lecciones S65
+memory/CREATURAS-AI.md                 §11 familia Diablo
+memory/DICCIONARIO-ENTIDADES.txt       punteros al desglose en 8147-8150
+
+VERIFICACION
+------------
+verifica_diablo.py 24/24 contra el DLL v36 en la raiz del repo:
+ 1. vt[68] de las 5 clases diablo = 0x351a31d0 (override propio); CNpcBase = 0x35176b10
+ 2. el ReceiveDamage del diablo NO llama stagger/AcidPoison/Weakening/Stun/Tried
+ 3. control positivo: el compartido SI las llama (via los 5 stubs v36 0x9a9a60/80/98/c0/e0)
+ 4. el ReceiveDamage del diablo SI aplica dano (AddCP/KickEntity/IsValidReceiveDamage)
+ 5. slots hardcodeados por variante: 147/148/149/150
+ 6. formula de dano recomputada: skill6 rojo nv1 = 100.0 / nv99 = 590.0
+ 7. bloques 147-150 solo difieren en s0/s1/s2/s4/s17/s18; s15 = rampa v1.4 2.0/1.45/0.9;
+    s22=0 (no vuela), s23=1/s24=1 (ataca tierra Y aire)
+
+HALLAZGOS PRINCIPALES
+--------------------
+- ANTI-STAGGER CONFIRMADO (y ademas inmune a veneno/stun/weakening por la misma via)
+- el modelo SI tiene anims Struck_* — la inmunidad es de CODIGO, no de modelo
+- region secundaria de creatures.dat NO esta en cero: es la TABLA DE DANO
+  (11 skills x 33 B; dano = hitN x STR x 0.01; skill 6 el mas fuerte)
+- la clase es polimorfica: invocacion + proyectil de fuego (EID 0x56502) + area (0x56500)
+- s15 (la "F13" del v1.4) = timer de ciclo de la FSM (leido en 0x19d6a8)
+- GAP DE CONTENIDO: creaturebook.xml solo lista 8149/8150 (8147 rojo y 8148 negro
+  FALTAN del libro de criaturas — fix trivial si se pide)
+- spawns: BOSS nv50 en chaosdungeon61-69 (9 salas, "dropitem, marked as boss")
+
+PENDIENTE (no pedido, anotado)
+------------------------------
+- MusketeerKing (slot 52) usa vt[68] COMPARTIDO: su "no dolor" no es de vtable
+  (distinto del diablo) — investigar aparte si se pide

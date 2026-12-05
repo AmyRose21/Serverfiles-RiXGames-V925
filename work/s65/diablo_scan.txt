@@ -1,0 +1,3765 @@
+  0019B45E  int3 
+  0019B45F  int3 
+-> 0019B460  jmp 0x1a1860   ;  EXP:?SetDefaultProperties@CNpcDiabloBase@@UAEXXZ
+  0019B496  mov esi, ecx
+  0019B498  push 0x40000207
+-> 0019B49D  call dword ptr [0x354be2ac]   ;  IAT:Engine.dll!?SetPhysicsFlags@CEntity@@QAEXK@Z
+  0019B4A3  push 0x37c02
+  0019B4A8  mov ecx, esi
+-> 0019B4AA  call dword ptr [0x354be2b0]   ;  IAT:Engine.dll!?SetCollisionFlags@CEntity@@QAEXK@Z
+  0019B4AA  call dword ptr [0x354be2b0]
+  0019B4B0  mov ecx, esi
+-> 0019B4B2  call dword ptr [0x354beb18]   ;  IAT:Engine.dll!?SetAlive@CEntity@@QAEXXZ
+  0019B4B2  call dword ptr [0x354beb18]
+  0019B4B8  mov ecx, esi
+-> 0019B4BA  call dword ptr [0x354be430]   ;  IAT:Engine.dll!?InitAsSkaModel@CEntity@@QAEXXZ
+  0019B4B8  mov ecx, esi
+  0019B4BA  call dword ptr [0x354be430]
+-> 0019B4C0  push 0x5660a   ;  EIDpush:0x5660a
+  0019B4C0  push 0x5660a
+  0019B4C5  mov ecx, esi
+-> 0019B4C7  call dword ptr [0x354be360]   ;  IAT:Engine.dll!?SetSkaModel@CEntity@@QAEXJ@Z
+  0019B4C7  call dword ptr [0x354be360]
+  0019B4CD  lea ecx, [ebp - 0x14]
+-> 0019B4D0  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019B4D6  push eax
+  0019B4D7  push 0
+-> 0019B4D9  push 0x565005a   ;  EIDpush:0x565005a
+  0019B4E0  mov ecx, esi
+  0019B4E2  mov dword ptr [ebp - 4], 0
+-> 0019B4E9  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019B4EF  lea ecx, [ebp - 0x14]
+  0019B4F2  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019B4F9  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019B54C  mov dword ptr [esi + 0x38ac], 0x93
+  0019B556  mov dword ptr [esi + 0x618], 1
+-> 0019B560  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  0019B571  jne 0x19b5a3
+  0019B573  mov ecx, esi
+-> 0019B575  call 0x15e980   ;  EXP:?GetFieldInfo@CNpcBase@@QAEAAVFieldInfo@@XZ
+  0019B575  call 0x15e980
+  0019B57A  mov ecx, eax
+-> 0019B57C  call dword ptr [0x354be6d8]   ;  IAT:Engine.dll!?GetLocalPlayer@FieldInfo@@QAEPAVCEntity@@XZ
+  0019B59B  push eax
+  0019B59C  mov ecx, esi
+-> 0019B59E  call 0x15e920   ;  EXP:?SetLevel@CNpcBase@@QAEXJ@Z
+  0019B59E  call 0x15e920
+  0019B5A3  mov ecx, esi
+-> 0019B5A5  call 0x16ef90   ;  EXP:?SetStateData@CNpcBase@@QAEXXZ
+  0019B5A5  call 0x16ef90
+  0019B5AA  push 4
+-> 0019B5AC  push 0x354ec8dc   ;  STR"EFNMTextures\Effects\Particles\FlameThrowerGradient.tex"
+  0019B5AC  push 0x354ec8dc
+  0019B5B1  lea ecx, [ebp - 0x18]
+-> 0019B5B4  call dword ptr [0x354be21c]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBDH@Z
+  0019B5BB  lea ecx, [esi + 0x39b0]
+  0019B5C1  mov dword ptr [ebp - 4], 0
+-> 0019B5C8  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  0019B5CE  lea ecx, [ebp - 0x18]
+  0019B5D1  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019B5D8  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019B60E  mov ecx, esi
+  0019B610  mov dword ptr [esi + 0x39c0], eax
+-> 0019B616  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B61D  mov ecx, esi
+  0019B61F  imul edi, edi, 0x84
+-> 0019B625  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B62C  fld dword ptr [eax + edi + 0x28]
+  0019B630  fstp dword ptr [esi + 0x56c]
+-> 0019B636  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B63D  mov ecx, esi
+  0019B63F  imul edi, edi, 0x84
+-> 0019B645  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B64C  fld dword ptr [eax + edi + 0x2c]
+  0019B650  fstp dword ptr [esi + 0x574]
+-> 0019B656  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B65D  mov ecx, esi
+  0019B65F  imul edi, edi, 0x84
+-> 0019B665  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B66C  fld dword ptr [eax + edi + 0x38]
+  0019B670  fstp dword ptr [esi + 0x570]
+-> 0019B676  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B67D  mov ecx, esi
+  0019B67F  imul edi, edi, 0x84
+-> 0019B685  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B696  fld dword ptr [0x354c39a4]
+  0019B69C  fstp dword ptr [esi + 0x57c]
+-> 0019B6A2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B6A9  mov ecx, esi
+  0019B6AB  imul edi, edi, 0x84
+-> 0019B6B1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B6B8  fld dword ptr [eax + edi + 0x24]
+  0019B6BC  fstp dword ptr [esi + 0x580]
+-> 0019B6C2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B6C9  mov ecx, esi
+  0019B6CB  imul edi, edi, 0x84
+-> 0019B6D1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B6D8  fld dword ptr [eax + edi + 0x34]
+  0019B6DC  fstp dword ptr [esi + 0x584]
+-> 0019B6E2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B6E9  imul edi, edi, 0x84
+  0019B6EF  mov ecx, esi
+-> 0019B6F1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B6FA  mov ecx, esi
+  0019B6FC  fstp dword ptr [esi + 0x588]
+-> 0019B702  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B709  mov ecx, esi
+  0019B70B  imul edi, edi, 0x84
+-> 0019B711  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B718  fld dword ptr [eax + edi + 0x40]
+  0019B71C  fstp dword ptr [esi + 0x58c]
+-> 0019B722  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019B729  mov ecx, esi
+  0019B72B  imul edi, edi, 0x84
+-> 0019B731  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019B736  mov ecx, esi
+  0019B738  fld dword ptr [eax + edi + 0x4c]
+-> 0019B73C  fstp dword ptr [esi + 0x7e0]   ; STATE
+  0019B814  mov esi, ecx
+  0019B816  mov dword ptr [ebp - 0x10], esi
+-> 0019B819  call 0x1777a0   ;  EXP:??0CNpcBase@@QAE@XZ
+  0019B835  lea ecx, [esi + 0x39b0]
+  0019B83B  mov byte ptr [ebp - 4], 1
+-> 0019B83F  call dword ptr [0x354be438]   ;  IAT:Engine.dll!??0CTFileName@@QAE@XZ
+  0019B8B9  lea ecx, [esi + 0x39b0]
+  0019B8BF  mov dword ptr [ebp - 4], 1
+-> 0019B8C6  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019B8CC  mov ecx, dword ptr [esi + 0x39a8]
+  0019B8D2  mov byte ptr [ebp - 4], 0
+-> 0019B8D6  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019B8DC  mov ecx, esi
+  0019B8DE  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019B8E5  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019B929  lea ecx, [esi + 0x39b0]
+  0019B92F  mov dword ptr [ebp - 4], 1
+-> 0019B936  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019B93C  mov ecx, dword ptr [esi + 0x39a8]
+  0019B942  mov byte ptr [ebp - 4], 0
+-> 0019B946  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019B94C  mov ecx, esi
+  0019B94E  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019B955  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019B9C9  lea ecx, [esi + 0x39b0]
+  0019B9CF  mov dword ptr [ebp - 4], 1
+-> 0019B9D6  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019B9DC  mov ecx, dword ptr [esi + 0x39a8]
+  0019B9E2  mov byte ptr [ebp - 4], 0
+-> 0019B9E6  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019B9EC  mov ecx, esi
+  0019B9EE  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019B9F5  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019BA39  lea ecx, [esi + 0x39b0]
+  0019BA3F  mov dword ptr [ebp - 4], 1
+-> 0019BA46  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019BA4C  mov ecx, dword ptr [esi + 0x39a8]
+  0019BA52  mov byte ptr [ebp - 4], 0
+-> 0019BA56  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019BA5C  mov ecx, esi
+  0019BA5E  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019BA65  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019BAFE  int3 
+  0019BAFF  int3 
+-> 0019BB00  jmp 0x1a1860   ;  EXP:?SetDefaultProperties@CNpcDiabloBase@@UAEXXZ
+  0019BCA6  mov esi, ecx
+  0019BCA8  push 0x40000207
+-> 0019BCAD  call dword ptr [0x354be2ac]   ;  IAT:Engine.dll!?SetPhysicsFlags@CEntity@@QAEXK@Z
+  0019BCB3  push 0x37c02
+  0019BCB8  mov ecx, esi
+-> 0019BCBA  call dword ptr [0x354be2b0]   ;  IAT:Engine.dll!?SetCollisionFlags@CEntity@@QAEXK@Z
+  0019BCBA  call dword ptr [0x354be2b0]
+  0019BCC0  mov ecx, esi
+-> 0019BCC2  call dword ptr [0x354beb18]   ;  IAT:Engine.dll!?SetAlive@CEntity@@QAEXXZ
+  0019BCC2  call dword ptr [0x354beb18]
+  0019BCC8  mov ecx, esi
+-> 0019BCCA  call dword ptr [0x354be430]   ;  IAT:Engine.dll!?InitAsSkaModel@CEntity@@QAEXXZ
+  0019BCC8  mov ecx, esi
+  0019BCCA  call dword ptr [0x354be430]
+-> 0019BCD0  push 0x5670a   ;  EIDpush:0x5670a
+  0019BCD0  push 0x5670a
+  0019BCD5  mov ecx, esi
+-> 0019BCD7  call dword ptr [0x354be360]   ;  IAT:Engine.dll!?SetSkaModel@CEntity@@QAEXJ@Z
+  0019BCD7  call dword ptr [0x354be360]
+  0019BCDD  lea ecx, [ebp - 0x14]
+-> 0019BCE0  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019BCE6  push eax
+  0019BCE7  push 0
+-> 0019BCE9  push 0x565005a   ;  EIDpush:0x565005a
+  0019BCF0  mov ecx, esi
+  0019BCF2  mov dword ptr [ebp - 4], 0
+-> 0019BCF9  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019BCFF  lea ecx, [ebp - 0x14]
+  0019BD02  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019BD09  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019BD5C  mov dword ptr [esi + 0x38ac], 0x94
+  0019BD66  mov dword ptr [esi + 0x618], 1
+-> 0019BD70  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  0019BD81  jne 0x19bdb3
+  0019BD83  mov ecx, esi
+-> 0019BD85  call 0x15e980   ;  EXP:?GetFieldInfo@CNpcBase@@QAEAAVFieldInfo@@XZ
+  0019BD85  call 0x15e980
+  0019BD8A  mov ecx, eax
+-> 0019BD8C  call dword ptr [0x354be6d8]   ;  IAT:Engine.dll!?GetLocalPlayer@FieldInfo@@QAEPAVCEntity@@XZ
+  0019BDAB  push eax
+  0019BDAC  mov ecx, esi
+-> 0019BDAE  call 0x15e920   ;  EXP:?SetLevel@CNpcBase@@QAEXJ@Z
+  0019BDAE  call 0x15e920
+  0019BDB3  mov ecx, esi
+-> 0019BDB5  call 0x16ef90   ;  EXP:?SetStateData@CNpcBase@@QAEXXZ
+  0019BDB5  call 0x16ef90
+  0019BDBA  push 4
+-> 0019BDBC  push 0x354ec8dc   ;  STR"EFNMTextures\Effects\Particles\FlameThrowerGradient.tex"
+  0019BDBC  push 0x354ec8dc
+  0019BDC1  lea ecx, [ebp - 0x18]
+-> 0019BDC4  call dword ptr [0x354be21c]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBDH@Z
+  0019BDCB  lea ecx, [esi + 0x39b0]
+  0019BDD1  mov dword ptr [ebp - 4], 0
+-> 0019BDD8  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  0019BDDE  lea ecx, [ebp - 0x18]
+  0019BDE1  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019BDE8  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019BE1E  mov ecx, esi
+  0019BE20  mov dword ptr [esi + 0x39c0], eax
+-> 0019BE26  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BE2D  mov ecx, esi
+  0019BE2F  imul edi, edi, 0x84
+-> 0019BE35  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BE3C  fld dword ptr [eax + edi + 0x28]
+  0019BE40  fstp dword ptr [esi + 0x56c]
+-> 0019BE46  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BE4D  mov ecx, esi
+  0019BE4F  imul edi, edi, 0x84
+-> 0019BE55  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BE5C  fld dword ptr [eax + edi + 0x2c]
+  0019BE60  fstp dword ptr [esi + 0x574]
+-> 0019BE66  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BE6D  mov ecx, esi
+  0019BE6F  imul edi, edi, 0x84
+-> 0019BE75  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BE7C  fld dword ptr [eax + edi + 0x38]
+  0019BE80  fstp dword ptr [esi + 0x570]
+-> 0019BE86  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BE8D  mov ecx, esi
+  0019BE8F  imul edi, edi, 0x84
+-> 0019BE95  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BEA6  fld dword ptr [0x354c39a4]
+  0019BEAC  fstp dword ptr [esi + 0x57c]
+-> 0019BEB2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BEB9  mov ecx, esi
+  0019BEBB  imul edi, edi, 0x84
+-> 0019BEC1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BEC8  fld dword ptr [eax + edi + 0x24]
+  0019BECC  fstp dword ptr [esi + 0x580]
+-> 0019BED2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BED9  mov ecx, esi
+  0019BEDB  imul edi, edi, 0x84
+-> 0019BEE1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BEE8  fld dword ptr [eax + edi + 0x34]
+  0019BEEC  fstp dword ptr [esi + 0x584]
+-> 0019BEF2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BEF9  imul edi, edi, 0x84
+  0019BEFF  mov ecx, esi
+-> 0019BF01  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BF0A  mov ecx, esi
+  0019BF0C  fstp dword ptr [esi + 0x588]
+-> 0019BF12  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BF19  mov ecx, esi
+  0019BF1B  imul edi, edi, 0x84
+-> 0019BF21  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BF28  fld dword ptr [eax + edi + 0x40]
+  0019BF2C  fstp dword ptr [esi + 0x58c]
+-> 0019BF32  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019BF39  mov ecx, esi
+  0019BF3B  imul edi, edi, 0x84
+-> 0019BF41  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019BF46  mov ecx, esi
+  0019BF48  fld dword ptr [eax + edi + 0x4c]
+-> 0019BF4C  fstp dword ptr [esi + 0x7e0]   ; STATE
+  0019C029  lea ecx, [esi + 0x39b0]
+  0019C02F  mov dword ptr [ebp - 4], 1
+-> 0019C036  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019C03C  mov ecx, dword ptr [esi + 0x39a8]
+  0019C042  mov byte ptr [ebp - 4], 0
+-> 0019C046  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019C04C  mov ecx, esi
+  0019C04E  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C055  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019C099  lea ecx, [esi + 0x39b0]
+  0019C09F  mov dword ptr [ebp - 4], 1
+-> 0019C0A6  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019C0AC  mov ecx, dword ptr [esi + 0x39a8]
+  0019C0B2  mov byte ptr [ebp - 4], 0
+-> 0019C0B6  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019C0BC  mov ecx, esi
+  0019C0BE  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C0C5  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019C15E  int3 
+  0019C15F  int3 
+-> 0019C160  jmp 0x1a1860   ;  EXP:?SetDefaultProperties@CNpcDiabloBase@@UAEXXZ
+  0019C2D6  mov esi, ecx
+  0019C2D8  push 0x40000207
+-> 0019C2DD  call dword ptr [0x354be2ac]   ;  IAT:Engine.dll!?SetPhysicsFlags@CEntity@@QAEXK@Z
+  0019C2E3  push 0x37c02
+  0019C2E8  mov ecx, esi
+-> 0019C2EA  call dword ptr [0x354be2b0]   ;  IAT:Engine.dll!?SetCollisionFlags@CEntity@@QAEXK@Z
+  0019C2EA  call dword ptr [0x354be2b0]
+  0019C2F0  mov ecx, esi
+-> 0019C2F2  call dword ptr [0x354beb18]   ;  IAT:Engine.dll!?SetAlive@CEntity@@QAEXXZ
+  0019C2F2  call dword ptr [0x354beb18]
+  0019C2F8  mov ecx, esi
+-> 0019C2FA  call dword ptr [0x354be430]   ;  IAT:Engine.dll!?InitAsSkaModel@CEntity@@QAEXXZ
+  0019C2F8  mov ecx, esi
+  0019C2FA  call dword ptr [0x354be430]
+-> 0019C300  push 0x5680a   ;  EIDpush:0x5680a
+  0019C300  push 0x5680a
+  0019C305  mov ecx, esi
+-> 0019C307  call dword ptr [0x354be360]   ;  IAT:Engine.dll!?SetSkaModel@CEntity@@QAEXJ@Z
+  0019C307  call dword ptr [0x354be360]
+  0019C30D  lea ecx, [ebp - 0x14]
+-> 0019C310  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019C316  push eax
+  0019C317  push 0
+-> 0019C319  push 0x565005a   ;  EIDpush:0x565005a
+  0019C320  mov ecx, esi
+  0019C322  mov dword ptr [ebp - 4], 0
+-> 0019C329  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019C32F  lea ecx, [ebp - 0x14]
+  0019C332  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C339  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019C38C  mov dword ptr [esi + 0x38ac], 0x95
+  0019C396  mov dword ptr [esi + 0x618], 1
+-> 0019C3A0  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  0019C3B1  jne 0x19c3e3
+  0019C3B3  mov ecx, esi
+-> 0019C3B5  call 0x15e980   ;  EXP:?GetFieldInfo@CNpcBase@@QAEAAVFieldInfo@@XZ
+  0019C3B5  call 0x15e980
+  0019C3BA  mov ecx, eax
+-> 0019C3BC  call dword ptr [0x354be6d8]   ;  IAT:Engine.dll!?GetLocalPlayer@FieldInfo@@QAEPAVCEntity@@XZ
+  0019C3DB  push eax
+  0019C3DC  mov ecx, esi
+-> 0019C3DE  call 0x15e920   ;  EXP:?SetLevel@CNpcBase@@QAEXJ@Z
+  0019C3DE  call 0x15e920
+  0019C3E3  mov ecx, esi
+-> 0019C3E5  call 0x16ef90   ;  EXP:?SetStateData@CNpcBase@@QAEXXZ
+  0019C3E5  call 0x16ef90
+  0019C3EA  push 4
+-> 0019C3EC  push 0x354ec8dc   ;  STR"EFNMTextures\Effects\Particles\FlameThrowerGradient.tex"
+  0019C3EC  push 0x354ec8dc
+  0019C3F1  lea ecx, [ebp - 0x18]
+-> 0019C3F4  call dword ptr [0x354be21c]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBDH@Z
+  0019C3FB  lea ecx, [esi + 0x39b0]
+  0019C401  mov dword ptr [ebp - 4], 0
+-> 0019C408  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  0019C40E  lea ecx, [ebp - 0x18]
+  0019C411  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C418  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019C44E  mov ecx, esi
+  0019C450  mov dword ptr [esi + 0x39c0], eax
+-> 0019C456  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C45D  mov ecx, esi
+  0019C45F  imul edi, edi, 0x84
+-> 0019C465  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C46C  fld dword ptr [eax + edi + 0x28]
+  0019C470  fstp dword ptr [esi + 0x56c]
+-> 0019C476  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C47D  mov ecx, esi
+  0019C47F  imul edi, edi, 0x84
+-> 0019C485  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C48C  fld dword ptr [eax + edi + 0x2c]
+  0019C490  fstp dword ptr [esi + 0x574]
+-> 0019C496  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C49D  mov ecx, esi
+  0019C49F  imul edi, edi, 0x84
+-> 0019C4A5  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C4AC  fld dword ptr [eax + edi + 0x38]
+  0019C4B0  fstp dword ptr [esi + 0x570]
+-> 0019C4B6  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C4BD  mov ecx, esi
+  0019C4BF  imul edi, edi, 0x84
+-> 0019C4C5  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C4D6  fld dword ptr [0x354c39a4]
+  0019C4DC  fstp dword ptr [esi + 0x57c]
+-> 0019C4E2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C4E9  mov ecx, esi
+  0019C4EB  imul edi, edi, 0x84
+-> 0019C4F1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C4F8  fld dword ptr [eax + edi + 0x24]
+  0019C4FC  fstp dword ptr [esi + 0x580]
+-> 0019C502  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C509  mov ecx, esi
+  0019C50B  imul edi, edi, 0x84
+-> 0019C511  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C518  fld dword ptr [eax + edi + 0x34]
+  0019C51C  fstp dword ptr [esi + 0x584]
+-> 0019C522  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C529  imul edi, edi, 0x84
+  0019C52F  mov ecx, esi
+-> 0019C531  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C53A  mov ecx, esi
+  0019C53C  fstp dword ptr [esi + 0x588]
+-> 0019C542  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C549  mov ecx, esi
+  0019C54B  imul edi, edi, 0x84
+-> 0019C551  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C558  fld dword ptr [eax + edi + 0x40]
+  0019C55C  fstp dword ptr [esi + 0x58c]
+-> 0019C562  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019C569  mov ecx, esi
+  0019C56B  imul edi, edi, 0x84
+-> 0019C571  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019C576  mov ecx, esi
+  0019C578  fld dword ptr [eax + edi + 0x4c]
+-> 0019C57C  fstp dword ptr [esi + 0x7e0]   ; STATE
+  0019C659  lea ecx, [esi + 0x39b0]
+  0019C65F  mov dword ptr [ebp - 4], 1
+-> 0019C666  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019C66C  mov ecx, dword ptr [esi + 0x39a8]
+  0019C672  mov byte ptr [ebp - 4], 0
+-> 0019C676  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019C67C  mov ecx, esi
+  0019C67E  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C685  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019C6C9  lea ecx, [esi + 0x39b0]
+  0019C6CF  mov dword ptr [ebp - 4], 1
+-> 0019C6D6  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019C6DC  mov ecx, dword ptr [esi + 0x39a8]
+  0019C6E2  mov byte ptr [ebp - 4], 0
+-> 0019C6E6  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019C6EC  mov ecx, esi
+  0019C6EE  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C6F5  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019C78E  int3 
+  0019C78F  int3 
+-> 0019C790  jmp 0x1a1860   ;  EXP:?SetDefaultProperties@CNpcDiabloBase@@UAEXXZ
+  0019C916  mov esi, ecx
+  0019C918  push 0x40000207
+-> 0019C91D  call dword ptr [0x354be2ac]   ;  IAT:Engine.dll!?SetPhysicsFlags@CEntity@@QAEXK@Z
+  0019C923  push 0x37c02
+  0019C928  mov ecx, esi
+-> 0019C92A  call dword ptr [0x354be2b0]   ;  IAT:Engine.dll!?SetCollisionFlags@CEntity@@QAEXK@Z
+  0019C92A  call dword ptr [0x354be2b0]
+  0019C930  mov ecx, esi
+-> 0019C932  call dword ptr [0x354beb18]   ;  IAT:Engine.dll!?SetAlive@CEntity@@QAEXXZ
+  0019C932  call dword ptr [0x354beb18]
+  0019C938  mov ecx, esi
+-> 0019C93A  call dword ptr [0x354be430]   ;  IAT:Engine.dll!?InitAsSkaModel@CEntity@@QAEXXZ
+  0019C938  mov ecx, esi
+  0019C93A  call dword ptr [0x354be430]
+-> 0019C940  push 0x5690a   ;  EIDpush:0x5690a
+  0019C940  push 0x5690a
+  0019C945  mov ecx, esi
+-> 0019C947  call dword ptr [0x354be360]   ;  IAT:Engine.dll!?SetSkaModel@CEntity@@QAEXJ@Z
+  0019C947  call dword ptr [0x354be360]
+  0019C94D  lea ecx, [ebp - 0x14]
+-> 0019C950  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019C956  push eax
+  0019C957  push 0
+-> 0019C959  push 0x565005a   ;  EIDpush:0x565005a
+  0019C960  mov ecx, esi
+  0019C962  mov dword ptr [ebp - 4], 0
+-> 0019C969  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019C96F  lea ecx, [ebp - 0x14]
+  0019C972  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019C979  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019C9CC  mov dword ptr [esi + 0x38ac], 0x96
+  0019C9D6  mov dword ptr [esi + 0x618], 1
+-> 0019C9E0  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  0019C9F1  jne 0x19ca23
+  0019C9F3  mov ecx, esi
+-> 0019C9F5  call 0x15e980   ;  EXP:?GetFieldInfo@CNpcBase@@QAEAAVFieldInfo@@XZ
+  0019C9F5  call 0x15e980
+  0019C9FA  mov ecx, eax
+-> 0019C9FC  call dword ptr [0x354be6d8]   ;  IAT:Engine.dll!?GetLocalPlayer@FieldInfo@@QAEPAVCEntity@@XZ
+  0019CA1B  push eax
+  0019CA1C  mov ecx, esi
+-> 0019CA1E  call 0x15e920   ;  EXP:?SetLevel@CNpcBase@@QAEXJ@Z
+  0019CA1E  call 0x15e920
+  0019CA23  mov ecx, esi
+-> 0019CA25  call 0x16ef90   ;  EXP:?SetStateData@CNpcBase@@QAEXXZ
+  0019CA25  call 0x16ef90
+  0019CA2A  push 4
+-> 0019CA2C  push 0x354ec8dc   ;  STR"EFNMTextures\Effects\Particles\FlameThrowerGradient.tex"
+  0019CA2C  push 0x354ec8dc
+  0019CA31  lea ecx, [ebp - 0x18]
+-> 0019CA34  call dword ptr [0x354be21c]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBDH@Z
+  0019CA3B  lea ecx, [esi + 0x39b0]
+  0019CA41  mov dword ptr [ebp - 4], 0
+-> 0019CA48  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  0019CA4E  lea ecx, [ebp - 0x18]
+  0019CA51  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019CA58  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019CA8E  mov ecx, esi
+  0019CA90  mov dword ptr [esi + 0x39c0], eax
+-> 0019CA96  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CA9D  mov ecx, esi
+  0019CA9F  imul edi, edi, 0x84
+-> 0019CAA5  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CAAC  fld dword ptr [eax + edi + 0x28]
+  0019CAB0  fstp dword ptr [esi + 0x56c]
+-> 0019CAB6  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CABD  mov ecx, esi
+  0019CABF  imul edi, edi, 0x84
+-> 0019CAC5  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CACC  fld dword ptr [eax + edi + 0x2c]
+  0019CAD0  fstp dword ptr [esi + 0x574]
+-> 0019CAD6  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CADD  mov ecx, esi
+  0019CADF  imul edi, edi, 0x84
+-> 0019CAE5  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CAEC  fld dword ptr [eax + edi + 0x38]
+  0019CAF0  fstp dword ptr [esi + 0x570]
+-> 0019CAF6  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CAFD  mov ecx, esi
+  0019CAFF  imul edi, edi, 0x84
+-> 0019CB05  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CB16  fld dword ptr [0x354c39a4]
+  0019CB1C  fstp dword ptr [esi + 0x57c]
+-> 0019CB22  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CB29  mov ecx, esi
+  0019CB2B  imul edi, edi, 0x84
+-> 0019CB31  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CB38  fld dword ptr [eax + edi + 0x24]
+  0019CB3C  fstp dword ptr [esi + 0x580]
+-> 0019CB42  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CB49  mov ecx, esi
+  0019CB4B  imul edi, edi, 0x84
+-> 0019CB51  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CB58  fld dword ptr [eax + edi + 0x34]
+  0019CB5C  fstp dword ptr [esi + 0x584]
+-> 0019CB62  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CB69  imul edi, edi, 0x84
+  0019CB6F  mov ecx, esi
+-> 0019CB71  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CB7A  mov ecx, esi
+  0019CB7C  fstp dword ptr [esi + 0x588]
+-> 0019CB82  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CB89  mov ecx, esi
+  0019CB8B  imul edi, edi, 0x84
+-> 0019CB91  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CB98  fld dword ptr [eax + edi + 0x40]
+  0019CB9C  fstp dword ptr [esi + 0x58c]
+-> 0019CBA2  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  0019CBA9  mov ecx, esi
+  0019CBAB  imul edi, edi, 0x84
+-> 0019CBB1  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  0019CBB6  mov ecx, esi
+  0019CBB8  fld dword ptr [eax + edi + 0x4c]
+-> 0019CBBC  fstp dword ptr [esi + 0x7e0]   ; STATE
+  0019CC99  lea ecx, [esi + 0x39b0]
+  0019CC9F  mov dword ptr [ebp - 4], 1
+-> 0019CCA6  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019CCAC  mov ecx, dword ptr [esi + 0x39a8]
+  0019CCB2  mov byte ptr [ebp - 4], 0
+-> 0019CCB6  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019CCBC  mov ecx, esi
+  0019CCBE  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019CCC5  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019CD09  lea ecx, [esi + 0x39b0]
+  0019CD0F  mov dword ptr [ebp - 4], 1
+-> 0019CD16  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019CD1C  mov ecx, dword ptr [esi + 0x39a8]
+  0019CD22  mov byte ptr [ebp - 4], 0
+-> 0019CD26  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  0019CD2C  mov ecx, esi
+  0019CD2E  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019CD35  call 0x177b20   ;  EXP:??1CNpcBase@@UAE@XZ
+  0019CDED  mov ecx, esi
+  0019CDEF  pop esi
+-> 0019CDF0  jmp 0x16af20   ;  EXP:?RenderStatusBar@CNpcBase@@QAEXXZ
+  0019CE04  push esi
+  0019CE05  mov esi, ecx
+-> 0019CE07  call 0x176780   ;  EXP:?Update@CNpcBase@@UAEXXZ
+  0019CE07  call 0x176780
+  0019CE0C  mov ecx, esi
+-> 0019CE0E  call 0x16f140   ;  EXP:?IsCalcBoneMtx@CNpcBase@@QAEHXZ
+  0019CE1C  mov ecx, esp
+  0019CE1E  mov dword ptr [ebp - 4], esp
+-> 0019CE21  push 0x354e4f90   ;  STR"HIT_Flag"
+  0019CE1E  mov dword ptr [ebp - 4], esp
+  0019CE21  push 0x354e4f90
+-> 0019CE26  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019CE26  call dword ptr [0x354be074]
+  0019CE2C  mov ecx, esi
+-> 0019CE2E  call 0x166e10   ;  EXP:?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+  0019CE33  test eax, eax
+  0019CE35  je 0x19ce70
+-> 0019CE37  mov eax, dword ptr [esi + 0x828]   ; STATE
+  0019CE71  mov ecx, esp
+  0019CE73  mov dword ptr [ebp - 4], esp
+-> 0019CE76  push 0x354e4f84   ;  STR"FIRE_Flag"
+  0019CE73  mov dword ptr [ebp - 4], esp
+  0019CE76  push 0x354e4f84
+-> 0019CE7B  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019CE7B  call dword ptr [0x354be074]
+  0019CE81  mov ecx, esi
+-> 0019CE83  call 0x166e10   ;  EXP:?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+  0019CE88  test eax, eax
+  0019CE8A  je 0x19cea6
+-> 0019CE8C  cmp dword ptr [esi + 0x828], 7   ; STATE
+  0019CEA7  mov ecx, esp
+  0019CEA9  mov dword ptr [ebp - 4], esp
+-> 0019CEAC  push 0x354ec334   ;  STR"FLAME_Flag"
+  0019CEA9  mov dword ptr [ebp - 4], esp
+  0019CEAC  push 0x354ec334
+-> 0019CEB1  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019CEB1  call dword ptr [0x354be074]
+  0019CEB7  mov ecx, esi
+-> 0019CEB9  call 0x166e10   ;  EXP:?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+  0019CEBE  test eax, eax
+  0019CEC0  je 0x19cef2
+-> 0019CEC2  mov eax, dword ptr [esi + 0x828]   ; STATE
+  0019CF21  mov esi, ecx
+  0019CF23  mov dword ptr [esi + 0x38b0], 1
+-> 0019CF2D  call 0x165130   ;  EXP:?GetMass@CNpcBase@@QAEMXZ
+  0019CF75  push edi
+  0019CF76  mov esi, ecx
+-> 0019CF78  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  0019CF8C  test ah, 5
+  0019CF8F  jp 0x19cf98
+-> 0019CF91  push 0x354e4e98   ;  STR"Idle00"
+  0019CF91  push 0x354e4e98
+  0019CF96  jmp 0x19cf9d
+-> 0019CF98  push 0x354e4e80   ;  STR"Idle01"
+  0019CF96  jmp 0x19cf9d
+  0019CF98  push 0x354e4e80
+-> 0019CF9D  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019CF9D  call dword ptr [0x354be074]
+  0019CFA3  mov ecx, esi
+-> 0019CFA5  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019CFAE  push edi
+  0019CFAF  mov ecx, esi
+-> 0019CFB1  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  0019CFB6  push edi
+  0019CFB7  mov ecx, esi
+-> 0019CFB9  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  0019CFDA  mov ecx, esp
+  0019CFDC  mov dword ptr [ebp - 4], esp
+-> 0019CFDF  push 0x354ed1ac   ;  STR"Walking"
+  0019CFDC  mov dword ptr [ebp - 4], esp
+  0019CFDF  push 0x354ed1ac
+-> 0019CFE4  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019CFE4  call dword ptr [0x354be074]
+  0019CFEA  mov ecx, esi
+-> 0019CFEC  call 0x172220   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXVCTString@@K@Z
+  0019D00A  mov ecx, esp
+  0019D00C  mov dword ptr [ebp - 4], esp
+-> 0019D00F  push 0x354e4e98   ;  STR"Idle00"
+  0019D00C  mov dword ptr [ebp - 4], esp
+  0019D00F  push 0x354e4e98
+-> 0019D014  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019D014  call dword ptr [0x354be074]
+  0019D01A  mov ecx, esi
+-> 0019D01C  call 0x172220   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXVCTString@@K@Z
+  0019D03A  mov ecx, esp
+  0019D03C  mov dword ptr [ebp - 4], esp
+-> 0019D03F  push 0x354e4e80   ;  STR"Idle01"
+  0019D03C  mov dword ptr [ebp - 4], esp
+  0019D03F  push 0x354e4e80
+-> 0019D044  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019D044  call dword ptr [0x354be074]
+  0019D04A  mov ecx, esi
+-> 0019D04C  call 0x172220   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXVCTString@@K@Z
+  0019D07A  mov ecx, esp
+  0019D07C  mov dword ptr [ebp - 4], esp
+-> 0019D07F  push 0x354ed1ac   ;  STR"Walking"
+  0019D07C  mov dword ptr [ebp - 4], esp
+  0019D07F  push 0x354ed1ac
+-> 0019D084  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019D084  call dword ptr [0x354be074]
+  0019D08A  mov ecx, esi
+-> 0019D08C  call 0x172220   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXVCTString@@K@Z
+  0019D0AC  mov dword ptr [ebp - 4], esp
+  0019D0AF  push 0x354cca1c
+-> 0019D0B4  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019D0B4  call dword ptr [0x354be074]
+  0019D0BA  mov ecx, esi
+-> 0019D0BC  call 0x172220   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXVCTString@@K@Z
+  0019D0E1  mov ebp, esp
+  0019D0E3  pop ebp
+-> 0019D0E4  jmp 0x175bb0   ;  EXP:?Read_t@CNpcBase@@UAEXPAVCTStream@@H@Z
+  0019D13A  fld dword ptr [0x354c1a4c]
+  0019D140  fstp dword ptr [esp]
+-> 0019D143  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019D140  fstp dword ptr [esp]
+  0019D143  call dword ptr [0x354be264]
+-> 0019D149  push 0x354ed1b4   ;  STR"SoundsSV\Npcs\npcDiablo\Struck.wav"
+  0019D149  push 0x354ed1b4
+  0019D14E  lea ecx, [ebp - 0x14]
+-> 0019D151  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019D15E  mov ecx, esi
+  0019D160  mov dword ptr [ebp - 4], 0
+-> 0019D167  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019D16D  lea ecx, [ebp - 0x14]
+  0019D170  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D177  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019D1DA  fld dword ptr [0x354c1a4c]
+  0019D1E0  fstp dword ptr [esp]
+-> 0019D1E3  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019D1E0  fstp dword ptr [esp]
+  0019D1E3  call dword ptr [0x354be264]
+-> 0019D1E9  push 0x354ed1d8   ;  STR"SoundsSV\Npcs\npcDiablo\Recall.wav"
+  0019D1E9  push 0x354ed1d8
+  0019D1EE  lea ecx, [ebp - 0x14]
+-> 0019D1F1  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019D1FE  mov ecx, esi
+  0019D200  mov dword ptr [ebp - 4], 0
+-> 0019D207  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019D20D  lea ecx, [ebp - 0x14]
+  0019D210  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D217  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019D27A  fld dword ptr [0x354c1a4c]
+  0019D280  fstp dword ptr [esp]
+-> 0019D283  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019D280  fstp dword ptr [esp]
+  0019D283  call dword ptr [0x354be264]
+-> 0019D289  push 0x354ed1fc   ;  STR"SoundsSV\Npcs\npcDiablo\Die.wav"
+  0019D289  push 0x354ed1fc
+  0019D28E  lea ecx, [ebp - 0x14]
+-> 0019D291  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019D29E  mov ecx, esi
+  0019D2A0  mov dword ptr [ebp - 4], 0
+-> 0019D2A7  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019D2AD  lea ecx, [ebp - 0x14]
+  0019D2B0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D2B7  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019D319  lea esi, [edi + 0x718]
+  0019D31F  mov ecx, esi
+-> 0019D321  call dword ptr [0x354be7ac]   ;  IAT:Engine.dll!?IsPlaying@CSoundObject@@QBEHXZ
+  0019D345  fld dword ptr [0x354c1a4c]
+  0019D34B  fstp dword ptr [esp]
+-> 0019D34E  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019D34B  fstp dword ptr [esp]
+  0019D34E  call dword ptr [0x354be264]
+-> 0019D354  push 0x354ed21c   ;  STR"SoundsSV\Npcs\npcDiablo\Walk.wav"
+  0019D354  push 0x354ed21c
+  0019D359  lea ecx, [ebp - 0x14]
+-> 0019D35C  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019D369  mov ecx, edi
+  0019D36B  mov dword ptr [ebp - 4], 0
+-> 0019D372  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019D378  lea ecx, [ebp - 0x14]
+  0019D37B  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D382  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019D536  mov esi, ecx
+  0019D538  lea ecx, [ebp - 0x14]
+-> 0019D53B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019D53B  call dword ptr [0x354be28c]
+  0019D541  push eax
+-> 0019D542  push 0x5650000   ;  EIDpush:0x5650000
+  0019D547  mov ecx, esi
+  0019D549  mov dword ptr [ebp - 4], 0
+-> 0019D550  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019D556  lea ecx, [ebp - 0x14]
+  0019D559  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D560  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019D5D6  pop ebp
+  0019D5D7  ret 4
+-> 0019D5DA  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019D5DA  call dword ptr [0x354be2a4]
+  0019D5E0  lea ecx, [ebp - 0x14]
+-> 0019D5E3  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019D5E9  push eax
+  0019D5EA  push 0
+-> 0019D5EC  push 0x5650002   ;  EIDpush:0x5650002
+  0019D5EA  push 0
+  0019D5EC  push 0x5650002
+-> 0019D5F1  push 0x5650001   ;  EIDpush:0x5650001
+  0019D5F6  mov ecx, esi
+  0019D5F8  mov dword ptr [ebp - 4], 0
+-> 0019D5FF  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D605  lea ecx, [ebp - 0x14]
+  0019D608  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D60F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019D66F  je 0x19d6a8
+  0019D671  lea ecx, [ebp - 0x14]
+-> 0019D674  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019D67A  push eax
+  0019D67B  push 0
+-> 0019D67D  push 0x5650007   ;  EIDpush:0x5650007
+  0019D67B  push 0
+  0019D67D  push 0x5650007
+-> 0019D682  push 0x5650002   ;  EIDpush:0x5650002
+  0019D687  mov ecx, esi
+  0019D689  mov dword ptr [ebp - 4], 0
+-> 0019D690  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D696  lea ecx, [ebp - 0x14]
+  0019D699  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D6A0  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019D6A0  call dword ptr [0x354be268]
+  0019D6A6  jmp 0x19d6ed
+-> 0019D6A8  fld dword ptr [esi + 0x7e0]   ; STATE
+  0019D6AE  push ecx
+  0019D6AF  fstp dword ptr [esp]
+-> 0019D6B2  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  0019D6B2  call dword ptr [0x354be278]
+  0019D6B8  lea ecx, [ebp - 0x1c]
+-> 0019D6BB  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019D6C1  push eax
+  0019D6C2  push 0
+-> 0019D6C4  push 0x5650003   ;  EIDpush:0x5650003
+  0019D6C2  push 0
+  0019D6C4  push 0x5650003
+-> 0019D6C9  push 0x5650002   ;  EIDpush:0x5650002
+  0019D6CE  mov ecx, esi
+  0019D6D0  mov dword ptr [ebp - 4], 1
+-> 0019D6D7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D6DD  lea ecx, [ebp - 0x1c]
+  0019D6E0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D6E7  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019D766  pop ebp
+  0019D767  ret 4
+-> 0019D76A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019D76A  call dword ptr [0x354be2a4]
+  0019D770  lea ecx, [ebp - 0x14]
+-> 0019D773  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019D779  push eax
+  0019D77A  push 0
+-> 0019D77C  push 0x5650004   ;  EIDpush:0x5650004
+  0019D77A  push 0
+  0019D77C  push 0x5650004
+-> 0019D781  push 0x5650003   ;  EIDpush:0x5650003
+  0019D786  mov ecx, esi
+  0019D788  mov dword ptr [ebp - 4], 0
+-> 0019D78F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D795  lea ecx, [ebp - 0x14]
+  0019D798  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D79F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019D7F9  mov ecx, esp
+  0019D7FB  mov dword ptr [ebp - 0x10], esp
+-> 0019D7FE  push 0x354e4f60   ;  STR"Rise_Front"
+  0019D7FB  mov dword ptr [ebp - 0x10], esp
+  0019D7FE  push 0x354e4f60
+-> 0019D803  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019D803  call dword ptr [0x354be074]
+  0019D809  mov ecx, esi
+-> 0019D80B  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019D813  mov ecx, esi
+  0019D815  mov dword ptr [esi + 0x644], eax
+-> 0019D81B  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  0019D826  push eax
+  0019D827  mov ecx, esi
+-> 0019D829  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  0019D82F  mov ecx, esi
+  0019D831  fstp dword ptr [esp]
+-> 0019D834  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  0019D834  call dword ptr [0x354be278]
+  0019D83A  lea ecx, [ebp - 0x18]
+-> 0019D83D  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019D843  push eax
+  0019D844  push 0
+-> 0019D846  push 0x5650005   ;  EIDpush:0x5650005
+  0019D844  push 0
+  0019D846  push 0x5650005
+-> 0019D84B  push 0x5650004   ;  EIDpush:0x5650004
+  0019D850  mov ecx, esi
+  0019D852  mov dword ptr [ebp - 4], 0
+-> 0019D859  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D85F  lea ecx, [ebp - 0x18]
+  0019D862  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D869  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019D8E6  pop ebp
+  0019D8E7  ret 4
+-> 0019D8EA  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019D8EA  call dword ptr [0x354be2a4]
+  0019D8F0  lea ecx, [ebp - 0x14]
+-> 0019D8F3  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019D8F9  push eax
+  0019D8FA  push 0
+-> 0019D8FC  push 0x5650006   ;  EIDpush:0x5650006
+  0019D8FA  push 0
+  0019D8FC  push 0x5650006
+-> 0019D901  push 0x5650005   ;  EIDpush:0x5650005
+  0019D906  mov ecx, esi
+  0019D908  mov dword ptr [ebp - 4], 0
+-> 0019D90F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D915  lea ecx, [ebp - 0x14]
+  0019D918  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D91F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019D976  mov esi, ecx
+  0019D978  lea ecx, [ebp - 0x14]
+-> 0019D97B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019D981  push eax
+  0019D982  push 0
+-> 0019D984  push 0x5650007   ;  EIDpush:0x5650007
+  0019D982  push 0
+  0019D984  push 0x5650007
+-> 0019D989  push 0x5650006   ;  EIDpush:0x5650006
+  0019D98E  mov ecx, esi
+  0019D990  mov dword ptr [ebp - 4], 0
+-> 0019D997  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019D99D  lea ecx, [ebp - 0x14]
+  0019D9A0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019D9A7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019D9F6  mov esi, ecx
+  0019D9F8  lea ecx, [ebp - 0x14]
+-> 0019D9FB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019D9FB  call dword ptr [0x354be28c]
+  0019DA01  push eax
+-> 0019DA02  push 0x5650007   ;  EIDpush:0x5650007
+  0019DA07  mov ecx, esi
+  0019DA09  mov dword ptr [ebp - 4], 0
+-> 0019DA10  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019DA16  lea ecx, [ebp - 0x14]
+  0019DA19  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019DA20  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019DA96  mov dword ptr [esi + 0x7cc], 0
+  0019DAA0  fstp dword ptr [esp]
+-> 0019DAA3  mov dword ptr [esi + 0x82c], edi   ; STATE
+  0019DAA0  fstp dword ptr [esp]
+  0019DAA3  mov dword ptr [esi + 0x82c], edi
+-> 0019DAA9  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019DAA3  mov dword ptr [esi + 0x82c], edi
+  0019DAA9  call dword ptr [0x354be264]
+-> 0019DAAF  mov eax, dword ptr [esi + 0x828]   ; STATE
+  0019DAC2  dec eax
+  0019DAC3  je 0x19db0c
+-> 0019DAC5  push 0x354c6e90   ;  STR"Attack_01"
+  0019DAC3  je 0x19db0c
+  0019DAC5  push 0x354c6e90
+-> 0019DACA  mov dword ptr [esi + 0x828], 1   ; STATE
+  0019DAC5  push 0x354c6e90
+  0019DACA  mov dword ptr [esi + 0x828], 1
+-> 0019DAD4  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019DAD4  call dword ptr [0x354be074]
+  0019DADA  mov ecx, esi
+-> 0019DADC  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019DADA  mov ecx, esi
+  0019DADC  call 0x15ef30
+-> 0019DAE1  push 0x354ed268   ;  STR"SoundsSV\Npcs\npcDiablo\Attack01.wav"
+  0019DAE6  lea ecx, [ebp - 0x14]
+  0019DAE9  mov edi, eax
+-> 0019DAEB  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019DAF8  mov ecx, esi
+  0019DAFA  mov dword ptr [ebp - 4], 2
+-> 0019DB01  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019DB07  lea ecx, [ebp - 0x14]
+  0019DB0A  jmp 0x19db8a
+-> 0019DB0C  push 0x354e4ff4   ;  STR"Attack_02"
+  0019DB0A  jmp 0x19db8a
+  0019DB0C  push 0x354e4ff4
+-> 0019DB11  mov dword ptr [esi + 0x828], edi   ; STATE
+  0019DB0C  push 0x354e4ff4
+  0019DB11  mov dword ptr [esi + 0x828], edi
+-> 0019DB17  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019DB17  call dword ptr [0x354be074]
+  0019DB1D  mov ecx, esi
+-> 0019DB1F  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019DB1D  mov ecx, esi
+  0019DB1F  call 0x15ef30
+-> 0019DB24  push 0x354ed240   ;  STR"SoundsSV\Npcs\npcDiablo\Attack02.wav"
+  0019DB29  lea ecx, [ebp - 0x1c]
+  0019DB2C  mov edi, eax
+-> 0019DB2E  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019DB3B  mov ecx, esi
+  0019DB3D  mov dword ptr [ebp - 4], 1
+-> 0019DB44  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019DB4A  lea ecx, [ebp - 0x1c]
+  0019DB4D  jmp 0x19db8a
+-> 0019DB4F  push 0x354c6e90   ;  STR"Attack_01"
+  0019DB4D  jmp 0x19db8a
+  0019DB4F  push 0x354c6e90
+-> 0019DB54  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019DB54  call dword ptr [0x354be074]
+  0019DB5A  mov ecx, esi
+-> 0019DB5C  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019DB5A  mov ecx, esi
+  0019DB5C  call 0x15ef30
+-> 0019DB61  push 0x354ed268   ;  STR"SoundsSV\Npcs\npcDiablo\Attack01.wav"
+  0019DB66  lea ecx, [ebp - 0x24]
+  0019DB69  mov edi, eax
+-> 0019DB6B  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019DB78  mov ecx, esi
+  0019DB7A  mov dword ptr [ebp - 4], 0
+-> 0019DB81  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019DB8A  or ebx, 0xffffffff
+  0019DB8D  mov dword ptr [ebp - 4], ebx
+-> 0019DB90  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019DB98  push edi
+  0019DB99  mov ecx, esi
+-> 0019DB9B  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  0019DBA0  push edi
+  0019DBA1  mov ecx, esi
+-> 0019DBA3  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  0019DBAF  mov ecx, esi
+  0019DBB1  fstp dword ptr [esp]
+-> 0019DBB4  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  0019DBB4  call dword ptr [0x354be278]
+  0019DBBA  lea ecx, [ebp - 0x2c]
+-> 0019DBBD  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019DBC3  push eax
+  0019DBC4  push 0
+-> 0019DBC6  push 0x5650009   ;  EIDpush:0x5650009
+  0019DBC4  push 0
+  0019DBC6  push 0x5650009
+-> 0019DBCB  push 0x5650008   ;  EIDpush:0x5650008
+  0019DBD0  mov ecx, esi
+  0019DBD2  mov dword ptr [ebp - 4], 3
+-> 0019DBD9  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019DBDF  lea ecx, [ebp - 0x2c]
+  0019DBE2  mov dword ptr [ebp - 4], ebx
+-> 0019DBE5  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019DC66  pop ebp
+  0019DC67  ret 4
+-> 0019DC6A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019DC6A  call dword ptr [0x354be2a4]
+  0019DC70  lea ecx, [ebp - 0x14]
+-> 0019DC73  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019DC79  push eax
+  0019DC7A  push 0
+-> 0019DC7C  push 0x565000a   ;  EIDpush:0x565000a
+  0019DC7A  push 0
+  0019DC7C  push 0x565000a
+-> 0019DC81  push 0x5650009   ;  EIDpush:0x5650009
+  0019DC86  mov ecx, esi
+  0019DC88  mov dword ptr [ebp - 4], 0
+-> 0019DC8F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019DC95  lea ecx, [ebp - 0x14]
+  0019DC98  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019DC9F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019DCF6  mov esi, ecx
+  0019DCF8  lea ecx, [ebp - 0x14]
+-> 0019DCFB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019DCFB  call dword ptr [0x354be28c]
+  0019DD01  push eax
+-> 0019DD02  push 0x565000a   ;  EIDpush:0x565000a
+  0019DD07  mov ecx, esi
+  0019DD09  mov dword ptr [ebp - 4], 0
+-> 0019DD10  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019DD16  lea ecx, [ebp - 0x14]
+  0019DD19  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019DD20  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019DD96  pop ebp
+  0019DD97  ret 4
+-> 0019DD9A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019DD9A  call dword ptr [0x354be2a4]
+  0019DDA0  lea ecx, [ebp - 0x14]
+-> 0019DDA3  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019DDA9  push eax
+  0019DDAA  push 0
+-> 0019DDAC  push 0x565000d   ;  EIDpush:0x565000d
+  0019DDAA  push 0
+  0019DDAC  push 0x565000d
+-> 0019DDB1  push 0x565000c   ;  EIDpush:0x565000c
+  0019DDB6  mov ecx, esi
+  0019DDB8  mov dword ptr [ebp - 4], 0
+-> 0019DDBF  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019DDC5  lea ecx, [ebp - 0x14]
+  0019DDC8  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019DDCF  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019DE26  mov esi, ecx
+  0019DE28  lea ecx, [ebp - 0x14]
+-> 0019DE2B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019DE2B  call dword ptr [0x354be28c]
+  0019DE31  push eax
+-> 0019DE32  push 0x565000d   ;  EIDpush:0x565000d
+  0019DE37  mov ecx, esi
+  0019DE39  mov dword ptr [ebp - 4], 0
+-> 0019DE40  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019DE46  lea ecx, [ebp - 0x14]
+  0019DE49  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019DE50  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019DEC2  mov dword ptr [esi + 0x830], eax
+  0019DEC8  fld dword ptr [0x354c1a4c]
+-> 0019DECE  mov dword ptr [esi + 0x82c], eax   ; STATE
+  0019DECE  mov dword ptr [esi + 0x82c], eax
+  0019DED4  fstp dword ptr [esp]
+-> 0019DED7  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019DEE3  mov ecx, esp
+  0019DEE5  mov dword ptr [ebp - 0x10], esp
+-> 0019DEE8  mov dword ptr [esi + 0x82c], 6   ; STATE
+  0019DEE5  mov dword ptr [ebp - 0x10], esp
+  0019DEE8  mov dword ptr [esi + 0x82c], 6
+-> 0019DEF2  push 0x354ed2c0   ;  STR"Effect_Attack_01"
+  0019DEE8  mov dword ptr [esi + 0x82c], 6
+  0019DEF2  push 0x354ed2c0
+-> 0019DEF7  cmp dword ptr [esi + 0x828], eax   ; STATE
+  0019DEF7  cmp dword ptr [esi + 0x828], eax
+  0019DEFD  je 0x19df3d
+-> 0019DEFF  mov dword ptr [esi + 0x828], eax   ; STATE
+  0019DEFD  je 0x19df3d
+  0019DEFF  mov dword ptr [esi + 0x828], eax
+-> 0019DF05  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019DF05  call dword ptr [0x354be074]
+  0019DF0B  mov ecx, esi
+-> 0019DF0D  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019DF0B  mov ecx, esi
+  0019DF0D  call 0x15ef30
+-> 0019DF12  push 0x354ed290   ;  STR"SoundsSV\Npcs\npcDiablo\Effect_Attack_01.wav"
+  0019DF17  lea ecx, [ebp - 0x14]
+  0019DF1A  mov edi, eax
+-> 0019DF1C  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019DF29  mov ecx, esi
+  0019DF2B  mov dword ptr [ebp - 4], 1
+-> 0019DF32  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019DF38  lea ecx, [ebp - 0x14]
+  0019DF3B  jmp 0x19df73
+-> 0019DF3D  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019DF3D  call dword ptr [0x354be074]
+  0019DF43  mov ecx, esi
+-> 0019DF45  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019DF43  mov ecx, esi
+  0019DF45  call 0x15ef30
+-> 0019DF4A  push 0x354ed290   ;  STR"SoundsSV\Npcs\npcDiablo\Effect_Attack_01.wav"
+  0019DF4F  lea ecx, [ebp - 0x1c]
+  0019DF52  mov edi, eax
+-> 0019DF54  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019DF61  mov ecx, esi
+  0019DF63  mov dword ptr [ebp - 4], 0
+-> 0019DF6A  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019DF73  or ebx, 0xffffffff
+  0019DF76  mov dword ptr [ebp - 4], ebx
+-> 0019DF79  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019DF81  push edi
+  0019DF82  mov ecx, esi
+-> 0019DF84  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  0019DF89  push edi
+  0019DF8A  mov ecx, esi
+-> 0019DF8C  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  0019DF98  mov ecx, esi
+  0019DF9A  fstp dword ptr [esp]
+-> 0019DF9D  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  0019DF9D  call dword ptr [0x354be278]
+  0019DFA3  lea ecx, [ebp - 0x24]
+-> 0019DFA6  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019DFAC  push eax
+  0019DFAD  push 0
+-> 0019DFAF  push 0x565000f   ;  EIDpush:0x565000f
+  0019DFAD  push 0
+  0019DFAF  push 0x565000f
+-> 0019DFB4  push 0x565000e   ;  EIDpush:0x565000e
+  0019DFB9  mov ecx, esi
+  0019DFBB  mov dword ptr [ebp - 4], 2
+-> 0019DFC2  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019DFC8  lea ecx, [ebp - 0x24]
+  0019DFCB  mov dword ptr [ebp - 4], ebx
+-> 0019DFCE  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019E046  pop ebp
+  0019E047  ret 4
+-> 0019E04A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019E04A  call dword ptr [0x354be2a4]
+  0019E050  lea ecx, [ebp - 0x14]
+-> 0019E053  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019E059  push eax
+  0019E05A  push 0
+-> 0019E05C  push 0x5650010   ;  EIDpush:0x5650010
+  0019E05A  push 0
+  0019E05C  push 0x5650010
+-> 0019E061  push 0x565000f   ;  EIDpush:0x565000f
+  0019E066  mov ecx, esi
+  0019E068  mov dword ptr [ebp - 4], 0
+-> 0019E06F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E075  lea ecx, [ebp - 0x14]
+  0019E078  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E07F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019E0D6  mov esi, ecx
+  0019E0D8  lea ecx, [ebp - 0x14]
+-> 0019E0DB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E0DB  call dword ptr [0x354be28c]
+  0019E0E1  push eax
+-> 0019E0E2  push 0x5650010   ;  EIDpush:0x5650010
+  0019E0E7  mov ecx, esi
+  0019E0E9  mov dword ptr [ebp - 4], 0
+-> 0019E0F0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E0F6  lea ecx, [ebp - 0x14]
+  0019E0F9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E100  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E176  pop ebp
+  0019E177  ret 4
+-> 0019E17A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019E17A  call dword ptr [0x354be2a4]
+  0019E180  lea ecx, [ebp - 0x14]
+-> 0019E183  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019E189  push eax
+  0019E18A  push 0
+-> 0019E18C  push 0x5650013   ;  EIDpush:0x5650013
+  0019E18A  push 0
+  0019E18C  push 0x5650013
+-> 0019E191  push 0x5650012   ;  EIDpush:0x5650012
+  0019E196  mov ecx, esi
+  0019E198  mov dword ptr [ebp - 4], 0
+-> 0019E19F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E1A5  lea ecx, [ebp - 0x14]
+  0019E1A8  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E1AF  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019E206  mov esi, ecx
+  0019E208  lea ecx, [ebp - 0x14]
+-> 0019E20B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E20B  call dword ptr [0x354be28c]
+  0019E211  push eax
+-> 0019E212  push 0x5650013   ;  EIDpush:0x5650013
+  0019E217  mov ecx, esi
+  0019E219  mov dword ptr [ebp - 4], 0
+-> 0019E220  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E226  lea ecx, [ebp - 0x14]
+  0019E229  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E230  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E2A2  mov dword ptr [esi + 0x830], eax
+  0019E2A8  fld dword ptr [0x354c1a4c]
+-> 0019E2AE  mov dword ptr [esi + 0x82c], eax   ; STATE
+  0019E2AE  mov dword ptr [esi + 0x82c], eax
+  0019E2B4  fstp dword ptr [esp]
+-> 0019E2B7  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  0019E2B4  fstp dword ptr [esp]
+  0019E2B7  call dword ptr [0x354be264]
+-> 0019E2BD  cmp dword ptr [esi + 0x828], 0xa   ; STATE
+  0019E2C5  mov ecx, esp
+  0019E2C7  mov dword ptr [ebp - 0x10], esp
+-> 0019E2CA  mov dword ptr [esi + 0x82c], 6   ; STATE
+  0019E2C7  mov dword ptr [ebp - 0x10], esp
+  0019E2CA  mov dword ptr [esi + 0x82c], 6
+-> 0019E2D4  push 0x354ed304   ;  STR"Overall_Attack_01"
+  0019E2D4  push 0x354ed304
+  0019E2D9  je 0x19e313
+-> 0019E2DB  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019E2DB  call dword ptr [0x354be074]
+  0019E2E1  mov ecx, esi
+-> 0019E2E3  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019E2E1  mov ecx, esi
+  0019E2E3  call 0x15ef30
+-> 0019E2E8  push 0x354ed2d4   ;  STR"SoundsSV\Npcs\npcDiablo\Overall_Attack_01.wav"
+  0019E2ED  lea ecx, [ebp - 0x14]
+  0019E2F0  mov edi, eax
+-> 0019E2F2  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019E2FF  mov ecx, esi
+  0019E301  mov dword ptr [ebp - 4], 1
+-> 0019E308  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019E30E  lea ecx, [ebp - 0x14]
+  0019E311  jmp 0x19e349
+-> 0019E313  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  0019E313  call dword ptr [0x354be074]
+  0019E319  mov ecx, esi
+-> 0019E31B  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  0019E319  mov ecx, esi
+  0019E31B  call 0x15ef30
+-> 0019E320  push 0x354ed2d4   ;  STR"SoundsSV\Npcs\npcDiablo\Overall_Attack_01.wav"
+  0019E325  lea ecx, [ebp - 0x1c]
+  0019E328  mov edi, eax
+-> 0019E32A  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  0019E337  mov ecx, esi
+  0019E339  mov dword ptr [ebp - 4], 0
+-> 0019E340  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  0019E349  or ebx, 0xffffffff
+  0019E34C  mov dword ptr [ebp - 4], ebx
+-> 0019E34F  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  0019E357  push edi
+  0019E358  mov ecx, esi
+-> 0019E35A  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  0019E35F  push edi
+  0019E360  mov ecx, esi
+-> 0019E362  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  0019E36E  mov ecx, esi
+  0019E370  fstp dword ptr [esp]
+-> 0019E373  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  0019E373  call dword ptr [0x354be278]
+  0019E379  lea ecx, [ebp - 0x24]
+-> 0019E37C  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019E382  push eax
+  0019E383  push 0
+-> 0019E385  push 0x5650015   ;  EIDpush:0x5650015
+  0019E383  push 0
+  0019E385  push 0x5650015
+-> 0019E38A  push 0x5650014   ;  EIDpush:0x5650014
+  0019E38F  mov ecx, esi
+  0019E391  mov dword ptr [ebp - 4], 2
+-> 0019E398  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E39E  lea ecx, [ebp - 0x24]
+  0019E3A1  mov dword ptr [ebp - 4], ebx
+-> 0019E3A4  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019E426  pop ebp
+  0019E427  ret 4
+-> 0019E42A  call dword ptr [0x354be2a4]   ;  IAT:Engine.dll!?UnsetTimer@CRationalEntity@@QAEXXZ
+  0019E42A  call dword ptr [0x354be2a4]
+  0019E430  lea ecx, [ebp - 0x14]
+-> 0019E433  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019E439  push eax
+  0019E43A  push 0
+-> 0019E43C  push 0x5650016   ;  EIDpush:0x5650016
+  0019E43A  push 0
+  0019E43C  push 0x5650016
+-> 0019E441  push 0x5650015   ;  EIDpush:0x5650015
+  0019E446  mov ecx, esi
+  0019E448  mov dword ptr [ebp - 4], 0
+-> 0019E44F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E455  lea ecx, [ebp - 0x14]
+  0019E458  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E45F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019E4B6  mov esi, ecx
+  0019E4B8  lea ecx, [ebp - 0x14]
+-> 0019E4BB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E4BB  call dword ptr [0x354be28c]
+  0019E4C1  push eax
+-> 0019E4C2  push 0x5650016   ;  EIDpush:0x5650016
+  0019E4C7  mov ecx, esi
+  0019E4C9  mov dword ptr [ebp - 4], 0
+-> 0019E4D0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E4D6  lea ecx, [ebp - 0x14]
+  0019E4D9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E4E0  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E549  ret 4
+  0019E54C  lea ecx, [ebp - 0x14]
+-> 0019E54F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019E555  push eax
+  0019E556  push 1
+-> 0019E558  push 0x5650008   ;  EIDpush:0x5650008
+  0019E556  push 1
+  0019E558  push 0x5650008
+-> 0019E55D  push 0x5650018   ;  EIDpush:0x5650018
+  0019E562  mov ecx, esi
+  0019E564  mov dword ptr [ebp - 4], 0
+-> 0019E56B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E571  lea ecx, [ebp - 0x14]
+  0019E574  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E57B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019E583  push ecx
+  0019E584  push 0
+-> 0019E586  push 0x5650019   ;  EIDpush:0x5650019
+  0019E584  push 0
+  0019E586  push 0x5650019
+-> 0019E58B  push 0x5650018   ;  EIDpush:0x5650018
+  0019E58B  push 0x5650018
+  0019E590  mov ecx, esi
+-> 0019E592  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E5D6  mov esi, ecx
+  0019E5D8  lea ecx, [ebp - 0x14]
+-> 0019E5DB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E5DB  call dword ptr [0x354be28c]
+  0019E5E1  push eax
+-> 0019E5E2  push 0x5650019   ;  EIDpush:0x5650019
+  0019E5E7  mov ecx, esi
+  0019E5E9  mov dword ptr [ebp - 4], 0
+-> 0019E5F0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E5F6  lea ecx, [ebp - 0x14]
+  0019E5F9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E600  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E669  ret 4
+  0019E66C  lea ecx, [ebp - 0x14]
+-> 0019E66F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019E675  push eax
+  0019E676  push 1
+-> 0019E678  push 0x5650008   ;  EIDpush:0x5650008
+  0019E676  push 1
+  0019E678  push 0x5650008
+-> 0019E67D  push 0x565001b   ;  EIDpush:0x565001b
+  0019E682  mov ecx, esi
+  0019E684  mov dword ptr [ebp - 4], 0
+-> 0019E68B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E691  lea ecx, [ebp - 0x14]
+  0019E694  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E69B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019E6A3  push ecx
+  0019E6A4  push 0
+-> 0019E6A6  push 0x565001c   ;  EIDpush:0x565001c
+  0019E6A4  push 0
+  0019E6A6  push 0x565001c
+-> 0019E6AB  push 0x565001b   ;  EIDpush:0x565001b
+  0019E6AB  push 0x565001b
+  0019E6B0  mov ecx, esi
+-> 0019E6B2  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E6F6  mov esi, ecx
+  0019E6F8  lea ecx, [ebp - 0x14]
+-> 0019E6FB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E6FB  call dword ptr [0x354be28c]
+  0019E701  push eax
+-> 0019E702  push 0x565001c   ;  EIDpush:0x565001c
+  0019E707  mov ecx, esi
+  0019E709  mov dword ptr [ebp - 4], 0
+-> 0019E710  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E716  lea ecx, [ebp - 0x14]
+  0019E719  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E720  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E789  ret 4
+  0019E78C  lea ecx, [ebp - 0x14]
+-> 0019E78F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019E795  push eax
+  0019E796  push 1
+-> 0019E798  push 0x565000b   ;  EIDpush:0x565000b
+  0019E796  push 1
+  0019E798  push 0x565000b
+-> 0019E79D  push 0x565001e   ;  EIDpush:0x565001e
+  0019E7A2  mov ecx, esi
+  0019E7A4  mov dword ptr [ebp - 4], 0
+-> 0019E7AB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E7B1  lea ecx, [ebp - 0x14]
+  0019E7B4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E7BB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019E7C3  push ecx
+  0019E7C4  push 0
+-> 0019E7C6  push 0x565001f   ;  EIDpush:0x565001f
+  0019E7C4  push 0
+  0019E7C6  push 0x565001f
+-> 0019E7CB  push 0x565001e   ;  EIDpush:0x565001e
+  0019E7CB  push 0x565001e
+  0019E7D0  mov ecx, esi
+-> 0019E7D2  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E816  mov esi, ecx
+  0019E818  lea ecx, [ebp - 0x14]
+-> 0019E81B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E81B  call dword ptr [0x354be28c]
+  0019E821  push eax
+-> 0019E822  push 0x565001f   ;  EIDpush:0x565001f
+  0019E827  mov ecx, esi
+  0019E829  mov dword ptr [ebp - 4], 0
+-> 0019E830  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E836  lea ecx, [ebp - 0x14]
+  0019E839  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E840  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E8A9  ret 4
+  0019E8AC  lea ecx, [ebp - 0x14]
+-> 0019E8AF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019E8B5  push eax
+  0019E8B6  push 1
+-> 0019E8B8  push 0x565000b   ;  EIDpush:0x565000b
+  0019E8B6  push 1
+  0019E8B8  push 0x565000b
+-> 0019E8BD  push 0x5650021   ;  EIDpush:0x5650021
+  0019E8C2  mov ecx, esi
+  0019E8C4  mov dword ptr [ebp - 4], 0
+-> 0019E8CB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E8D1  lea ecx, [ebp - 0x14]
+  0019E8D4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E8DB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019E8E3  push ecx
+  0019E8E4  push 0
+-> 0019E8E6  push 0x5650022   ;  EIDpush:0x5650022
+  0019E8E4  push 0
+  0019E8E6  push 0x5650022
+-> 0019E8EB  push 0x5650021   ;  EIDpush:0x5650021
+  0019E8EB  push 0x5650021
+  0019E8F0  mov ecx, esi
+-> 0019E8F2  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E936  mov esi, ecx
+  0019E938  lea ecx, [ebp - 0x14]
+-> 0019E93B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019E93B  call dword ptr [0x354be28c]
+  0019E941  push eax
+-> 0019E942  push 0x5650022   ;  EIDpush:0x5650022
+  0019E947  mov ecx, esi
+  0019E949  mov dword ptr [ebp - 4], 0
+-> 0019E950  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019E956  lea ecx, [ebp - 0x14]
+  0019E959  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E960  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019E9C9  ret 4
+  0019E9CC  lea ecx, [ebp - 0x14]
+-> 0019E9CF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019E9D5  push eax
+  0019E9D6  push 1
+-> 0019E9D8  push 0x565000b   ;  EIDpush:0x565000b
+  0019E9D6  push 1
+  0019E9D8  push 0x565000b
+-> 0019E9DD  push 0x5650024   ;  EIDpush:0x5650024
+  0019E9E2  mov ecx, esi
+  0019E9E4  mov dword ptr [ebp - 4], 0
+-> 0019E9EB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019E9F1  lea ecx, [ebp - 0x14]
+  0019E9F4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019E9FB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019EA03  push ecx
+  0019EA04  push 0
+-> 0019EA06  push 0x5650025   ;  EIDpush:0x5650025
+  0019EA04  push 0
+  0019EA06  push 0x5650025
+-> 0019EA0B  push 0x5650024   ;  EIDpush:0x5650024
+  0019EA0B  push 0x5650024
+  0019EA10  mov ecx, esi
+-> 0019EA12  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EA56  mov esi, ecx
+  0019EA58  lea ecx, [ebp - 0x14]
+-> 0019EA5B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019EA5B  call dword ptr [0x354be28c]
+  0019EA61  push eax
+-> 0019EA62  push 0x5650025   ;  EIDpush:0x5650025
+  0019EA67  mov ecx, esi
+  0019EA69  mov dword ptr [ebp - 4], 0
+-> 0019EA70  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019EA76  lea ecx, [ebp - 0x14]
+  0019EA79  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EA80  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019EAE9  ret 4
+  0019EAEC  lea ecx, [ebp - 0x14]
+-> 0019EAEF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019EAF5  push eax
+  0019EAF6  push 1
+-> 0019EAF8  push 0x565000e   ;  EIDpush:0x565000e
+  0019EAF6  push 1
+  0019EAF8  push 0x565000e
+-> 0019EAFD  push 0x5650027   ;  EIDpush:0x5650027
+  0019EB02  mov ecx, esi
+  0019EB04  mov dword ptr [ebp - 4], 0
+-> 0019EB0B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EB11  lea ecx, [ebp - 0x14]
+  0019EB14  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EB1B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019EB23  push ecx
+  0019EB24  push 0
+-> 0019EB26  push 0x5650028   ;  EIDpush:0x5650028
+  0019EB24  push 0
+  0019EB26  push 0x5650028
+-> 0019EB2B  push 0x5650027   ;  EIDpush:0x5650027
+  0019EB2B  push 0x5650027
+  0019EB30  mov ecx, esi
+-> 0019EB32  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EB76  mov esi, ecx
+  0019EB78  lea ecx, [ebp - 0x14]
+-> 0019EB7B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019EB7B  call dword ptr [0x354be28c]
+  0019EB81  push eax
+-> 0019EB82  push 0x5650028   ;  EIDpush:0x5650028
+  0019EB87  mov ecx, esi
+  0019EB89  mov dword ptr [ebp - 4], 0
+-> 0019EB90  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019EB96  lea ecx, [ebp - 0x14]
+  0019EB99  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EBA0  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019EC09  ret 4
+  0019EC0C  lea ecx, [ebp - 0x14]
+-> 0019EC0F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019EC15  push eax
+  0019EC16  push 1
+-> 0019EC18  push 0x5650011   ;  EIDpush:0x5650011
+  0019EC16  push 1
+  0019EC18  push 0x5650011
+-> 0019EC1D  push 0x565002a   ;  EIDpush:0x565002a
+  0019EC22  mov ecx, esi
+  0019EC24  mov dword ptr [ebp - 4], 0
+-> 0019EC2B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EC31  lea ecx, [ebp - 0x14]
+  0019EC34  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EC3B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019EC43  push ecx
+  0019EC44  push 0
+-> 0019EC46  push 0x565002b   ;  EIDpush:0x565002b
+  0019EC44  push 0
+  0019EC46  push 0x565002b
+-> 0019EC4B  push 0x565002a   ;  EIDpush:0x565002a
+  0019EC4B  push 0x565002a
+  0019EC50  mov ecx, esi
+-> 0019EC52  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EC96  mov esi, ecx
+  0019EC98  lea ecx, [ebp - 0x14]
+-> 0019EC9B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019EC9B  call dword ptr [0x354be28c]
+  0019ECA1  push eax
+-> 0019ECA2  push 0x565002b   ;  EIDpush:0x565002b
+  0019ECA7  mov ecx, esi
+  0019ECA9  mov dword ptr [ebp - 4], 0
+-> 0019ECB0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019ECB6  lea ecx, [ebp - 0x14]
+  0019ECB9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019ECC0  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019ED29  ret 4
+  0019ED2C  lea ecx, [ebp - 0x14]
+-> 0019ED2F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019ED35  push eax
+  0019ED36  push 1
+-> 0019ED38  push 0x5650014   ;  EIDpush:0x5650014
+  0019ED36  push 1
+  0019ED38  push 0x5650014
+-> 0019ED3D  push 0x565002d   ;  EIDpush:0x565002d
+  0019ED42  mov ecx, esi
+  0019ED44  mov dword ptr [ebp - 4], 0
+-> 0019ED4B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019ED51  lea ecx, [ebp - 0x14]
+  0019ED54  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019ED5B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019ED63  push ecx
+  0019ED64  push 0
+-> 0019ED66  push 0x565002e   ;  EIDpush:0x565002e
+  0019ED64  push 0
+  0019ED66  push 0x565002e
+-> 0019ED6B  push 0x565002d   ;  EIDpush:0x565002d
+  0019ED6B  push 0x565002d
+  0019ED70  mov ecx, esi
+-> 0019ED72  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EDB6  mov esi, ecx
+  0019EDB8  lea ecx, [ebp - 0x14]
+-> 0019EDBB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019EDBB  call dword ptr [0x354be28c]
+  0019EDC1  push eax
+-> 0019EDC2  push 0x565002e   ;  EIDpush:0x565002e
+  0019EDC7  mov ecx, esi
+  0019EDC9  mov dword ptr [ebp - 4], 0
+-> 0019EDD0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019EDD6  lea ecx, [ebp - 0x14]
+  0019EDD9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EDE0  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019EE49  ret 4
+  0019EE4C  lea ecx, [ebp - 0x14]
+-> 0019EE4F  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019EE55  push eax
+  0019EE56  push 1
+-> 0019EE58  push 0x565002c   ;  EIDpush:0x565002c
+  0019EE56  push 1
+  0019EE58  push 0x565002c
+-> 0019EE5D  push 0x5650030   ;  EIDpush:0x5650030
+  0019EE62  mov ecx, esi
+  0019EE64  mov dword ptr [ebp - 4], 0
+-> 0019EE6B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EE71  lea ecx, [ebp - 0x14]
+  0019EE74  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EE7B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019EE83  push ecx
+  0019EE84  push 0
+-> 0019EE86  push 0x5650031   ;  EIDpush:0x5650031
+  0019EE84  push 0
+  0019EE86  push 0x5650031
+-> 0019EE8B  push 0x5650030   ;  EIDpush:0x5650030
+  0019EE8B  push 0x5650030
+  0019EE90  mov ecx, esi
+-> 0019EE92  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EED6  mov esi, ecx
+  0019EED8  lea ecx, [ebp - 0x14]
+-> 0019EEDB  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  0019EEDB  call dword ptr [0x354be28c]
+  0019EEE1  push eax
+-> 0019EEE2  push 0x5650031   ;  EIDpush:0x5650031
+  0019EEE7  mov ecx, esi
+  0019EEE9  mov dword ptr [ebp - 4], 0
+-> 0019EEF0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  0019EEF6  lea ecx, [ebp - 0x14]
+  0019EEF9  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EF00  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  0019EF46  mov esi, ecx
+  0019EF48  lea ecx, [ebp - 0x14]
+-> 0019EF4B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019EF51  push eax
+  0019EF52  push 0
+-> 0019EF54  push 0x5650033   ;  EIDpush:0x5650033
+  0019EF52  push 0
+  0019EF54  push 0x5650033
+-> 0019EF59  push 0x5650032   ;  EIDpush:0x5650032
+  0019EF5E  mov ecx, esi
+  0019EF60  mov dword ptr [ebp - 4], 0
+-> 0019EF67  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019EF6D  lea ecx, [ebp - 0x14]
+  0019EF70  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019EF77  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019EFE9  ret 4
+  0019EFEC  lea ecx, [ebp - 0x14]
+-> 0019EFEF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019EFF5  push eax
+  0019EFF6  push 1
+-> 0019EFF8  push 0x5650017   ;  EIDpush:0x5650017
+  0019EFF6  push 1
+  0019EFF8  push 0x5650017
+-> 0019EFFD  push 0x5650034   ;  EIDpush:0x5650034
+  0019F002  mov ecx, esi
+  0019F004  mov dword ptr [ebp - 4], 0
+-> 0019F00B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F011  lea ecx, [ebp - 0x14]
+  0019F014  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F01B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019F023  push ecx
+  0019F024  push 0
+-> 0019F026  push 0x5650035   ;  EIDpush:0x5650035
+  0019F024  push 0
+  0019F026  push 0x5650035
+-> 0019F02B  push 0x5650034   ;  EIDpush:0x5650034
+  0019F02B  push 0x5650034
+  0019F030  mov ecx, esi
+-> 0019F032  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F076  mov esi, ecx
+  0019F078  lea ecx, [ebp - 0x14]
+-> 0019F07B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F081  push eax
+  0019F082  push 0
+-> 0019F084  push 0x5650041   ;  EIDpush:0x5650041
+  0019F082  push 0
+  0019F084  push 0x5650041
+-> 0019F089  push 0x5650035   ;  EIDpush:0x5650035
+  0019F08E  mov ecx, esi
+  0019F090  mov dword ptr [ebp - 4], 0
+-> 0019F097  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F09D  lea ecx, [ebp - 0x14]
+  0019F0A0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F0A7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F0FF  je 0x19f138
+  0019F101  lea ecx, [ebp - 0x14]
+-> 0019F104  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F10A  push eax
+  0019F10B  push 0
+-> 0019F10D  push 0x5650040   ;  EIDpush:0x5650040
+  0019F10B  push 0
+  0019F10D  push 0x5650040
+-> 0019F112  push 0x5650042   ;  EIDpush:0x5650042
+  0019F117  mov ecx, esi
+  0019F119  mov dword ptr [ebp - 4], 0
+-> 0019F120  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F126  lea ecx, [ebp - 0x14]
+  0019F129  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F130  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F136  jmp 0x19f16d
+  0019F138  lea ecx, [ebp - 0x1c]
+-> 0019F13B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019F141  push eax
+  0019F142  push 0
+-> 0019F144  push 0x5650036   ;  EIDpush:0x5650036
+  0019F142  push 0
+  0019F144  push 0x5650036
+-> 0019F149  push 0x5650042   ;  EIDpush:0x5650042
+  0019F14E  mov ecx, esi
+  0019F150  mov dword ptr [ebp - 4], 1
+-> 0019F157  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F15D  lea ecx, [ebp - 0x1c]
+  0019F160  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F167  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019F1D9  ret 4
+  0019F1DC  lea ecx, [ebp - 0x14]
+-> 0019F1DF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019F1E5  push eax
+  0019F1E6  push 1
+-> 0019F1E8  push 0x565001a   ;  EIDpush:0x565001a
+  0019F1E6  push 1
+  0019F1E8  push 0x565001a
+-> 0019F1ED  push 0x5650036   ;  EIDpush:0x5650036
+  0019F1F2  mov ecx, esi
+  0019F1F4  mov dword ptr [ebp - 4], 0
+-> 0019F1FB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F201  lea ecx, [ebp - 0x14]
+  0019F204  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F20B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019F213  push ecx
+  0019F214  push 0
+-> 0019F216  push 0x5650037   ;  EIDpush:0x5650037
+  0019F214  push 0
+  0019F216  push 0x5650037
+-> 0019F21B  push 0x5650036   ;  EIDpush:0x5650036
+  0019F21B  push 0x5650036
+  0019F220  mov ecx, esi
+-> 0019F222  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F266  mov esi, ecx
+  0019F268  lea ecx, [ebp - 0x14]
+-> 0019F26B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F271  push eax
+  0019F272  push 0
+-> 0019F274  push 0x565003f   ;  EIDpush:0x565003f
+  0019F272  push 0
+  0019F274  push 0x565003f
+-> 0019F279  push 0x5650037   ;  EIDpush:0x5650037
+  0019F27E  mov ecx, esi
+  0019F280  mov dword ptr [ebp - 4], 0
+-> 0019F287  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F28D  lea ecx, [ebp - 0x14]
+  0019F290  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F297  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F2EF  je 0x19f328
+  0019F2F1  lea ecx, [ebp - 0x14]
+-> 0019F2F4  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F2FA  push eax
+  0019F2FB  push 0
+-> 0019F2FD  push 0x565003e   ;  EIDpush:0x565003e
+  0019F2FB  push 0
+  0019F2FD  push 0x565003e
+-> 0019F302  push 0x5650040   ;  EIDpush:0x5650040
+  0019F307  mov ecx, esi
+  0019F309  mov dword ptr [ebp - 4], 0
+-> 0019F310  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F316  lea ecx, [ebp - 0x14]
+  0019F319  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F320  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F326  jmp 0x19f35d
+  0019F328  lea ecx, [ebp - 0x1c]
+-> 0019F32B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019F331  push eax
+  0019F332  push 0
+-> 0019F334  push 0x5650038   ;  EIDpush:0x5650038
+  0019F332  push 0
+  0019F334  push 0x5650038
+-> 0019F339  push 0x5650040   ;  EIDpush:0x5650040
+  0019F33E  mov ecx, esi
+  0019F340  mov dword ptr [ebp - 4], 1
+-> 0019F347  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F34D  lea ecx, [ebp - 0x1c]
+  0019F350  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F357  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019F3C9  ret 4
+  0019F3CC  lea ecx, [ebp - 0x14]
+-> 0019F3CF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019F3D5  push eax
+  0019F3D6  push 1
+-> 0019F3D8  push 0x565001d   ;  EIDpush:0x565001d
+  0019F3D6  push 1
+  0019F3D8  push 0x565001d
+-> 0019F3DD  push 0x5650038   ;  EIDpush:0x5650038
+  0019F3E2  mov ecx, esi
+  0019F3E4  mov dword ptr [ebp - 4], 0
+-> 0019F3EB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F3F1  lea ecx, [ebp - 0x14]
+  0019F3F4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F3FB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019F403  push ecx
+  0019F404  push 0
+-> 0019F406  push 0x5650039   ;  EIDpush:0x5650039
+  0019F404  push 0
+  0019F406  push 0x5650039
+-> 0019F40B  push 0x5650038   ;  EIDpush:0x5650038
+  0019F40B  push 0x5650038
+  0019F410  mov ecx, esi
+-> 0019F412  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F456  mov esi, ecx
+  0019F458  lea ecx, [ebp - 0x14]
+-> 0019F45B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F461  push eax
+  0019F462  push 0
+-> 0019F464  push 0x565003d   ;  EIDpush:0x565003d
+  0019F462  push 0
+  0019F464  push 0x565003d
+-> 0019F469  push 0x5650039   ;  EIDpush:0x5650039
+  0019F46E  mov ecx, esi
+  0019F470  mov dword ptr [ebp - 4], 0
+-> 0019F477  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F47D  lea ecx, [ebp - 0x14]
+  0019F480  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F487  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F4DF  je 0x19f518
+  0019F4E1  lea ecx, [ebp - 0x14]
+-> 0019F4E4  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F4EA  push eax
+  0019F4EB  push 0
+-> 0019F4ED  push 0x565003c   ;  EIDpush:0x565003c
+  0019F4EB  push 0
+  0019F4ED  push 0x565003c
+-> 0019F4F2  push 0x565003e   ;  EIDpush:0x565003e
+  0019F4F7  mov ecx, esi
+  0019F4F9  mov dword ptr [ebp - 4], 0
+-> 0019F500  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F506  lea ecx, [ebp - 0x14]
+  0019F509  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F510  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F516  jmp 0x19f54d
+  0019F518  lea ecx, [ebp - 0x1c]
+-> 0019F51B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019F521  push eax
+  0019F522  push 0
+-> 0019F524  push 0x565003a   ;  EIDpush:0x565003a
+  0019F522  push 0
+  0019F524  push 0x565003a
+-> 0019F529  push 0x565003e   ;  EIDpush:0x565003e
+  0019F52E  mov ecx, esi
+  0019F530  mov dword ptr [ebp - 4], 1
+-> 0019F537  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F53D  lea ecx, [ebp - 0x1c]
+  0019F540  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F547  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019F5B9  ret 4
+  0019F5BC  lea ecx, [ebp - 0x14]
+-> 0019F5BF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019F5C5  push eax
+  0019F5C6  push 1
+-> 0019F5C8  push 0x5650023   ;  EIDpush:0x5650023
+  0019F5C6  push 1
+  0019F5C8  push 0x5650023
+-> 0019F5CD  push 0x565003a   ;  EIDpush:0x565003a
+  0019F5D2  mov ecx, esi
+  0019F5D4  mov dword ptr [ebp - 4], 0
+-> 0019F5DB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F5E1  lea ecx, [ebp - 0x14]
+  0019F5E4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F5EB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019F5F3  push ecx
+  0019F5F4  push 0
+-> 0019F5F6  push 0x565003b   ;  EIDpush:0x565003b
+  0019F5F4  push 0
+  0019F5F6  push 0x565003b
+-> 0019F5FB  push 0x565003a   ;  EIDpush:0x565003a
+  0019F5FB  push 0x565003a
+  0019F600  mov ecx, esi
+-> 0019F602  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F646  mov esi, ecx
+  0019F648  lea ecx, [ebp - 0x14]
+-> 0019F64B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F651  push eax
+  0019F652  push 0
+-> 0019F654  push 0x565003c   ;  EIDpush:0x565003c
+  0019F652  push 0
+  0019F654  push 0x565003c
+-> 0019F659  push 0x565003b   ;  EIDpush:0x565003b
+  0019F65E  mov ecx, esi
+  0019F660  mov dword ptr [ebp - 4], 0
+-> 0019F667  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F66D  lea ecx, [ebp - 0x14]
+  0019F670  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F677  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F6C6  mov esi, ecx
+  0019F6C8  lea ecx, [ebp - 0x14]
+-> 0019F6CB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F6D1  push eax
+  0019F6D2  push 0
+-> 0019F6D4  push 0x565003d   ;  EIDpush:0x565003d
+  0019F6D2  push 0
+  0019F6D4  push 0x565003d
+-> 0019F6D9  push 0x565003c   ;  EIDpush:0x565003c
+  0019F6DE  mov ecx, esi
+  0019F6E0  mov dword ptr [ebp - 4], 0
+-> 0019F6E7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F6ED  lea ecx, [ebp - 0x14]
+  0019F6F0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F6F7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F746  mov esi, ecx
+  0019F748  lea ecx, [ebp - 0x14]
+-> 0019F74B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F751  push eax
+  0019F752  push 0
+-> 0019F754  push 0x565003f   ;  EIDpush:0x565003f
+  0019F752  push 0
+  0019F754  push 0x565003f
+-> 0019F759  push 0x565003d   ;  EIDpush:0x565003d
+  0019F75E  mov ecx, esi
+  0019F760  mov dword ptr [ebp - 4], 0
+-> 0019F767  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F76D  lea ecx, [ebp - 0x14]
+  0019F770  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F777  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F7C6  mov esi, ecx
+  0019F7C8  lea ecx, [ebp - 0x14]
+-> 0019F7CB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F7D1  push eax
+  0019F7D2  push 0
+-> 0019F7D4  push 0x5650041   ;  EIDpush:0x5650041
+  0019F7D2  push 0
+  0019F7D4  push 0x5650041
+-> 0019F7D9  push 0x565003f   ;  EIDpush:0x565003f
+  0019F7DE  mov ecx, esi
+  0019F7E0  mov dword ptr [ebp - 4], 0
+-> 0019F7E7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F7ED  lea ecx, [ebp - 0x14]
+  0019F7F0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F7F7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F846  mov esi, ecx
+  0019F848  lea ecx, [ebp - 0x14]
+-> 0019F84B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F851  push eax
+  0019F852  push 0
+-> 0019F854  push 0x5650058   ;  EIDpush:0x5650058
+  0019F852  push 0
+  0019F854  push 0x5650058
+-> 0019F859  push 0x5650041   ;  EIDpush:0x5650041
+  0019F85E  mov ecx, esi
+  0019F860  mov dword ptr [ebp - 4], 0
+-> 0019F867  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F86D  lea ecx, [ebp - 0x14]
+  0019F870  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F877  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F8E9  ret 4
+  0019F8EC  lea ecx, [ebp - 0x14]
+-> 0019F8EF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019F8F5  push eax
+  0019F8F6  push 1
+-> 0019F8F8  push 0x5650017   ;  EIDpush:0x5650017
+  0019F8F6  push 1
+  0019F8F8  push 0x5650017
+-> 0019F8FD  push 0x5650043   ;  EIDpush:0x5650043
+  0019F902  mov ecx, esi
+  0019F904  mov dword ptr [ebp - 4], 0
+-> 0019F90B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F911  lea ecx, [ebp - 0x14]
+  0019F914  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F91B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019F923  push ecx
+  0019F924  push 0
+-> 0019F926  push 0x5650044   ;  EIDpush:0x5650044
+  0019F924  push 0
+  0019F926  push 0x5650044
+-> 0019F92B  push 0x5650043   ;  EIDpush:0x5650043
+  0019F92B  push 0x5650043
+  0019F930  mov ecx, esi
+-> 0019F932  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F976  mov esi, ecx
+  0019F978  lea ecx, [ebp - 0x14]
+-> 0019F97B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019F981  push eax
+  0019F982  push 0
+-> 0019F984  push 0x5650050   ;  EIDpush:0x5650050
+  0019F982  push 0
+  0019F984  push 0x5650050
+-> 0019F989  push 0x5650044   ;  EIDpush:0x5650044
+  0019F98E  mov ecx, esi
+  0019F990  mov dword ptr [ebp - 4], 0
+-> 0019F997  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019F99D  lea ecx, [ebp - 0x14]
+  0019F9A0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019F9A7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019F9FF  je 0x19fa38
+  0019FA01  lea ecx, [ebp - 0x14]
+-> 0019FA04  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FA0A  push eax
+  0019FA0B  push 0
+-> 0019FA0D  push 0x565004f   ;  EIDpush:0x565004f
+  0019FA0B  push 0
+  0019FA0D  push 0x565004f
+-> 0019FA12  push 0x5650051   ;  EIDpush:0x5650051
+  0019FA17  mov ecx, esi
+  0019FA19  mov dword ptr [ebp - 4], 0
+-> 0019FA20  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FA26  lea ecx, [ebp - 0x14]
+  0019FA29  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FA30  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FA36  jmp 0x19fa6d
+  0019FA38  lea ecx, [ebp - 0x1c]
+-> 0019FA3B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019FA41  push eax
+  0019FA42  push 0
+-> 0019FA44  push 0x5650045   ;  EIDpush:0x5650045
+  0019FA42  push 0
+  0019FA44  push 0x5650045
+-> 0019FA49  push 0x5650051   ;  EIDpush:0x5650051
+  0019FA4E  mov ecx, esi
+  0019FA50  mov dword ptr [ebp - 4], 1
+-> 0019FA57  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FA5D  lea ecx, [ebp - 0x1c]
+  0019FA60  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FA67  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019FAD9  ret 4
+  0019FADC  lea ecx, [ebp - 0x14]
+-> 0019FADF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019FAE5  push eax
+  0019FAE6  push 1
+-> 0019FAE8  push 0x565001a   ;  EIDpush:0x565001a
+  0019FAE6  push 1
+  0019FAE8  push 0x565001a
+-> 0019FAED  push 0x5650045   ;  EIDpush:0x5650045
+  0019FAF2  mov ecx, esi
+  0019FAF4  mov dword ptr [ebp - 4], 0
+-> 0019FAFB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FB01  lea ecx, [ebp - 0x14]
+  0019FB04  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FB0B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019FB13  push ecx
+  0019FB14  push 0
+-> 0019FB16  push 0x5650046   ;  EIDpush:0x5650046
+  0019FB14  push 0
+  0019FB16  push 0x5650046
+-> 0019FB1B  push 0x5650045   ;  EIDpush:0x5650045
+  0019FB1B  push 0x5650045
+  0019FB20  mov ecx, esi
+-> 0019FB22  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FB66  mov esi, ecx
+  0019FB68  lea ecx, [ebp - 0x14]
+-> 0019FB6B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FB71  push eax
+  0019FB72  push 0
+-> 0019FB74  push 0x565004e   ;  EIDpush:0x565004e
+  0019FB72  push 0
+  0019FB74  push 0x565004e
+-> 0019FB79  push 0x5650046   ;  EIDpush:0x5650046
+  0019FB7E  mov ecx, esi
+  0019FB80  mov dword ptr [ebp - 4], 0
+-> 0019FB87  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FB8D  lea ecx, [ebp - 0x14]
+  0019FB90  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FB97  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FBEF  je 0x19fc28
+  0019FBF1  lea ecx, [ebp - 0x14]
+-> 0019FBF4  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FBFA  push eax
+  0019FBFB  push 0
+-> 0019FBFD  push 0x565004d   ;  EIDpush:0x565004d
+  0019FBFB  push 0
+  0019FBFD  push 0x565004d
+-> 0019FC02  push 0x565004f   ;  EIDpush:0x565004f
+  0019FC07  mov ecx, esi
+  0019FC09  mov dword ptr [ebp - 4], 0
+-> 0019FC10  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FC16  lea ecx, [ebp - 0x14]
+  0019FC19  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FC20  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FC26  jmp 0x19fc5d
+  0019FC28  lea ecx, [ebp - 0x1c]
+-> 0019FC2B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019FC31  push eax
+  0019FC32  push 0
+-> 0019FC34  push 0x5650047   ;  EIDpush:0x5650047
+  0019FC32  push 0
+  0019FC34  push 0x5650047
+-> 0019FC39  push 0x565004f   ;  EIDpush:0x565004f
+  0019FC3E  mov ecx, esi
+  0019FC40  mov dword ptr [ebp - 4], 1
+-> 0019FC47  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FC4D  lea ecx, [ebp - 0x1c]
+  0019FC50  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FC57  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019FCC9  ret 4
+  0019FCCC  lea ecx, [ebp - 0x14]
+-> 0019FCCF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019FCD5  push eax
+  0019FCD6  push 1
+-> 0019FCD8  push 0x5650026   ;  EIDpush:0x5650026
+  0019FCD6  push 1
+  0019FCD8  push 0x5650026
+-> 0019FCDD  push 0x5650047   ;  EIDpush:0x5650047
+  0019FCE2  mov ecx, esi
+  0019FCE4  mov dword ptr [ebp - 4], 0
+-> 0019FCEB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FCF1  lea ecx, [ebp - 0x14]
+  0019FCF4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FCFB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019FD03  push ecx
+  0019FD04  push 0
+-> 0019FD06  push 0x5650048   ;  EIDpush:0x5650048
+  0019FD04  push 0
+  0019FD06  push 0x5650048
+-> 0019FD0B  push 0x5650047   ;  EIDpush:0x5650047
+  0019FD0B  push 0x5650047
+  0019FD10  mov ecx, esi
+-> 0019FD12  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FD56  mov esi, ecx
+  0019FD58  lea ecx, [ebp - 0x14]
+-> 0019FD5B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FD61  push eax
+  0019FD62  push 0
+-> 0019FD64  push 0x565004c   ;  EIDpush:0x565004c
+  0019FD62  push 0
+  0019FD64  push 0x565004c
+-> 0019FD69  push 0x5650048   ;  EIDpush:0x5650048
+  0019FD6E  mov ecx, esi
+  0019FD70  mov dword ptr [ebp - 4], 0
+-> 0019FD77  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FD7D  lea ecx, [ebp - 0x14]
+  0019FD80  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FD87  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FDDF  je 0x19fe18
+  0019FDE1  lea ecx, [ebp - 0x14]
+-> 0019FDE4  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FDEA  push eax
+  0019FDEB  push 0
+-> 0019FDED  push 0x565004b   ;  EIDpush:0x565004b
+  0019FDEB  push 0
+  0019FDED  push 0x565004b
+-> 0019FDF2  push 0x565004d   ;  EIDpush:0x565004d
+  0019FDF7  mov ecx, esi
+  0019FDF9  mov dword ptr [ebp - 4], 0
+-> 0019FE00  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FE06  lea ecx, [ebp - 0x14]
+  0019FE09  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FE10  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FE16  jmp 0x19fe4d
+  0019FE18  lea ecx, [ebp - 0x1c]
+-> 0019FE1B  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  0019FE21  push eax
+  0019FE22  push 0
+-> 0019FE24  push 0x5650049   ;  EIDpush:0x5650049
+  0019FE22  push 0
+  0019FE24  push 0x5650049
+-> 0019FE29  push 0x565004d   ;  EIDpush:0x565004d
+  0019FE2E  mov ecx, esi
+  0019FE30  mov dword ptr [ebp - 4], 1
+-> 0019FE37  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FE3D  lea ecx, [ebp - 0x1c]
+  0019FE40  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FE47  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  0019FEB9  ret 4
+  0019FEBC  lea ecx, [ebp - 0x14]
+-> 0019FEBF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  0019FEC5  push eax
+  0019FEC6  push 1
+-> 0019FEC8  push 0x5650020   ;  EIDpush:0x5650020
+  0019FEC6  push 1
+  0019FEC8  push 0x5650020
+-> 0019FECD  push 0x5650049   ;  EIDpush:0x5650049
+  0019FED2  mov ecx, esi
+  0019FED4  mov dword ptr [ebp - 4], 0
+-> 0019FEDB  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FEE1  lea ecx, [ebp - 0x14]
+  0019FEE4  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FEEB  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  0019FEF3  push ecx
+  0019FEF4  push 0
+-> 0019FEF6  push 0x565004a   ;  EIDpush:0x565004a
+  0019FEF4  push 0
+  0019FEF6  push 0x565004a
+-> 0019FEFB  push 0x5650049   ;  EIDpush:0x5650049
+  0019FEFB  push 0x5650049
+  0019FF00  mov ecx, esi
+-> 0019FF02  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FF46  mov esi, ecx
+  0019FF48  lea ecx, [ebp - 0x14]
+-> 0019FF4B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FF51  push eax
+  0019FF52  push 0
+-> 0019FF54  push 0x565004b   ;  EIDpush:0x565004b
+  0019FF52  push 0
+  0019FF54  push 0x565004b
+-> 0019FF59  push 0x565004a   ;  EIDpush:0x565004a
+  0019FF5E  mov ecx, esi
+  0019FF60  mov dword ptr [ebp - 4], 0
+-> 0019FF67  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FF6D  lea ecx, [ebp - 0x14]
+  0019FF70  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FF77  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  0019FFC6  mov esi, ecx
+  0019FFC8  lea ecx, [ebp - 0x14]
+-> 0019FFCB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  0019FFD1  push eax
+  0019FFD2  push 0
+-> 0019FFD4  push 0x565004c   ;  EIDpush:0x565004c
+  0019FFD2  push 0
+  0019FFD4  push 0x565004c
+-> 0019FFD9  push 0x565004b   ;  EIDpush:0x565004b
+  0019FFDE  mov ecx, esi
+  0019FFE0  mov dword ptr [ebp - 4], 0
+-> 0019FFE7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  0019FFED  lea ecx, [ebp - 0x14]
+  0019FFF0  mov dword ptr [ebp - 4], 0xffffffff
+-> 0019FFF7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0046  mov esi, ecx
+  001A0048  lea ecx, [ebp - 0x14]
+-> 001A004B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A0051  push eax
+  001A0052  push 0
+-> 001A0054  push 0x565004e   ;  EIDpush:0x565004e
+  001A0052  push 0
+  001A0054  push 0x565004e
+-> 001A0059  push 0x565004c   ;  EIDpush:0x565004c
+  001A005E  mov ecx, esi
+  001A0060  mov dword ptr [ebp - 4], 0
+-> 001A0067  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A006D  lea ecx, [ebp - 0x14]
+  001A0070  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0077  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A00C6  mov esi, ecx
+  001A00C8  lea ecx, [ebp - 0x14]
+-> 001A00CB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A00D1  push eax
+  001A00D2  push 0
+-> 001A00D4  push 0x5650050   ;  EIDpush:0x5650050
+  001A00D2  push 0
+  001A00D4  push 0x5650050
+-> 001A00D9  push 0x565004e   ;  EIDpush:0x565004e
+  001A00DE  mov ecx, esi
+  001A00E0  mov dword ptr [ebp - 4], 0
+-> 001A00E7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A00ED  lea ecx, [ebp - 0x14]
+  001A00F0  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A00F7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0146  mov esi, ecx
+  001A0148  lea ecx, [ebp - 0x14]
+-> 001A014B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A0151  push eax
+  001A0152  push 0
+-> 001A0154  push 0x5650056   ;  EIDpush:0x5650056
+  001A0152  push 0
+  001A0154  push 0x5650056
+-> 001A0159  push 0x5650050   ;  EIDpush:0x5650050
+  001A015E  mov ecx, esi
+  001A0160  mov dword ptr [ebp - 4], 0
+-> 001A0167  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A016D  lea ecx, [ebp - 0x14]
+  001A0170  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0177  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A01E9  ret 4
+  001A01EC  lea ecx, [ebp - 0x14]
+-> 001A01EF  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  001A01F5  push eax
+  001A01F6  push 1
+-> 001A01F8  push 0x5650029   ;  EIDpush:0x5650029
+  001A01F6  push 1
+  001A01F8  push 0x5650029
+-> 001A01FD  push 0x5650052   ;  EIDpush:0x5650052
+  001A0202  mov ecx, esi
+  001A0204  mov dword ptr [ebp - 4], 0
+-> 001A020B  call dword ptr [0x354be298]   ;  IAT:Engine.dll!?Call@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0211  lea ecx, [ebp - 0x14]
+  001A0214  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A021B  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  001A0223  push ecx
+  001A0224  push 0
+-> 001A0226  push 0x5650053   ;  EIDpush:0x5650053
+  001A0224  push 0
+  001A0226  push 0x5650053
+-> 001A022B  push 0x5650052   ;  EIDpush:0x5650052
+  001A022B  push 0x5650052
+  001A0230  mov ecx, esi
+-> 001A0232  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0276  mov esi, ecx
+  001A0278  lea ecx, [ebp - 0x14]
+-> 001A027B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A0281  push eax
+  001A0282  push 0
+-> 001A0284  push 0x5650054   ;  EIDpush:0x5650054
+  001A0282  push 0
+  001A0284  push 0x5650054
+-> 001A0289  push 0x5650053   ;  EIDpush:0x5650053
+  001A028E  mov ecx, esi
+  001A0290  mov dword ptr [ebp - 4], 0
+-> 001A0297  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A029D  lea ecx, [ebp - 0x14]
+  001A02A0  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A02A7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0302  mov ecx, esi
+  001A0304  fstp dword ptr [ebp - 0x10]
+-> 001A0307  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A031B  faddp st(1)
+  001A031D  fstp dword ptr [esi + 0x5bc]
+-> 001A0323  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A0329  push eax
+  001A032A  push 0
+-> 001A032C  push 0x5650054   ;  EIDpush:0x5650054
+  001A032A  push 0
+  001A032C  push 0x5650054
+-> 001A0331  push 0x5650055   ;  EIDpush:0x5650055
+  001A0336  mov ecx, esi
+  001A0338  mov dword ptr [ebp - 4], 0
+-> 001A033F  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0345  lea ecx, [ebp - 0x18]
+  001A0348  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A034F  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0396  mov esi, ecx
+  001A0398  lea ecx, [ebp - 0x14]
+-> 001A039B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A03A1  push eax
+  001A03A2  push 0
+-> 001A03A4  push 0x5650056   ;  EIDpush:0x5650056
+  001A03A2  push 0
+  001A03A4  push 0x5650056
+-> 001A03A9  push 0x5650054   ;  EIDpush:0x5650054
+  001A03AE  mov ecx, esi
+  001A03B0  mov dword ptr [ebp - 4], 0
+-> 001A03B7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A03BD  lea ecx, [ebp - 0x14]
+  001A03C0  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A03C7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0416  mov esi, ecx
+  001A0418  lea ecx, [ebp - 0x14]
+-> 001A041B  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A0421  push eax
+  001A0422  push 0
+-> 001A0424  push 0x5650058   ;  EIDpush:0x5650058
+  001A0422  push 0
+  001A0424  push 0x5650058
+-> 001A0429  push 0x5650056   ;  EIDpush:0x5650056
+  001A042E  mov ecx, esi
+  001A0430  mov dword ptr [ebp - 4], 0
+-> 001A0437  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A043D  lea ecx, [ebp - 0x14]
+  001A0440  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0447  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A0496  mov esi, ecx
+  001A0498  lea ecx, [ebp - 0x14]
+-> 001A049B  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A049B  call dword ptr [0x354be28c]
+  001A04A1  push eax
+-> 001A04A2  push 0x5650058   ;  EIDpush:0x5650058
+  001A04A7  mov ecx, esi
+  001A04A9  mov dword ptr [ebp - 4], 0
+-> 001A04B0  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A04B6  lea ecx, [ebp - 0x14]
+  001A04B9  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A04C0  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A0501  mov dword ptr fs:[0], eax
+  001A0507  mov esi, ecx
+-> 001A0509  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  001A0510  mov ecx, esi
+  001A0512  imul edi, edi, 0x84
+-> 001A0518  call 0x15e950   ;  EXP:?GetNpcData@CNpcBase@@QAEAAUNPCData@@XZ
+  001A051D  mov ecx, esi
+  001A051F  add edi, eax
+-> 001A0521  call dword ptr [0x354be04c]   ;  IAT:Engine.dll!?GetModelInstance@CEntity@@QAEPAVCModelInstance@@XZ
+  001A0539  call eax
+  001A053B  lea ecx, [ebp - 0x14]
+-> 001A053E  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  001A0545  push 0
+  001A0547  push 0x44d0086
+-> 001A054C  push 0x565005a   ;  EIDpush:0x565005a
+  001A0551  mov ecx, esi
+  001A0553  mov dword ptr [ebp - 4], 0
+-> 001A055A  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0560  lea ecx, [ebp - 0x14]
+  001A0563  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A056A  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  001A05B6  mov esi, ecx
+  001A05B8  lea ecx, [ebp - 0x14]
+-> 001A05BB  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  001A05C4  mov ecx, esi
+  001A05C6  mov dword ptr [ebp - 4], 0
+-> 001A05CD  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A05D3  lea ecx, [ebp - 0x14]
+  001A05D6  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A05DD  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  001A0616  cmp dword ptr [esi + 0x368], edi
+  001A061C  je 0x1a0687
+-> 001A061E  cmp dword ptr [esi + 0x828], 7   ; STATE
+  001A061E  cmp dword ptr [esi + 0x828], 7
+  001A0625  jne 0x1a0693
+-> 001A0627  cmp dword ptr [esi + 0x82c], 4   ; STATE
+  001A0631  mov ecx, esp
+  001A0633  mov dword ptr [ebp - 0x20], esp
+-> 001A0636  push 0x354e9d84   ;  STR"FIRE_Point"
+  001A0633  mov dword ptr [ebp - 0x20], esp
+  001A0636  push 0x354e9d84
+-> 001A063B  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0644  push eax
+  001A0645  mov ecx, esi
+-> 001A0647  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A0662  mov edx, dword ptr [edx + 0x1fc]
+  001A0668  mov dword ptr [ebp - 8], eax
+-> 001A066B  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A067D  lea eax, [ebp - 0x10]
+  001A0680  push eax
+-> 001A0681  push 0x5d   ;  EIDpush:0x5d
+  001A0683  mov ecx, esi
+  001A0685  call edx
+-> 001A0687  mov dword ptr [esi + 0x828], edi   ; STATE
+  001A0685  call edx
+  001A0687  mov dword ptr [esi + 0x828], edi
+-> 001A068D  mov dword ptr [esi + 0x82c], edi   ; STATE
+  001A06D6  call edx
+  001A06D8  fstp dword ptr [ebp - 0x60]
+-> 001A06DB  mov eax, dword ptr [esi + 0x82c]   ; STATE
+  001A06F3  mov ecx, esp
+  001A06F5  mov dword ptr [ebp - 0x50], esp
+-> 001A06F8  push 0x354e3e14   ;  STR"Blade_Start02"
+  001A06F5  mov dword ptr [ebp - 0x50], esp
+  001A06F8  push 0x354e3e14
+-> 001A06FD  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0706  push eax
+  001A0707  mov ecx, esi
+-> 001A0709  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A071A  mov ecx, esp
+  001A071C  mov dword ptr [ebp - 0x50], esp
+-> 001A071F  push 0x354e3e08   ;  STR"Blade_End02"
+  001A071C  mov dword ptr [ebp - 0x50], esp
+  001A071F  push 0x354e3e08
+-> 001A0724  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0731  mov ecx, esp
+  001A0733  mov dword ptr [ebp - 0x50], esp
+-> 001A0736  push 0x354c9120   ;  STR"Blade_Start00"
+  001A0733  mov dword ptr [ebp - 0x50], esp
+  001A0736  push 0x354c9120
+-> 001A073B  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0744  push ecx
+  001A0745  mov ecx, esi
+-> 001A0747  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A0755  mov ecx, esp
+  001A0757  mov dword ptr [ebp - 0x50], esp
+-> 001A075A  push 0x354c914c   ;  STR"Blade_End00"
+  001A075A  push 0x354c914c
+  001A075F  mov dword ptr [ebp - 0x64], edx
+-> 001A0762  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A076E  mov ecx, esp
+  001A0770  mov dword ptr [ebp - 0x50], esp
+-> 001A0773  push 0x354e3dec   ;  STR"Blade_Start01"
+  001A0770  mov dword ptr [ebp - 0x50], esp
+  001A0773  push 0x354e3dec
+-> 001A0778  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0781  push ecx
+  001A0782  mov ecx, esi
+-> 001A0784  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A0792  mov ecx, esp
+  001A0794  mov dword ptr [ebp - 0x50], esp
+-> 001A0797  push 0x354e3dfc   ;  STR"Blade_End01"
+  001A0797  push 0x354e3dfc
+  001A079C  mov dword ptr [ebp - 0x64], edx
+-> 001A079F  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A07A8  push eax
+  001A07A9  mov ecx, esi
+-> 001A07AB  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A07BD  mov dword ptr [ebp - 0x58], edx
+  001A07C0  mov dword ptr [ebp - 0x54], eax
+-> 001A07C3  call 0x166ec0   ;  EXP:?IsBladeFlagOn@CNpcBase@@QAEHXZ
+  001A07F5  mov dword ptr [eax + 4], ebx
+  001A07F8  mov dword ptr [eax + 8], edx
+-> 001A07FB  call 0x15e840   ;  EXP:?GetBladeTrail@CNpcBase@@QAEAAVCBladeTrail@@XZ
+  001A07FB  call 0x15e840
+  001A0800  mov ecx, eax
+-> 001A0802  call dword ptr [0x354bebb4]   ;  IAT:Engine.dll!?FadeIn@CBladeTrail@@QAEXV?$Vector@M$02@@0M@Z
+  001A0811  mov dword ptr [eax + 4], ebx
+  001A0814  mov dword ptr [eax + 8], edx
+-> 001A0817  call 0x15e840   ;  EXP:?GetBladeTrail@CNpcBase@@QAEAAVCBladeTrail@@XZ
+  001A0817  call 0x15e840
+  001A081C  mov ecx, eax
+-> 001A081E  call dword ptr [0x354bebb0]   ;  IAT:Engine.dll!?FadeOut@CBladeTrail@@QAEXV?$Vector@M$02@@0M@Z
+  001A081E  call dword ptr [0x354bebb0]
+  001A0824  mov ecx, esi
+-> 001A0826  call 0x164da0   ;  EXP:?RenderBladeTrail@CNpcBase@@QAEXXZ
+  001A0892  mov dword ptr [esi + 0x830], edi
+  001A0898  fld dword ptr [0x354c1a4c]
+-> 001A089E  mov dword ptr [esi + 0x82c], edi   ; STATE
+  001A089E  mov dword ptr [esi + 0x82c], edi
+  001A08A4  fstp dword ptr [esp]
+-> 001A08A7  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  001A08A4  fstp dword ptr [esp]
+  001A08A7  call dword ptr [0x354be264]
+-> 001A08AD  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A08C7  mov dword ptr [ebp - 0x10], esp
+  001A08CA  je 0x1a0920
+-> 001A08CC  push 0x354ed3bc   ;  STR"Range_Attack_01"
+  001A08CA  je 0x1a0920
+  001A08CC  push 0x354ed3bc
+-> 001A08D1  mov dword ptr [esi + 0x828], 4   ; STATE
+  001A08CC  push 0x354ed3bc
+  001A08D1  mov dword ptr [esi + 0x828], 4
+-> 001A08DB  mov dword ptr [esi + 0x82c], 3   ; STATE
+  001A08D1  mov dword ptr [esi + 0x828], 4
+  001A08DB  mov dword ptr [esi + 0x82c], 3
+-> 001A08E5  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A08E5  call dword ptr [0x354be074]
+  001A08EB  mov ecx, esi
+-> 001A08ED  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A08EB  mov ecx, esi
+  001A08ED  call 0x15ef30
+-> 001A08F2  push 0x354ed390   ;  STR"SoundsSV\Npcs\npcDiablo\Range_Attack_01.wav"
+  001A08F7  lea ecx, [ebp - 0x18]
+  001A08FA  mov edi, eax
+-> 001A08FC  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A0909  mov ecx, esi
+  001A090B  mov dword ptr [ebp - 4], 3
+-> 001A0912  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A0918  lea ecx, [ebp - 0x18]
+  001A091B  jmp 0x1a0a1c
+-> 001A0920  push 0x354ed380   ;  STR"Range_Attack_03"
+  001A091B  jmp 0x1a0a1c
+  001A0920  push 0x354ed380
+-> 001A0925  mov dword ptr [esi + 0x82c], 5   ; STATE
+  001A0920  push 0x354ed380
+  001A0925  mov dword ptr [esi + 0x82c], 5
+-> 001A092F  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A092F  call dword ptr [0x354be074]
+  001A0935  mov ecx, esi
+-> 001A0937  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A0935  mov ecx, esi
+  001A0937  call 0x15ef30
+-> 001A093C  push 0x354ed354   ;  STR"SoundsSV\Npcs\npcDiablo\Range_Attack_03.wav"
+  001A0941  lea ecx, [ebp - 0x20]
+  001A0944  mov edi, eax
+-> 001A0946  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A0953  mov ecx, esi
+  001A0955  mov dword ptr [ebp - 4], 2
+-> 001A095C  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A0965  jmp 0x1a0a1c
+  001A096A  xor ecx, ecx
+-> 001A096C  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A096C  call dword ptr [0x354be058]
+  001A0972  mov ecx, dword ptr [esi + 0x39a8]
+-> 001A0978  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A0981  mov dword ptr [ebp - 0x10], esp
+  001A0984  mov dword ptr [esi + 0x39a8], edi
+-> 001A098A  push 0x354ed344   ;  STR"Range_Attack_02"
+  001A0984  mov dword ptr [esi + 0x39a8], edi
+  001A098A  push 0x354ed344
+-> 001A098F  mov dword ptr [esi + 0x82c], 4   ; STATE
+  001A098A  push 0x354ed344
+  001A098F  mov dword ptr [esi + 0x82c], 4
+-> 001A0999  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0999  call dword ptr [0x354be074]
+  001A099F  mov ecx, esi
+-> 001A09A1  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A099F  mov ecx, esi
+  001A09A1  call 0x15ef30
+-> 001A09A6  push 0x354ed318   ;  STR"SoundsSV\Npcs\npcDiablo\Range_Attack_02.wav"
+  001A09AB  lea ecx, [ebp - 0x28]
+  001A09AE  mov edi, eax
+-> 001A09B0  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A09BD  mov ecx, esi
+  001A09BF  mov dword ptr [ebp - 4], 1
+-> 001A09C6  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A09D2  mov ecx, esp
+  001A09D4  mov dword ptr [ebp - 0x10], esp
+-> 001A09D7  push 0x354ed3bc   ;  STR"Range_Attack_01"
+  001A09D4  mov dword ptr [ebp - 0x10], esp
+  001A09D7  push 0x354ed3bc
+-> 001A09DC  mov dword ptr [esi + 0x82c], 3   ; STATE
+  001A09D7  push 0x354ed3bc
+  001A09DC  mov dword ptr [esi + 0x82c], 3
+-> 001A09E6  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A09E6  call dword ptr [0x354be074]
+  001A09EC  mov ecx, esi
+-> 001A09EE  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A09EC  mov ecx, esi
+  001A09EE  call 0x15ef30
+-> 001A09F3  push 0x354ed390   ;  STR"SoundsSV\Npcs\npcDiablo\Range_Attack_01.wav"
+  001A09F8  lea ecx, [ebp - 0x30]
+  001A09FB  mov edi, eax
+-> 001A09FD  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A0A0A  mov ecx, esi
+  001A0A0C  mov dword ptr [ebp - 4], 0
+-> 001A0A13  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A0A1C  or ebx, 0xffffffff
+  001A0A1F  mov dword ptr [ebp - 4], ebx
+-> 001A0A22  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  001A0A2A  push edi
+  001A0A2B  mov ecx, esi
+-> 001A0A2D  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  001A0A32  push edi
+  001A0A33  mov ecx, esi
+-> 001A0A35  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  001A0A41  mov ecx, esi
+  001A0A43  fstp dword ptr [esp]
+-> 001A0A46  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  001A0A46  call dword ptr [0x354be278]
+  001A0A4C  lea ecx, [ebp - 0x38]
+-> 001A0A4F  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0A55  push eax
+  001A0A56  push 0
+-> 001A0A58  push 0x565000c   ;  EIDpush:0x565000c
+  001A0A56  push 0
+  001A0A58  push 0x565000c
+-> 001A0A5D  push 0x565000b   ;  EIDpush:0x565000b
+  001A0A62  mov ecx, esi
+  001A0A64  mov dword ptr [ebp - 4], 4
+-> 001A0A6B  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0A71  lea ecx, [ebp - 0x38]
+  001A0A74  mov dword ptr [ebp - 4], ebx
+-> 001A0A77  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0ADC  mov dword ptr [esi + 0x7cc], edi
+  001A0AE2  mov dword ptr [esi + 0x830], edi
+-> 001A0AE8  mov dword ptr [esi + 0x82c], edi   ; STATE
+  001A0AE2  mov dword ptr [esi + 0x830], edi
+  001A0AE8  mov dword ptr [esi + 0x82c], edi
+-> 001A0AEE  call 0x15ec70   ;  EXP:?GetBodyVectorInAbsSpace@CNpcBase@@QAEXPAVCEntity@@AAV?$Vector@M$02@@@Z
+  001A0B13  fld dword ptr [0x354c1a4c]
+  001A0B19  fstp dword ptr [esp]
+-> 001A0B1C  call dword ptr [0x354be264]   ;  IAT:Engine.dll!?Set3DParameters@CSoundObject@@QAEXMMMMH@Z
+  001A0B19  fstp dword ptr [esp]
+  001A0B1C  call dword ptr [0x354be264]
+-> 001A0B22  cmp dword ptr [esi + 0x828], 7   ; STATE
+  001A0B2A  mov ecx, esp
+  001A0B2C  mov dword ptr [ebp - 0x10], esp
+-> 001A0B2F  mov dword ptr [esi + 0x82c], 4   ; STATE
+  001A0B2C  mov dword ptr [ebp - 0x10], esp
+  001A0B2F  mov dword ptr [esi + 0x82c], 4
+-> 001A0B39  push 0x354ed3fc   ;  STR"Distance_Attack_01"
+  001A0B39  push 0x354ed3fc
+  001A0B3E  je 0x1a0b82
+-> 001A0B40  mov dword ptr [esi + 0x828], 9   ; STATE
+  001A0B3E  je 0x1a0b82
+  001A0B40  mov dword ptr [esi + 0x828], 9
+-> 001A0B4A  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0B4A  call dword ptr [0x354be074]
+  001A0B50  mov ecx, esi
+-> 001A0B52  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A0B50  mov ecx, esi
+  001A0B52  call 0x15ef30
+-> 001A0B57  push 0x354ed3cc   ;  STR"SoundsSV\Npcs\npcDiablo\Distance_Attack_01.wav"
+  001A0B5C  lea ecx, [ebp - 0x14]
+  001A0B5F  mov edi, eax
+-> 001A0B61  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A0B6E  mov ecx, esi
+  001A0B70  mov dword ptr [ebp - 4], 1
+-> 001A0B77  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A0B7D  lea ecx, [ebp - 0x14]
+  001A0B80  jmp 0x1a0bb8
+-> 001A0B82  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A0B82  call dword ptr [0x354be074]
+  001A0B88  mov ecx, esi
+-> 001A0B8A  call 0x15ef30   ;  EXP:?GetAnimIDFromString@CNpcBase@@QAEJVCTString@@@Z
+  001A0B88  mov ecx, esi
+  001A0B8A  call 0x15ef30
+-> 001A0B8F  push 0x354ed3cc   ;  STR"SoundsSV\Npcs\npcDiablo\Distance_Attack_01.wav"
+  001A0B94  lea ecx, [ebp - 0x1c]
+  001A0B97  mov edi, eax
+-> 001A0B99  call dword ptr [0x354be4c8]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBD@Z
+  001A0BA6  mov ecx, esi
+  001A0BA8  mov dword ptr [ebp - 4], 0
+-> 001A0BAF  call dword ptr [0x354be524]   ;  IAT:Engine.dll!?PlaySoundA@CEntity@@QAEXAAVCSoundObject@@ABVCTFileName@@J@Z
+  001A0BB8  or ebx, 0xffffffff
+  001A0BBB  mov dword ptr [ebp - 4], ebx
+-> 001A0BBE  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  001A0BC6  push edi
+  001A0BC7  mov ecx, esi
+-> 001A0BC9  call 0x16ac00   ;  EXP:?ChangeAnimation@CNpcBase@@QAEXJK@Z
+  001A0BCE  push edi
+  001A0BCF  mov ecx, esi
+-> 001A0BD1  call 0x15f8b0   ;  EXP:?GetAnimLength@CNpcBase@@QAEMH@Z
+  001A0BDD  mov ecx, esi
+  001A0BDF  fstp dword ptr [esp]
+-> 001A0BE2  call dword ptr [0x354be278]   ;  IAT:Engine.dll!?SetTimerAfter@CRationalEntity@@QAEXM@Z
+  001A0BE2  call dword ptr [0x354be278]
+  001A0BE8  lea ecx, [ebp - 0x24]
+-> 001A0BEB  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0BF1  push eax
+  001A0BF2  push 0
+-> 001A0BF4  push 0x5650012   ;  EIDpush:0x5650012
+  001A0BF2  push 0
+  001A0BF4  push 0x5650012
+-> 001A0BF9  push 0x5650011   ;  EIDpush:0x5650011
+  001A0BFE  mov ecx, esi
+  001A0C00  mov dword ptr [ebp - 4], 2
+-> 001A0C07  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0C0D  lea ecx, [ebp - 0x24]
+  001A0C10  mov dword ptr [ebp - 4], ebx
+-> 001A0C13  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0C60  jne 0x1a0c92
+  001A0C62  lea ecx, [ebp - 0x14]
+-> 001A0C65  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A0C65  call dword ptr [0x354be28c]
+  001A0C6B  push eax
+-> 001A0C6C  push 0x5650017   ;  EIDpush:0x5650017
+  001A0C71  mov ecx, esi
+  001A0C73  mov dword ptr [ebp - 4], 0
+-> 001A0C7A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A0C80  lea ecx, [ebp - 0x14]
+  001A0C83  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0C8A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A0C8A  call dword ptr [0x354be284]
+  001A0C90  jmp 0x1a0ce4
+-> 001A0C92  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A0C9C  push 1
+  001A0C9E  mov ecx, esi
+-> 001A0CA0  call 0x165f80   ;  EXP:?SendEAttackEvent@CNpcBase@@QAEXE@Z
+  001A0CA0  call 0x165f80
+  001A0CA5  lea ecx, [ebp - 0x1c]
+-> 001A0CA8  mov dword ptr [esi + 0x828], 1   ; STATE
+  001A0CA5  lea ecx, [ebp - 0x1c]
+  001A0CA8  mov dword ptr [esi + 0x828], 1
+-> 001A0CB2  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0CB8  push eax
+  001A0CB9  push 0
+-> 001A0CBB  push 0x5650018   ;  EIDpush:0x5650018
+  001A0CB9  push 0
+  001A0CBB  push 0x5650018
+-> 001A0CC0  push 0x5650017   ;  EIDpush:0x5650017
+  001A0CC5  mov ecx, esi
+  001A0CC7  mov dword ptr [ebp - 4], 1
+-> 001A0CCE  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0CD4  lea ecx, [ebp - 0x1c]
+  001A0CD7  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0CDE  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0D30  jne 0x1a0d62
+  001A0D32  lea ecx, [ebp - 0x14]
+-> 001A0D35  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A0D35  call dword ptr [0x354be28c]
+  001A0D3B  push eax
+-> 001A0D3C  push 0x565001a   ;  EIDpush:0x565001a
+  001A0D41  mov ecx, esi
+  001A0D43  mov dword ptr [ebp - 4], 0
+-> 001A0D4A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A0D50  lea ecx, [ebp - 0x14]
+  001A0D53  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0D5A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A0D5A  call dword ptr [0x354be284]
+  001A0D60  jmp 0x1a0db4
+-> 001A0D62  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A0D6C  push 2
+  001A0D6E  mov ecx, esi
+-> 001A0D70  call 0x165f80   ;  EXP:?SendEAttackEvent@CNpcBase@@QAEXE@Z
+  001A0D70  call 0x165f80
+  001A0D75  lea ecx, [ebp - 0x1c]
+-> 001A0D78  mov dword ptr [esi + 0x828], 2   ; STATE
+  001A0D75  lea ecx, [ebp - 0x1c]
+  001A0D78  mov dword ptr [esi + 0x828], 2
+-> 001A0D82  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0D88  push eax
+  001A0D89  push 0
+-> 001A0D8B  push 0x565001b   ;  EIDpush:0x565001b
+  001A0D89  push 0
+  001A0D8B  push 0x565001b
+-> 001A0D90  push 0x565001a   ;  EIDpush:0x565001a
+  001A0D95  mov ecx, esi
+  001A0D97  mov dword ptr [ebp - 4], 1
+-> 001A0D9E  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0DA4  lea ecx, [ebp - 0x1c]
+  001A0DA7  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0DAE  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0E00  jne 0x1a0e32
+  001A0E02  lea ecx, [ebp - 0x14]
+-> 001A0E05  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  001A0E05  call dword ptr [0x354be294]
+  001A0E0B  push eax
+-> 001A0E0C  push 0x565001d   ;  EIDpush:0x565001d
+  001A0E11  mov ecx, esi
+  001A0E13  mov dword ptr [ebp - 4], 0
+-> 001A0E1A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A0E20  lea ecx, [ebp - 0x14]
+  001A0E23  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0E2A  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  001A0E2A  call dword ptr [0x354be290]
+  001A0E30  jmp 0x1a0e84
+-> 001A0E32  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A0E3C  push 1
+  001A0E3E  mov ecx, esi
+-> 001A0E40  call 0x166250   ;  EXP:?SendERangeAttackEvent@CNpcBase@@QAEXE@Z
+  001A0E40  call 0x166250
+  001A0E45  lea ecx, [ebp - 0x1c]
+-> 001A0E48  mov dword ptr [esi + 0x828], 4   ; STATE
+  001A0E45  lea ecx, [ebp - 0x1c]
+  001A0E48  mov dword ptr [esi + 0x828], 4
+-> 001A0E52  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0E58  push eax
+  001A0E59  push 0
+-> 001A0E5B  push 0x565001e   ;  EIDpush:0x565001e
+  001A0E59  push 0
+  001A0E5B  push 0x565001e
+-> 001A0E60  push 0x565001d   ;  EIDpush:0x565001d
+  001A0E65  mov ecx, esi
+  001A0E67  mov dword ptr [ebp - 4], 1
+-> 001A0E6E  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0E74  lea ecx, [ebp - 0x1c]
+  001A0E77  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0E7E  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0ED0  jne 0x1a0f02
+  001A0ED2  lea ecx, [ebp - 0x14]
+-> 001A0ED5  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A0ED5  call dword ptr [0x354be28c]
+  001A0EDB  push eax
+-> 001A0EDC  push 0x5650020   ;  EIDpush:0x5650020
+  001A0EE1  mov ecx, esi
+  001A0EE3  mov dword ptr [ebp - 4], 0
+-> 001A0EEA  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A0EF0  lea ecx, [ebp - 0x14]
+  001A0EF3  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0EFA  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A0EFA  call dword ptr [0x354be284]
+  001A0F00  jmp 0x1a0f54
+-> 001A0F02  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A0F0C  push 2
+  001A0F0E  mov ecx, esi
+-> 001A0F10  call 0x166250   ;  EXP:?SendERangeAttackEvent@CNpcBase@@QAEXE@Z
+  001A0F10  call 0x166250
+  001A0F15  lea ecx, [ebp - 0x1c]
+-> 001A0F18  mov dword ptr [esi + 0x828], 5   ; STATE
+  001A0F15  lea ecx, [ebp - 0x1c]
+  001A0F18  mov dword ptr [esi + 0x828], 5
+-> 001A0F22  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0F28  push eax
+  001A0F29  push 0
+-> 001A0F2B  push 0x5650021   ;  EIDpush:0x5650021
+  001A0F29  push 0
+  001A0F2B  push 0x5650021
+-> 001A0F30  push 0x5650020   ;  EIDpush:0x5650020
+  001A0F35  mov ecx, esi
+  001A0F37  mov dword ptr [ebp - 4], 1
+-> 001A0F3E  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A0F44  lea ecx, [ebp - 0x1c]
+  001A0F47  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0F4E  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A0FA0  jne 0x1a0fd2
+  001A0FA2  lea ecx, [ebp - 0x14]
+-> 001A0FA5  call dword ptr [0x354be294]   ;  IAT:Engine.dll!??0EVoid@@QAE@XZ
+  001A0FA5  call dword ptr [0x354be294]
+  001A0FAB  push eax
+-> 001A0FAC  push 0x5650023   ;  EIDpush:0x5650023
+  001A0FB1  mov ecx, esi
+  001A0FB3  mov dword ptr [ebp - 4], 0
+-> 001A0FBA  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A0FC0  lea ecx, [ebp - 0x14]
+  001A0FC3  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A0FCA  call dword ptr [0x354be290]   ;  IAT:Engine.dll!??1EVoid@@UAE@XZ
+  001A0FCA  call dword ptr [0x354be290]
+  001A0FD0  jmp 0x1a1024
+-> 001A0FD2  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A0FDC  push 3
+  001A0FDE  mov ecx, esi
+-> 001A0FE0  call 0x166250   ;  EXP:?SendERangeAttackEvent@CNpcBase@@QAEXE@Z
+  001A0FE0  call 0x166250
+  001A0FE5  lea ecx, [ebp - 0x1c]
+-> 001A0FE8  mov dword ptr [esi + 0x828], 6   ; STATE
+  001A0FE5  lea ecx, [ebp - 0x1c]
+  001A0FE8  mov dword ptr [esi + 0x828], 6
+-> 001A0FF2  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A0FF8  push eax
+  001A0FF9  push 0
+-> 001A0FFB  push 0x5650024   ;  EIDpush:0x5650024
+  001A0FF9  push 0
+  001A0FFB  push 0x5650024
+-> 001A1000  push 0x5650023   ;  EIDpush:0x5650023
+  001A1005  mov ecx, esi
+  001A1007  mov dword ptr [ebp - 4], 1
+-> 001A100E  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A1014  lea ecx, [ebp - 0x1c]
+  001A1017  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A101E  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A1070  jne 0x1a10a2
+  001A1072  lea ecx, [ebp - 0x14]
+-> 001A1075  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A1075  call dword ptr [0x354be28c]
+  001A107B  push eax
+-> 001A107C  push 0x5650026   ;  EIDpush:0x5650026
+  001A1081  mov ecx, esi
+  001A1083  mov dword ptr [ebp - 4], 0
+-> 001A108A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A1090  lea ecx, [ebp - 0x14]
+  001A1093  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A109A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A109A  call dword ptr [0x354be284]
+  001A10A0  jmp 0x1a10f4
+-> 001A10A2  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A10AC  push 1
+  001A10AE  mov ecx, esi
+-> 001A10B0  call 0x166070   ;  EXP:?SendEEffectAttackEvent@CNpcBase@@QAEXE@Z
+  001A10B0  call 0x166070
+  001A10B5  lea ecx, [ebp - 0x1c]
+-> 001A10B8  mov dword ptr [esi + 0x828], 9   ; STATE
+  001A10B5  lea ecx, [ebp - 0x1c]
+  001A10B8  mov dword ptr [esi + 0x828], 9
+-> 001A10C2  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A10C8  push eax
+  001A10C9  push 0
+-> 001A10CB  push 0x5650027   ;  EIDpush:0x5650027
+  001A10C9  push 0
+  001A10CB  push 0x5650027
+-> 001A10D0  push 0x5650026   ;  EIDpush:0x5650026
+  001A10D5  mov ecx, esi
+  001A10D7  mov dword ptr [ebp - 4], 1
+-> 001A10DE  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A10E4  lea ecx, [ebp - 0x1c]
+  001A10E7  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A10EE  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A1140  jne 0x1a1172
+  001A1142  lea ecx, [ebp - 0x14]
+-> 001A1145  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A1145  call dword ptr [0x354be28c]
+  001A114B  push eax
+-> 001A114C  push 0x5650029   ;  EIDpush:0x5650029
+  001A1151  mov ecx, esi
+  001A1153  mov dword ptr [ebp - 4], 0
+-> 001A115A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A1160  lea ecx, [ebp - 0x14]
+  001A1163  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A116A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A116A  call dword ptr [0x354be284]
+  001A1170  jmp 0x1a11c4
+-> 001A1172  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A117C  push 1
+  001A117E  mov ecx, esi
+-> 001A1180  call 0x166160   ;  EXP:?SendELongDistanceAttackEvent@CNpcBase@@QAEXE@Z
+  001A1180  call 0x166160
+  001A1185  lea ecx, [ebp - 0x1c]
+-> 001A1188  mov dword ptr [esi + 0x828], 7   ; STATE
+  001A1185  lea ecx, [ebp - 0x1c]
+  001A1188  mov dword ptr [esi + 0x828], 7
+-> 001A1192  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A1198  push eax
+  001A1199  push 0
+-> 001A119B  push 0x565002a   ;  EIDpush:0x565002a
+  001A1199  push 0
+  001A119B  push 0x565002a
+-> 001A11A0  push 0x5650029   ;  EIDpush:0x5650029
+  001A11A5  mov ecx, esi
+  001A11A7  mov dword ptr [ebp - 4], 1
+-> 001A11AE  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A11B4  lea ecx, [ebp - 0x1c]
+  001A11B7  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A11BE  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A1210  jne 0x1a1242
+  001A1212  lea ecx, [ebp - 0x14]
+-> 001A1215  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A1215  call dword ptr [0x354be28c]
+  001A121B  push eax
+-> 001A121C  push 0x565002c   ;  EIDpush:0x565002c
+  001A1221  mov ecx, esi
+  001A1223  mov dword ptr [ebp - 4], 0
+-> 001A122A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A1230  lea ecx, [ebp - 0x14]
+  001A1233  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A123A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A123A  call dword ptr [0x354be284]
+  001A1240  jmp 0x1a1294
+-> 001A1242  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A124C  push 1
+  001A124E  mov ecx, esi
+-> 001A1250  call 0x166340   ;  EXP:?SendEOverallAttackEvent@CNpcBase@@QAEXE@Z
+  001A1250  call 0x166340
+  001A1255  lea ecx, [ebp - 0x1c]
+-> 001A1258  mov dword ptr [esi + 0x828], 0xa   ; STATE
+  001A1255  lea ecx, [ebp - 0x1c]
+  001A1258  mov dword ptr [esi + 0x828], 0xa
+-> 001A1262  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A1268  push eax
+  001A1269  push 0
+-> 001A126B  push 0x565002d   ;  EIDpush:0x565002d
+  001A1269  push 0
+  001A126B  push 0x565002d
+-> 001A1270  push 0x565002c   ;  EIDpush:0x565002c
+  001A1275  mov ecx, esi
+  001A1277  mov dword ptr [ebp - 4], 1
+-> 001A127E  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A1284  lea ecx, [ebp - 0x1c]
+  001A1287  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A128E  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A1339  push eax
+  001A133A  mov ecx, esi
+-> 001A133C  call 0x16a2f0   ;  EXP:?CollisionDist@CNpcBase@@QAEMPAVCEntity@@@Z
+  001A1360  push ecx
+  001A1361  fstp dword ptr [esp]
+-> 001A1364  call dword ptr [0x354be74c]   ;  IAT:Engine.dll!?Cos@@YAMM@Z
+  001A136D  push edi
+  001A136E  mov ecx, esi
+-> 001A1370  call 0x170300   ;  EXP:?CanAttackEnemy@CNpcBase@@QAEHPAVCEntity@@M@Z
+  001A1377  je 0x1a14a2
+  001A137D  mov ecx, esi
+-> 001A137F  call 0x170230   ;  EXP:?StopMoving@CNpcBase@@QAEXXZ
+  001A138E  mov ecx, esi
+  001A1390  fstp dword ptr [ebp - 0x10]
+-> 001A1393  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A13AC  faddp st(1)
+  001A13AE  fstp dword ptr [esi + 0x5bc]
+-> 001A13B4  call 0x166af0   ;  EXP:?AddToFuss@CNpcBase@@QAEXXZ
+  001A13AE  fstp dword ptr [esi + 0x5bc]
+  001A13B4  call 0x166af0
+-> 001A13B9  call dword ptr [0x354bf2d4]   ;  IAT:WINMM.dll!timeGetTime
+  001A13B9  call dword ptr [0x354bf2d4]
+  001A13BF  push eax
+-> 001A13C0  call dword ptr [0x354bf108]   ;  IAT:MSVCR100.dll!srand
+  001A13C0  call dword ptr [0x354bf108]
+  001A13C6  add esp, 4
+-> 001A13C9  call dword ptr [0x354bf0f4]   ;  IAT:MSVCR100.dll!rand
+  001A13F6  je 0x1a146b
+  001A13F8  lea ecx, [ebp - 0x14]
+-> 001A13FB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A1402  push 0
+  001A1404  mov dword ptr [ebp - 4], 1
+-> 001A140B  push 0x5650042   ;  EIDpush:0x5650042
+  001A1466  jmp 0x1a1333
+  001A146B  lea ecx, [ebp - 0x1c]
+-> 001A146E  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A1474  push eax
+  001A1475  push 0
+-> 001A1477  push 0x5650034   ;  EIDpush:0x5650034
+  001A1475  push 0
+  001A1477  push 0x5650034
+-> 001A147C  push 0x5650033   ;  EIDpush:0x5650033
+  001A1481  mov ecx, esi
+  001A1483  mov dword ptr [ebp - 4], 2
+-> 001A148A  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A1490  lea ecx, [ebp - 0x1c]
+  001A1493  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A149A  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A14A0  jmp 0x1a14d7
+  001A14A2  lea ecx, [ebp - 0x14]
+-> 001A14A5  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A14AC  push 0
+  001A14AE  mov dword ptr [ebp - 4], 0
+-> 001A14B5  push 0x5650059   ;  EIDpush:0x5650059
+  001A14AE  mov dword ptr [ebp - 4], 0
+  001A14B5  push 0x5650059
+-> 001A14BA  push 0x5650033   ;  EIDpush:0x5650033
+  001A14BA  push 0x5650033
+  001A14BF  mov ecx, esi
+-> 001A14C1  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A14C7  lea ecx, [ebp - 0x14]
+  001A14CA  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A14D1  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A1519  mov eax, dword ptr [esi + 0x368]
+  001A151F  push eax
+-> 001A1520  call 0x16a2f0   ;  EXP:?CollisionDist@CNpcBase@@QAEMPAVCEntity@@@Z
+  001A153E  push eax
+  001A153F  mov ecx, esi
+-> 001A1541  call 0x16a2f0   ;  EXP:?CollisionDist@CNpcBase@@QAEMPAVCEntity@@@Z
+  001A1565  push ecx
+  001A1566  fstp dword ptr [esp]
+-> 001A1569  call dword ptr [0x354be74c]   ;  IAT:Engine.dll!?Cos@@YAMM@Z
+  001A1572  push edi
+  001A1573  mov ecx, esi
+-> 001A1575  call 0x170300   ;  EXP:?CanAttackEnemy@CNpcBase@@QAEHPAVCEntity@@M@Z
+  001A157C  je 0x1a164e
+  001A1582  mov ecx, esi
+-> 001A1584  call 0x170230   ;  EXP:?StopMoving@CNpcBase@@QAEXXZ
+  001A1593  mov ecx, esi
+  001A1595  fstp dword ptr [ebp - 0x10]
+-> 001A1598  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A15B1  faddp st(1)
+  001A15B3  fstp dword ptr [esi + 0x5bc]
+-> 001A15B9  call 0x166af0   ;  EXP:?AddToFuss@CNpcBase@@QAEXXZ
+  001A15B3  fstp dword ptr [esi + 0x5bc]
+  001A15B9  call 0x166af0
+-> 001A15BE  call dword ptr [0x354bf2d4]   ;  IAT:WINMM.dll!timeGetTime
+  001A15BE  call dword ptr [0x354bf2d4]
+  001A15C4  push eax
+-> 001A15C5  call dword ptr [0x354bf108]   ;  IAT:MSVCR100.dll!srand
+  001A15C5  call dword ptr [0x354bf108]
+  001A15CB  add esp, 4
+-> 001A15CE  call dword ptr [0x354bf0f4]   ;  IAT:MSVCR100.dll!rand
+  001A15FB  je 0x1a1617
+  001A15FD  lea ecx, [ebp - 0x14]
+-> 001A1600  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A1607  push 0
+  001A1609  mov dword ptr [ebp - 4], 1
+-> 001A1610  push 0x5650051   ;  EIDpush:0x5650051
+  001A1615  jmp 0x1a1666
+  001A1617  lea ecx, [ebp - 0x1c]
+-> 001A161A  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A1620  push eax
+  001A1621  push 0
+-> 001A1623  push 0x5650043   ;  EIDpush:0x5650043
+  001A1621  push 0
+  001A1623  push 0x5650043
+-> 001A1628  push 0x5650059   ;  EIDpush:0x5650059
+  001A162D  mov ecx, esi
+  001A162F  mov dword ptr [ebp - 4], 2
+-> 001A1636  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A163C  lea ecx, [ebp - 0x1c]
+  001A163F  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A1646  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A164C  jmp 0x1a1683
+  001A164E  lea ecx, [ebp - 0x14]
+-> 001A1651  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A1658  push 0
+  001A165A  mov dword ptr [ebp - 4], 0
+-> 001A1661  push 0x5650057   ;  EIDpush:0x5650057
+  001A165A  mov dword ptr [ebp - 4], 0
+  001A1661  push 0x5650057
+-> 001A1666  push 0x5650059   ;  EIDpush:0x5650059
+  001A1666  push 0x5650059
+  001A166B  mov ecx, esi
+-> 001A166D  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A1673  lea ecx, [ebp - 0x14]
+  001A1676  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A167D  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A16C9  mov eax, dword ptr [esi + 0x368]
+  001A16CF  push eax
+-> 001A16D0  call 0x16a2f0   ;  EXP:?CollisionDist@CNpcBase@@QAEMPAVCEntity@@@Z
+  001A16EE  push eax
+  001A16EF  mov ecx, esi
+-> 001A16F1  call 0x16a2f0   ;  EXP:?CollisionDist@CNpcBase@@QAEMPAVCEntity@@@Z
+  001A1715  push ecx
+  001A1716  fstp dword ptr [esp]
+-> 001A1719  call dword ptr [0x354be74c]   ;  IAT:Engine.dll!?Cos@@YAMM@Z
+  001A1722  push edi
+  001A1723  mov ecx, esi
+-> 001A1725  call 0x170300   ;  EXP:?CanAttackEnemy@CNpcBase@@QAEHPAVCEntity@@M@Z
+  001A172C  je 0x1a17a1
+  001A172E  mov ecx, esi
+-> 001A1730  call 0x170230   ;  EXP:?StopMoving@CNpcBase@@QAEXXZ
+  001A173F  mov ecx, esi
+  001A1741  fstp dword ptr [ebp - 0x10]
+-> 001A1744  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A175D  faddp st(1)
+  001A175F  fstp dword ptr [esi + 0x5bc]
+-> 001A1765  call 0x166af0   ;  EXP:?AddToFuss@CNpcBase@@QAEXXZ
+  001A1765  call 0x166af0
+  001A176A  lea ecx, [ebp - 0x1c]
+-> 001A176D  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A1773  push eax
+  001A1774  push 0
+-> 001A1776  push 0x5650052   ;  EIDpush:0x5650052
+  001A1774  push 0
+  001A1776  push 0x5650052
+-> 001A177B  push 0x5650057   ;  EIDpush:0x5650057
+  001A1780  mov ecx, esi
+  001A1782  mov dword ptr [ebp - 4], 1
+-> 001A1789  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A178F  lea ecx, [ebp - 0x1c]
+  001A1792  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A1799  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A179F  jmp 0x1a17d6
+  001A17A1  lea ecx, [ebp - 0x14]
+-> 001A17A4  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A17AA  push eax
+  001A17AB  push 0
+-> 001A17AD  push 0x5650055   ;  EIDpush:0x5650055
+  001A17AB  push 0
+  001A17AD  push 0x5650055
+-> 001A17B2  push 0x5650057   ;  EIDpush:0x5650057
+  001A17B7  mov ecx, esi
+  001A17B9  mov dword ptr [ebp - 4], 0
+-> 001A17C0  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A17C6  lea ecx, [ebp - 0x14]
+  001A17C9  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A17D0  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A188A  mov esi, ecx
+  001A188C  xor ecx, ecx
+-> 001A188E  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A188E  call dword ptr [0x354be058]
+  001A1894  mov ecx, dword ptr [esi + 0x39a8]
+-> 001A189A  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A18AA  mov dword ptr [esi + 0x39a8], edi
+  001A18B0  fstp dword ptr [esi + 0x39ac]
+-> 001A18B6  push 0x354ec8dc   ;  STR"EFNMTextures\Effects\Particles\FlameThrowerGradient.tex"
+  001A18B6  push 0x354ec8dc
+  001A18BB  lea ecx, [ebp - 0x18]
+-> 001A18BE  call dword ptr [0x354be21c]   ;  IAT:Engine.dll!??0CTFileName@@QAE@PBDH@Z
+  001A18C5  lea ecx, [esi + 0x39b0]
+  001A18CB  mov dword ptr [ebp - 4], edi
+-> 001A18CE  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  001A18D4  lea ecx, [ebp - 0x18]
+  001A18D7  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A18DE  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  001A1918  mov dword ptr [esi + 0x39c0], edx
+  001A191E  mov dword ptr [esi + 0x39cc], edi
+-> 001A1924  call 0x167a90   ;  EXP:?SetDefaultProperties@CNpcBase@@UAEXXZ
+  001A1979  mov esi, ecx
+  001A197B  lea ecx, [ebp - 0x60]
+-> 001A197E  call 0x19640   ;  EXP:??0ESpawnEffect@@QAE@XZ
+  001A19C1  mov dword ptr [ebp - 0x34], edx
+  001A19C4  mov dword ptr [ebp - 0x58], 0x47
+-> 001A19CB  call dword ptr [0x354be558]   ;  IAT:Engine.dll!??0CPlacement3D@@QAE@ABV?$Vector@M$02@@0@Z
+  001A19D1  push 0
+  001A19D3  push -1
+-> 001A19D5  push 0x56500   ;  EIDpush:0x56500
+  001A19DD  push edx
+  001A19DE  mov ecx, esi
+-> 001A19E0  call dword ptr [0x354be06c]   ;  IAT:Engine.dll!?CreateEntity@CEntity@@QAEPAV1@ABVCPlacement3D@@JKH@Z
+  001A19E8  mov ecx, esi
+  001A19EA  mov dword ptr [ebp - 0x7c], esi
+-> 001A19ED  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A1A1C  mov byte ptr [ebp - 4], 1
+  001A1A20  mov dword ptr [esi + 0x24c], edx
+-> 001A1A26  call dword ptr [0x354be068]   ;  IAT:Engine.dll!?Initialize@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A1A2C  mov ecx, esi
+  001A1A2E  mov byte ptr [ebp - 4], 0
+-> 001A1A32  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A1A38  mov ecx, dword ptr [ebp - 0x28]
+  001A1A3B  mov dword ptr [ebp - 4], 2
+-> 001A1A42  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A1A48  lea ecx, [ebp - 0x60]
+  001A1A4B  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A1A52  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A1ABE  je 0x1a1cae
+  001A1AC4  lea ecx, [ebp - 0x40]
+-> 001A1AC7  call dword ptr [0x354be378]   ;  IAT:Engine.dll!??0CPlacement3D@@QAE@XZ
+  001A1B9E  push ecx
+  001A1B9F  fstp dword ptr [ebp - 0x20]
+-> 001A1BA2  call dword ptr [0x354be35c]   ;  IAT:Engine.dll!?DirectionVectorToAngles@@YAXABV?$Vector@M$02@@AAV1@@Z
+  001A1BBC  mov dword ptr [ebp - 0x40], edx
+  001A1BBF  mov dword ptr [ebp - 0x3c], eax
+-> 001A1BC2  call 0x2cc3b0   ;  EXP:??0ELaunchProjectile@@QAE@XZ
+  001A1BC8  lea ecx, [ebp - 0xdc]
+  001A1BCE  mov dword ptr [ebp - 4], 0
+-> 001A1BD5  call dword ptr [0x354be374]   ;  IAT:Engine.dll!??4CEntityID@@QAEABV0@PAVCEntity@@@Z
+  001A1BF5  mov dword ptr [ebp - 0xd8], edx
+  001A1BFB  call 0x4c90
+-> 001A1C00  mov eax, dword ptr [ebx + 0x828]   ; STATE
+  001A1C0D  push ecx
+  001A1C0E  mov ecx, ebx
+-> 001A1C10  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A1C28  lea esi, [ebp - 0x15c]
+  001A1C2E  lea edi, [ebp - 0xb8]
+-> 001A1C34  push 0x56502   ;  EIDpush:0x56502
+  001A1C3E  push edx
+  001A1C3F  mov ecx, ebx
+-> 001A1C41  call dword ptr [0x354be06c]   ;  IAT:Engine.dll!?CreateEntity@CEntity@@QAEPAV1@ABVCPlacement3D@@JKH@Z
+  001A1C49  mov ecx, esi
+  001A1C4B  mov dword ptr [ebp - 0x160], esi
+-> 001A1C51  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A1C60  mov ecx, esi
+  001A1C62  mov byte ptr [ebp - 4], 1
+-> 001A1C66  call dword ptr [0x354be068]   ;  IAT:Engine.dll!?Initialize@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A1C6C  mov ecx, esi
+  001A1C6E  mov byte ptr [ebp - 4], 0
+-> 001A1C72  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A1C78  lea ecx, [ebp - 0xc0]
+  001A1C7E  mov dword ptr [ebp - 4], 3
+-> 001A1C85  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  001A1C8B  lea ecx, [ebp - 0xdc]
+  001A1C91  mov byte ptr [ebp - 4], 2
+-> 001A1C95  call dword ptr [0x354be228]   ;  IAT:Engine.dll!??1CEntityID@@QAE@XZ
+  001A1C9B  lea ecx, [ebp - 0xe4]
+  001A1CA1  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A1CA8  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A1CF8  mov dword ptr fs:[0], eax
+  001A1CFE  mov esi, ecx
+-> 001A1D00  mov eax, dword ptr [esi + 0x82c]   ; STATE
+  001A1D11  je 0x1a1d26
+  001A1D13  xor eax, eax
+-> 001A1D15  mov dword ptr [esi + 0x828], eax   ; STATE
+  001A1D13  xor eax, eax
+  001A1D15  mov dword ptr [esi + 0x828], eax
+-> 001A1D1B  mov dword ptr [esi + 0x82c], eax   ; STATE
+  001A1D27  mov ecx, esp
+  001A1D29  mov dword ptr [ebp - 0x198], esp
+-> 001A1D2F  push 0x354e3e14   ;  STR"Blade_Start02"
+  001A1D29  mov dword ptr [ebp - 0x198], esp
+  001A1D2F  push 0x354e3e14
+-> 001A1D34  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1D3D  push eax
+  001A1D3E  mov ecx, esi
+-> 001A1D40  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A1D54  mov ecx, esp
+  001A1D56  mov dword ptr [ebp - 0x198], esp
+-> 001A1D5C  push 0x354e3e08   ;  STR"Blade_End02"
+  001A1D5C  push 0x354e3e08
+  001A1D61  mov dword ptr [ebp - 0x2c], eax
+-> 001A1D64  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1D73  mov ecx, esp
+  001A1D75  mov dword ptr [ebp - 0x198], esp
+-> 001A1D7B  push 0x354c9120   ;  STR"Blade_Start00"
+  001A1D75  mov dword ptr [ebp - 0x198], esp
+  001A1D7B  push 0x354c9120
+-> 001A1D80  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1D89  push eax
+  001A1D8A  mov ecx, esi
+-> 001A1D8C  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A1DA0  mov ecx, esp
+  001A1DA2  mov dword ptr [ebp - 0x198], esp
+-> 001A1DA8  push 0x354c914c   ;  STR"Blade_End00"
+  001A1DA8  push 0x354c914c
+  001A1DAD  mov dword ptr [ebp - 0x2c], eax
+-> 001A1DB0  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1DBF  mov ecx, esp
+  001A1DC1  mov dword ptr [ebp - 0x198], esp
+-> 001A1DC7  push 0x354e3dec   ;  STR"Blade_Start01"
+  001A1DC1  mov dword ptr [ebp - 0x198], esp
+  001A1DC7  push 0x354e3dec
+-> 001A1DCC  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1DD8  push eax
+  001A1DD9  mov ecx, esi
+-> 001A1DDB  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A1DEF  mov ecx, esp
+  001A1DF1  mov dword ptr [ebp - 0x198], esp
+-> 001A1DF7  push 0x354e3dfc   ;  STR"Blade_End01"
+  001A1DF7  push 0x354e3dfc
+  001A1DFC  mov dword ptr [ebp - 0x2c], eax
+-> 001A1DFF  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A1E0B  push ecx
+  001A1E0C  mov ecx, esi
+-> 001A1E0E  call 0x166ef0   ;  EXP:?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+  001A1E2A  lea ecx, [ebp - 0x194]
+  001A1E30  mov dword ptr [ebp - 0x38], edx
+-> 001A1E33  call dword ptr [0x354be45c]   ;  IAT:Engine.dll!??0CCastRay@@QAE@PAVCEntity@@ABV?$Vector@M$02@@1@Z
+  001A1E5A  mov dword ptr [ebp - 4], 0
+  001A1E61  mov dword ptr [ebp - 0x128], 2
+-> 001A1E6B  call dword ptr [0x354be38c]   ;  IAT:Engine.dll!?GetWorld@CEntity@@QAEPAVCWorld@@XZ
+  001A1E6B  call dword ptr [0x354be38c]
+  001A1E71  mov ecx, eax
+-> 001A1E73  call dword ptr [0x354be458]   ;  IAT:Engine.dll!?CastRay@CWorld@@QAEXAAVCCastRay@@@Z
+  001A1E9F  push edi
+  001A1EA0  mov ecx, esi
+-> 001A1EA2  call 0x166b20   ;  EXP:?IsValidForEnemy@CNpcBase@@QAEHPAVCEntity@@@Z
+  001A1EA7  test eax, eax
+  001A1EA9  je 0x1a233f
+-> 001A1EAF  mov eax, dword ptr [esi + 0x82c]   ; STATE
+  001A1EE6  jne 0x1a233f
+  001A1EEC  mov ecx, esi
+-> 001A1EEE  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A1EF4  mov ecx, edi
+  001A1EF6  mov dword ptr [ebp - 0x198], eax
+-> 001A1EFC  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A1FD8  fstp dword ptr [ebp - 0x20]
+  001A1FDB  call 0x4c90
+-> 001A1FE0  mov ecx, dword ptr [esi + 0x828]   ; STATE
+  001A1FED  push edx
+  001A1FEE  mov ecx, esi
+-> 001A1FF0  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A203F  call edx
+  001A2041  mov eax, 1
+-> 001A2046  cmp dword ptr [esi + 0x828], eax   ; STATE
+  001A2087  jne 0x1a233f
+  001A208D  mov ecx, esi
+-> 001A208F  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A2095  mov ecx, edi
+  001A2097  mov dword ptr [ebp - 0x198], eax
+-> 001A209D  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A2179  fstp dword ptr [ebp - 0x20]
+  001A217C  call 0x4c90
+-> 001A2181  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A218E  push ecx
+  001A218F  mov ecx, esi
+-> 001A2191  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A21D9  jne 0x1a233f
+  001A21DF  mov ecx, esi
+-> 001A21E1  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A21E7  mov ecx, edi
+  001A21E9  mov dword ptr [ebp - 0x198], eax
+-> 001A21EF  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A22CB  fstp dword ptr [ebp - 0x20]
+  001A22CE  call 0x4c90
+-> 001A22D3  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A22E0  push ecx
+  001A22E1  mov ecx, esi
+-> 001A22E3  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A232F  call edx
+  001A2331  xor eax, eax
+-> 001A2333  mov dword ptr [esi + 0x828], eax   ; STATE
+  001A2331  xor eax, eax
+  001A2333  mov dword ptr [esi + 0x828], eax
+-> 001A2339  mov dword ptr [esi + 0x82c], eax   ; STATE
+  001A233F  lea ecx, [ebp - 0x194]
+  001A2345  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A234C  call dword ptr [0x354be448]   ;  IAT:Engine.dll!??1CCastRay@@QAE@XZ
+  001A23A2  cmp dword ptr [ebx + 0x368], esi
+  001A23A8  jne 0x1a23bb
+-> 001A23AA  mov dword ptr [ebx + 0x828], esi   ; STATE
+  001A23A8  jne 0x1a23bb
+  001A23AA  mov dword ptr [ebx + 0x828], esi
+-> 001A23B0  mov dword ptr [ebx + 0x82c], esi   ; STATE
+  001A23B0  mov dword ptr [ebx + 0x82c], esi
+  001A23B6  jmp 0x1a2649
+-> 001A23BB  cmp dword ptr [ebx + 0x828], 5   ; STATE
+  001A23BB  cmp dword ptr [ebx + 0x828], 5
+  001A23C2  jne 0x1a2649
+-> 001A23C8  cmp dword ptr [ebx + 0x82c], 4   ; STATE
+  001A23CF  jne 0x1a2649
+  001A23D5  lea ecx, [ebp - 0x64]
+-> 001A23D8  call dword ptr [0x354be378]   ;  IAT:Engine.dll!??0CPlacement3D@@QAE@XZ
+  001A23D5  lea ecx, [ebp - 0x64]
+  001A23D8  call dword ptr [0x354be378]
+-> 001A23DE  push 0x354e9d84   ;  STR"FIRE_Point"
+  001A23DE  push 0x354e9d84
+  001A23E3  lea ecx, [ebp - 0x1a0]
+-> 001A23E9  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A23F5  push eax
+  001A23F6  mov dword ptr [ebp - 4], esi
+-> 001A23F9  call dword ptr [0x354be560]   ;  IAT:Engine.dll!?ska_StringToID@@YAJABVCTString@@@Z
+  001A2408  mov esi, eax
+  001A240A  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2411  call dword ptr [0x354be248]   ;  IAT:Engine.dll!??1CTString@@QAE@XZ
+  001A241B  push esi
+  001A241C  mov ecx, ebx
+-> 001A241E  call dword ptr [0x354bea08]   ;  IAT:Engine.dll!?GetBoneTransformations@CEntity@@QAEHJAAY0M@M@Z
+  001A245C  mov dword ptr [ebp - 0x5c], ecx
+  001A245F  fstp dword ptr [ebp - 0x44]
+-> 001A2462  call dword ptr [0x354be35c]   ;  IAT:Engine.dll!?DirectionVectorToAngles@@YAXABV?$Vector@M$02@@AAV1@@Z
+  001A247A  push -1
+  001A247C  mov dword ptr [ebp - 0x58], ecx
+-> 001A247F  push 0x56501   ;  EIDpush:0x56501
+  001A248A  mov dword ptr [ebp - 0x54], edx
+  001A248D  mov dword ptr [ebp - 0x50], eax
+-> 001A2490  call dword ptr [0x354be06c]   ;  IAT:Engine.dll!?CreateEntity@CEntity@@QAEPAV1@ABVCPlacement3D@@JKH@Z
+  001A2496  mov ecx, eax
+  001A2498  mov dword ptr [ebp - 0x1a0], eax
+-> 001A249E  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A24A4  lea ecx, [ebp - 0x124]
+  001A24AA  mov dword ptr [ebp - 4], esi
+-> 001A24AD  call 0x205bc0   ;  EXP:??0EProjectileSpawnParam@@QAE@XZ
+  001A24B3  lea ecx, [ebp - 0x11c]
+  001A24B9  mov byte ptr [ebp - 4], 2
+-> 001A24BD  call dword ptr [0x354be374]   ;  IAT:Engine.dll!??4CEntityID@@QAEABV0@PAVCEntity@@@Z
+  001A2500  push edx
+  001A2501  lea ecx, [ebp - 0x104]
+-> 001A2507  call dword ptr [0x354be444]   ;  IAT:Engine.dll!??4CTFileName@@QAEAAV0@ABV0@@Z
+  001A2543  mov dword ptr [ebp - 0xec], 0xce
+  001A254D  call 0x4c90
+-> 001A2552  mov eax, dword ptr [ebx + 0x828]   ; STATE
+  001A255F  push ecx
+  001A2560  mov ecx, ebx
+-> 001A2562  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A2562  call 0x168af0
+  001A2567  mov ecx, ebx
+-> 001A2569  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A25A9  push edx
+  001A25AA  mov ecx, esi
+-> 001A25AC  call dword ptr [0x354be068]   ;  IAT:Engine.dll!?Initialize@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A25BA  je 0x1a25d6
+  001A25BC  mov ecx, esi
+-> 001A25BE  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A25BE  call dword ptr [0x354be058]
+  001A25C4  mov ecx, dword ptr [edi + 0x3a4]
+-> 001A25CA  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A25D0  mov dword ptr [edi + 0x3a4], esi
+  001A25D6  mov ecx, ebx
+-> 001A25D8  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A25D8  call dword ptr [0x354be058]
+  001A25DE  mov ecx, dword ptr [esi + 0x3a4]
+-> 001A25E4  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A25EA  mov ecx, esi
+  001A25EC  mov dword ptr [esi + 0x3a4], ebx
+-> 001A25F2  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A25F2  call dword ptr [0x354be058]
+  001A25F8  mov ecx, dword ptr [ebx + 0x39a8]
+-> 001A25FE  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A260A  lea ecx, [ebp - 0x104]
+  001A2610  mov byte ptr [ebp - 4], 4
+-> 001A2614  call dword ptr [0x354be224]   ;  IAT:Engine.dll!??1CTFileName@@QAE@XZ
+  001A261A  lea ecx, [ebp - 0x11c]
+  001A2620  mov byte ptr [ebp - 4], 3
+-> 001A2624  call dword ptr [0x354be228]   ;  IAT:Engine.dll!??1CEntityID@@QAE@XZ
+  001A262A  lea ecx, [ebp - 0x124]
+  001A2630  mov byte ptr [ebp - 4], 1
+-> 001A2634  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A263A  mov ecx, esi
+  001A263C  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2643  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A26A8  push 0
+  001A26AA  push -1
+-> 001A26AC  push 0x56503   ;  EIDpush:0x56503
+  001A26AC  push 0x56503
+  001A26B1  mov ecx, edi
+-> 001A26B3  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A26B9  push eax
+  001A26BA  mov ecx, edi
+-> 001A26BC  call dword ptr [0x354be06c]   ;  IAT:Engine.dll!?CreateEntity@CEntity@@QAEPAV1@ABVCPlacement3D@@JKH@Z
+  001A26C2  mov ecx, edi
+  001A26C4  mov esi, eax
+-> 001A26C6  call dword ptr [0x354be058]   ;  IAT:Engine.dll!?AddReference@CEntity@@QAEXXZ
+  001A26C6  call dword ptr [0x354be058]
+  001A26CC  mov ecx, dword ptr [esi + 0x5a8]
+-> 001A26D2  call dword ptr [0x354be054]   ;  IAT:Engine.dll!?RemReference@CEntity@@QAEXXZ
+  001A26EA  push 0
+  001A26EC  lea ecx, [ebp - 0x14]
+-> 001A26EF  call dword ptr [0x354be23c]   ;  IAT:Engine.dll!??0CEntityEvent@@QAE@J@Z
+  001A26FB  mov ecx, esi
+  001A26FD  mov dword ptr [ebp - 4], 0
+-> 001A2704  call dword ptr [0x354be068]   ;  IAT:Engine.dll!?Initialize@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A270A  lea ecx, [ebp - 0x14]
+  001A270D  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2714  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A275E  mov edi, ecx
+  001A2760  mov dword ptr [ebp - 0x60], eax
+-> 001A2763  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A281A  mov ecx, edi
+  001A281C  mov dword ptr [ebp - 4], esi
+-> 001A281F  call dword ptr [0x354be4b8]   ;  IAT:Engine.dll!?FindEntitiesInRange@CEntity@@QAEXABV?$AABBox@M$02@@AAV?$CDynamicContainer@VCEntity@@@@H@Z
+  001A287C  push edi
+  001A287D  push eax
+-> 001A287E  call 0x33d9f0   ;  EXP:?IsEnemy@@YAHPBVCMovableEntity@@0@Z
+  001A2902  mov dword ptr fs:[0], eax
+  001A2908  mov esi, ecx
+-> 001A290A  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A297A  push esi
+  001A297B  mov ecx, esi
+-> 001A297D  call 0x169290   ;  EXP:?IsInFront@CNpcBase@@QAEHPAVCEntity@@0@Z
+  001A29AF  fld dword ptr [ebp - 0x10]
+  001A29B2  fstp qword ptr [ebp - 0x18]
+-> 001A29B5  call dword ptr [0x354bf0f4]   ;  IAT:MSVCR100.dll!rand
+  001A2A30  jne 0x1a2a65
+  001A2A32  lea ecx, [ebp - 0x14]
+-> 001A2A35  call dword ptr [0x354be28c]   ;  IAT:Engine.dll!??0EReturn@@QAE@XZ
+  001A2A35  call dword ptr [0x354be28c]
+  001A2A3B  push eax
+-> 001A2A3C  push 0x565002f   ;  EIDpush:0x565002f
+  001A2A41  mov ecx, esi
+  001A2A43  mov dword ptr [ebp - 4], 0
+-> 001A2A4A  call dword ptr [0x354be288]   ;  IAT:Engine.dll!?Return@CRationalEntity@@QAEXJABVCEntityEvent@@@Z
+  001A2A50  lea ecx, [ebp - 0x14]
+  001A2A53  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2A5A  call dword ptr [0x354be284]   ;  IAT:Engine.dll!??1EReturn@@UAE@XZ
+  001A2A5A  call dword ptr [0x354be284]
+  001A2A60  jmp 0x1a2b78
+-> 001A2A65  mov dword ptr [esi + 0x828], 0   ; STATE
+  001A2A60  jmp 0x1a2b78
+  001A2A65  mov dword ptr [esi + 0x828], 0
+-> 001A2A6F  mov dword ptr [esi + 0x82c], 0   ; STATE
+  001A2A65  mov dword ptr [esi + 0x828], 0
+  001A2A6F  mov dword ptr [esi + 0x82c], 0
+-> 001A2A79  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A2A81  jne 0x1a2abd
+  001A2A83  lea ecx, [ebp - 0x14]
+-> 001A2A86  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A2A8C  push eax
+  001A2A8D  push 0
+-> 001A2A8F  push 0x5650033   ;  EIDpush:0x5650033
+  001A2A8D  push 0
+  001A2A8F  push 0x5650033
+-> 001A2A94  push 0x565002f   ;  EIDpush:0x565002f
+  001A2A99  mov ecx, esi
+  001A2A9B  mov dword ptr [ebp - 4], 1
+-> 001A2AA2  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A2AA8  lea ecx, [ebp - 0x14]
+  001A2AAB  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2AB2  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A2AC6  jne 0x1a2aff
+  001A2AC8  lea ecx, [ebp - 0x14]
+-> 001A2ACB  call dword ptr [0x354be26c]   ;  IAT:Engine.dll!??0EInternal@@QAE@XZ
+  001A2AD1  push eax
+  001A2AD2  push 0
+-> 001A2AD4  push 0x5650032   ;  EIDpush:0x5650032
+  001A2AD2  push 0
+  001A2AD4  push 0x5650032
+-> 001A2AD9  push 0x565002f   ;  EIDpush:0x565002f
+  001A2ADE  mov ecx, esi
+  001A2AE0  mov dword ptr [ebp - 4], 2
+-> 001A2AE7  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A2AED  lea ecx, [ebp - 0x14]
+  001A2AF0  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2AF7  call dword ptr [0x354be268]   ;  IAT:Engine.dll!??1EInternal@@UAE@XZ
+  001A2AFD  jmp 0x1a2b78
+  001A2AFF  mov ecx, esi
+-> 001A2B01  call 0x170230   ;  EXP:?StopMoving@CNpcBase@@QAEXXZ
+  001A2B10  mov ecx, esi
+  001A2B12  fstp dword ptr [ebp - 0x10]
+-> 001A2B15  call dword ptr [0x354be32c]   ;  IAT:Engine.dll!?FRnd@CEntity@@QAEMXZ
+  001A2B36  faddp st(1)
+  001A2B38  fstp dword ptr [esi + 0x5bc]
+-> 001A2B3E  call 0x166af0   ;  EXP:?AddToFuss@CNpcBase@@QAEXXZ
+  001A2B3E  call 0x166af0
+  001A2B43  lea ecx, [ebp - 0x1c]
+-> 001A2B46  call dword ptr [0x354be274]   ;  IAT:Engine.dll!??0EBegin@@QAE@XZ
+  001A2B4C  push eax
+  001A2B4D  push 0
+-> 001A2B4F  push 0x5650030   ;  EIDpush:0x5650030
+  001A2B4D  push 0
+  001A2B4F  push 0x5650030
+-> 001A2B54  push 0x565002f   ;  EIDpush:0x565002f
+  001A2B59  mov ecx, esi
+  001A2B5B  mov dword ptr [ebp - 4], 3
+-> 001A2B62  call dword ptr [0x354be050]   ;  IAT:Engine.dll!?Jump@CRationalEntity@@QAEXJJHABVCEntityEvent@@@Z
+  001A2B68  lea ecx, [ebp - 0x1c]
+  001A2B6B  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A2B72  call dword ptr [0x354be270]   ;  IAT:Engine.dll!??1EBegin@@UAE@XZ
+  001A2BC2  cmp dword ptr [esi + 0x368], edi
+  001A2BC8  jne 0x1a2bdb
+-> 001A2BCA  mov dword ptr [esi + 0x828], edi   ; STATE
+  001A2BC8  jne 0x1a2bdb
+  001A2BCA  mov dword ptr [esi + 0x828], edi
+-> 001A2BD0  mov dword ptr [esi + 0x82c], edi   ; STATE
+  001A2BEC  mov dword ptr [ebp - 4], edi
+  001A2BEF  call 0x15b10
+-> 001A2BF4  cmp dword ptr [esi + 0x828], 6   ; STATE
+  001A2BF4  cmp dword ptr [esi + 0x828], 6
+  001A2BFB  jne 0x1a2db0
+-> 001A2C01  cmp dword ptr [esi + 0x82c], 5   ; STATE
+  001A2C08  jne 0x1a2db0
+  001A2C0E  mov ecx, esi
+-> 001A2C10  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A2C87  call 0xb070
+  001A2C8C  mov ecx, eax
+-> 001A2C8E  call dword ptr [0x354be044]   ;  IAT:Engine.dll!?GetFlags@CEntity@@QBEKXZ
+  001A2CA3  call 0xb070
+  001A2CA8  mov ecx, eax
+-> 001A2CAA  call dword ptr [0x354be044]   ;  IAT:Engine.dll!?GetFlags@CEntity@@QBEKXZ
+  001A2CF1  lea ecx, [ebp - 0x88]
+  001A2CF7  call 0x4c90
+-> 001A2CFC  mov edx, dword ptr [esi + 0x828]   ; STATE
+  001A2D09  push eax
+  001A2D0A  mov ecx, esi
+-> 001A2D0C  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A2D9C  jl 0x1a2c80
+  001A2DA2  xor edi, edi
+-> 001A2DA4  mov dword ptr [esi + 0x828], edi   ; STATE
+  001A2DA2  xor edi, edi
+  001A2DA4  mov dword ptr [esi + 0x828], edi
+-> 001A2DAA  mov dword ptr [esi + 0x82c], edi   ; STATE
+  001A2E12  cmp dword ptr [esi + 0x368], ebx
+  001A2E18  jne 0x1a2e2b
+-> 001A2E1A  mov dword ptr [esi + 0x828], ebx   ; STATE
+  001A2E18  jne 0x1a2e2b
+  001A2E1A  mov dword ptr [esi + 0x828], ebx
+-> 001A2E20  mov dword ptr [esi + 0x82c], ebx   ; STATE
+  001A2E47  mov dword ptr [ebp - 4], ebx
+  001A2E4A  call 0x15b10
+-> 001A2E4F  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A2E7E  push eax
+  001A2E7F  mov ecx, esi
+-> 001A2E81  call 0x168af0   ;  EXP:?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+  001A2ED7  call 0xb070
+  001A2EDC  mov ecx, eax
+-> 001A2EDE  call dword ptr [0x354be044]   ;  IAT:Engine.dll!?GetFlags@CEntity@@QBEKXZ
+  001A2EF3  call 0xb070
+  001A2EF8  mov ecx, eax
+-> 001A2EFA  call dword ptr [0x354be044]   ;  IAT:Engine.dll!?GetFlags@CEntity@@QBEKXZ
+  001A2F00  test al, 4
+  001A2F02  jne 0x1a3153
+-> 001A2F08  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A2F11  jne 0x1a2f80
+  001A2F13  lea ecx, [ebp - 0xd8]
+-> 001A2F19  call 0x262470   ;  EXP:??0EReversal@@QAE@XZ
+  001A2F1E  mov ecx, esi
+  001A2F20  mov byte ptr [ebp - 4], 2
+-> 001A2F24  call 0x15e940   ;  EXP:?GetLevel@CNpcBase@@QAEJXZ
+  001A2F29  mov ebx, eax
+  001A2F2B  imul ebx, ebx, 0x84
+-> 001A2F31  call 0x33ce70   ;  EXP:?GetNpcSetupData@@YAAAVCConstNPCData@@XZ
+  001A2F5E  call 0xb070
+  001A2F63  mov ecx, eax
+-> 001A2F65  call dword ptr [0x354be2a0]   ;  IAT:Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A2F6B  lea ecx, [ebp - 0xd8]
+  001A2F71  mov byte ptr [ebp - 4], 1
+-> 001A2F75  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A2F95  mov ecx, esi
+  001A2F97  mov dword ptr [ebp - 0xb0], eax
+-> 001A2F9D  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A2FA3  mov ecx, dword ptr [ebp - 0xb0]
+  001A2FA9  mov ebx, eax
+-> 001A2FAB  call dword ptr [0x354be078]   ;  IAT:Engine.dll!?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ
+  001A308E  push eax
+  001A308F  mov ecx, esi
+-> 001A3091  call 0x15ec70   ;  EXP:?GetBodyVectorInAbsSpace@CNpcBase@@QAEXPAVCEntity@@AAV?$Vector@M$02@@@Z
+  001A3165  cmp edi, eax
+  001A3167  jl 0x1a2ed0
+-> 001A316D  mov eax, dword ptr [esi + 0x828]   ; STATE
+  001A318A  call 0x1a2670
+  001A318F  lea ecx, [ebp - 0xc4]
+-> 001A3195  mov dword ptr [esi + 0x828], ebx   ; STATE
+  001A318F  lea ecx, [ebp - 0xc4]
+  001A3195  mov dword ptr [esi + 0x828], ebx
+-> 001A319B  mov dword ptr [esi + 0x82c], ebx   ; STATE
+  001A3205  mov esi, ecx
+  001A3207  mov dword ptr [ebp - 0x460], eax
+-> 001A320D  call 0x16a660   ;  EXP:?IsValidReceiveDamage@CNpcBase@@QAEHPAVCEntity@@@Z
+  001A32B3  mov ecx, esi
+  001A32B5  mov dword ptr [eax + 8], edx
+-> 001A32B8  call 0x1693b0   ;  EXP:?MdlHitEffect@CNpcBase@@QAEXV?$Vector@M$02@@@Z
+  001A32B8  call 0x1693b0
+  001A32BD  mov ecx, esi
+-> 001A32BF  call 0x15e850   ;  EXP:?PlaySoundWeapon@CNpcBase@@QAEXXZ
+  001A3304  fstp dword ptr [ebp - 0x458]
+  001A330A  jne 0x1a335c
+-> 001A330C  push 0x354c9848   ;  STR"Player"
+  001A330C  push 0x354c9848
+  001A3311  push ebx
+-> 001A3312  call dword ptr [0x354be6a0]   ;  IAT:Engine.dll!?IsDerivedFromClass@@YAHPAVCEntity@@PBD@Z
+  001A331D  je 0x1a335c
+  001A331F  mov ecx, ebx
+-> 001A3321  call 0x263b90   ;  EXP:?GetFieldCharInfo@CPlayer@@QAEPAU_CharacterInfoInField@@XZ
+  001A332E  jbe 0x1a335c
+  001A3330  mov ecx, ebx
+-> 001A3332  call 0x263b90   ;  EXP:?GetFieldCharInfo@CPlayer@@QAEPAU_CharacterInfoInField@@XZ
+  001A3360  movzx edx, word ptr [edi + 4]
+  001A3364  mov dword ptr [ebp - 0x14], ecx
+-> 001A3367  push 0x354c9848   ;  STR"Player"
+  001A3385  fimul dword ptr [ebp - 0x14]
+  001A3388  fstp dword ptr [ebp - 0x14]
+-> 001A338B  call dword ptr [0x354be6a0]   ;  IAT:Engine.dll!?IsDerivedFromClass@@YAHPAVCEntity@@PBD@Z
+  001A33B0  fld dword ptr [ebp - 0x44c]
+  001A33B6  fstp dword ptr [esp]
+-> 001A33B9  call 0x26ee70   ;  EXP:?AddCP@CPlayer@@QAEXM@Z
+  001A33B9  call 0x26ee70
+  001A33BE  mov ecx, esi
+-> 001A33C0  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A33C8  je 0x1a346d
+  001A33CE  mov ecx, ebx
+-> 001A33D0  call 0x263b90   ;  EXP:?GetFieldCharInfo@CPlayer@@QAEPAU_CharacterInfoInField@@XZ
+  001A33E3  mov ecx, esi
+  001A33E5  mov byte ptr [ebp - 0x45a], al
+-> 001A33EB  call 0x15e980   ;  EXP:?GetFieldInfo@CNpcBase@@QAEAAVFieldInfo@@XZ
+  001A33EB  call 0x15e980
+  001A33F0  mov ecx, eax
+-> 001A33F2  call dword ptr [0x354be8f8]   ;  IAT:Engine.dll!?GetMySlotNumber@FieldInfo@@QAEEXZ
+  001A33F8  lea ecx, [ebp - 0x448]
+  001A33FE  mov byte ptr [ebp - 0x451], al
+-> 001A3404  call dword ptr [0x354bea44]   ;  IAT:Engine.dll!??0CNetMessage@@QAE@XZ
+  001A341A  lea ecx, [ebp - 0x448]
+  001A3420  mov dword ptr [ebp - 4], 1
+-> 001A3427  call dword ptr [0x354be6d4]   ;  IAT:Engine.dll!??6CNetMessage@@QAEAAV0@ABE@Z
+  001A3449  push 0x354ed1a8
+  001A344E  add ecx, 0x119c
+-> 001A3454  call dword ptr [0x354beb2c]   ;  IAT:Engine.dll!?SendPacket_Reliable@CNet@@QAEXABGABE1AAVCNetMessage@@@Z
+  001A345A  lea ecx, [ebp - 0x448]
+  001A3460  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A3467  call dword ptr [0x354bea3c]   ;  IAT:Engine.dll!??1CNetMessage@@QAE@XZ
+  001A3467  call dword ptr [0x354bea3c]
+  001A346D  mov ecx, esi
+-> 001A346F  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A35BC  mov ebx, dword ptr [ebp - 0x460]
+  001A35C2  lea ecx, [ebp - 0x58]
+-> 001A35C5  call 0x15dd50   ;  EXP:??0ENpcHP@@QAE@XZ
+  001A35E7  mov ecx, esi
+  001A35E9  mov byte ptr [ebp - 0x4c], 0xff
+-> 001A35ED  call 0x1653a0   ;  EXP:?IsHaveMasterPlayer@CNpcBase@@QAEHPAVCEntity@@AAE@Z
+  001A3604  push edx
+  001A3605  mov ecx, esi
+-> 001A3607  call dword ptr [0x354be2a0]   ;  IAT:Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A360D  lea ecx, [ebp - 0x58]
+  001A3610  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A3617  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A3617  call dword ptr [0x354be05c]
+  001A361D  mov ecx, esi
+-> 001A361F  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ
+  001A364D  push eax
+  001A364E  mov ecx, ebx
+-> 001A3650  call dword ptr [0x354be5b0]   ;  IAT:Engine.dll!?GetEntityClassInfo@CEntity@@QAE?AUEntityClassInfo@@XZ
+  001A3650  call dword ptr [0x354be5b0]
+  001A3656  lea ecx, [ebp - 0x48]
+-> 001A3659  call 0x15dbc0   ;  EXP:??0ENpcBaseDeath@@QAE@XZ
+  001A3679  mov dword ptr [ebp - 0x3c], edx
+  001A367C  mov dword ptr [ebp - 0x38], eax
+-> 001A367F  call dword ptr [0x354be2a0]   ;  IAT:Engine.dll!?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z
+  001A367F  call dword ptr [0x354be2a0]
+  001A3685  mov ecx, esi
+-> 001A3687  call 0x15fa00   ;  EXP:?GetGameType@CNpcBase@@QAE?AW4GAMETYPE@@XZ
+  001A36E0  lea ecx, [ebp - 0x48]
+  001A36E3  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A36EA  call dword ptr [0x354be05c]   ;  IAT:Engine.dll!??1CEntityEvent@@UAE@XZ
+  001A3716  push ecx
+  001A3717  mov ecx, esi
+-> 001A3719  call 0x16f380   ;  EXP:?CalcPlaneDelta@CNpcBase@@QAE?AV?$Vector@M$02@@PAVCEntity@@@Z
+  001A39A1  push esi
+  001A39A2  mov dword ptr [eax + 8], ecx
+-> 001A39A5  call 0x344530   ;  EXP:?KickEntity@@YAXPAVCEntity@@V?$Vector@M$02@@@Z
+  001A39A5  call 0x344530
+  001A39AA  add esp, 0x10
+-> 001A39AD  push 0x354e56c4   ;  STR"gam_iBlood"
+  001A39AD  push 0x354e56c4
+  001A39B2  lea ecx, [ebp - 0x458]
+-> 001A39B8  call dword ptr [0x354be074]   ;  IAT:Engine.dll!??0CTString@@QAE@PBD@Z
+  001A39CB  push edx
+  001A39CC  mov dword ptr [ebp - 4], 6
+-> 001A39D3  call dword ptr [0x354be4bc]   ;  IAT:Engine.dll!?GetINDEX@CShell@@QAEJABVCTString@@@Z
+  001A39DF  mov ebx, eax
+  001A39E1  mov dword ptr [ebp - 4], 0xffffffff
+-> 001A39E8  call dword ptr [0x354be248]   ;  IAT:Engine.dll!??1CTString@@QAE@XZ
+  001A3BCE  int3 
+  001A3BCF  int3 
+-> 001A3BD0  jmp 0x1a7780   ;  EXP:?SetDefaultProperties@CNpcDragonBase@@UAEXXZ
+  001A3BE4  mov dword ptr [esi + 0x38ac], 9
+  001A3BEE  mov dword ptr [esi + 0x618], 1
+-> 001A3BF8  call dword ptr [0x354be634]   ;  IAT:Engine.dll!?IsLocalEntity@CEntity@@QAEHXZ

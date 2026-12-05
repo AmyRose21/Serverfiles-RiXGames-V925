@@ -1,0 +1,268 @@
+001A2DE0  push     ebp
+001A2DE1  mov      ebp, esp
+001A2DE3  push     -1
+001A2DE5  push     0x3543ca65
+001A2DEA  mov      eax, dword ptr fs:[0]
+001A2DF0  push     eax
+001A2DF1  sub      esp, 0xcc
+001A2DF7  mov      eax, dword ptr [0x356482d8]
+001A2DFC  xor      eax, ebp
+001A2DFE  mov      dword ptr [ebp - 0x10], eax
+001A2E01  push     ebx
+001A2E02  push     esi
+001A2E03  push     edi
+001A2E04  push     eax
+001A2E05  lea      eax, [ebp - 0xc]
+001A2E08  mov      dword ptr fs:[0], eax
+001A2E0E  mov      esi, ecx
+001A2E10  xor      ebx, ebx
+001A2E12  cmp      dword ptr [esi + 0x368], ebx
+001A2E18  jne      0x1a2e2b
+001A2E1A  mov      dword ptr [esi + 0x828], ebx
+001A2E20  mov      dword ptr [esi + 0x82c], ebx
+001A2E26  jmp      0x1a31a6
+001A2E2B  lea      ecx, [ebp - 0xac]
+001A2E31  call     0x4c90
+001A2E36  lea      ecx, [ebp - 0xc4]
+001A2E3C  call     0x15af0
+001A2E41  lea      ecx, [ebp - 0xc4]
+001A2E47  mov      dword ptr [ebp - 4], ebx
+001A2E4A  call     0x15b10
+001A2E4F  mov      eax, dword ptr [esi + 0x828]
+001A2E55  mov      ecx, eax
+001A2E57  sub      ecx, 9
+001A2E5A  je       0x1a2e6b
+001A2E5C  dec      ecx
+001A2E5D  jne      0x1a318f
+001A2E63  fld      dword ptr [0x354c40ac]
+001A2E69  jmp      0x1a2e71
+001A2E6B  fld      dword ptr [0x354c40b0]
+001A2E71  push     eax
+001A2E72  fstp     dword ptr [ebp - 0xb0]
+001A2E78  lea      eax, [ebp - 0xac]
+001A2E7E  push     eax
+001A2E7F  mov      ecx, esi
+001A2E81  call     0x168af0   ; ?GetDamageInfoParam@CNpcBase@@QAEXAAUDamageParam@@J@Z
+001A2E86  fld      dword ptr [ebp - 0xb0]
+001A2E8C  push     ecx
+001A2E8D  lea      ecx, [ebp - 0xc4]
+001A2E93  fstp     dword ptr [esp]
+001A2E96  push     ecx
+001A2E97  mov      ecx, esi
+001A2E99  call     0x1a2730
+001A2E9E  lea      edx, [ebp - 0xc4]
+001A2EA4  xor      edi, edi
+001A2EA6  mov      dword ptr [ebp - 0xc8], edx
+001A2EAC  mov      dword ptr [ebp - 0xcc], edi
+001A2EB2  mov      ecx, edx
+001A2EB4  mov      byte ptr [ebp - 4], 1
+001A2EB8  call     0xb0a0
+001A2EBD  test     eax, eax
+001A2EBF  jle      0x1a316d
+001A2EC5  jmp      0x1a2ed0
+001A2EC7  lea      esp, [esp]
+001A2ECE  mov      edi, edi
+001A2ED0  push     edi
+001A2ED1  lea      ecx, [ebp - 0xc4]
+001A2ED7  call     0xb070
+001A2EDC  mov      ecx, eax
+001A2EDE  call     dword ptr [0x354be044]
+001A2EE4  test     al, 8
+001A2EE6  je       0x1a3153
+001A2EEC  push     edi
+001A2EED  lea      ecx, [ebp - 0xc4]
+001A2EF3  call     0xb070
+001A2EF8  mov      ecx, eax
+001A2EFA  call     dword ptr [0x354be044]
+001A2F00  test     al, 4
+001A2F02  jne      0x1a3153
+001A2F08  mov      eax, dword ptr [esi + 0x828]
+001A2F0E  cmp      eax, 9
+001A2F11  jne      0x1a2f80
+001A2F13  lea      ecx, [ebp - 0xd8]
+001A2F19  call     0x262470   ; ??0EReversal@@QAE@XZ
+001A2F1E  mov      ecx, esi
+001A2F20  mov      byte ptr [ebp - 4], 2
+001A2F24  call     0x15e940   ; ?GetLevel@CNpcBase@@QAEJXZ
+001A2F29  mov      ebx, eax
+001A2F2B  imul     ebx, ebx, 0x84
+001A2F31  call     0x33ce70   ; ?GetNpcSetupData@@YAAAVCConstNPCData@@XZ
+001A2F36  mov      ecx, dword ptr [esi + 0x38ac]
+001A2F3C  imul     ecx, ecx, 0x3710
+001A2F42  push     1
+001A2F44  lea      edx, [ebp - 0xd8]
+001A2F4A  add      eax, ebx
+001A2F4C  push     edx
+001A2F4D  push     edi
+001A2F4E  fld      dword ptr [ecx + eax + 0x50]
+001A2F52  lea      ecx, [ebp - 0xc4]
+001A2F58  fstp     dword ptr [ebp - 0xd0]
+001A2F5E  call     0xb070
+001A2F63  mov      ecx, eax
+001A2F65  call     dword ptr [0x354be2a0]
+001A2F6B  lea      ecx, [ebp - 0xd8]
+001A2F71  mov      byte ptr [ebp - 4], 1
+001A2F75  call     dword ptr [0x354be05c]
+001A2F7B  jmp      0x1a3151
+001A2F80  cmp      eax, 0xa
+001A2F83  jne      0x1a3153
+001A2F89  push     edi
+001A2F8A  lea      ecx, [ebp - 0xc4]
+001A2F90  call     0xb070
+001A2F95  mov      ecx, esi
+001A2F97  mov      dword ptr [ebp - 0xb0], eax
+001A2F9D  call     dword ptr [0x354be078]
+001A2FA3  mov      ecx, dword ptr [ebp - 0xb0]
+001A2FA9  mov      ebx, eax
+001A2FAB  call     dword ptr [0x354be078]
+001A2FB1  mov      ecx, dword ptr [eax]
+001A2FB3  mov      edx, dword ptr [eax + 4]
+001A2FB6  mov      eax, dword ptr [eax + 8]
+001A2FB9  mov      dword ptr [ebp - 0x1c], ecx
+001A2FBC  fld      dword ptr [ebp - 0x1c]
+001A2FBF  fsub     dword ptr [ebx]
+001A2FC1  mov      dword ptr [ebp - 0x18], edx
+001A2FC4  mov      dword ptr [ebp - 0x14], eax
+001A2FC7  fstp     dword ptr [ebp - 0x1c]
+001A2FCA  mov      ecx, dword ptr [ebp - 0x1c]
+001A2FCD  fld      dword ptr [ebp - 0x18]
+001A2FD0  mov      dword ptr [ebp - 0x28], ecx
+001A2FD3  fsub     dword ptr [ebx + 4]
+001A2FD6  fstp     dword ptr [ebp - 0x18]
+001A2FD9  mov      edx, dword ptr [ebp - 0x18]
+001A2FDC  fld      dword ptr [ebp - 0x14]
+001A2FDF  mov      dword ptr [ebp - 0x24], edx
+001A2FE2  fsub     dword ptr [ebx + 8]
+001A2FE5  fstp     dword ptr [ebp - 0x14]
+001A2FE8  mov      eax, dword ptr [ebp - 0x14]
+001A2FEB  fld      dword ptr [ebp - 0x18]
+001A2FEE  mov      dword ptr [ebp - 0x20], eax
+001A2FF1  fld      dword ptr [ebp - 0x1c]
+001A2FF4  fld      dword ptr [ebp - 0x14]
+001A2FF7  fld      st(2)
+001A2FF9  fmulp    st(3)
+001A2FFB  fld      st(1)
+001A2FFD  fmulp    st(2)
+001A2FFF  fxch     st(2)
+001A3001  faddp    st(1)
+001A3003  fld      st(1)
+001A3005  fmulp    st(2)
+001A3007  faddp    st(1)
+001A3009  call     0x3feba2
+001A300E  fstp     dword ptr [ebp - 0xb0]
+001A3014  fld      dword ptr [ebp - 0xb0]
+001A301A  fst      dword ptr [ebp - 0xb0]
+001A3020  fld      dword ptr [ebp - 0xb0]
+001A3026  fcomp    qword ptr [0x354c19e8]
+001A302C  fnstsw   ax
+001A302E  test     ah, 5
+001A3031  jp       0x1a3048
+001A3033  fstp     st(0)
+001A3035  fld      dword ptr [ebp - 0x1c]
+001A3038  fldz     
+001A303A  fmul     st(1), st(0)
+001A303C  fxch     st(1)
+001A303E  fstp     dword ptr [ebp - 0x28]
+001A3041  fld      dword ptr [ebp - 0x24]
+001A3044  fmul     st(1)
+001A3046  jmp      0x1a3075
+001A3048  fstp     dword ptr [ebp - 0xb0]
+001A304E  fld      dword ptr [ebp - 0xb0]
+001A3054  fld1     
+001A3056  fdivrp   st(1)
+001A3058  fstp     dword ptr [ebp - 0xb0]
+001A305E  fld      dword ptr [ebp - 0x1c]
+001A3061  fld      dword ptr [ebp - 0xb0]
+001A3067  fld      st(0)
+001A3069  fmulp    st(2)
+001A306B  fxch     st(1)
+001A306D  fstp     dword ptr [ebp - 0x28]
+001A3070  fld      dword ptr [ebp - 0x24]
+001A3073  fmul     st(1)
+001A3075  fstp     dword ptr [ebp - 0x24]
+001A3078  lea      ecx, [ebp - 0x34]
+001A307B  push     ecx
+001A307C  fmul     dword ptr [ebp - 0x20]
+001A307F  push     edi
+001A3080  lea      ecx, [ebp - 0xc4]
+001A3086  fstp     dword ptr [ebp - 0x20]
+001A3089  call     0xb070
+001A308E  push     eax
+001A308F  mov      ecx, esi
+001A3091  call     0x15ec70   ; ?GetBodyVectorInAbsSpace@CNpcBase@@QAEXPAVCEntity@@AAV?$Vector@M$02@@@Z
+001A3096  fild     dword ptr [esi + 0x7c8]
+001A309C  mov      edx, dword ptr [ebp - 0x34]
+001A309F  mov      eax, dword ptr [ebp - 0x30]
+001A30A2  fstp     dword ptr [ebp - 0xb0]
+001A30A8  mov      ecx, dword ptr [ebp - 0x2c]
+001A30AB  fld      dword ptr [ebp - 0xb0]
+001A30B1  mov      dword ptr [ebp - 0x54], edx
+001A30B4  fld      qword ptr [0x354ed410]
+001A30BA  mov      edx, dword ptr [ebp - 0x28]
+001A30BD  fmul     st(1)
+001A30BF  mov      dword ptr [ebp - 0x48], edx
+001A30C2  movzx    edx, word ptr [ebp - 0xa8]
+001A30C9  mov      dword ptr [ebp - 0x50], eax
+001A30CC  mov      eax, dword ptr [ebp - 0x24]
+001A30CF  fstp     dword ptr [ebp - 0x3c]
+001A30D2  mov      dword ptr [ebp - 0xb0], edx
+001A30D8  fmul     qword ptr [0x354ed418]
+001A30DE  mov      dword ptr [ebp - 0x44], eax
+001A30E1  mov      dword ptr [ebp - 0x4c], ecx
+001A30E4  fild     dword ptr [ebp - 0xb0]
+001A30EA  mov      ecx, dword ptr [ebp - 0x20]
+001A30ED  fnstcw   word ptr [ebp - 0xae]
+001A30F3  movzx    eax, word ptr [ebp - 0xae]
+001A30FA  faddp    st(1)
+001A30FC  or       eax, 0xc00
+001A3101  mov      dword ptr [ebp - 0xb4], eax
+001A3107  mov      dword ptr [ebp - 0x40], ecx
+001A310A  push     edi
+001A310B  fldcw    word ptr [ebp - 0xb4]
+001A3111  lea      ecx, [ebp - 0xc4]
+001A3117  mov      dword ptr [ebp - 0x5c], 0x70
+001A311E  fistp    dword ptr [ebp - 0xb4]
+001A3124  mov      ax, word ptr [ebp - 0xb4]
+001A312B  mov      word ptr [ebp - 0xa8], ax
+001A3132  fldcw    word ptr [ebp - 0xae]
+001A3138  call     0xb070
+001A313D  mov      edx, dword ptr [eax]
+001A313F  mov      edx, dword ptr [edx + 0x110]
+001A3145  lea      ecx, [ebp - 0xac]
+001A314B  push     ecx
+001A314C  push     esi
+001A314D  mov      ecx, eax
+001A314F  call     edx
+001A3151  xor      ebx, ebx
+001A3153  inc      edi
+001A3154  lea      ecx, [ebp - 0xc4]
+001A315A  mov      dword ptr [ebp - 0xcc], edi
+001A3160  call     0xb0a0
+001A3165  cmp      edi, eax
+001A3167  jl       0x1a2ed0
+001A316D  mov      eax, dword ptr [esi + 0x828]
+001A3173  mov      byte ptr [ebp - 4], 0
+001A3177  cmp      eax, 9
+001A317A  je       0x1a318f
+001A317C  cmp      eax, 0xa
+001A317F  jne      0x1a318f
+001A3181  lea      eax, [ebp - 0xc4]
+001A3187  push     eax
+001A3188  mov      ecx, esi
+001A318A  call     0x1a2670
+001A318F  lea      ecx, [ebp - 0xc4]
+001A3195  mov      dword ptr [esi + 0x828], ebx
+001A319B  mov      dword ptr [esi + 0x82c], ebx
+001A31A1  call     0x15b40
+001A31A6  mov      ecx, dword ptr [ebp - 0xc]
+001A31A9  mov      dword ptr fs:[0], ecx
+001A31B0  pop      ecx
+001A31B1  pop      edi
+001A31B2  pop      esi
+001A31B3  pop      ebx
+001A31B4  mov      ecx, dword ptr [ebp - 0x10]
+001A31B7  xor      ecx, ebp
+001A31B9  call     0x3fe9de
+001A31BE  mov      esp, ebp
+001A31C0  pop      ebp
+001A31C1  ret      

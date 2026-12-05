@@ -104,9 +104,23 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - **Croteam-official/Serious-Engine**: SE1 v1.10 sources (GPLv2, 2016). Sources/ contains Engine, **EntitiesMP** (all gameplay entities as .es + generated .h), GameMP, Ecc (the .es compiler). This is the "golden source dictionary" used to understand Rakion binaries (same skeleton). Do NOT try to recompile & swap Rakion's DLLs with it (Rakion's Engine.dll is modified; ABI mismatch) — read-only reference.
 - Croteam sources are the dictionary; openrakion docs are the applied map on Rakion v258.
 
-## 10. SESSION INDEX (see WORKLOG.md for details)
+## 10. KEY KNOWLEDGE — DIABLO NPC (S65 full breakdown)
+
+- **Identity**: 4 variants — Diablo/BlackDiablo/BlueDiablo/YellowDiablo = items 8147-8150 = creatures.dat slots 147-150 = classes CNpcDiablo/Black/Blue/Yellow (DLLClass ids 1382-1385) over CNpcDiabloBase (1381). Same mesh/skeleton/animset (modelssv/npc/diablo), only the texture differs. Full sheet: memory/DICCIONARIO-DIABLO.txt + LEEME-DIABLO-RESEARCH.txt.
+- **Anti-stagger (VERIFIED, 24/24 on v36)**: all 5 Diablo vtables override vt[68] with own 0x351a31d0 that contains ZERO of the 5 control-effect routes (stagger/AcidPoison/Weakening/Stun/Tried) => immune to pain anim, poison, stun and weaken; still takes damage + knockback (KickEntity) + gives CP to attackers. The model HAS Struck_* anims — immunity is code-side.
+- **Damage**: per-skill table in the creatures.dat SECONDARY region (slot*363+1330560, 11 skills x 33 B: u16s hit1..hit4 + u8 flag + 6 floats geometry; file order +4,+2,+8,+6); damage = hitN x STR(s2) x 0.01. 8 armed skills (1,2,4,5,6,7,9,10); skill 6 = strongest (hit1 100).
+- **Attack FSM**: [0x828] = attack state 1-10 set by SendE*AttackEvent; Main vt[73]=0x19ce00 dispatches by ANIMATION BONE FLAGS (HIT_Flag/FIRE_Flag/R_WEAPON) to handlers vt[156-160]. Skill 7 (Distance_Attack_01) launches the flame projectile (EID 0x56502, ELaunchProjectile, FIRE_Point bone, scale 40).
+- **Polymorphic entity**: class 1381 (NpcDiabloBase DLLClass) doubles as summon + flame projectile (serial 2) + area effect (serial 0, ESpawnEffect type 0x47). EID = (classId<<8)|serial; class events = (classId<<16)|code.
+- **s15** = [0x7e0] = FSM cycle delay (the v1.4 "attack speed" knob — ramp 2.0->0.9 @nv99 already applied to all 4 blocks).
+- **Content gap (found S65)**: creaturebook.xml only lists 8149/8150 — 8147/8148 missing from the creature book.
+
+## 11. SESSION INDEX (see WORKLOG.md for details)
 
 - S58: v32 built? (earlier sessions pre-history)
 - S59: Plan B → v32 AIRTOUCH-FIRECHAIN delivered & working.
 - S60: v33 IMPULSAR (unstoppable mode DLL) delivered; stats+rename pending data files.
-- S61 (this session, 2026-12-05): context recovery from shared chat link + full memory rebuild (sandbox had been recycled, nothing survived). No DLLs available in sandbox — waiting for user uploads to finish v33.
+- S61 (2026-12-05): context recovery from shared chat link + full memory rebuild (sandbox had been recycled, nothing survived). No DLLs available in sandbox — waiting for user uploads to finish v33.
+- S62: v34 IMPARABLE-FIX (gate by vtable pointer 0x359a9000, replaces broken slot-156 gate — [0x38ac] is never written).
+- S63: DIABLO DEEP-RE (first pass: 5 vtables, own ReceiveDamage, no stagger calls) + v35 IMPARABLE-REAL (5 routes hooked) + s10 reaction 1.5->0.5.
+- S64: poison-broken diagnosis (callee-cleanup vs JMP hooks) + v36 (CALL-convention hooks, current DLL).
+- S65 (2026-12-05): DIABLO FULL BREAKDOWN — stats table, damage table (11 skills), attack FSM, polymorphic entity, flame system, s15 semantics, content audit (creaturebook gap), 24/24 battery. Read-only.

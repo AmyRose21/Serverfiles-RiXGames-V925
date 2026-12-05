@@ -1,0 +1,90 @@
+0019CE00  push     ebp
+0019CE01  mov      ebp, esp
+0019CE03  push     ecx
+0019CE04  push     esi
+0019CE05  mov      esi, ecx
+0019CE07  call     0x176780   ; ?Update@CNpcBase@@UAEXXZ
+0019CE0C  mov      ecx, esi
+0019CE0E  call     0x16f140   ; ?IsCalcBoneMtx@CNpcBase@@QAEHXZ
+0019CE13  test     eax, eax
+0019CE15  je       0x19cef2
+0019CE1B  push     ecx
+0019CE1C  mov      ecx, esp
+0019CE1E  mov      dword ptr [ebp - 4], esp
+0019CE21  push     0x354e4f90
+0019CE26  call     dword ptr [0x354be074]
+0019CE2C  mov      ecx, esi
+0019CE2E  call     0x166e10   ; ?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+0019CE33  test     eax, eax
+0019CE35  je       0x19ce70
+0019CE37  mov      eax, dword ptr [esi + 0x828]
+0019CE3D  dec      eax
+0019CE3E  cmp      eax, 5
+0019CE41  ja       0x19cef2
+0019CE47  jmp      dword ptr [eax*4 + 0x3519cef8]
+0019CE4E  mov      eax, dword ptr [esi]
+0019CE50  mov      edx, dword ptr [eax + 0x270]
+0019CE56  mov      ecx, esi
+0019CE58  call     edx
+0019CE5A  pop      esi
+0019CE5B  mov      esp, ebp
+0019CE5D  pop      ebp
+0019CE5E  ret      
+0019CE5F  mov      eax, dword ptr [esi]
+0019CE61  mov      edx, dword ptr [eax + 0x274]
+0019CE67  mov      ecx, esi
+0019CE69  call     edx
+0019CE6B  pop      esi
+0019CE6C  mov      esp, ebp
+0019CE6E  pop      ebp
+0019CE6F  ret      
+0019CE70  push     ecx
+0019CE71  mov      ecx, esp
+0019CE73  mov      dword ptr [ebp - 4], esp
+0019CE76  push     0x354e4f84
+0019CE7B  call     dword ptr [0x354be074]
+0019CE81  mov      ecx, esi
+0019CE83  call     0x166e10   ; ?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+0019CE88  test     eax, eax
+0019CE8A  je       0x19cea6
+0019CE8C  cmp      dword ptr [esi + 0x828], 7
+0019CE93  jne      0x19cef2
+0019CE95  mov      eax, dword ptr [esi]
+0019CE97  mov      edx, dword ptr [eax + 0x278]
+0019CE9D  mov      ecx, esi
+0019CE9F  call     edx
+0019CEA1  pop      esi
+0019CEA2  mov      esp, ebp
+0019CEA4  pop      ebp
+0019CEA5  ret      
+0019CEA6  push     ecx
+0019CEA7  mov      ecx, esp
+0019CEA9  mov      dword ptr [ebp - 4], esp
+0019CEAC  push     0x354ec334
+0019CEB1  call     dword ptr [0x354be074]
+0019CEB7  mov      ecx, esi
+0019CEB9  call     0x166e10   ; ?IsBoneFlagOn@CNpcBase@@QAEHVCTString@@@Z
+0019CEBE  test     eax, eax
+0019CEC0  je       0x19cef2
+0019CEC2  mov      eax, dword ptr [esi + 0x828]
+0019CEC8  cmp      eax, 5
+0019CECB  je       0x19cee6
+0019CECD  add      eax, -9
+0019CED0  cmp      eax, 1
+0019CED3  ja       0x19cef2
+0019CED5  mov      eax, dword ptr [esi]
+0019CED7  mov      edx, dword ptr [eax + 0x280]
+0019CEDD  mov      ecx, esi
+0019CEDF  call     edx
+0019CEE1  pop      esi
+0019CEE2  mov      esp, ebp
+0019CEE4  pop      ebp
+0019CEE5  ret      
+0019CEE6  mov      eax, dword ptr [esi]
+0019CEE8  mov      edx, dword ptr [eax + 0x27c]
+0019CEEE  mov      ecx, esi
+0019CEF0  call     edx
+0019CEF2  pop      esi
+0019CEF3  mov      esp, ebp
+0019CEF5  pop      ebp
+0019CEF6  ret      

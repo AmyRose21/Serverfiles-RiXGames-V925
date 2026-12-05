@@ -324,3 +324,27 @@ Checks: estática 8/8 + unicorn 20/20 convención REAL (boss: PC==retaddr,
 ESP+4+N, eax intacto; npc: entrada al stagger con [esp]==retaddr del
 call y args intactos, layout retail).
 creatures.dat: sin cambios vs v35 (reacción 0.5, be1d0bd9...).
+
+----------------------------------------------------------------
+[DIABLO FAMILY — S65 complete map] (also memory/DICCIONARIO-DIABLO.txt)
+----------------------------------------------------------------
+Classes (DLLClass ids): NpcDiabloBase 0x565(1381) rojo CNpcDiablo 0x566(1382)
+negro CNpcBlackDiablo 0x567 / azul CNpcBlueDiablo 0x568 / amarillo CNpcYellowDiablo 0x569
+DLLClass records RVA: 0x636A00/0x636AF8/0x636B78/0x636BF8, base 0x637228 (parent NpcBase 0x634a68 id 0x44d)
+vtables (stamp 'mov [esi],imm' in New): base 0x354EC3C4 rojo 0x354EC654 negro 0x354EC96C
+azul 0x354ECC34 amarillo 0x354ECEF4 | New thunks 0x19B770/0x19BF80/0x19C5B0/0x19CBF0/0x1A17F0
+ctor comun 0x19B7F0 (alloc 0x3A88; memsets 0x3C en +0x39d0/+0x3a0c/+0x3a48)
+vt[68] ReceiveDamage = 0x351A31D0 (LAS 5 — anti-stagger: 0 calls a efectos de control)
+vt[73] Main = 0x19CE00 (dispatcher por bone flags HIT_Flag 0x354E4F90 / FIRE_Flag 0x354E4F84
+/ R_WEAPON 0x354EC334 -> vt[156] 0x1A1CD0 (estados 1,2,4), vt[157] 0x1A2B90 (6),
+vt[158] 0x1A0600 (7, FIRE_Point 0x354E9D84, EID 0x56502, escala 40.0 @0x354C6EA0),
+vt[159] 0x1A2370 (5), vt[160] 0x1A2DE0 (9,10))
+InitializeVar (vt[130]) x variante: 0x19B520/0x19BD30/0x19C360/0x19C9A0 — hardcodea
+[0x38ac]=147/148/149/150 @+0x2c; copia row+0x4c->[0x7e0] (s15 = timer FSM, leido 0x19D6A8)
+SetDefaultProperties@CNpcDiabloBase 0x1A1860: FlameThrowerGradient.tex [0x39b0],
+RGB 2.5 [0x39b8..0x39c0], 8.0 [0x39c4], 6.0 [0x39ac]
+Setters [0x828]: 1@0x19DACA 2@0x19DB11 4@0x1A08D1 5@0x1A0F18 6@0x1A0FE8 7@0x1A1188
+9@0x1A0B40 10@0x1A1258; eventos clase 0x56500xx (0x26 Effect,0x29 LongDistance,0x2C Overall)
+Strings anims 0x354ED240-0x354ED40C | gam_iBlood 0x354E56C4 | sons npcDiablo 0x354ED240+
+creatures.dat: bloques 147-150 (rojo HP 8000 nv1!), secundaria 1330560+slot*363 (11 skills
+x 33 B, hit1@+2 hit2@+0 hit3@+6 hit4@+4, flag, 6 floats) — damage = hitN x STR x 0.01

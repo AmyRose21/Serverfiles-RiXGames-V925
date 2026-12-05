@@ -1,0 +1,545 @@
+003A9410  push     ebp
+003A9411  mov      ebp, esp
+003A9413  push     -1
+003A9415  push     0x3547b210
+003A941A  mov      eax, dword ptr fs:[0]
+003A9420  push     eax
+003A9421  sub      esp, 0x20
+003A9424  push     ebx
+003A9425  push     esi
+003A9426  push     edi
+003A9427  mov      eax, dword ptr [0x356482d8]
+003A942C  xor      eax, ebp
+003A942E  push     eax
+003A942F  lea      eax, [ebp - 0xc]
+003A9432  mov      dword ptr fs:[0], eax
+003A9438  mov      edi, ecx
+003A943A  lea      ecx, [ebp - 0x2c]
+003A943D  call     0x3ac3f0
+003A9442  push     0x3551f838
+003A9447  lea      ecx, [ebp - 0x2c]
+003A944A  mov      dword ptr [ebp - 4], 0
+003A9451  call     0x3ac600
+003A9456  test     eax, eax
+003A9458  jne      0x3a947e
+003A945A  lea      ecx, [ebp - 0x2c]
+003A945D  mov      dword ptr [ebp - 4], 0xffffffff
+003A9464  call     0x3ac400
+003A9469  or       eax, 0xffffffff
+003A946C  mov      ecx, dword ptr [ebp - 0xc]
+003A946F  mov      dword ptr fs:[0], ecx
+003A9476  pop      ecx
+003A9477  pop      edi
+003A9478  pop      esi
+003A9479  pop      ebx
+003A947A  mov      esp, ebp
+003A947C  pop      ebp
+003A947D  ret      
+003A947E  mov      byte ptr [ebp - 0xd], 0
+003A9482  mov      bl, 1
+003A9484  lea      eax, [ebp - 0x18]
+003A9487  push     eax
+003A9488  lea      ecx, [ebp - 0x2c]
+003A948B  call     0x3ac520
+003A9490  test     eax, eax
+003A9492  je       0x3a9ade
+003A9498  movzx    ecx, byte ptr [ebp - 0xd]
+003A949C  mov      eax, dword ptr [ebp - 0x18]
+003A949F  imul     ecx, ecx, 0x3710
+003A94A5  movzx    edx, bl
+003A94A8  imul     edx, edx, 0x84
+003A94AE  add      ecx, edi
+003A94B0  inc      bl
+003A94B2  mov      dword ptr [edx + ecx], eax
+003A94B5  cmp      bl, 0x64
+003A94B8  jb       0x3a9484
+003A94BA  movzx    esi, byte ptr [ebp - 0xd]
+003A94BE  mov      bl, 1
+003A94C0  imul     esi, esi, 0x3710
+003A94C6  lea      ecx, [ebp - 0x18]
+003A94C9  push     ecx
+003A94CA  lea      ecx, [ebp - 0x2c]
+003A94CD  call     0x3ac520
+003A94D2  test     eax, eax
+003A94D4  je       0x3a9ade
+003A94DA  mov      edx, dword ptr [ebp - 0x18]
+003A94DD  movzx    eax, bl
+003A94E0  imul     eax, eax, 0x84
+003A94E6  add      eax, esi
+003A94E8  push     edx
+003A94E9  lea      ecx, [eax + edi + 4]
+003A94ED  call     0x4ae50
+003A94F2  inc      bl
+003A94F4  cmp      bl, 0x64
+003A94F7  jb       0x3a94c6
+003A94F9  mov      bl, 1
+003A94FB  jmp      0x3a9500
+003A94FD  lea      ecx, [ecx]
+003A9500  lea      ecx, [ebp - 0x14]
+003A9503  push     ecx
+003A9504  lea      ecx, [ebp - 0x2c]
+003A9507  call     0x3ac500
+003A950C  test     eax, eax
+003A950E  je       0x3a9ade
+003A9514  mov      edx, dword ptr [ebp - 0x14]
+003A9517  movzx    eax, bl
+003A951A  imul     eax, eax, 0x84
+003A9520  add      eax, esi
+003A9522  push     edx
+003A9523  lea      ecx, [eax + edi + 0xc]
+003A9527  call     0x3a72c0
+003A952C  inc      bl
+003A952E  cmp      bl, 0x64
+003A9531  jb       0x3a9500
+003A9533  mov      bl, 1
+003A9535  lea      ecx, [ebp - 0x14]
+003A9538  push     ecx
+003A9539  lea      ecx, [ebp - 0x2c]
+003A953C  call     0x3ac500
+003A9541  test     eax, eax
+003A9543  je       0x3a9ade
+003A9549  mov      edx, dword ptr [ebp - 0x14]
+003A954C  movzx    eax, bl
+003A954F  imul     eax, eax, 0x84
+003A9555  add      eax, esi
+003A9557  push     edx
+003A9558  lea      ecx, [eax + edi + 0x14]
+003A955C  call     0x3a72c0
+003A9561  inc      bl
+003A9563  cmp      bl, 0x64
+003A9566  jb       0x3a9535
+003A9568  mov      bl, 1
+003A956A  lea      ebx, [ebx]
+003A9570  lea      ecx, [ebp - 0x14]
+003A9573  push     ecx
+003A9574  lea      ecx, [ebp - 0x2c]
+003A9577  call     0x3ac500
+003A957C  test     eax, eax
+003A957E  je       0x3a9ade
+003A9584  mov      edx, dword ptr [ebp - 0x14]
+003A9587  movzx    eax, bl
+003A958A  imul     eax, eax, 0x84
+003A9590  add      eax, esi
+003A9592  push     edx
+003A9593  lea      ecx, [eax + edi + 0x1c]
+003A9597  call     0x3a72c0
+003A959C  inc      bl
+003A959E  cmp      bl, 0x64
+003A95A1  jb       0x3a9570
+003A95A3  mov      bl, 1
+003A95A5  movzx    ecx, bl
+003A95A8  imul     ecx, ecx, 0x84
+003A95AE  add      ecx, esi
+003A95B0  lea      edx, [ecx + edi + 0x24]
+003A95B4  push     edx
+003A95B5  lea      ecx, [ebp - 0x2c]
+003A95B8  call     0x3ac560
+003A95BD  test     eax, eax
+003A95BF  je       0x3a9ade
+003A95C5  inc      bl
+003A95C7  cmp      bl, 0x64
+003A95CA  jb       0x3a95a5
+003A95CC  mov      bl, 1
+003A95CE  mov      edi, edi
+003A95D0  movzx    eax, bl
+003A95D3  imul     eax, eax, 0x84
+003A95D9  add      eax, esi
+003A95DB  lea      ecx, [eax + edi + 0x28]
+003A95DF  push     ecx
+003A95E0  lea      ecx, [ebp - 0x2c]
+003A95E3  call     0x3ac560
+003A95E8  test     eax, eax
+003A95EA  je       0x3a9ade
+003A95F0  inc      bl
+003A95F2  cmp      bl, 0x64
+003A95F5  jb       0x3a95d0
+003A95F7  mov      bl, 1
+003A95F9  lea      esp, [esp]
+003A9600  movzx    edx, bl
+003A9603  imul     edx, edx, 0x84
+003A9609  add      edx, esi
+003A960B  lea      eax, [edx + edi + 0x2c]
+003A960F  push     eax
+003A9610  lea      ecx, [ebp - 0x2c]
+003A9613  call     0x3ac560
+003A9618  test     eax, eax
+003A961A  je       0x3a9ade
+003A9620  inc      bl
+003A9622  cmp      bl, 0x64
+003A9625  jb       0x3a9600
+003A9627  mov      bl, 1
+003A9629  lea      esp, [esp]
+003A9630  movzx    ecx, bl
+003A9633  imul     ecx, ecx, 0x84
+003A9639  add      ecx, esi
+003A963B  lea      edx, [ecx + edi + 0x30]
+003A963F  push     edx
+003A9640  lea      ecx, [ebp - 0x2c]
+003A9643  call     0x3ac560
+003A9648  test     eax, eax
+003A964A  je       0x3a9ade
+003A9650  inc      bl
+003A9652  cmp      bl, 0x64
+003A9655  jb       0x3a9630
+003A9657  mov      bl, 1
+003A9659  lea      esp, [esp]
+003A9660  movzx    eax, bl
+003A9663  imul     eax, eax, 0x84
+003A9669  add      eax, esi
+003A966B  lea      ecx, [eax + edi + 0x34]
+003A966F  push     ecx
+003A9670  lea      ecx, [ebp - 0x2c]
+003A9673  call     0x3ac560
+003A9678  test     eax, eax
+003A967A  je       0x3a9ade
+003A9680  inc      bl
+003A9682  cmp      bl, 0x64
+003A9685  jb       0x3a9660
+003A9687  mov      bl, 1
+003A9689  lea      esp, [esp]
+003A9690  movzx    edx, bl
+003A9693  imul     edx, edx, 0x84
+003A9699  add      edx, esi
+003A969B  lea      eax, [edx + edi + 0x38]
+003A969F  push     eax
+003A96A0  lea      ecx, [ebp - 0x2c]
+003A96A3  call     0x3ac560
+003A96A8  test     eax, eax
+003A96AA  je       0x3a9ade
+003A96B0  inc      bl
+003A96B2  cmp      bl, 0x64
+003A96B5  jb       0x3a9690
+003A96B7  mov      bl, 1
+003A96B9  lea      esp, [esp]
+003A96C0  movzx    ecx, bl
+003A96C3  imul     ecx, ecx, 0x84
+003A96C9  add      ecx, esi
+003A96CB  lea      edx, [ecx + edi + 0x3c]
+003A96CF  push     edx
+003A96D0  lea      ecx, [ebp - 0x2c]
+003A96D3  call     0x3ac560
+003A96D8  test     eax, eax
+003A96DA  je       0x3a9ade
+003A96E0  inc      bl
+003A96E2  cmp      bl, 0x64
+003A96E5  jb       0x3a96c0
+003A96E7  mov      bl, 1
+003A96E9  lea      esp, [esp]
+003A96F0  movzx    eax, bl
+003A96F3  imul     eax, eax, 0x84
+003A96F9  add      eax, esi
+003A96FB  lea      ecx, [eax + edi + 0x40]
+003A96FF  push     ecx
+003A9700  lea      ecx, [ebp - 0x2c]
+003A9703  call     0x3ac560
+003A9708  test     eax, eax
+003A970A  je       0x3a9ade
+003A9710  inc      bl
+003A9712  cmp      bl, 0x64
+003A9715  jb       0x3a96f0
+003A9717  mov      bl, 1
+003A9719  lea      esp, [esp]
+003A9720  movzx    edx, bl
+003A9723  imul     edx, edx, 0x84
+003A9729  add      edx, esi
+003A972B  lea      eax, [edx + edi + 0x44]
+003A972F  push     eax
+003A9730  lea      ecx, [ebp - 0x2c]
+003A9733  call     0x3ac560
+003A9738  test     eax, eax
+003A973A  je       0x3a9ade
+003A9740  inc      bl
+003A9742  cmp      bl, 0x64
+003A9745  jb       0x3a9720
+003A9747  mov      bl, 1
+003A9749  lea      esp, [esp]
+003A9750  movzx    ecx, bl
+003A9753  imul     ecx, ecx, 0x84
+003A9759  add      ecx, esi
+003A975B  lea      edx, [ecx + edi + 0x48]
+003A975F  push     edx
+003A9760  lea      ecx, [ebp - 0x2c]
+003A9763  call     0x3ac500
+003A9768  test     eax, eax
+003A976A  je       0x3a9ade
+003A9770  inc      bl
+003A9772  cmp      bl, 0x64
+003A9775  jb       0x3a9750
+003A9777  mov      bl, 1
+003A9779  lea      esp, [esp]
+003A9780  movzx    eax, bl
+003A9783  imul     eax, eax, 0x84
+003A9789  add      eax, esi
+003A978B  lea      ecx, [eax + edi + 0x4c]
+003A978F  push     ecx
+003A9790  lea      ecx, [ebp - 0x2c]
+003A9793  call     0x3ac560
+003A9798  test     eax, eax
+003A979A  je       0x3a9ade
+003A97A0  inc      bl
+003A97A2  cmp      bl, 0x64
+003A97A5  jb       0x3a9780
+003A97A7  mov      bl, 1
+003A97A9  lea      esp, [esp]
+003A97B0  movzx    edx, bl
+003A97B3  imul     edx, edx, 0x84
+003A97B9  add      edx, esi
+003A97BB  lea      eax, [edx + edi + 0x50]
+003A97BF  push     eax
+003A97C0  lea      ecx, [ebp - 0x2c]
+003A97C3  call     0x3ac560
+003A97C8  test     eax, eax
+003A97CA  je       0x3a9ade
+003A97D0  inc      bl
+003A97D2  cmp      bl, 0x64
+003A97D5  jb       0x3a97b0
+003A97D7  mov      bl, 1
+003A97D9  lea      esp, [esp]
+003A97E0  lea      ecx, [ebp - 0x14]
+003A97E3  push     ecx
+003A97E4  lea      ecx, [ebp - 0x2c]
+003A97E7  call     0x3ac500
+003A97EC  test     eax, eax
+003A97EE  je       0x3a9ade
+003A97F4  mov      edx, dword ptr [ebp - 0x14]
+003A97F7  movzx    eax, bl
+003A97FA  imul     eax, eax, 0x84
+003A9800  add      eax, esi
+003A9802  push     edx
+003A9803  lea      ecx, [eax + edi + 0x54]
+003A9807  call     0x3a72c0
+003A980C  inc      bl
+003A980E  cmp      bl, 0x64
+003A9811  jb       0x3a97e0
+003A9813  mov      bl, 1
+003A9815  lea      ecx, [ebp - 0x14]
+003A9818  push     ecx
+003A9819  lea      ecx, [ebp - 0x2c]
+003A981C  call     0x3ac500
+003A9821  test     eax, eax
+003A9823  je       0x3a9ade
+003A9829  mov      edx, dword ptr [ebp - 0x14]
+003A982C  movzx    eax, bl
+003A982F  imul     eax, eax, 0x84
+003A9835  add      eax, esi
+003A9837  push     edx
+003A9838  lea      ecx, [eax + edi + 0x5c]
+003A983C  call     0x3a72c0
+003A9841  inc      bl
+003A9843  cmp      bl, 0x64
+003A9846  jb       0x3a9815
+003A9848  mov      bl, 1
+003A984A  lea      ebx, [ebx]
+003A9850  lea      ecx, [ebp - 0x14]
+003A9853  push     ecx
+003A9854  lea      ecx, [ebp - 0x2c]
+003A9857  call     0x3ac500
+003A985C  test     eax, eax
+003A985E  je       0x3a9ade
+003A9864  mov      edx, dword ptr [ebp - 0x14]
+003A9867  movzx    eax, bl
+003A986A  imul     eax, eax, 0x84
+003A9870  add      eax, esi
+003A9872  push     edx
+003A9873  lea      ecx, [eax + edi + 0x64]
+003A9877  call     0x3a72c0
+003A987C  inc      bl
+003A987E  cmp      bl, 0x64
+003A9881  jb       0x3a9850
+003A9883  mov      bl, 1
+003A9885  movzx    ecx, bl
+003A9888  imul     ecx, ecx, 0x84
+003A988E  add      ecx, esi
+003A9890  lea      edx, [ecx + edi + 0x6c]
+003A9894  push     edx
+003A9895  lea      ecx, [ebp - 0x2c]
+003A9898  call     0x3ac560
+003A989D  test     eax, eax
+003A989F  je       0x3a9ade
+003A98A5  inc      bl
+003A98A7  cmp      bl, 0x64
+003A98AA  jb       0x3a9885
+003A98AC  mov      bl, 1
+003A98AE  mov      edi, edi
+003A98B0  lea      eax, [ebp - 0x18]
+003A98B3  push     eax
+003A98B4  lea      ecx, [ebp - 0x2c]
+003A98B7  call     0x3ac520
+003A98BC  test     eax, eax
+003A98BE  je       0x3a9ade
+003A98C4  mov      ecx, dword ptr [ebp - 0x18]
+003A98C7  movzx    edx, bl
+003A98CA  imul     edx, edx, 0x84
+003A98D0  add      edx, esi
+003A98D2  push     ecx
+003A98D3  lea      ecx, [edx + edi + 0x70]
+003A98D7  call     0x4ae50
+003A98DC  inc      bl
+003A98DE  cmp      bl, 0x64
+003A98E1  jb       0x3a98b0
+003A98E3  mov      bl, 1
+003A98E5  movzx    eax, bl
+003A98E8  imul     eax, eax, 0x84
+003A98EE  add      eax, esi
+003A98F0  lea      ecx, [eax + edi + 0x78]
+003A98F4  push     ecx
+003A98F5  lea      ecx, [ebp - 0x2c]
+003A98F8  call     0x3ac500
+003A98FD  test     eax, eax
+003A98FF  je       0x3a9ade
+003A9905  inc      bl
+003A9907  cmp      bl, 0x64
+003A990A  jb       0x3a98e5
+003A990C  mov      bl, 1
+003A990E  mov      edi, edi
+003A9910  movzx    edx, bl
+003A9913  imul     edx, edx, 0x84
+003A9919  add      edx, esi
+003A991B  lea      eax, [edx + edi + 0x7c]
+003A991F  push     eax
+003A9920  lea      ecx, [ebp - 0x2c]
+003A9923  call     0x3ac5e0
+003A9928  test     eax, eax
+003A992A  je       0x3a9ade
+003A9930  inc      bl
+003A9932  cmp      bl, 0x64
+003A9935  jb       0x3a9910
+003A9937  mov      bl, 1
+003A9939  lea      esp, [esp]
+003A9940  movzx    ecx, bl
+003A9943  imul     ecx, ecx, 0x84
+003A9949  add      ecx, esi
+003A994B  lea      edx, [ecx + edi + 0x80]
+003A9952  push     edx
+003A9953  lea      ecx, [ebp - 0x2c]
+003A9956  call     0x3ac5e0
+003A995B  test     eax, eax
+003A995D  je       0x3a9ade
+003A9963  inc      bl
+003A9965  cmp      bl, 0x64
+003A9968  jb       0x3a9940
+003A996A  mov      al, byte ptr [ebp - 0xd]
+003A996D  inc      al
+003A996F  mov      byte ptr [ebp - 0xd], al
+003A9972  cmp      al, 0xa0
+003A9974  jb       0x3a9482
+003A997A  mov      byte ptr [ebp - 0xd], 0
+003A997E  movzx    ecx, byte ptr [ebp - 0xd]
+003A9982  xor      bl, bl
+003A9984  imul     ecx, ecx, 0x3710
+003A998A  mov      dword ptr [ebp - 0x1c], ecx
+003A998D  jmp      0x3a9993
+003A998F  nop      
+003A9990  mov      ecx, dword ptr [ebp - 0x1c]
+003A9993  movzx    eax, bl
+003A9996  lea      esi, [eax + eax*4]
+003A9999  shl      esi, 4
+003A999C  add      esi, ecx
+003A999E  add      esi, edi
+003A99A0  lea      ecx, [esi + 0x3394]
+003A99A6  push     ecx
+003A99A7  lea      ecx, [ebp - 0x2c]
+003A99AA  call     0x3ac500
+003A99AF  test     eax, eax
+003A99B1  je       0x3a9ade
+003A99B7  lea      edx, [esi + 0x3392]
+003A99BD  push     edx
+003A99BE  lea      ecx, [ebp - 0x2c]
+003A99C1  call     0x3ac500
+003A99C6  test     eax, eax
+003A99C8  je       0x3a9ade
+003A99CE  lea      eax, [esi + 0x3398]
+003A99D4  push     eax
+003A99D5  lea      ecx, [ebp - 0x2c]
+003A99D8  call     0x3ac500
+003A99DD  test     eax, eax
+003A99DF  je       0x3a9ade
+003A99E5  lea      ecx, [esi + 0x3396]
+003A99EB  push     ecx
+003A99EC  lea      ecx, [ebp - 0x2c]
+003A99EF  call     0x3ac500
+003A99F4  test     eax, eax
+003A99F6  je       0x3a9ade
+003A99FC  lea      edx, [esi + 0x33b4]
+003A9A02  push     edx
+003A9A03  lea      ecx, [ebp - 0x2c]
+003A9A06  call     0x3ac4a0
+003A9A0B  test     eax, eax
+003A9A0D  je       0x3a9ade
+003A9A13  lea      eax, [esi + 0x339c]
+003A9A19  push     eax
+003A9A1A  lea      ecx, [ebp - 0x2c]
+003A9A1D  call     0x3ac560
+003A9A22  test     eax, eax
+003A9A24  je       0x3a9ade
+003A9A2A  lea      ecx, [esi + 0x33a0]
+003A9A30  push     ecx
+003A9A31  lea      ecx, [ebp - 0x2c]
+003A9A34  call     0x3ac560
+003A9A39  test     eax, eax
+003A9A3B  je       0x3a9ade
+003A9A41  lea      edx, [esi + 0x33a4]
+003A9A47  push     edx
+003A9A48  lea      ecx, [ebp - 0x2c]
+003A9A4B  call     0x3ac560
+003A9A50  test     eax, eax
+003A9A52  je       0x3a9ade
+003A9A58  lea      eax, [esi + 0x33a8]
+003A9A5E  push     eax
+003A9A5F  lea      ecx, [ebp - 0x2c]
+003A9A62  call     0x3ac560
+003A9A67  test     eax, eax
+003A9A69  je       0x3a9ade
+003A9A6B  lea      ecx, [esi + 0x33ac]
+003A9A71  push     ecx
+003A9A72  lea      ecx, [ebp - 0x2c]
+003A9A75  call     0x3ac560
+003A9A7A  test     eax, eax
+003A9A7C  je       0x3a9ade
+003A9A7E  add      esi, 0x33b0
+003A9A84  push     esi
+003A9A85  lea      ecx, [ebp - 0x2c]
+003A9A88  call     0x3ac560
+003A9A8D  test     eax, eax
+003A9A8F  je       0x3a9ade
+003A9A91  inc      bl
+003A9A93  cmp      bl, 0xb
+003A9A96  jb       0x3a9990
+003A9A9C  mov      al, byte ptr [ebp - 0xd]
+003A9A9F  inc      al
+003A9AA1  mov      byte ptr [ebp - 0xd], al
+003A9AA4  cmp      al, 0xa0
+003A9AA6  jb       0x3a997e
+003A9AAC  mov      ecx, edi
+003A9AAE  call     0x3a8f90
+003A9AB3  lea      ecx, [ebp - 0x2c]
+003A9AB6  call     0x3ac430
+003A9ABB  lea      ecx, [ebp - 0x2c]
+003A9ABE  mov      dword ptr [ebp - 4], 0xffffffff
+003A9AC5  call     0x3ac400
+003A9ACA  xor      eax, eax
+003A9ACC  mov      ecx, dword ptr [ebp - 0xc]
+003A9ACF  mov      dword ptr fs:[0], ecx
+003A9AD6  pop      ecx
+003A9AD7  pop      edi
+003A9AD8  pop      esi
+003A9AD9  pop      ebx
+003A9ADA  mov      esp, ebp
+003A9ADC  pop      ebp
+003A9ADD  ret      
+003A9ADE  mov      esi, dword ptr [ebp - 0x20]
+003A9AE1  lea      ecx, [ebp - 0x2c]
+003A9AE4  call     0x3ac430
+003A9AE9  lea      ecx, [ebp - 0x2c]
+003A9AEC  mov      dword ptr [ebp - 4], 0xffffffff
+003A9AF3  call     0x3ac400
+003A9AF8  mov      eax, esi
+003A9AFA  mov      ecx, dword ptr [ebp - 0xc]
+003A9AFD  mov      dword ptr fs:[0], ecx
+003A9B04  pop      ecx
+003A9B05  pop      edi
+003A9B06  pop      esi
+003A9B07  pop      ebx
+003A9B08  mov      esp, ebp
+003A9B0A  pop      ebp
+003A9B0B  ret      

@@ -1,0 +1,283 @@
+================================================================================
+LEEME — INVESTIGACION COMPLETA DEL NPC DIABLO (RiXGames V925) — S65
+================================================================================
+Fecha: 2026-12-05 | Tipo: SOLO LECTURA (no se modifico NINGUN archivo del juego)
+Verificacion: scripts/verifica_diablo.py — 24/24 checks OK
+Evidencia: work/s65/*.txt (dumps anotados) | MD5 entitiesmp.dll: 04524894... (v36) + creatures.dat be1d0bd9 (v35-data)
+================================================================================
+
+RELACION CON TRABAJO PREVIO
+---------------------------
+- S63 (scripts d63*) ya habia identificado el nucleo: 5 vtables con vt[68]=
+  0x351a31d0 propio y CERO llamadas al stagger (ver WORKLOG S63). Esta sesion
+  (S65) VERIFICA eso con bateria formal (24/24) y anade las capas que faltaban:
+  tabla completa de stats por nivel, tabla de dano por skill (secundaria 11x33B),
+  maquina de estados de ataque (estados 1-10 -> anims -> handlers por bone flags),
+  entidad polimorfica (invocacion+proyectil+area), sistema de fuego, semantica
+  real de s15, auditoria de contenido (creaturebook 8147/8148 faltantes) y
+  spawns del Chaos Dungeon.
+- Todo verificado sobre el estado VIVO del repo: HEAD 132a95de, DLL v36
+  (04524894) + creatures.dat v35-data (be1d0bd9). Los 5 hooks del v36 viven en el
+  dispatch COMPARTIDO (0x176b10) y NO tocan el codigo propio del Diablo.
+
+================================================================================
+
+RESUMEN EN 10 LINEAS
+--------------------
+1. El Diablo SON 4 criaturas: Diablo rojo (8147/slot 147), BlackDiablo (8148/148),
+   BlueDiablo (8149/149), YellowDiablo (8150/150). Misma malla, mismo esqueleto,
+   mismo animset: SOLO cambia la textura (diablo.tex / _Black / _Blue / _Yellow).
+2. ANTI-STAGGER VERIFICADO AL 100%: SI existe, y su mecanismo es que la familia
+   Diablo SOBRESCRIBE el metodo virtual vt[68] (ReceiveDamage) con una version
+   PROPIA (0x351a31d0) que NO CONTIENE NINGUNA de las ramas de control del
+   dispatch compartido (stagger 0x72, AcidPoison 0x70, Weakening 0x81, Stun 0x83,
+   Tried 0x7f). Bateria 24/24 (seccion 5).
+3. Ademas del anti-stagger es INMUNE a veneno (AcidPoison), debilitamiento
+   (Weakening), stun y "Tried" — ninguna de esas ramas existe en su ReceiveDamage.
+4. NO es inmune al dano ni al retroceso: recibe el dano completo, da CP al
+   atacante (AddCP), y recibe el empujon fisico (KickEntity) escalado por los
+   factores DI+0xc/+0x10/+0x14 del ataque.
+5. Es un CASTER DE RANGO: rango melee [0x580]=1.0 (casi nada) con ventana
+   [0x57c]=0.4 hardcodeada; 6 de sus 8 ataques son de rango/distancia/area.
+6. Sus 8 ataques armados (skills 1,2,4,5,6,7,9,10) con dano = hitN x STR x 0.01.
+   El mas fuerte es el skill 6 (Range_Attack_03): hit1=100 (rojo nv99: 590!).
+7. Dano total: rojo nv1 ~ 30-100 por golpe, nv99 ~ 177-590 por golpe (por skill).
+8. La clase CNpcDiabloBase es POLIMORFICA: la MISMA clase sirve como invocacion,
+   como proyectil de fuego (EID 0x56502 via ELaunchProjectile desde el hueso
+   FIRE_Point) y como efecto de area (EID 0x56500 via ESpawnEffect, tipo 0x47).
+9. Aparece como BOSS en las 9 salas del Chaos Dungeon (chaosdungeon61-69),
+   nivel 50, varset "dropitem, marked as boss".
+10. HALLAZGO/DATAZO: el creaturebook.xml solo registra 8149 y 8150 — el Diablo
+    rojo (8147) y el BlackDiablo (8148) NO ESTAN en el libro de criaturas
+    (no aparecen en la enciclopedia in-game). Ambas copias identicas. Se puede
+    agregar sin riesgo (precedente: S18 agrego la 8156).
+
+--------------------------------------------------------------------------------
+1. IDENTIDAD DE LAS 4 VARIANTES
+--------------------------------------------------------------------------------
+Item   Nombre        Slot  .ecl (datos de rakion/classes)  Clase C++     ID clase
+8147   Diablo        147   npcdiablo.ecl                  CNpcDiablo        1382 (0x566)
+8148   BlackDiablo   148   npcdiablo2.ecl                 CNpcBlackDiablo   1383 (0x567)
+8149   BlueDiablo    149   npcdiablo3.ecl                 CNpcBlueDiablo    1384 (0x568)
+8150   YellowDiablo  150   npcdiablo4.ecl                 CNpcYellowDiablo  1385 (0x569)
+                                              base comun: CNpcDiabloBase   1381 (0x565)
+- creaturelist.txt (ambas copias): 147->NpcDiablo.ecl ... 150->NpcDiablo4.ecl.
+- items.dat: tipo 8 (criatura), Class bitmask 63 (las 6 clases), nivel req. 90,
+  hit/ap/hp/cp todos 0 (los stats NO viven en el item: vienen de creatures.dat).
+  - Lore items.dat 8147: "...transformed her|into a devil, enticing men|to death
+    upon seeing her|face." (una mujer transformada en demonio).
+  - Lore 8148-8150 (compartido): "Diablo - The embodiment of|evil. Are you ready
+    for|resisting him?"
+- BD iteminfo (rixgames-base.sql): filas 8147-8150 presentes:
+  (n,8,63,90,0,0,0,0,0,0,0,0,0,0,0,0) — nivel 90 para equipar.
+- Retratos: charged_147..150.tex + uncharged_147..150.tex OK (texturessv/ui/cells).
+- npceffect: NO hay 147-150.xml (correcto: no usa efecto de hueso; el fuego es
+  parte de la CLASE, no del modelo). El 144.xml que existe es del Destroyer.
+- DLL: 5 exports *_DLLClass (0x636A00-0x637228). Instancia = 0x3A88 bytes.
+  New() = alloc(0x3a88) + ctor comun 0x19b7f0 + re-stamp de vtable por variante.
+  vtables: Base 0x354ec3c4, rojo 0x354ec654, negro 0x354ec96c, azul 0x354ecc34,
+  amarillo 0x354ecef4 (198 entradas; 205 overrides vs CNpcBase; las 4 variantes
+  difieren solo en copias paralelas de funciones, misma logica).
+
+--------------------------------------------------------------------------------
+2. STATS POR NIVEL (creatures.dat, bloques 147-150, 25 series x 99 niveles)
+--------------------------------------------------------------------------------
+Esquema S30 (25 series, anchos mixtos 17x4B + 8x2B = 8316 B/bloque).
+Valores nv1 / nv50 / nv99:
+
+Serie | Significado                | Diablo(147)      | Black(148)       | Blue(149)        | Yellow(150)
+ s0   | (muerto: 0xFFFFFFFF x99)  | sentinel         | sentinel         | sentinel         | sentinel
+ s1   | curva EXP (server)        | 300/83110/321985 | 120/191220/742470| 120/153000/594000| 120/153000/594000
+ s2   | STR (+5/nv rojo)           | 100/345/590      | 70/217/364       | 60/207/354       | 60/207/354
+ s3   | ? (0)                     | 0                | 0                | 0                | 0
+ s4   | HP (u16)                  | 8000/15840/23680 | 600/1188/1776    | 550/1089/1628    | 550/1089/1628
+ s5   | rango melee -> [0x580]     | 1.0 const        | 1.0 const        | 1.0 const        | 1.0 const
+ s6   | stat base -> [0x56c]       | 6/10.9/15.8      | igual            | igual            | igual
+ s7   | -> [0x574]                 | 500 const        | igual            | igual            | igual
+ s8   | -> [0x588] (timer)         | 2.0 const        | igual            | igual            | igual
+ s9   | rango deteccion -> [0x584]| 70/119/168       | igual            | igual            | igual
+ s10  | recovery -> [0x570]        | 5/9.9/14.8       | igual            | igual            | igual
+ s11  | -> [0x578]                 | 500 const        | igual            | igual            | igual
+ s12  | -> [0x58c]                 | 3.0 const        | igual            | igual            | igual
+ s13  | cono watcher (grados)      | 300 const        | igual            | igual            | igual
+ s14  | bracket ShouldHit (row+48) | 1 const          | igual            | igual            | igual
+ s15  | [0x7e0] timer de ciclo     | 2.0/1.45/0.9 *   | igual            | igual            | igual
+ s16  | multiplicador dano          | 5.0 const        | igual            | igual            | igual
+ s17  | (u16) par de s18           | 350/1379/2408    | 140/551/963      | 110/433/756      | 110/433/756
+ s18  | = 20 x s17 (u16)           | 7000/27580/48160 | 2800/11032/19264 | 2200/8668/15136  | 2200/8668/15136
+ s19  | 5->2 (curva decreciente)   | 5..2             | igual            | igual            | igual
+ s20  | 1000 const (u32 en raw)    | 1000             | igual            | igual            | igual
+ s21  | contador u32 +100/nv       | 8200/13100/18000 | igual            | igual            | igual
+ s22  | FLAG VOLADOR               | 0 (no vuela)     | 0                | 0                | 0
+ s23  | ground-attack              | 1 (SI)           | 1                | 1                | 1
+ s24  | sky-attack                 | 1 (SI ataca aire)| 1                | 1                | 1
+
+* s15 = la serie editada por el parche v1.4 ("F13" de entonces): rampa lineal
+  2.0 -> 1.45 -> 0.9 @ nv99. Consumidor verificado: InitializeVar copia row+0x4c
+  a [this+0x7e0], y [0x7e0] se lee en 0x19d6a8 como TIMER del siguiente salto de
+  FSM (cuando [0x7dc]==2): menor valor = cicla estados mas rapido (cadencia).
+
+NOTAS CLAVE:
+- El Diablo ROJO es de lejos el mas resistente: 8000 HP nv1 (13x el negro, 14.5x
+  el azul/amarillo). Con esos numeros es un mini-jefe desde el nivel 1.
+- Registros secundarios (363 B = 11 skills x 33 B): NO estan en cero (la nota
+  antigua de S18 estaba mal para los Diablos) — ver seccion 3, es la tabla de
+  dano por skill.
+- Comparado con referencias nv1: AngelKnight HP 250 / STR 55 / dmg-mult 1.5;
+  MusketeerKing (slot 52) HP 450 / STR 70; Nak HP 50 / STR 90.
+- s16 dano-mult = 5.0 constante (angel 1.5, king 0, nak 0) — el mas alto visto.
+
+--------------------------------------------------------------------------------
+3. ATAQUES — LA TABLA COMPLETA (region secundaria, 11 skills x 33 B)
+--------------------------------------------------------------------------------
+Layout por skill (decodificado del parser 0x3a9990 de ReadNpcDataFromFile):
+  u16->DmgParam+4 (hit2=DI+4), u16->+2 (hit1=DI+2 dano HP), u16->+8 (hit4),
+  u16->+6 (hit3), u8->+0x24 (flag), 6 x f32 -> +0xc..+0x20 (geometria).
+En memoria: DmgParam[skill] = NPCData + 0x3390 + skill*80.
+DANO FINAL = hitN x STR(s2 del nivel) x 0.01 (GetDamageInfoParam 0x168af0).
+
+Estados de ataque [0x828] (lo setean los eventos SendE*AttackEvent del propio
+NPC) -> animacion -> handler del Main (vt[73]=0x3519ce00, dispatcher por BONE
+FLAGS de la animacion: HIT_Flag/FIRE_Flag/R_WEAPON):
+
+Estado| Animacion            | Skill| Handler | Descripcion (evidencia)
+   1  | Attack_01            |  1   | vt[156] | melee de hojas (3 trazos: Blade_Start00/01/02 a Blade_End00/01/02, IsValidForEnemy + hasta 3 entregas de DamageInfo)
+   2  | Attack_02            |  2   | vt[156] | melee de hojas (segunda cadena)
+   4  | Range_Attack_01      |  4   | vt[156] | golpe con trazos a distancia
+   5  | Range_Attack_02      |  5   | vt[159] | dano directo (GetDamageInfoParam + entrega virtual)
+   6  | Range_Attack_03      |  6   | vt[157] | EL FUERTE: al paso [0x82c]==5 busca enemigos (helper 0x1a1950) y spawnea efecto de area EID 0x56500 (ESpawnEffect tipo 0x47, tamano en [ent+0x244]) + dano (helper 0x1a2730)
+   7  | Distance_Attack_01   |  7   | vt[158] | PROYECTIL DE FUEGO: al paso [0x82c]==4 lanza desde el hueso FIRE_Point una entidad EID 0x56502 (ELaunchProjectile) hacia el target, escala 40.0, con DamageInfo del skill 7. El proyectil ES OTRA INSTANCIA DE LA MISMA CLASE (serial 2).
+   9  | (Effect)             |  9   | vt[160] | SendEEffectAttackEvent, dano directo
+  10  | Overall_Attack_01    | 10   | vt[160] | SendEOverallAttackEvent, dano directo (AoE)
+   3,8| -                    |  0   | -       | sin datos (skill 3 y 8 todo cero)
+  (0) | (ataque basico)      |  0   | -       | TODO CERO en los 4 Diablos (por eso el melee casi no pega: sin skill 0, rango [0x580]=1.0 y ventana [0x57c]=0.4)
+
+TABLA DE DANO (hit1 = dano HP, hit2 = dano secundario; STR rojo 100/345/590):
+
+skill | hit1/hit2 rojo | dano rojo nv1 / nv50 / nv99 | negro nv1 | azul nv1
+  1   | 30 / 50       | 30 / 103.5 / 177            | 17.5      | 12
+  2   | 60 / 40       | 60 / 207 / 354               | 28        | 18
+  4   | 30 / 60       | 30 / 103.5 / 177             | 17.5      | 12
+  5   | 10 / 10       | 10 / 34.5 / 59               | 10.5      | 9
+  6   | 100 / 80      | 100 / 345 / 590 (!)          | 42        | 24
+  7   | 60 / 40       | 60 / 207 / 354               | 28        | 24
+  9   | 20 / 25       | 20 / 69 / 118                | 14        | 12
+ 10   | 50 / 45       | 50 / 172.5 / 295             | 24.5      | 18
+(flag=1 en skills 6 y 9; skills 3 y 8 sin datos; floats de geometria por skill
+en work/s65/diablo_series_147.txt — ej. skill 6: [0,2,20,0,1.5,15], skill 7:
+[0,1,8,0,1.5,6], skill 10: [0,0,25,0,0,20] = anchos/alturas/alcances de area).
+
+--------------------------------------------------------------------------------
+4. EFECTOS Y AUDIOVISUAL
+--------------------------------------------------------------------------------
+- FUEGO (hardcodeado en CNpcDiabloBase::SetDefaultProperties 0x1a1860 y en cada
+  InitializeVar): textura gradiente 'EFNMTextures\Effects\Particles\
+  FlameThrowerGradient.tex' en [this+0x39b0], color RGB (2.5, 2.5, 2.5) en
+  [0x39b8..0x39c0], intensidad/tamano 8.0 en [0x39c4], escalar 6.0 en
+  [0x39ac]/[0x39c4] (flame params). El proyectil del skill 7 usa escala 40.0.
+- Animset completo (diablo.ba, 20 secuencias + base):
+  diablo.aa (base), Scorpion (!), Struck_Back, Struck_Front, Struck_Left,
+  Struck_Right, Walking, Attack_01, Attack_02, Die, Distance_Attack_01,
+  Effect_Attack_01, Idle00, Idle01, Overall_Attack_01, Range_Attack_01,
+  Range_Attack_02, Range_Attack_03, Run, Recall.
+  El modelo SI tiene las 4 anims de dolor (Struck_*): NO se reproducen porque su
+  ReceiveDamage nunca las dispara (el anti-stagger es de CODIGO, no de modelo).
+- Huesos de control (diablo.bs): NoAnimation_Switch, NoDamage_Switch (!),
+  HIT_Flag, FIRE_Flag, HOLD_Flag, FLAME_Flag, SPARK_Flag, STEAM_Flag, BLADE_Flag,
+  FIRE_Point, Blade_Start00..02 / Blade_End00..02 (las 3 hojas de las pinzas).
+- Sonidos: SoundsSV\Npcs\npcDiablo\{Attack01,Attack02,Effect_Attack_01,
+  Overall_Attack_01,Range_Attack_01,Range_Attack_02,Range_Attack_03,
+  Distance_Attack_01}.wav (mas PlaySoundWeapon al recibir dano).
+- Modelo: ModelsSV\npc\diablo\Diablo.bm/.bs/.ba compartido; SMC por variante solo
+  cambia la textura. Caja de colision (todas las variantes):
+  ALLFRAMESBBOX/COLISION = {-1, 0, -1.1, 1, 3.9, 1.3} (X -1..1, Y 0..3.9,
+  Z -1.1..1.3). Es una criatura TERRESTRE alta (~3.9) tipo escorpion/centauro.
+
+--------------------------------------------------------------------------------
+5. ESTADOS ESPECIALES — ANTI-STAGGER Y DEMAS (VERIFICADO)
+--------------------------------------------------------------------------------
+COMO FUNCIONA EN EL RESTO DEL JUEGO (dispatch compartido 0x35176b10):
+  ReceiveDamage(attacker, DamageInfo) valida -> loop de efectos-entidad en
+  [this+0x38d4] -> dispatch POR TIPO de [DI+0x50]:
+    0x72 -> stagger 0x35175690 (knockdown + estado 0x125ed0(this+0x3920) + efecto
+            visual) — salvo golems (exencion por IsOfClass NpcMasterGolem/
+            NpcGoldGolem). Hoy en el DLL v33: call @0x176c10 hooked al stub
+            0x9a9a60 (el boss 156 salta el stagger, S60).
+    0x7f -> Tried 0x35167f80 | 0x70 -> AcidPoison 0x35168220 (veneno DOT) |
+    0x81 -> Weakening 0x351680c0 | 0x83 -> Stun 0x35175410 (salvo golems)
+  -> cola comun: MdlHitEffect (salvo tipos 0x32/0x80), PlaySoundWeapon, notify
+     vt[150], [this+0xb8]=atacante, [this+0xbc]=tiempo, CP al atacante, HP,
+     muerte (ENpcBaseDeath), kick.
+
+COMO FUNCIONA EN EL DIABLO (override propio 0x351a31d0, las 5 clases):
+  MISMA validacion (IsValidReceiveDamage + [0x39a0]==0) y MISMO loop de efectos,
+  PERO el dispatch de tipos NO EXISTE: ni stagger, ni Tried, ni AcidPoison, ni
+  Weakening, ni Stun. Directo a:
+  - MdlHitEffect (salvo 0x32/0x80) + PlaySoundWeapon + notify vt[150]
+  - [0xb8]=atacante, [0xbc]=tiempo
+  - CP al atacante: (word DI+2 + word DI+4) x factor, con bonus si el atacante es
+    Player con stat u16 [FieldCharInfo+0x5b9] > 0 (x stat/100 + 1.0)
+  - HP: si [this+0x83c]==1 o [this+0x7ec]==1 -> NO resta dano (ventanas de
+    invulnerabilidad propias, probablemente durante sus ataques especiales)
+  - resta [HP+0x270] -= word[DI+2] y [contador+0x278] -= word[DI+4] (via 0x158f40)
+  - muerte si HP<=0 (ENpcBaseDeath + logica de puntaje [0x824])
+  - KNOCKBACK: si existe estado en [this+0x3920] Y [this+0x3948]!=0 -> retorna
+    temprano (SIN kick). Como su propio codigo nunca escribe [0x3920] (solo el
+    stagger del dispatch compartido lo hace), en la practica SIEMPRE recibe el
+    kick: CalcPlaneDelta(atacante) -> vector escalado por DI+0xc/0x10/0x14 ->
+    KickEntity(this, vector) — retroceso fisico puro.
+  - efecto de sangre si cvar gam_iBlood activo (vt[120] con DI+0x58/+0x64).
+
+=> CONFIRMADO: el Diablo NO entra en animacion de dolor NI se aturde NI se
+envenena NI se debilita, pero SI retrocede y SI pierde vida normal.
+=> PENDIENTE (no pedido pero anotado): el MusketeerKing (8147? no: slot 52,
+   npcskeletonmusketeer2.ecl) usa vt[68] COMPARTIDO (S60) — su "no dolor"
+   NO viene de la vtable; si se quiere replicar el modo Diablo en otra criatura,
+   el camino exacto es el de esta sesion (clase con vt[68] propio) o el hook
+   estilo v33 (exencion por slot en la llamada al stagger).
+
+--------------------------------------------------------------------------------
+6. DONDE APARECE (contenido)
+--------------------------------------------------------------------------------
+- BOSS del Chaos Dungeon: chaosdungeon61.txt .. chaosdungeon69.txt (9 salas):
+  NpcSpawn class=[Diablo] level=[50] npcname=[room7_npcdiablo] destino
+  room7_diablo, varset "dropitem, marked as boss", con Switch de muerte
+  (room7_deathcheckdiablo) y mensajes de escenario ("Diablo will drop rare
+  items. However, it's impossible to summon a creature in this stage").
+- Como invocacion: items 8147-8150 (equip nivel 90, retratos OK, filas BD OK).
+- LIBRO DE CRIATURAS (creaturebook.xml, ambas copias): SOLO estan 8149 y 8150.
+  8147 (rojo) y 8148 (negro) FALTAN -> no se ven en la enciclopedia del juego.
+  Fix trivial si se desea: aniadir <Creature ItemID="8147" /> y 8148 (S18 lo
+  hizo para la 8156 sin efectos colaterales).
+
+--------------------------------------------------------------------------------
+7. COMO MODIFICARLO (palancas, orden de seguridad)
+--------------------------------------------------------------------------------
+A) Stats por nivel -> creatures.dat bloques 147-150 (series s2/s4/s16/s15...).
+   Editores previos validados: diablo_attackspeed.py (v1.4, s15) y
+   fix_v33_creatures.py (patron de compuertas). Cuidado: 4 bloques = 4 copias
+   de cambios y las 4 copias de creatures.dat del repo deben quedar identicas.
+B) Dano por ataque -> region secundaria (slot*363 en 1330560+, 11 skills x 33 B,
+   u16s = hit1..hit4) — editor nuevo: scripts/re_diablo_secondary.py (solo
+   lectura, ya decodifica; convertir a editor siguiendo el patron de compuertas).
+C) Comportamiento/efectos -> DLL (flame params [0x39b0..0x39c4] en
+   SetDefaultProperties 0x1a1860 / InitializeVar por variante; escala 40.0 del
+   proyectil @0x354c6ea0; tamano del area 0x1a1950).
+D) Velocidad de ciclo -> s15 (la "attack speed" del v1.4): 2.0 -> 0.9 ya rampado.
+E) Para quitarle el anti-stagger a un Diablo: parchear su vtable slot 68
+   (0x354ec654+68*4 etc.) de vuelta a 0x35176b10 — UNA escritura de 4 bytes por
+   variante (o solo la que interese).
+
+--------------------------------------------------------------------------------
+8. ARCHIVOS DE ESTA SESION
+--------------------------------------------------------------------------------
+- scripts/re_diablo_stats.py      — dump/verificacion de las 25 series x4
+- scripts/re_diablo_raw.py        — s2/s0/s21 raw + git history de creatures.dat
+- scripts/re_diablo_vtables.py    — estructura DLLClass (arrays de simbolos)
+- scripts/re_diablo_vt3.py        — vtables completas + overrides (work/s65)
+- scripts/re_diablo_secondary.py  — decodificador de la tabla de 11 skills
+- scripts/re_diablo_scan.py       — escaneo region 0x19b400-0x1a3c00 (0x828/0x7e0)
+- scripts/verifica_diablo.py      — BATERIA 24/24 OK (anti-stagger et al.)
+- work/s65/*.txt                  — dumps de evidencia anotados
+- memory/DICCIONARIO-DIABLO.txt   — diccionario completo (nuevo)
+- memory/{CACHE,LEARNING,WORKLOG,CREATURAS-AI,DICCIONARIO-ENTIDADES}.md/txt actualizados

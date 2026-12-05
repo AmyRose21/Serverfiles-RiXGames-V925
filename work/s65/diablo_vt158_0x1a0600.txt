@@ -1,0 +1,55 @@
+001A0600  push     ebp
+001A0601  mov      ebp, esp
+001A0603  sub      esp, 0x20
+001A0606  mov      eax, dword ptr [0x356482d8]
+001A060B  xor      eax, ebp
+001A060D  mov      dword ptr [ebp - 4], eax
+001A0610  push     esi
+001A0611  push     edi
+001A0612  mov      esi, ecx
+001A0614  xor      edi, edi
+001A0616  cmp      dword ptr [esi + 0x368], edi
+001A061C  je       0x1a0687
+001A061E  cmp      dword ptr [esi + 0x828], 7
+001A0625  jne      0x1a0693
+001A0627  cmp      dword ptr [esi + 0x82c], 4
+001A062E  jne      0x1a0693
+001A0630  push     ecx
+001A0631  mov      ecx, esp
+001A0633  mov      dword ptr [ebp - 0x20], esp
+001A0636  push     0x354e9d84
+001A063B  call     dword ptr [0x354be074]
+001A0641  lea      eax, [ebp - 0x1c]
+001A0644  push     eax
+001A0645  mov      ecx, esi
+001A0647  call     0x166ef0   ; ?GetBonePositionAbs@CNpcBase@@QAE?AV?$Vector@M$02@@VCTString@@@Z
+001A064C  fld      dword ptr [0x354c6ea0]
+001A0652  mov      ecx, dword ptr [eax]
+001A0654  mov      dword ptr [ebp - 0x10], ecx
+001A0657  mov      edx, dword ptr [eax + 4]
+001A065A  mov      dword ptr [ebp - 0xc], edx
+001A065D  mov      eax, dword ptr [eax + 8]
+001A0660  mov      edx, dword ptr [esi]
+001A0662  mov      edx, dword ptr [edx + 0x1fc]
+001A0668  mov      dword ptr [ebp - 8], eax
+001A066B  mov      eax, dword ptr [esi + 0x828]
+001A0671  push     eax
+001A0672  push     ecx
+001A0673  fstp     dword ptr [esp]
+001A0676  lea      ecx, [esi + 0x630]
+001A067C  push     ecx
+001A067D  lea      eax, [ebp - 0x10]
+001A0680  push     eax
+001A0681  push     0x5d
+001A0683  mov      ecx, esi
+001A0685  call     edx
+001A0687  mov      dword ptr [esi + 0x828], edi
+001A068D  mov      dword ptr [esi + 0x82c], edi
+001A0693  mov      ecx, dword ptr [ebp - 4]
+001A0696  pop      edi
+001A0697  xor      ecx, ebp
+001A0699  pop      esi
+001A069A  call     0x3fe9de
+001A069F  mov      esp, ebp
+001A06A1  pop      ebp
+001A06A2  ret      
