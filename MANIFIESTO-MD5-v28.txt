@@ -1,0 +1,55 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v28.zip (HITBOX DEL FIRE)
+-------------------------------------------------------------------------
+
+ARCHIVOS MODIFICADOS EN v28 (los unicos que cambian):
+  7996c3049dacd9b55372009b02e672f8  modelssv/npc/icewind/icewind.smc
+  1f04f2e53dc8002a3272701f74bf0981  modelssv/npc/icewind/redicewind.smc
+
+DLL (SIN CAMBIOS — va igual que la v24, no viene en el zip):
+  c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24 = v23 + imm8 7->10)
+
+VERSIONES ANTERIORES (para rollback):
+  icewind.smc original (git):    67c2d3d74ce7f3479e477247c040f5d0
+  redicewind.smc original (git): a9fc7c4058d20712ea7b996bfd24d7a1
+  espada v27 (seguir puesta o volver): ddef208f.../00c34e20...
+    angelknight_sword_fire.smc v27    ddef208f8c7487588f1f851c575a7a76
+    angelknight_sword_fire_b.smc v27  00c34e2074b800822e32f44fe29c1d84
+  espada original (git): 7bb1368fc869fa4f68c567ec68179e18 / 97e81f5e7d3605bef532f0b22d5796c3
+
+CAMBIO v28 (2 lineas por archivo, COLISION "Stand" + ALLFRAMESBBOX):
+  v28 : {-8.0,-23.5,-23.5, 8.0,23.5,23.5;}   en IceWind.smc y redIceWind.smc
+  original: {-0.5,0,-0.5, 0.5,2,0.5;}        (X 1, Y 2, Z 1 = un fosforo)
+  Y 2 -> 47 (columna hacia arriba), Z 1 -> 47 (alcance hacia el target,
+  el fire nace orientado al dragon), X 1 -> 16 (tolerancia).
+
+POR QUE ESTE ARCHIVO Y NO LA ESPADA (hallazgo S55):
+  el dano de toda la habilidad lo hace la entidad CIceWind (el fire); la
+  espada que cae es 100% visual (FreeFall::Main sin codigo de dano). Fire
+  (0x15c1e0) crea el fire con {target=dragon, range=50.0, DamageInfo 0x72};
+  el modelo del fire es IceWind.smc (SetSkaModel 0x56b0a) y su caja "Stand"
+  es "the damaging projectile body". Las cajas de la espada (v25-v27) solo
+  alimentaban el muestreo de sector de ShouldHit: nunca fueron volumen de
+  dano — por eso nunca mejoro nada.
+
+VERIFICACIONES HECHAS (scripts/verifica_v28.py — ALL PASS):
+  1. Los dos .smc parsean: 6 flotantes, min < max en cada eje.
+  2. Valores exactos de la v28 en AMBAS lineas (Stand y ALLFRAMESBBOX).
+  3. Solo cambian esas 2 lineas: el resto es byte-identico al original de git
+     una vez enmascaradas ambas tuplas.
+  4. ASCII + LF, sin BOM, sin CRLF.
+  5. DLL intacto (MD5 c486cc10...).
+  6. Memoria sin marcadores de conflicto.
+  7. La herramienta hitbox_smc_tool.py hace round-trip (preset set-fire).
+
+NO SE TOCA:
+  - entitiesmp.dll (0 bytes).
+  - creatures.dat (v12 e8540aa8...).
+  - Los .smc de la espada (v27 puesta o la que tengas; no afectan el dano).
+
+MODO DE FALLA CONOCIDO (regla #65, riesgo crece con L):
+  el largo Z (47) tambien es la distancia del muestreo de sector de
+  ShouldHit; si TODO el dano del fire se detiene (ni en el piso), el sample
+  salio del sector -> bajar la caja en escalones (-16, luego -12; 2 lineas
+  por archivo, sin tocar el DLL). Proxima palanca si el dragon altisimo
+  sigue fuera: el float "range 50.0" del DLL @0x354c2580 (DWORD-safe, sin
+  relocs, la tecnica de los floats de la lluvia).

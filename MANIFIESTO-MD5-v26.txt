@@ -1,0 +1,40 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v26.zip (HITBOX x2.5)
+---------------------------------------------------------------------
+
+ARCHIVOS MODIFICADOS EN v26 (los unicos que cambian):
+  60366971e4573c0914247603864ebb21  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire.smc
+  b6d1d3e34c051fc5968b932d65796033  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc
+
+DLL (SIN CAMBIOS — va igual que la v24, no viene en el zip):
+  c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24 = v23 + imm8 7->10)
+
+VERSIONES ANTERIORES DE LOS .smc (para rollback):
+  v25 (8 arriba):    51d955c73bf3c122f3fab558d64b202a / 725b95bfe5061959177478ea3fe33ccf
+  original (git):    7bb1368fc869fa4f68c567ec68179e18 / 97e81f5e7d3605bef532f0b22d5796c3
+
+CAMBIO v26 (2 lineas por archivo, COLISION + ALLFRAMESBBOX):
+  v25 : {-1.0,-0.5,-8.0, 1.0,0.5,3.25;}          / ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;
+  v26 : {-1.5,-0.75,-20.0, 1.5,0.75,3.25;}       / ALLFRAMESBBOX -1.5,-0.75,-20.0,1.5,0.75,3.25;
+  Z 3.2 (original) -> 11.25 (v25) -> 23.25 (v26):
+    20.0 unidades hacia ARRIBA + 3.25 hacia abajo intactos.
+  X 1.0 -> 3.0 de ancho, Y 0.3 -> 1.5 de profundidad.
+
+VERIFICACIONES HECHAS (scripts/verifica_v26.py — ALL PASS):
+  1. Los dos .smc parsean: 6 flotantes, min < max en cada eje.
+  2. Valores exactos de la v26 en AMBAS lineas (COLISION y ALLFRAMESBBOX).
+  3. Solo cambian esas 2 lineas: el resto es byte-identico al original de git
+     una vez enmascaradas ambas tuplas.
+  4. ASCII + LF, sin BOM, sin CRLF.
+  5. DLL intacto (MD5 c486cc10...).
+  6. Memoria sin marcadores de conflicto.
+  7. La herramienta hitbox_smc_tool.py hace round-trip del archivo.
+
+NO SE TOCA:
+  - entitiesmp.dll (0 bytes).
+  - creatures.dat (v12 e8540aa8...).
+  - El resto de modelos (angelknight.smc, espada melee, IceWind, etc.).
+
+MODO DE FALLA CONOCIDO (documentado en S53):
+  el largo Z tambien es la distancia del sample de sector de ShouldHit; si con
+  L=23.25 TODOS los golpes de espada se detienen, bajar la caja a -14/-12
+  (1 linea por archivo, sin tocar el DLL).

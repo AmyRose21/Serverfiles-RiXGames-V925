@@ -1,3 +1,215 @@
+## Session 2026-12-05 (S55) — v28: the fire's hitbox + why the sword was never the weapon
+
+### USER FEEDBACK
+"Al parecer sigue igual... hagamos algo distinto: podemos colocar que la espada pueda golpear tambien? sabes que esta el fire que es el que sale cuando golpea el suelo pero se le puede colocar a la espada una hitbox?" — v27 (47-unit column) changed nothing. The user proposed the right experiment: make the SWORD itself hit.
+
+### WHAT THE RE FOUND (read-only, the big correction)
+1. **The falling sword is 100% cosmetic.** FreeFall::Main (0x15b1c0) disassembled end to end: CNpcBase::Update
+   (physics/FSM/timers) + the FIRE_Flag/HIT_Flag marker-bone polls + one Fire() call at the FIRE_Flag
+   frame. ZERO enemy-overlap, zero damage delivery while falling. A sword hitbox mid-air = new DLL
+   code = the forbidden stub zone (v14-v22). Answer to the user: NO, not without code.
+2. **Fire (0x15c1e0) doesn't damage either.** It assembles EIceWind{owner, target=the STORED dragon
+   [0x368], range=50.0 (float @0x354c2580), DamageInfo 0x72} and CreateEntity(0x56a01) — the CIceWind,
+   the "fire" — at the "R Hand" bone, oriented toward the target (or straight down if the 20-degree
+   CanAttackEnemy cone check fails).
+3. **The CIceWind is the only damager.** Its SetDefaultProperties (0x158bd0): SetSkaModel(0x56b0a) =>
+   IceWind.smc; the COLISION "Stand" box (1x2x1) is "the damaging projectile body".
+4. **Why v25/v26/v27 changed nothing:** the sword's box only feeds ShouldHit's sector-sample distance
+   (eye+dir*L). It was never a damage volume. Not the wrong SIZE — the wrong MODEL.
+5. **ShouldHit fully decoded (corrects S53):** no parameters — it tests ONLY the stored target;
+   birth-sector == sample-sector => SUCCESS (the NORMAL case in open arenas — the sector-crossing
+   branch of S53 is the fallback path B, not the main gate); s14==1 skips the range window (rule #63
+   confirmed); blocked while Attack_02/03/04 are playing.
+6. **Bone flags = the animation boolean trick:** IsBoneFlagOn (0x166e10) = "marker bone's relative
+   Y > 0"; GetBoneID (0x15f7c0) on a missing bone = FatalError. Hence this family's entities can
+   only wear models with FIRE_Flag/HIT_Flag/R Hand bones (angelknight.bs, icewind.bs have them;
+   the sword's .bs has only Blade_Start/End).
+7. FreeFall and CIceWind share the class code (vtable 0x354e5034); state [0x7c4]: 1=sword,
+   2/3/4=fire visual states (stage-effect events 0x1f40/0xbb8/ESpawnEffect via the owner slot).
+
+### THE EDIT (v28 — still 0 DLL bytes)
+IceWind.smc + redIceWind.smc (both fire variants), TWO lines each:
+
+    ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;  ->  -8.0,-23.5,-23.5,8.0,23.5,23.5;
+    "Stand"      {-0.5,0,-0.5,0.5,2,0.5;} ->  {-8.0,-23.5,-23.5,8.0,23.5,23.5;}
+
+X 16 wide, Y 47 tall (the column up from the ground fire), Z 47 long (reach toward the target —
+the fire spawns oriented at it). MD5: 7996c3049dacd9b55372009b02e672f8 / 1f04f2e53dc8002a3272701f74bf0981.
+Tool gained the `set-fire` preset. DLL untouched (v24, c486cc10...).
+
+### VERIFICATION (regla #6)
+scripts/verifica_v28.py — ALL PASS (same 20-check battery pattern: exact values in both lines,
+only those 2 lines differ from git HEAD, ASCII+LF, DLL MD5 unchanged, memory clean, tool round-trip).
+
+### RULES BORN
+#68 the falling sword is COSMETIC — all rain damage flows through the CIceWind fire entity; never
+    tune the sword's box for damage.
+#69 bone flags = marker bones with relative Y>0; GetBoneID on a missing bone = FatalError, so this
+    entity family's models must carry FIRE_Flag/HIT_Flag/R Hand bones.
+#70 trace the damage volume before tuning boxes: follow Fire/CreateEntity + the spawned entity's
+    SetDefaultProperties SetSkaModel — edit the DAMAGER's model, not the launcher's.
+
+### NEXT IF THE TEST STILL MISSES
+- If ALL fire damage stops: the sector sample broke with L=47 → step the box down (-16, then -12).
+- If only the highest dragons still miss: next levers = the range-50.0 float @0x354c2580
+  (DWORD-safe, no relocs — the rain-const technique) or the FIRE_Flag marker timing in the
+  angel's Attack_02 animation.
+
+## Session 2026-12-05 (S54) — v27: the column to the user's number (47)
+
+### USER FEEDBACK
+"aun no puede golpearlo, 20 no es suficiente, colocale 47" — v26 (20 units up) still
+missed the flying dragons. The user set the target: 47.
+
+### WHAT WAS DONE
+No new RE — the mechanism was fully mapped in S52/S53 and proven in-game (the box IS
+read, hits DO register, only the reach fell short). v27 = the same two text lines,
+column raised from 20 to 47: {-1.5,-0.75,-47.0, 1.5,0.75,3.25} in COLISION and
+ALLFRAMESBBOX of both variants; X/Y kept at the v26 values (3.0 / 1.5); maxZ 3.25
+untouched (ground impact unchanged). Z length 23.25 -> 50.25. The tool's DEFAULT_MIN
+was updated to -47.0 so `set-default` writes the current box.
+
+### VERIFICATION (regla #6)
+scripts/verifica_v27.py — ALL PASS (same battery as v26: exact values in BOTH lines,
+only those 2 lines differ from git HEAD, ASCII+LF, DLL MD5 c486cc10 unchanged,
+memory clean, tool round-trip).
+
+### RULES BORN
+#67 the escalation ladder of the column (8 -> 20 -> 47) doubles as the step-down map:
+    if the sector-sample coupling (rule #65) breaks at L=50.25 (ALL sword hits stop),
+    come DOWN through -38 / -32 / -26 — each step is two text lines per file, never
+    the DLL.
+
+### NEXT IF THE TEST STILL MISSES
+- If ALL sword hits stop: the sample left the arena sector — step down -38/-32/-26.
+- If only the highest dragons still miss: the box is no longer the blocker; the
+  remaining levers are the rain spawn height (float const @0x354cf180, DWORD-safe)
+  or the CIceWind projectile's own box (IceWind.smc "Stand").
+
+## Session 2026-12-05 (S53) — v26: taller sword column + WHY v25 fell short
+
+### USER FEEDBACK
+"noto la mejora parece... las espadas aun no alcanzan a los dragones. puedes aumentar su
+hitbox de fire" — v25 (8 units up) helped a bit but the flying dragons are still out of
+reach. One change at a time, so v26 = the same text-file lever, pushed much further.
+
+### WHAT THE RE FOUND (read-only, corrects S49)
+1. The ShouldHit "hitdex" read at NpcData+level*0x84+0x48 is series **s14**, not s18
+   (S49 mislabeled it). s14 is 1 for slots 0/9/103/156 at every level, and s14==1 makes
+   the whole range window SKIP (edi stays 1 -> SUCCESS). So the sword has NO distance
+   restriction — the range check was never the blocker.
+2. The sector trio in ShouldHit (0x15c520): [sword+0x3790] is the sword's OWN sector,
+   stored by the small fn at 0x165180 (GetEyeVectorInAbsSpace -> GetSectorFromPoint
+   IAT 0x354beb1c). The hit requires: sector(eye+dir*L) == sector(sword eye now) AND
+   [0x3790] != that sector AND [0x3790] == sector(enemy eye). Translation: the sword
+   must have LEFT the sector it remembered (the sky sector where it spawned, where the
+   dragon is) and entered a new one (the arena floor). This is WHY the user always saw
+   "the hitbox only exists when the sword impacts the ground" — it is a sector
+   condition, not a box condition.
+3. COUPLING (the risk of v26): L = GetCollisionZLength = maxZ - minZ is ALSO the
+   horizontal sector-sample distance. A taller box pushes the sample point farther; if
+   it leaves the sword's current sector, ShouldHit fails for EVERYTHING (all sword
+   hits stop). That is the failure mode to watch in the in-game test; the fix is to
+   step the box down, not to touch the DLL.
+4. FreeFall New thunk 0x157fe0 (alloc 0x39b0, ctor 0x1777a0, vtable stamp 0x354e450c)
+   and SetStateData 0x16ef90 (fills [0x38d0]=s22 flying, [0x804]=s23, [0x808]=s24,
+   HP via vtable calls; does NOT fill [0x57c..0x584]) — both mapped for the record.
+
+### THE EDIT (v26 — still 0 DLL bytes)
+Both variants (`angelknight_sword_fire.smc` and `_b.smc`), TWO lines each:
+
+    ALLFRAMESBBOX  -0.5,0,-0.5,0.5,2,0.5;          ->  -1.5,-0.75,-20.0,1.5,0.75,3.25;
+    "Collision"    {-0.5,-0.15,0.0500001,...;}    ->  {-1.5,-0.75,-20.0,1.5,0.75,3.25;}
+
+Z length 3.2 -> 23.25: 20 units ABOVE the hilt + the original 3.25 below (ground impact
+unchanged). X 1.0 -> 3.0, Y 0.3 -> 1.5 for the 4.0-unit dispersion. ALLFRAMESBBOX widened
+to the same values so the model bounding volume never culls the gameplay box
+(broad-phase safety). MD5: 60366971e4573c0914247603864ebb21 / b6d1d3e34c051fc5968b932d65796033.
+DLL untouched (v24, c486cc10...).
+
+### VERIFICATION (regla #6)
+scripts/verifica_v26.py — ALL PASS: 6 floats, min<max, exact values in BOTH lines, the
+files differ from git HEAD ONLY in those 2 lines, ASCII+LF+no BOM, DLL MD5 unchanged,
+memory clean, tool round-trip.
+
+### RULES BORN
+#63 the ShouldHit range selector is s14 (row+0x48), NOT s18; s14==1 skips the range
+    window entirely (the sword has no distance restriction).
+#64 a falling effect only hits after it CROSSES sectors (the [0x3790] logic):
+    "the hitbox appears at impact" is a sector condition, not a box size.
+#65 GetCollisionZLength couples the box Z extent to the sector-sample distance: if a
+    taller box stops ALL hits, the sample point left the sector — step the box down.
+#66 widen ALLFRAMESBBOX together with COLISION so the bounding volume never culls
+    the gameplay box.
+
+### NEXT IF THE TEST STILL MISSES
+- Raise the rain spawn height (Y+7.5 float const @0x354cf180) — DWORD-safe, no relocs.
+- Enlarge the CIceWind projectile's own box (IceWind.smc "Stand").
+- Watch the failure mode: ALL sword hits stopping = sector sample broke -> step down.
+
+## Session 2026-12-05 (S52) — the hitbox is IN THE MODEL (v25, text-only edit)
+
+### USER ASK
+"Ibamos por la parte de las hitbox... los modelos tenian las hitbox como tal" — continue
+the hitbox work from the last chat, where the conclusion was that the models carry the
+hitboxes.
+
+### WHAT WAS VERIFIED (read-only, capstone on entitiesmp.dll v24)
+The rain fn 0x158670 copies the CTString at [angel+0x39ac] ("Angelknight_Sword_Fire.SMC"
+or the _B variant) into [FreeFall+0x378] at 0x1588f2 (CTString assign, IAT 0x354be590).
+FreeFall ShouldHit (0x15c520) calls **CNpcBase::GetCollisionZLength (0x166680)** — this
+CORRECTS S49, which said GetCurrentColisionBox directly. 0x166680 calls IAT 0x354beb9c
+(CModelInstance::GetCurrentColisionBox), reads the 6 floats {min[3], max[3], CTString,
+0x1c} and returns maxZ - minZ. ShouldHit then builds the reach sample point
+eye + dir*L, dir = (sin(pitch+90), 0, -cos(pitch+90)) (sin IAT 0x354be74c, cos
+0x354be750), asks the sector of that point (IAT 0x354beb1c), compares it with the
+enemy's sector, and only then applies the s18 bracket (0/1/2 at NpcData+level*0x84+0x48)
+and the range triple [0x57c..0x584] vs [0x5a8]. So the reach of the falling sword is
+literally the Z length of a line of text inside the .smc.
+
+### MODEL SPACE / AXIS (the part that decides which number to edit)
+Model space is Y-up: 147 of 178 NPC ALLFRAMESBBOX have Y as the dominant axis; the dragon
+COLISION "Stand" is Y 0..2.5 (height) and Z -2.75..2.75 (length). The sword COLISION is
+{-0.5,-0.15,0.05, 0.5,0.15,3.25}: long along +Z, thin in X/Y. The rain spawns the sword
+with pitch 90 and it falls tip-first, so +Z points DOWN in the world; therefore **minZ is
+the upward reach** and maxZ is the downward blade. ALLFRAMESBBOX (Y 0..2, Z +-0.5) does
+not match the COLISION long axis — it is the mesh/anim bbox, not the gameplay box; do
+not use it to infer the blade.
+
+### THE EDIT (v25 — 0 DLL bytes)
+Both variants (`angelknight_sword_fire.smc` and `angelknight_sword_fire_b.smc`) get the
+same COLISION line:
+
+    {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}   ->   {-1.0,-0.5,-8.0,1.0,0.5,3.25;}
+
+Z length 3.2 -> 11.25: 8.0 units ABOVE the hilt + the original 3.25 below (ground impact
+unchanged). X 0.5 -> 1.0 and Y 0.15 -> 0.5 give horizontal forgiveness for the 4.0-unit
+dispersion. MD5: 51d955c73bf3c122f3fab558d64b202a (normal), 725b95bfe5061959177478ea3fe33ccf
+(_B). The DLL is untouched (v24, c486cc10f7a403cc7cb1515fece09308).
+
+### VERIFICATION (regla #6)
+scripts/verifica_v25.py — ALL PASS: 6 floats, min < max per axis, exact v25 values, the
+file is byte-identical to git HEAD once the collision tuple is masked (ONLY that line
+changed), ASCII + LF + no BOM, DLL MD5 unchanged, memory pack free of conflict markers,
+and the editor tool round-trips the file.
+
+### RULES BORN
+#59 hitbox size is a MODEL ASSET — edit the SMC COLISION line, never the DLL.
+#60 GetCollisionZLength = maxZ - minZ of the model box, so the Z extent is the reach
+    knob; the entry name ("Collision"/"Stand"/"Default") is only a label.
+#61 model space is Y-up; the sword's +Z is DOWN at pitch 90, so minZ is the upward
+    reach. Keep maxZ to preserve the ground-impact behaviour.
+#62 widen X/Y for horizontal forgiveness, but keep the long axis as the main lever.
+
+### GOTCHAS / NEXT
+- Two SMC variants exist; edit BOTH or the black/red angel keeps the old box.
+- The SMC is a CLIENT asset: install it in the client's ModelsSV tree (the DLL is not
+  enough). If the server also loads ModelsSV, copy it there too.
+- The sign of +Z was inferred from the falling visual (tip-first). If the in-game test
+  shows no reach gain, flip the edit to maxZ 8.0 / minZ 0.05 (one line) and retest.
+- If the hitbox still does not activate high, the next candidate is ALLFRAMESBBOX
+  (the broad-phase bbox), not the DLL.
+
 ## Session 2026-12-04 (S51) — the sword COUNT question (read-only RE #3)
 
 ### USER ASK

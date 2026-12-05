@@ -1,0 +1,135 @@
+LEEME - RiXGames AngelKnightExp BOSS v28 - LA HITBOX DEL FIRE (2026-12-05)
+===========================================================================
+
+TU PREGUNTA Y LA RESPUESTA CORTA
+--------------------------------
+Preguntaste: "podemos colocar que la espada pueda golpear tambien? ... esta el
+fire que es el que sale cuando golpea el suelo pero se le puede colocar a la
+espada una hitbox?"
+
+Desenseamble COMPLETO el Main de la espada que cae (FreeFall::Main 0x15b1c0),
+su Fire (0x15c1e0), su ShouldHit (0x15c520) y sus funciones hermanas. La
+respuesta honesta:
+
+  * NO se le puede dar hitbox de dano a la espada en pleno vuelo: la clase
+    NO TIENE NI UNA LINEA de codigo que dane enemigos mientras cae. La espada
+    que cae es 100% VISUAL (cae, se clava, y ya). Para que golpee en el aire
+    habria que ESCRIBIR codigo nuevo en el DLL = zona prohibida de stubs (la
+    cadena de crashes v14-v22). No lo vamos a hacer.
+
+  * Y AHI ESTA LA BUENA NOTICIA: el dano SIEMPRE vino del FIRE, y el fire SI
+    tiene hitbox de texto plano. La v28 se la agranda.
+
+POR QUE LAS v25/v26/v27 NO MEJORARON NADA (el hallazgo)
+-------------------------------------------------------
+La caja COLISION de la espada que editamos 3 veces NO es un volumen de choque
+contra el dragon: ShouldHit (0x15c520) la usa SOLO para calcular un punto de
+muestreo de SECTOR (ojo + dir*L). El dano jamas fluyo por la caja de la espada.
+Por eso 8, 20 y 47 unidades "no hacian nada". No era el tamaño: era el modelo
+equivocado.
+
+LA CADENA REAL DEL DANO (todo verificado en el desensamblado)
+-------------------------------------------------------------
+  1. La lluvia crea 10 espadas FreeFall sobre el dragon (Y+7.5, dispersion 4).
+  2. La espada cae (visual). En el frame marcado FIRE_Flag de la animacion,
+     Main llama a Fire(&target, posHueso "R Hand", 50.0, estado).
+  3. Fire NO dana: arma el evento EIceWind {owner=espada, target=EL DRAGON
+     GUARDADO, range=50.0, DamageInfo tipo 0x72 (dano de espada, sacado de
+     los stats del angel)} y crea la entidad CIceWind (el FIRE) orientada
+     hacia el target.
+  4. EL FIRE (CIceWind) es el unico que dana. Su modelo es IceWind.smc y su
+     caja COLISION "Stand" era {-0.5,0,-0.5, 0.5,2,0.5} = 1 de ancho, 2 de
+     alto, 1 de largo. Un fósforo. Por eso el dragon en el aire no entraba
+     nunca y el fire solo pegaba al piso.
+
+QUE CAMBIA LA v28 (2 lineas por archivo, texto plano, 0 bytes del DLL)
+----------------------------------------------------------------------
+    ModelsSV\NPC\IceWind\IceWind.smc          (el fire normal)
+    ModelsSV\NPC\IceWind\redIceWind.smc       (el fire del angel negro/rojo)
+
+    ALLFRAMESBBOX  -0.5,0,-0.5,0.5,2,0.5;     ->
+                    -8.0,-23.5,-23.5,8.0,23.5,23.5;
+
+    "Stand"        {-0.5,0,-0.5,0.5,2,0.5;}   ->
+                    {-8.0,-23.5,-23.5,8.0,23.5,23.5;}
+
+  * Alto (Y): 2 -> 47. El fire que aparece en el piso ahora cubre una columna
+    de 47 unidades hacia arriba (hasta ~23.5 sobre su centro).
+  * Largo (Z): 1 -> 47. El fire nace ORIENTADO HACIA el target (Fire calcula
+    la direccion hueso->dragon y la convierte en angulos): su eje largo ahora
+    alcanza hasta el dragon.
+  * Ancho (X): 1 -> 16, tolerancia a la dispersion.
+  * Las DOS variantes (normal y roja) para que el angel negro tambien pegue.
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra el juego y el launcher.
+2. Copia los DOS .smc a la carpeta del CLIENTE:
+
+       Client V925RiXGames\ModelsSV\NPC\IceWind\
+
+   Sobrescribe los existentes. El DLL v24 sigue instalado; no lo toques.
+   La v27 de la espada (los otros 2 .smc) pueden quedarse puestos: ya sabemos
+   que no afectan el dano; si quieres los vuelves al original sin riesgo.
+
+QUE DEBERIAS VER EN EL JUEGO
+----------------------------
+  * El fire que sale al impactar la espada ahora deberia alcanzar al dragon
+    en el aire (la caja sube 47 desde el punto de impacto y se estira 47
+    hacia donde apunta el fire, que nace orientado al dragon).
+  * El dano de cuerpo a cuerpo en el piso NO deberia cambiar (la caja crece
+    simetrica, el piso queda cubierto igual o mejor).
+
+SI ALGO SALE RARO
+-----------------
+  * CASO A - TODO el dano del fire se detiene (ni en el piso): el largo Z (47)
+    alimenta tambien el muestreo de sector de ShouldHit (regla #65; con la
+    espada a 23.25 los golpes seguian vivos). Baja la caja un escalon
+    (2 lineas por archivo):
+
+        python scripts/hitbox_smc_tool.py set <file.smc> --min=-8,-16,-16 --max=8,16,16 --bbox
+
+    Si siguen sin aparecer, prueba -12.
+  * CASO B - el dragon altisimo SIGUE sin recibir: la siguiente palanca es el
+    "range 50.0" que Fire le pasa al fire (el float del DLL @0x354c2580) —
+    es un .rdata float, edit DWORD-safe sin relocs, la misma tecnica de los
+    floats de la lluvia. Pidemelo y lo armo con su verificacion.
+  * ROLLBACK: las 2 lineas originales son
+        ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;
+        "Stand"      {-0.5,0,-0.5,0.5,2,0.5;}
+    (o vuelve a copiar tus backups; MD5 originales en MANIFIESTO-MD5-v28.txt).
+
+VERIFICACION (regla #6)
+-----------------------
+  MD5 de los archivos v28:
+    7996c3049dacd9b55372009b02e672f8  icewind.smc
+    1f04f2e53dc8002a3272701f74bf0981  redicewind.smc
+  MD5 del DLL (NO cambia):
+    c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24)
+
+  Bateria estatica: python scripts/verifica_v28.py
+  (6 flotantes, min<max, valores exactos en AMBAS lineas, solo cambian esas
+  2 lineas vs el original de git, ASCII+LF, DLL intacto, memoria sin
+  conflictos, tool round-trip con el preset set-fire). Resultado: ALL PASS.
+
+QUE SE INVESTIGO ESTA VEZ (S55, todo solo lectura)
+--------------------------------------------------
+  * FreeFall::Main 0x15b1c0 COMPLETO: Update (fisica/estados) + huesos
+    marcador FIRE_Flag/HIT_Flag + Fire al frame FIRE_Flag. CERO chequeo de
+    enemigos en la caida.
+  * Fire 0x15c1e0 COMPLETO: FillDamageInfoParam + DamageInfo 0x72 + EIceWind
+    {owner, target, range=50.0} + CreateEntity 0x56a01 (CIceWind) en el hueso
+    "R Hand" orientado al target. Fire NO dana directamente.
+  * ShouldHit 0x15c520 COMPLETO: sin parametros, chequea SOLO el target
+    guardado [0x368]; valido si sector-de-nacimiento == sector-del-sample
+    (el caso normal de arena abierta); con s14==1 la ventana de rango se SALTA
+    (regla #63 confirmada); bloqueado mientras Attack_02/03/04 se reproducen.
+  * IsBoneFlagOn 0x166e10: un "flag de hueso" = un hueso marcador cuya
+    posicion relativa Y > 0 (truco de animacion del engine). GetBoneID con
+    hueso inexistente = FatalError: por eso las entidades de esta familia
+    solo usan modelos con huesos FIRE_Flag/R Hand (el angel y el IceWind los
+    tienen; la espada en si NO los tiene).
+  * CIceWind::SetDefaultProperties 0x158bd0: SetSkaModel(0x56b0a) => el fire
+    usa IceWind.smc; su caja "Stand" es "the damaging projectile body".
+  * vtable completa 0x354e5034 mapeada (Main/ShouldHit/Fire/ReceiveDamage y
+    vecinos: PreMoving/DoMoving/PostMoving, ShootProjectile, etc.).

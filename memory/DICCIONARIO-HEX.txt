@@ -199,7 +199,6 @@ entitiesmp.dll v23 MD5 31afe1ecb394ec2183a225e6965332b1 (base = v13 885fa38a
   = repo HEAD c8707e2); creatures.dat v12 e8540aa8 SIN CAMBIOS.
 CTor CEntityComponent (thiscall, 4 args): [ecx+0]=type,[ecx+4]=id,[ecx+8]=file,
   arg3=0; ret 16 = C2 10 00. Emulacion XCU reutilizable: emu_v23_xcu.py.
-<<<<<<< HEAD
 
 --- v23 (S49) — MAPA COMPLETO DE LAS ESPADAS DEL ANGEL (hitbox/dex, RE solo-lectura) ===
 CADENA RETAIL (5 niveles, todo verificado 33/33 por scripts/verifica_hitbox_espadas.py):
@@ -248,8 +247,6 @@ consts .rdata {7 espadas: 0x354cab68-0.75 delay|dispersion 4.0|+1.5 lateral|+7.5
 RIESGO: si se quiere cambiar la CONST 7->N espadas o los floats de la lluvia hay que
 tocar .rdata consts (reloc-free: floats no usan relocs, DWORD-safe) — jamas re-dirigir
 codigo (el stub v14 crash-chain).
-=======
->>>>>>> d8218136b621781698f9d966a33d4ac3e7c12965
 
 --- S50: skill-state map (per-instance verdict) ---
 0x9a9700 wrapper veneno v11 | campos [esi+0x3bbc]=next-time, +0x3bc0=sub-ticks, +0x3bc4=dmg, +0x3bcc=contenedor (ctor 0x15af0) | POR-ANGEL (alloc propio)
@@ -259,3 +256,95 @@ codigo (el stub v14 crash-chain).
 0x162a0 ESpawnPoison ctor | vtable 0x354c4140; +0x8/+0xc CTSkull/params; const 0x4a00000 | POR-NUBE (una por victima)
 creatures.dat s22 flying | dragones 9/39-41, black 42-45, blazer3 22, icewind 8/36/37, firebirds 80-82/88-89, twinhead 92/93, gargoyle 113 = 1 | angel 103/156 = 0
 creatures.dat s18 hitdex nv1 | angelExp 2880 / dragon 3000 / blazer3 1200 / IceWind 1500 | POR-SLOT
+
+--- v25 (S52) — HITBOX DEL MODELO (SMC) ===
+0x158670 lluvia: [edi+0x378] = [esi+0x39ac] (CTString "Angelknight_Sword_Fire.SMC" / _B)
+  @0x1588f2, IAT 0x354be590 = CTString operator=.
+0x15c520 FreeFall::ShouldHit: llama 0x166680 GetCollisionZLength (NO directo a
+  GetCurrentColisionBox — corrige S49). Sample point eye + dir*L,
+  dir=(sin(pitch+90),0,-cos(pitch+90)); sin IAT 0x354be74c, cos 0x354be750;
+  sector IAT 0x354beb1c; bracket s18 (0/1/2) @NpcData+level*0x84+0x48;
+  rangos [0x57c..0x584] vs [0x5a8].
+0x166680 GetCollisionZLength: IAT 0x354beb9c CModelInstance::GetCurrentColisionBox
+  -> caja {min[3],max[3],CTString,0x1c} -> retorna maxZ - minZ.
+SMC (texto ASCII, LF): COLISION "Collision" {minX,minY,minZ,maxX,maxY,maxZ;}
+  original {-0.5,-0.15,0.0500001,0.5,0.15,3.25} -> v25 {-1.0,-0.5,-8.0,1.0,0.5,3.25}
+  archivos: datos de rakion/modelssv/npc/angelknight/angelknight_sword_fire/
+            angelknight_sword_fire.smc (MD5 51d955c7...) y _b.smc (725b95bf...)
+  DLL v24 c486cc10 INTACTO (0 bytes tocados).
+Verificacion: scripts/verifica_v25.py (ALL PASS).
+
+--- v26 (S53) — POR QUE v25 QUEDO CORTO + CAJA 20 ARRIBA ===
+0x15c520 ShouldHit (detalle fino):
+  * bracket de rango = s14 NO s18 (u16 @NpcData+nivel*0x84+0x48):
+    s14==0 -> ventana ([0x57c] < [0x5a8] <= [0x580]); s14==1 -> EXITO directo;
+    s14==2 -> golpea si [0x5a8] >= [0x584] o > [0x580] (modo largo alcance).
+    s14=1 en slots 0/9/103/156 en todos los niveles => el rango NUNCA fue el bloqueador.
+  * trío de sectores: [sword+0x3790] = sector propio (fn @0x165180:
+    GetEyeVectorInAbsSpace + GetSectorFromPoint IAT 0x354beb1c -> [esi+0x3790]).
+    Exige sector(eye+dir*L)==sector(ojo ahora) Y [0x3790]!=ese Y [0x3790]==sector(enemigo)
+    => la espada solo golpea tras CRUZAR del sector de spawn (cielo) al sector del piso.
+  * ACOPLAMIENTO: L=GetCollisionZLength=maxZ-minZ alimenta TAMBIEN el sample de sector
+    => caja muy alta puede sacar el sample del sector y detener TODOS los golpes
+    (si pasa: bajar la caja, jamas el DLL).
+0x157fe0 FreeFall New thunk: alloc 0x39b0, ctor 0x1777a0, vtable 0x354e450c, CTStrings
+  +0x39a8/+0x39ac (despues re-stamp 0x354e5034 @0x158fab).
+0x16ef90 SetStateData: [0x38d0]=s22 flying, [0x804]=s23, [0x808]=s24, HP via vt+0x158/
+  0x160/0x170; NO llena [0x57c..0x584].
+v26 (texto, DLL v24 c486cc10 INTACTO): ambas variantes del SMC, COLISION **Y**
+  ALLFRAMESBBOX = {-1.5,-0.75,-20.0, 1.5,0.75,3.25} (Z 3.2->23.25: 20 arriba +
+  3.25 abajo; X 1.0->3.0; Y 0.3->1.5). MD5 60366971.../b6d1d3e3...
+Verificacion: scripts/verifica_v26.py (ALL PASS).
+
+--- S55 (2026-12-05): EL REPARTO REAL DEL DANO (espada cosmética, fire = arma) ---
+USER: "la espada puede golpear tambien? se le puede colocar una hitbox?"
+DESENSAMBLADOS COMPLETOS (solo lectura):
+FreeFall::Main 0x15b1c0 (completo): CNpcBase::Update 0x176780 + IsCalcBoneMtx
+  0x16f140 (gate) + IsBoneFlagOn("FIRE_Flag") [str 0x354e4f84] + estado
+  [0x7c4]==1 + [0x7d0]==0 (no disparado) + target [0x368]!=NULL ->
+  GetBonePositionAbs("R Hand") [str 0x354e562c] 0x166ef0 -> Fire(&target,
+  &bonePos, 50.0 [0x354c2580], estado). CERO chequeo de enemigos en la caida:
+  LA ESPADA ES 100% VISUAL.
+vt+0x274 = 0x15c170: IsBoneFlagOn("HIT_Flag") [str 0x354e4f90] + [0x39b0]==0
+  -> one-shot visual por estado [0x7c4]: 2->0x15bc30 (Effect_HitNormal evt
+  0x1f40), 3->0x15b100 (Effect_Heal evt 0xbb8), 4->0x15bd10 (ESpawnEffect,
+  CreateEntity 0x56a00). Todos via 0x2832f0
+  ApplyStageEffectItemSendEventByTargetType (visual, NO dano).
+Fire 0x15c1e0 (completo): si target [0x368]==NULL -> nada. DamageParam
+  (ctor 0x4c90) + FillDamageInfoParam 0x168980 + tipo 0x72 [+0x50] + EIceWind
+  (ctor 0x110500) {owner=espada, target=DRAGON, range=50.0, DamageInfo 0x78B}
+  + CreateEntity 0x56a01 (CIceWind) EN el hueso "R Hand", orientado al target:
+  CanAttackEnemy(target, cos(20 [0x354c1a08])) ? dir=(targetPlacement +
+  vt[80]()+0x18 offset) - bonePos : dir=swordPos-bonePos; normalize;
+  DirectionVectorToAngles IAT 0x354be35c. FIRE NO DANA: SOLO CREA EL FIRE.
+CIceWind::SetDefaultProperties 0x158bd0: SetPhysicsFlags(0x40000207) +
+  SetCollisionFlags(0x37c02) + SetAlive + InitAsSkaModel + SetSkaModel(0x56b0a)
+  + Jump(0x56a0031). EL FIRE (CIceWind) ES EL UNICO QUE DANA; su modelo =
+  IceWind.smc (caja "Stand" = the damaging projectile body).
+ShouldHit 0x15c520 (completo, CORRIGE S53): SIN parametros (thiscall); teste
+a SOLO el target guardado [0x368]. IsValidForEnemy 0x166b20 + 2 state-machines
+  (0x29af0 sobre +0x3920/+0x3948) inactivas + Attack_02 [0x354e4ff4] /
+  Attack_03 [0x354e56b8] / Attack_04 [0x354e56ac] NO reproduciendose
+  (IsAnimationPlaying IAT 0x354be5c4) + SECTORES: GetSectorFromPoint(eye +
+  dir*L) == [0x3790] (sector de nacimiento) => EXITO (caso normal de arena
+  abierta; el cruce de sectores de S53 es el CAMINO B alternativo) + s14==1
+  (slots 0/9/103/156) SALTA la ventana de rango.
+IsBoneFlagOn 0x166e10: GetBoneID 0x15f7c0 (FindBoneInLOD IAT 0x354be614;
+  hueso inexistente => FatalError 0x15f834!) -> GetBoneRelPosition IAT
+  0x354be380 -> retorna (posRel.Y > 0). Flags de hueso = huesos marcador de
+  la ANIMACION. Familia exige modelos con FIRE_Flag/HIT_Flag/R Hand
+  (angelknight.bs SI, icewind.bs SI, espada .bs NO: solo Blade_Start/End).
+vtable 0x354e5034 (completa): 0x110 vt68 ReceiveDamage 0x15c840, 0x124 vt73
+  Main 0x15b1c0, 0x1a0 vt104 ShouldHit 0x15c520, 0x274 vt157 0x15c170
+  (visuales HIT_Flag), 0x278 vt158 Fire 0x15c1e0, 0x1d0 vt116 SendNpcAction,
+  0x1fc vt127 ShootProjectile 0x171060. FreeFall y CIceWind COMPARTEN la clase
+  (difieren id 0x45f01/0x56a01, modelo, evento, estado [0x7c4]: 1=espada,
+  2/3/4=fire).
+CIceWind record 1178 'IceWind_DLLClass' 0x6226df; CFreeFallModel 1131
+  'FreeFallModel_DLLClass' record 0x62ed28 New-thunk 0xf9f70 ctor 0xfa7c0
+  (vtable stamp 0x354d885c).
+EDIT v28: icewind.smc + redicewind.smc Stand+ALLFRAMESBBOX =
+  {-8,-23.5,-23.5, 8,23.5,23.5} (X16 Y47 Z47). MD5 7996c304.../1f04f2e5...
+  DLL v24 INTACTO. Verificacion: verifica_v28.py ALL PASS.
+PROXIMA PALANCA: float range 50.0 @0x354c2580 (DWORD-safe, sin relocs) o el
+  timing del FIRE_Flag en la anim Attack_02 del angel.

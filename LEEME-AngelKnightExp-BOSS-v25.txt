@@ -1,0 +1,110 @@
+LEEME - RiXGames AngelKnightExp BOSS v25 - HITBOX DE LA LLUVIA (2026-12-05)
+=========================================================================
+
+QUE ES v25
+----------
+La v24 (10 espadas por volatera) + UN cambio de HITBOX hecho en el MODELO,
+no en el DLL. El DLL NO cambia: sigue siendo la v24 (MD5 c486cc10...).
+Lo que cambia son dos archivos de texto del cliente:
+
+    ModelsSV\npc\AngelKnight\Angelknight_Sword_Fire\Angelknight_sword_fire.smc
+    ModelsSV\npc\AngelKnight\Angelknight_Sword_Fire\Angelknight_sword_fire_b.smc
+
+POR QUE (la cadena, verificada en el DLL)
+-----------------------------------------
+La lluvia (fn 0x158670) le pasa al FreeFall el nombre del modelo
+[angel+0x39ac] = "Angelknight_Sword_Fire.SMC" (o la variante _B) y lo guarda en
+[FreeFall+0x378] en 0x1588f2. Cuando la espada chequea si golpea
+(FreeFall::ShouldHit 0x15c520), llama a CNpcBase::GetCollisionZLength (0x166680),
+que lee la caja COLISION del modelo y retorna maxZ - minZ. Es decir: el alcance
+de la espada que cae es EL LARGO Z DE UNA LINEA DE TEXTO dentro del .smc.
+
+La caja original era:
+
+    {-0.5,-0.15,0.0500001, 0.5,0.15,3.25;}
+
+Los 6 numeros son {minX,minY,minZ,maxX,maxY,maxZ} en el espacio del modelo
+(Y es altura). La espada es larga en +Z y cae con pitch 90 punta abajo, asi que
++Z apunta HACIA ABAJO: minZ es el alcance HACIA ARRIBA y maxZ la hoja hacia abajo.
+
+LA EDICION v25
+--------------
+    {-0.5,-0.15,0.0500001, 0.5,0.15,3.25;}   ->   {-1.0,-0.5,-8.0, 1.0,0.5,3.25;}
+
+  * Largo Z: 3.2 -> 11.25. Ahora hay 8.0 unidades de alcance HACIA ARRIBA desde
+    el puno, mas los 3.25 originales hacia abajo (el impacto contra el suelo
+    queda IGUAL que antes).
+  * Ancho X: 1.0 -> 2.0 y profundidad Y: 0.3 -> 1.0, para perdonar la dispersion
+    de 4.0 de la lluvia.
+  * Se editan las DOS variantes (normal y _B) para que el angel negro/rojo
+    tambien reciba la caja nueva.
+
+0 bytes del DLL tocados. 0 stubs. 0 relocations. Es texto plano.
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra el juego y el launcher.
+2. Copia los DOS .smc a la carpeta del CLIENTE:
+
+       Client V925RiXGames\ModelsSV\npc\AngelKnight\Angelknight_Sword_Fire\
+
+   Sobrescribe los dos archivos existentes. El DLL v24 sigue instalado; no lo
+   toques.
+
+NOTA: este es un asset del CLIENTE (el juego carga el .smc desde ModelsSV).
+Instala los dos archivos en cada cliente que juegue. Si tu servidor tambien
+carga ModelsSV, copia los mismos dos archivos a la ruta equivalente del
+servidor por seguridad; el DLL v24 no cambia en ninguno de los dos lados.
+
+QUE DEBERIAS VER EN EL JUEGO
+----------------------------
+  * Las espadas de la lluvia ahora alcanzan a los dragones y sky blazers que
+    vuelan alto: la caja sube 8 unidades por encima del puno de la espada.
+  * El resto de la v24 IGUAL: 10 espadas por volatera, veneno expansivo,
+    melee 90, auto-recurrencia por timer.
+  * El impacto contra el suelo no cambia (los 3.25 hacia abajo quedan iguales).
+
+SI NO NOTAS MEJORIA (siguiente paso, 1 linea)
+---------------------------------------------
+El signo de +Z se dedujo de la animacion (la espada cae punta abajo). Si en tu
+cliente el alcance no mejora, invierte la caja para probar el otro sentido:
+
+    python scripts/hitbox_smc_tool.py set <file.smc> --min -1.0,-0.5,0.05 --max 1.0,0.5,8.0
+
+(o edita a mano {-1.0,-0.5,0.05,1.0,0.5,8.0;}). Es la misma caja vista desde
+el otro eje. Si tampoco funciona, el siguiente candidato es ALLFRAMESBBOX del
+mismo .smc (el bounding box del modelo), nunca el DLL.
+
+VERIFICACION (regla #6)
+-----------------------
+  MD5 de los archivos v25:
+    51d955c73bf3c122f3fab558d64b202a  angelknight_sword_fire.smc
+    725b95bfe5061959177478ea3fe33ccf  angelknight_sword_fire_b.smc
+  MD5 del DLL (NO cambia):
+    c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24)
+
+  Bateria estatica: python scripts/verifica_v25.py
+  (6 flotantes, min<max, valores exactos, solo cambia la linea COLISION vs el
+  original de git, ASCII+LF, DLL intacto, memoria sin conflictos, tool
+  round-trip). Resultado: ALL PASS.
+
+ROLLBACK
+--------
+Restaura la linea original en los dos .smc:
+
+    {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}
+
+MD5 originales: 7bb1368fc869fa4f68c567ec68179e18 (normal) y
+97e81f5e7d3605bef532f0b22d5796c3 (_B). Tambien puedes volver a copiar los
+archivos de tu carpeta de respaldo del cliente.
+
+QUE SE INVESTIGO ANTES DE TOCAR (S52)
+-------------------------------------
+  * 0x1588f2: [FreeFall+0x378] = [angel+0x39ac] (CTString, IAT 0x354be590).
+  * 0x15c520 ShouldHit -> 0x166680 GetCollisionZLength (corrige S49: no es
+    GetCurrentColisionBox directo; 0x166680 lo llama por IAT 0x354beb9c y
+    retorna maxZ-minZ).
+  * ShouldHit: dir=(sin(pitch+90),0,-cos(pitch+90)), sector IAT 0x354beb1c,
+    bracket s18 y rangos [0x57c..0x584] vs [0x5a8].
+  * Espacio del modelo: Y-up (147/178 bboxes de NPCs); la espada es larga en +Z.
+  * Caja original vs v25 y MD5 en MANIFIESTO-MD5-v25.txt.

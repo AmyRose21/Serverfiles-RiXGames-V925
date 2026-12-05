@@ -1,0 +1,106 @@
+LEEME - RiXGames AngelKnightExp BOSS v26 - HITBOX DE LA LLUVIA x2.5 (2026-12-05)
+===============================================================================
+
+QUE ES v26
+----------
+La v25 puso la caja de la espada 8 unidades hacia arriba y el resultado fue
+"mejora parece": los dragones bajos si, los altos no. La v26 SUBE LA COLUMNA A
+20 UNIDADES y ademas ensancha el volumen del modelo para que nada la recorte.
+
+El DLL NO cambia: sigue siendo la v24 (MD5 c486cc10...). Solo cambian los DOS
+archivos de texto del cliente (ahora con DOS lineas cada uno):
+
+    ModelsSV\npc\AngelKnight\Angelknight_Sword_Fire\Angelknight_sword_fire.smc
+    ModelsSV\npc\AngelKnight\Angelknight_Sword_Fire\Angelknight_sword_fire_b.smc
+
+LOS CAMBIOS (2 lineas por archivo)
+----------------------------------
+    ALLFRAMESBBOX  -0.5,0,-0.5,0.5,2,0.5;            (v25 no la tocaba)
+          ->       -1.5,-0.75,-20.0,1.5,0.75,3.25;
+
+    "Collision"    {-1.0,-0.5,-8.0,1.0,0.5,3.25;}      (asi quedo en la v25)
+          ->       {-1.5,-0.75,-20.0,1.5,0.75,3.25;}
+
+  * Largo Z: 11.25 -> 23.25. Ahora hay 20.0 unidades de alcance HACIA ARRIBA
+    desde el puno (la v25 solo tenia 8) y los 3.25 hacia abajo quedan
+    intactos (el impacto contra el suelo no cambia).
+  * Ancho X: 2.0 -> 3.0 y profundidad Y: 1.0 -> 1.5 (perdonar la dispersion
+    de 4.0 de la lluvia).
+  * ALLFRAMESBBOX tambien se ensancha a los mismos valores: es el volumen
+    total del modelo; si queda pequenno puede recortar la caja grande antes
+    de que el motor la pruebe (seguridad de broad-phase).
+
+POR QUE ASI (lo que se averiguo esta vez, todo solo lectura)
+------------------------------------------------------------
+  * El chequeo de rango de la espada NO es el problema: el selector es la
+    serie s14 (no s18 como deciamos) y s14=1 en todos los niveles hace que
+    la ventana de rango se SALTE siempre. La espada no tiene limite de
+    distancia.
+  * Lo que SI manda es el cruce de sectores: la espada guarda su sector al
+    nacer (el cielo, donde esta el dragon) y solo puede golpear DESPUES de
+    cruzar al sector del piso. Por eso "la hitbox aparecia al impactar".
+    Con la columna de 20 hacia arriba, en el momento en que cruza al sector
+    del piso la caja sigue cubriendo el cielo hasta ~20 unidades.
+  * ACOPLAMIENTO (el unico riesgo de esta version): el largo Z de la caja
+    es TAMBIEN la distancia con la que ShouldHit muestrea el sector (un
+    punto a esa distancia al frente de la espada). Con 23.25 de largo, si ese
+    punto sale del sector actual, TODOS los golpes de espada se detienen.
+    Es poco probable (las arenas son abiertas y amplias) pero es el modo de
+    falla a vigilar.
+
+INSTALACION (2 pasos)
+---------------------
+1. Cierra el juego y el launcher.
+2. Copia los DOS .smc a la carpeta del CLIENTE:
+
+       Client V925RiXGames\ModelsSV\NPC\AngelKnight\Angelknight_Sword_Fire\
+
+   Sobrescribe (reemplazan a los de la v25). El DLL v24 sigue instalado; no
+   lo toques. Es un asset del cliente: instalalo en cada cliente.
+
+QUE DEBERIAS VER EN EL JUEGO
+----------------------------
+  * Los dragones y sky blazers en el aire hasta ~20 unidades sobre la banda
+    de impacto deberian recibir espadas ahora.
+  * El impacto contra el suelo no cambia (los 3.25 hacia abajo quedan).
+
+SI ALGO SALE RARO (que mirar primero)
+-------------------------------------
+  * CASO A - TODOS los golpes de espada se detienen (ni en el suelo): el
+    sample de sector salio del area con L=23.25. Baja la caja un escalon:
+
+        python scripts/hitbox_smc_tool.py set <file.smc> --min -1.5,-0.75,-14 --max 1.5,0.75,3.25 --bbox
+
+    (o edita a mano {-1.5,-0.75,-14,1.5,0.75,3.25;} en las DOS lineas). Si
+    siguen sin aparecer, prueba -12.
+  * CASO B - los dragones ALTISIMOS siguen sin recibir: siguiente palanca
+    (una cosa a la vez): subir la altura de spawn de la lluvia (Y+7.5, float
+    del DLL @0x354cf180 — es un float, edit DWORD-safe sin relocs) o
+    agrandar la caja del proyectil CIceWind (IceWind.smc "Stand"). Pidemelo
+    y lo armo con su verificacion.
+  * ROLLBACK: v25 {-1.0,-0.5,-8.0,1.0,0.5,3.25;} o el original
+    {-0.5,-0.15,0.0500001,0.5,0.15,3.25;} con ALLFRAMESBBOX
+    -0.5,0,-0.5,0.5,2,0.5; (los MD5 estan en MANIFIESTO-MD5-v26.txt).
+
+VERIFICACION (regla #6)
+-----------------------
+  MD5 de los archivos v26:
+    60366971e4573c0914247603864ebb21  angelknight_sword_fire.smc
+    b6d1d3e34c051fc5968b932d65796033  angelknight_sword_fire_b.smc
+  MD5 del DLL (NO cambia):
+    c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24)
+
+  Bateria estatica: python scripts/verifica_v26.py
+  (valores exactos en AMBAS lineas, solo esas 2 lineas cambian vs el original
+  de git, ASCII+LF, DLL intacto, memoria sin conflictos, tool round-trip).
+  Resultado: ALL PASS.
+
+QUE SE INVESTIGO ANTES DE TOCAR (S53)
+-------------------------------------
+  * s14 (no s18) es el selector de rango de ShouldHit; s14=1 => sin limite.
+  * El trio de sectores ([sword+0x3790]): la espada golpea solo despues de
+    cruzar del sector del cielo al del piso (por eso "la hitbox aparecia al
+    impactar").
+  * El largo Z de la caja alimenta TAMBIEN el sample de sector (acoplamiento
+    documentado; modo de falla: todos los golpes se detienen).
+  * New thunk del FreeFall 0x157fe0 y SetStateData 0x16ef90 mapeados.

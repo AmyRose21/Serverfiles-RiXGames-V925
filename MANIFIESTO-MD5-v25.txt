@@ -1,0 +1,34 @@
+MANIFIESTO MD5 — RiXGames-AngelKnightExp-BOSS-v25.zip (HITBOX DE LA LLUVIA)
+----------------------------------------------------------------------------
+
+ARCHIVOS MODIFICADOS EN v25 (los unicos que cambian):
+  51d955c73bf3c122f3fab558d64b202a  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire.smc
+  725b95bfe5061959177478ea3fe33ccf  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc
+
+DLL (SIN CAMBIOS — va igual que la v24, no viene en el zip):
+  c486cc10f7a403cc7cb1515fece09308  entitiesmp.dll (v24 = v23 + imm8 7->10)
+
+ORIGINALES (git HEAD, para rollback):
+  7bb1368fc869fa4f68c567ec68179e18  angelknight_sword_fire.smc
+  97e81f5e7d3605bef532f0b22d5796c3  angelknight_sword_fire_b.smc
+
+CAMBIO v25 (solo la linea COLISION de cada .smc):
+  original : {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}
+  v25      : {-1.0,-0.5,-8.0,1.0,0.5,3.25;}
+  Z 3.2 -> 11.25 (8.0 hacia arriba + 3.25 hacia abajo intactos)
+  X 1.0 -> 2.0 de ancho, Y 0.3 -> 1.0 de profundidad.
+
+VERIFICACIONES HECHAS (scripts/verifica_v25.py — ALL PASS):
+  1. Los dos .smc parsean: 6 flotantes, min < max en cada eje.
+  2. Valores exactos de la v25.
+  3. Solo cambia la linea COLISION: el resto del archivo es byte-identico al
+     original de git una vez enmascarada la tupla.
+  4. ASCII + LF, sin BOM, sin CRLF.
+  5. DLL intacto (MD5 c486cc10...).
+  6. Memoria sin marcadores de conflicto.
+  7. La herramienta hitbox_smc_tool.py hace round-trip del archivo.
+
+NO SE TOCA:
+  - entitiesmp.dll (0 bytes).
+  - creatures.dat (v12 e8540aa8...).
+  - El resto de modelos (angelknight.smc, espada melee, IceWind, etc.).

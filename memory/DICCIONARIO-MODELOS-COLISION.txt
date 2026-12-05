@@ -1,0 +1,131 @@
+DICCIONARIO-MODELOS-COLISION.txt — Rakion .SMC collision boxes (RiXGames V925)
+==============================================================================
+Purpose: a precise dictionary of every model collision box that matters for the
+AngelKnight work, so a future session can compare values instead of re-deriving
+them. Companion to DICCIONARIO-HEX.txt (code offsets) and CACHE.md (the map).
+Keep it updated whenever an .smc box is edited (regla #11).
+
+THE FORMAT
+----------
+An .smc is plain ASCII text (LF). The gameplay hitbox is the COLISION block:
+
+    COLISION
+    {
+      "Collision"  {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}
+    }
+
+Six numbers = {minX, minY, minZ, maxX, maxY, maxZ} in MODEL space.
+The entry NAME ("Collision", "Stand", "Default", "CollisionDie") is only a label;
+CNpcBase::GetCollisionZLength (0x166680) reads the box and returns maxZ - minZ.
+
+AXES
+----
+Model space is Y-up: 147 of 178 NPC ALLFRAMESBBOX have Y as the dominant axis.
+  X = width, Y = height, Z = length/depth.
+The sword-rain sword is long along +Z (0.05..3.25) and thin in X/Y. The rain
+spawns it with pitch 90 and it falls tip-first, so +Z points DOWN in the world:
+  minZ = UPWARD reach, maxZ = downward blade.
+
+THE CHAIN (why this file matters)
+---------------------------------
+0x158670 rain -> [FreeFall+0x378] = [angel+0x39ac] ("Angelknight_Sword_Fire.SMC"
+or the _B variant) at 0x1588f2 (CTString assign IAT 0x354be590).
+FreeFall ShouldHit 0x15c520 -> GetCollisionZLength 0x166680 -> IAT 0x354beb9c
+CModelInstance::GetCurrentColisionBox -> box {min[3],max[3],CTString,0x1c} ->
+maxZ - minZ = L. ShouldHit samples eye + dir*L with
+dir = (sin(pitch+90), 0, -cos(pitch+90)) (sin 0x354be74c / cos 0x354be750),
+asks the sector (IAT 0x354beb1c), compares with the enemy sector, then applies
+the s18 bracket (0/1/2 at NpcData+level*0x84+0x48) and the range triple
+[0x57c..0x584] vs [0x5a8].
+
+TABLE OF RELEVANT BOXES
+-----------------------
+Path (under "datos de rakion/modelssv/npc/") | entry | box (minX,minY,minZ,maxX,maxY,maxZ) | note
+angelknight/angelknight.smc                  | Collision | -0.6,0,-0.43,0.6,2.4,0.37 | angel body (melee target)
+angelknight/angelknight_b.smc                 | Collision | -0.6,0,-0.43,0.6,2.4,0.37 | black/red variant
+angelknight/angelknight_sword_fire/angelknight_sword_fire.smc     | Collision | v25: -1.0,-0.5,-8.0,1.0,0.5,3.25 | RAIN sword (this edit)
+angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc   | Collision | v25: -1.0,-0.5,-8.0,1.0,0.5,3.25 | RAIN sword variant (this edit)
+angelknight/angelknight_sword/angelknight_sword.smc                | Collision | -0.3,-0.1,-0.4,0.3,0.1,1.6 | melee sword (untouched)
+angelknight/angelknight_sword/angelknight_sword_b.smc              | Collision | -0.3,-0.1,-0.4,0.3,0.1,1.6 | melee variant (untouched)
+icewind/icewind.smc                           | Stand      | -0.5,0,-0.5,0.5,2,0.5 | the damaging projectile body
+icewind/icewind_bullet/icebullet.smc          | Default    | -0.5,-0.5,-0.5,0.5,0.5,1.5 | IceWind bullet
+dragon/dragon.smc                             | Stand      | -1.75,0,-2.75,1.75,2.5,2.75 | flying dragon (Y 2.5 tall, Z 5.5 long)
+dragon/dragon.smc                             | CollisionDie | -0.5,1,-2.5,0.5,1.4,1.5 | death box
+blazer/blazer.smc                             | Stand      | -0.5,0,-0.5,0.5,2,0.5 | sky blazer body
+gargoyle/gargoyle.smc                         | Default    | -1,0,-0.9,1,2.5,0.6 | flying gargoyle
+
+V25 EDIT (S52, 2026-12-05) — SUPERSEDED (v26, luego v27)
+---------------------------------------------------------
+Original rain sword box: {-0.5,-0.15,0.0500001,0.5,0.15,3.25} -> {-1.0,-0.5,-8.0,1.0,0.5,3.25}
+In-game result: "mejora parece" — the highest flyers still out of reach.
+
+V26 EDIT (S53, 2026-12-05) — SUPERSEDED by v27
+-----------------------------------------------
+Both variants, TWO lines each (COLISION **and** ALLFRAMESBBOX, same six numbers):
+
+    original: ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;
+              "Collision"  {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}
+    v26:      ALLFRAMESBBOX -1.5,-0.75,-20.0,1.5,0.75,3.25;
+              "Collision"  {-1.5,-0.75,-20.0,1.5,0.75,3.25;}
+
+Z length 3.2 -> 23.25 = 20.0 units ABOVE the hilt + the original 3.25 below
+(ground impact unchanged). X 1.0 -> 3.0 wide, Y 0.3 -> 1.5 deep.
+In-game result (user, same day): "aun no puede golpearlo, 20 no es suficiente".
+MD5 v26: normal 60366971e4573c0914247603864ebb21
+         _B     b6d1d3e34c051fc5968b932d65796033
+
+V28 EDIT (S55, 2026-12-05) — CURRENT: THE FIRE'S BOX (the real damager)
+-----------------------------------------------------------------------
+S55 RE: the falling sword is 100% cosmetic (no damage code in FreeFall::Main);
+Fire (0x15c1e0) spawns the CIceWind entity (CreateEntity 0x56a01) at the "R Hand"
+bone with {target, range 50.0, DamageInfo 0x72} — THE FIRE IS THE ONLY DAMAGER.
+CIceWind::SetDefaultProperties 0x158bd0 = SetSkaModel(0x56b0a) => IceWind.smc,
+whose "Stand" box is "the damaging projectile body". v28 widens IT:
+
+    original: ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;      (X 1, Y 2, Z 1)
+              "Stand"      {-0.5,0,-0.5,0.5,2,0.5;}
+    v28:      ALLFRAMESBBOX -8.0,-23.5,-23.5,8.0,23.5,23.5;
+              "Stand"      {-8.0,-23.5,-23.5,8.0,23.5,23.5;}
+
+X 16 wide, Y 47 tall (column up from the ground fire), Z 47 long (reach toward
+the target — the fire spawns oriented at it). BOTH variants (icewind.smc,
+redicewind.smc = the black/red angel's fire).
+MD5 v28: icewind.smc     7996c3049dacd9b55372009b02e672f8
+         redicewind.smc 1f04f2e53dc8002a3272701f74bf0981
+MD5 originales (git HEAD): 67c2d3d74ce7f3479e477247c040f5d0 / a9fc7c4058d20712ea7b996bfd24d7a1
+DLL: untouched (v24 c486cc10f7a403cc7cb1515fece09308).
+NEXT LEVER (documented): the range-50.0 float @0x354c2580 (DWORD-safe, no relocs).
+
+V27 EDIT (S54, 2026-12-05) — SUPERSEDED AS A DAMAGE LEVER (sword box = cosmetic)
+------------------------------------------------------------------------------
+The sword's box (v25 8 up / v26 20 up / v27 47 up, column {-1.5,-0.75,-47.0,
+1.5,0.75,3.25}, MD5 ddef208f.../00c34e20...) only feeds ShouldHit's SECTOR-SAMPLE
+distance (eye+dir*L) — it was NEVER a damage volume (S55). Keep it or roll it
+back; it does not affect damage either way.
+
+HOW TO EDIT / VERIFY
+--------------------
+python scripts/hitbox_smc_tool.py check  <file.smc>
+python scripts/hitbox_smc_tool.py set-default <file.smc> [--backup DIR]
+python scripts/hitbox_smc_tool.py set <file.smc> --min x,y,z --max x,y,z
+python scripts/verifica_v28.py        # static battery (FIRE box), ALL PASS required
+python scripts/verifica_v27.py        # static battery (sword box), ALL PASS
+
+RULES
+-----
+#59 hitbox size is a MODEL ASSET — edit the SMC COLISION line, never the DLL.
+#60 GetCollisionZLength = maxZ - minZ; the Z extent is the reach knob.
+#61 model space is Y-up; the sword's +Z is DOWN at pitch 90 -> minZ is up.
+#62 widen X/Y for horizontal forgiveness; keep maxZ to preserve ground impact.
+#63 the ShouldHit range selector is s14 (row+0x48), NOT s18; s14==1 skips the range.
+#64 a falling effect only hits after it CROSSES sectors ([0x3790] logic).
+#65 GetCollisionZLength couples box Z extent to the sector-sample distance: if a
+    taller box stops ALL hits, the sample left the sector — step the box down.
+#66 widen ALLFRAMESBBOX together with COLISION (broad-phase safety).
+#67 the column escalation ladder (8 -> 20 -> 47) doubles as the step-down map.
+#68 the falling sword is COSMETIC — all rain damage flows through the CIceWind
+    fire entity; never tune the sword's box for damage (S55).
+#69 bone flags = marker bones with relative Y>0; GetBoneID on a missing bone =
+    FatalError — this family's models must carry FIRE_Flag/HIT_Flag/R Hand.
+#70 trace the damage volume before tuning boxes: follow Fire/CreateEntity + the
+    spawned entity's SetDefaultProperties SetSkaModel — edit the DAMAGER.
