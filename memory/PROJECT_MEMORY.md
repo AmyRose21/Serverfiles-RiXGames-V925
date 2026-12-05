@@ -37,25 +37,26 @@
 
 **NOTE**: the sandbox gets recycled between sessions. Processes don't survive; files under `/home/z/my-project/` do. If the user doesn't re-upload the DLLs, rebuilds are impossible — always ask for the data files when a task needs them.
 
-## 4. CURRENT STATE (as of 2026-12-05, end of S66)
+## 4. CURRENT STATE (as of 2026-12-06, end of S68)
 
 - **v32 AIRTOUCH-FIRECHAIN**: WORKING in-game (user confirmed). Swords rain damages the dragon while it flies.
-- **v33 IMPULSAR**: DLL logic DONE and delivered (unstoppable mode = anti-stagger gate for slot 156), but **PENDING**: stat edits + rename in the data files (creatures.dat / items.dat), blocked on user uploads:
-  - `creatures.dat` (the DataSetup root copy is the important one; ideally all 3 copies)
-  - `items.dat` (server + client)
-  - `creaturebook.xml` and `creaturelist.txt`
-- v33 DLL facts (SUPERSEDED by v37): hook RVA 0x176c10, stub @0x9a9a60, MD5 `ddcc30a9...`.
-- **v37 IMPARABLE NATIVO (S66, CURRENT)**: the boss's anti-stagger is now the RETAIL Diablo
-mechanism — clone vtable slot[68] = 0x351a31d0 (Diablo RD), the 5 v36 hooks restored to retail,
-shared dispatch 100% byte-identical to v23 gold. MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0. Verified
-static 18/18 + unicorn 10/10 (full retail RD executed to ret 8; exact HP -100 / sec -50 setter
-args; kick reached; npc positive control staggers via retail calls). The stats (v33-COMPLETA:
-Energy 3000, dmg+65%, etc.), rename (items.dat "Grand Paladin Angel") and reacción 0.5 are all
-in place. PENDING: user in-game test of v37.
+- **v37 IMPARABLE NATIVO (angel)**: **WORKING IN-GAME** (user verified 2026-12-06, S67). Identity proof: repo HEAD
+  be15a53e entitiesmp.dll == delivered (d87e9d97a4237b16cfafcaa3c1f8c1b0). In-game-verified findings tracked
+  in **memory/DATOS-ENCONTRADOS-VERIFICADOS.txt** (#1 v32, #2 v37).
+- **v38 BERSERKER WOLF (S68, CURRENT)**: buff + imparable for the Berserker Wolf (slot 106, class CNpcBerserkerWolf
+  0x52d — separate branch from Golden/WhiteWolf). DLL: vtable runtime .rdata 0x4e6b2c slot[68] @0x4e6c3c →
+  0x351a31d0 (Diablo RD, the v37 pattern); MD5 cd9fe450b68b78bade3293cc4e6c6844. creatures.dat (root lineage):
+  block 106, 6 series (Energy 220→385 whole-curve +165, Attack 45→65 +20, AtkSpeed 1.2→0.5 linear, AtkSpd(d)
+  1.5→0.5 linear, SpeedDist 4.0→3.0 -1.0 whole-curve, Recovery 2.5→1.9 flat); MD5 f0dd5fb0d2a239f3424981467e512197.
+  Verified static 31/31 + unicorn 10/10. Full sheet: memory/DICCIONARIO-BERSERKER.txt.
+  **PENDING: user in-game test** (imparable + stats panel + golden/white retail) → on confirmation, verified-
+  findings entry #3.
 
 **PENDING TASKS**:
-  1. User in-game test of v37 (all damage types vs the boss; normal NPCs must stagger retail).
+  1. User in-game test of v38 (see WORKLOG S68 checklist).
   2. Optional (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
+  3. v37 side-checks not explicitly confirmed (no failure report either): normal NPCs stagger retail,
+     poison cloud + sword rain unchanged vs v36.
 
 ## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
 
@@ -113,7 +114,6 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - Croteam sources are the dictionary; openrakion docs are the applied map on Rakion v258.
 
 ## 10. KEY KNOWLEDGE — DIABLO NPC (S65 full breakdown)
-
 - **Identity**: 4 variants — Diablo/BlackDiablo/BlueDiablo/YellowDiablo = items 8147-8150 = creatures.dat slots 147-150 = classes CNpcDiablo/Black/Blue/Yellow (DLLClass ids 1382-1385) over CNpcDiabloBase (1381). Same mesh/skeleton/animset (modelssv/npc/diablo), only the texture differs. Full sheet: memory/DICCIONARIO-DIABLO.txt + LEEME-DIABLO-RESEARCH.txt.
 - **Anti-stagger (VERIFIED, 24/24 on v36)**: all 5 Diablo vtables override vt[68] with own 0x351a31d0 that contains ZERO of the 5 control-effect routes (stagger/AcidPoison/Weakening/Stun/Tried) => immune to pain anim, poison, stun and weaken; still takes damage + knockback (KickEntity) + gives CP to attackers. The model HAS Struck_* anims — immunity is code-side.
 - **Damage**: per-skill table in the creatures.dat SECONDARY region (slot*363+1330560, 11 skills x 33 B: u16s hit1..hit4 + u8 flag + 6 floats geometry; file order +4,+2,+8,+6); damage = hitN x STR(s2) x 0.01. 8 armed skills (1,2,4,5,6,7,9,10); skill 6 = strongest (hit1 100).
@@ -122,7 +122,21 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - **s15** = [0x7e0] = FSM cycle delay (the v1.4 "attack speed" knob — ramp 2.0->0.9 @nv99 already applied to all 4 blocks).
 - **Content gap (found S65)**: creaturebook.xml only lists 8149/8150 — 8147/8148 missing from the creature book.
 
-## 11. SESSION INDEX (see WORKLOG.md for details)
+## 12. KEY KNOWLEDGE — CREATURE PANEL LABELS + BERSERKER WOLF (S68)
+
+- **Panel stat labels CALIBRATED** (dragon slot 9 + Rakion Fandom wiki values matched 100%):
+  Attack=s2 | Energy=s4 | Attack Speed=s8 | Vision Range=s9 | Speed (distance)=s10 |
+  Attack Speed (d.)=s12 | Recovery Time=s15 | Speed=s20. s7/s11 are INTERNAL (not panel labels).
+  CORRECTION: s10 is Speed (distance) NOT recovery (S60/S63 were wrong); recovery = s15.
+  Damage = hitN x STR(s2) x 0.01 (secondary table @1330560+slot*363).
+- **Berserker Wolf** (slot 106, item 8106, class 0x52d → Base 0x52c → NpcBase; SEPARATE from
+  Golden 0x527/White 0x526 → WolfBase 0x525). Runtime vtable = .rdata 0x4e6b2c (installed by New
+  0x3517c560 / in-place ctor 0x3517c6d0 via `mov [esi], imm`); slot[68] @0x4e6c3c was the SHARED
+  RD → v38 points it at the Diablo RD. ECC-mirror vtables (e.g. 0x4e694c) are DECOYS — always
+  find the runtime vtable via its installer.
+- Full sheet: memory/DICCIONARIO-BERSERKER.txt.
+
+## 13. SESSION INDEX (see WORKLOG.md for details)
 
 - S58: v32 built? (earlier sessions pre-history)
 - S59: Plan B → v32 AIRTOUCH-FIRECHAIN delivered & working.
@@ -133,3 +147,5 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - S64: poison-broken diagnosis (callee-cleanup vs JMP hooks) + v36 (CALL-convention hooks, current DLL).
 - S65 (2026-12-05): DIABLO FULL BREAKDOWN — stats table, damage table (11 skills), attack FSM, polymorphic entity, flame system, s15 semantics, content audit (creaturebook gap), 24/24 battery. Read-only.
 - S66 (2026-12-05): v37 IMPARABLE NATIVO — the Diablo pattern applied to the Grand Paladin Angel (native vt[68] + retail restoration of the shared dispatch). Static 18/18 + unicorn 10/10.
+- S67 (2026-12-06): v37 VERIFIED IN-GAME by the user (no stagger on the boss). Identity proof vs repo be15a53e. memory/DATOS-ENCONTRADOS-VERIFICADOS.txt created (registry of in-game-verified findings: #1 v32, #2 v37).
+- S68 (2026-12-06): v38 BERSERKER WOLF — panel labels calibrated (s10=SpeedDist, s15=Recovery); runtime-vtable method (ECC mirrors are decoys); buff (6 series block 106) + imparable (slot68 → Diablo RD). Static 31/31 + unicorn 10/10. Delivered, pending in-game test.

@@ -187,3 +187,80 @@ jamás animación de dolor/aturdimiento/veneno/debilitamiento, pero SÍ retroced
 da CP; (2) NPCs normales siguen tambaleándose igual que siempre (retail); (3) veneno de la nube
 y espadas siguen como en v36 (byte lineage intact by construction: v37 = v36 - 25 hook bytes
 + 1 dword, all far from the poison/sword zones).
+
+## S67 — 2026-12-06 — v37 VERIFIED IN-GAME + verified-findings registry created
+**User report**: "ok Verificado tu movimiento v37 apuntando a lo que pone los diablos funciono.
+Guardalo en datos encontrados verificados."
+**Meaning**: the v37 native anti-stagger (clone vtable vt[68] -> Diablo RD 0x351a31d0) WORKS
+IN-GAME on the Grand Paladin Angel — no pain animation. The Diablo-pattern transplant is
+confirmed by the user on the live server.
+**Identity proof (this session)**: repo HEAD be15a53e entitiesmp.dll == delivered v37
+byte-for-byte (cmp OK, MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0). What the user tested IS the
+delivered build. (be15a53e = user's upload of the full v37 zip contents; 55fb30d8 = the S65
+diablo-research upload before it.)
+**Golden Rule #1 fetches**: repo cloned fresh (HEAD be15a53e); openrakion HEAD f3867bb0,
+Serious-Engine HEAD b408e88a (no changes affecting us).
+**Actions**:
+1. CREATED memory/DATOS-ENCONTRADOS-VERIFICADOS.txt — the registry of IN-GAME-VERIFIED
+   findings (user-requested). Entry #1 = v32 AIRTOUCH-FIRECHAIN (S59 confirmation);
+   entry #2 = v37 (this session, full technical detail + replication recipe + "what was NOT
+   explicitly tested" note: normal-NPC retail stagger / poison cloud / sword rain have no
+   failure report but no formal confirmation either).
+2. Status updates: CACHE.md lineage + new §6c (v37 geometry + recipe); PROJECT_MEMORY.md §4/§11;
+   LEARNING.md S67 lessons; HEXDICT.txt §S67 verified stamp; LEEME v37 + MANIFEST-MD5-v37.txt
+   verification notes.
+3. rakion/memory/ synced to the delivered set (single live source of truth).
+4. Zip regenerated: RiXGames-GrandPaladinAngel-BOSS-v37-IMPARABLE-NATIVO.zip (DLL unchanged
+   d87e9d97; memory refreshed; now carries DATOS-ENCONTRADOS-VERIFICADOS.txt).
+**Status**: v37 = WORKING IN-GAME. Nothing blocking. Backlog: creaturebook.xml 8147/8148 gap
+(S65); the three not-explicitly-confirmed side-checks above.
+
+## S68 — 2026-12-06 — v38 BERSERKER WOLF: BUFFASO + IMPARABLE DIABLO (entregado)
+**User request**: buff the Berserker Wolf — "racha HORRIBLE: lento, poco daño, y su maldito
+aturdimiento (le pegaban pam, pal suelo y se quedaba ahí)". Specs: Energy 220→385, attack 45→65,
+attack speed 1.2 (escalable por nivel), ranged attack speed 2.0→1.5, speed (distance) 4.0→3.0,
+recovery 2.5→1.9 + el imparable de Diablo ("por algo es berserker, a diferencia de golden wolf y
+white wolf").
+**Identity**: BerserkerWolf = creatures.dat slot 106, item 8106 (creaturebook line 41), class
+CNpcBerserkerWolf (ECC id 0x52d) → CNpcBerserkerWolfBase (0x52c) → CNpcBase. SEPARATE branch from
+GoldenWolf (0x527)/WhiteWolf (0x526) → CNpcWolfBase (0x525): the berserker shares NOTHING with
+the other wolves (user's intuition CORRECT — they don't even share the base class).
+**Panel-label calibration (the key find)**: Rakion Fandom wiki "Dragon (Original)" lists the
+panel labels (Attack/Energy/Speed/Attack Speed/Vision Range/Speed (distance)/Attack Speed (d.)/
+Recovery Time) = 90/260/3.0/8.0/100/6.0/6.0/0.15; our dragon dump (slot 9) matches EXACTLY:
+s2=Attack, s4=Energy, s8=Attack Speed, s9=Vision, s10=Speed (distance), s12=Attack Speed (d.),
+s15=Recovery Time, s20=Speed (s7/s11 are internal, NOT panel labels). All 5 values the user cited
+matched block 106 100% (220/45/2.0/4.0/2.5). MAPPING CORRECTION: s10 is Speed (distance), NOT
+recovery; recovery = s15 (S60/S63 had it wrong; the angel's v35 "reacción 0.5" actually edited
+speed (distance) — angel is in-game-verified so no action, map corrected only).
+**Vtable find (critical method lesson)**: the RUNTIME vtable is NOT the ECC-mirror: the real New
+(0x3517c560: sizeof 0x39b0 → common ctor 0x351777a0) installs 0x354e6b2c with `mov [esi], imm`;
+slot[68] @RVA 0x4e6c3c was 0x35176b10 = the SHARED RD (the 5 pain routes — why the wolf fell).
+The ECC-mirror vtable (0x4e694c) with a 49-instr stub (0x3517cd20) at offset 0x110 was a DECOY
+(that stub actually lives in SLOT 106 of the real vtables — same number as the dat slot, pure
+coincidence).
+**v38 DLL**: ONE dword @RVA 0x4e6c3c: 0x35176b10 → 0x351a31d0 (Diablo RD retail — the same
+in-game-verified v37 pattern). Pre-existing .reloc (type 3, single entry). GoldenWolf (0x4f1d84),
+WhiteWolf (0x50875c), BerserkerWolfBase (0x4e69c4) vtables untouched. MD5
+cd9fe450b68b78bade3293cc4e6c6844 (diff v37 = 3 bytes — both VAs share the 0x35 high byte).
+**creatures.dat v38** (root lineage be1d0bd9, angel gates verified BEFORE writing): block 106
+only, 6 series only: s4 +165 whole curve (220→385 nv1, 1463 nv99), s2 +20 (45→65, 261 nv99),
+s8 linear 1.2→0.5 (retail floor), s12 linear 1.5→0.5 (retail delta -1.0), s10 -1.0 whole curve
+(4.0→3.0, 12.8 nv99), s15 flat 1.9. Angel 156 / golden 137 / white 138 blocks + secondary damage
+table byte-identical. MD5 f0dd5fb0d2a239f3424981467e512197.
+**Verification**: static 31/31 (v38_static_verify.py) + unicorn 10/10 (v38_unicorn_battery.py,
+2 ASLR bases): berserker dispatch → Diablo retail RD complete to ret 8; HP setter exactly 900.0
+(1000-100), secondary -50.0; kick reached; ZERO pain-function/shared-RD entries; positive
+controls (npc_072/081) reach stagger/Weakening via the retail CALL with the retail retaddr;
+relocated-image checks: berserker slot68 == RD Diablo, golden == 0x169030, white == 0x171dd0,
+basewolf == 0x176b10.
+**Repo note**: the 3 non-root creatures.dat copies are a3b179b4 (angel with reacción 1.5 =
+pre-v35-data state); v38 derives from the ROOT and the LEEME instructs installing it in all 4
+paths to unify the lineage.
+**Install**: repo entitiesmp.dll = v38; repo creatures.dat (root) = v38.
+**Delivery**: RiXGames-BerserkerWolf-BUFF-v38-IMPARABLE.zip (DLL + creatures.dat + LEEME +
+MANIFEST + memory incl. new DICCIONARIO-BERSERKER.txt + scripts + work/s68 evidence).
+**Pendiente**: user in-game test: (1) berserker NEVER staggers/falls/stunned/poisoned (melee,
+arrows, magic, skills) but loses HP, knocks back, gives CP; (2) panel 385/65/1.2/1.5/3.0/1.9 and
+visibly stronger/faster; (3) golden/white wolf behave retail; (4) angel/poison/swords like v37.
+On confirmation → DATOS-ENCONTRADOS-VERIFICADOS entry #3.

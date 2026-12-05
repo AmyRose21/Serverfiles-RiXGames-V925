@@ -1,0 +1,34 @@
+MANIFEST MD5 — v38 BERSERKER WOLF BUFF + IMPARABLE (S68) — 2026-12-06
+======================================================
+entitiesmp.dll (v38)  cd9fe450b68b78bade3293cc4e6c6844
+  diff vs v37 (d87e9d97a4237b16cfafcaa3c1f8c1b0): 3 bytes (1 dword:
+  vtable berserker slot[68] @RVA 0x4e6c3c: 0x35176b10 -> 0x351a31d0;
+  ambos VAs comparten el byte alto 0x35, por eso 3 y no 4 bytes)
+creatures.dat (v38)   f0dd5fb0d2a239f3424981467e512197
+  derivado de la raiz (be1d0bd9d9a2ddd1faf049d69481a0cb): solo bloque 106,
+  solo 6 series (s2/s4/s8/s10/s12/s15), 99 niveles c/u
+
+LINEAGE (entitiesmp.dll)
+  v23 gold          31afe1ecb394ec2183a225e6965332b1  (espadas+veneno, oro)
+  v34 IMPARABLE     6689e77cee50e9b31afa69919d9f8028  (gate vtable, 1 ruta)
+  v35 5RUTAS        a28e49f856e3e461f75afaaa48b7bdc3  (NO USAR: rompio veneno)
+  v36 VENENO-FIX    04524894bab51c240107a5dbfcbc51b7  (5 rutas CALL)
+  v37 NATIVO        d87e9d97a4237b16cfafcaa3c1f8c1b0  (angel imparable VERIFICADO EN JUEGO)
+  v38 BERSERKER     cd9fe450b68b78bade3293cc4e6c6844  (berserker imparable + todo v37)
+
+LINEAGE (creatures.dat raiz)
+  retail previo     be1d0bd9d9a2ddd1faf049d69481a0cb  (angel: reaccion 0.5, stats v33)
+  v38               f0dd5fb0d2a239f3424981467e512197  (angel intacto + berserker buff)
+  NOTA: las copias DataSetup / datos de rakion / client-data del repo tenian
+  MD5 a3b179b4cb0aa554f91bbeac80ea4ae3 (angel con reaccion 1.5, estado pre-v35)
+  — NO derivan de este v38; instalar el v38 en TODAS las rutas para unificar.
+
+VERIFICACION v38
+  estatica  31/31 (scripts/v38_static_verify.py)
+  emulacion 10/10 (scripts/v38_unicorn_battery.py; 2 bases ASLR; RD Diablo
+            retail completa hasta ret 8; HP 900 / sec -50 exactos; kick;
+            controles retail npc 072/081 OK; golden/white/base-wolf retail)
+
+ESTADO
+  Pendiente: prueba en juego del usuario (imparable + stats + golden/white
+  retail). Al confirmar -> registrar en memory/DATOS-ENCONTRADOS-VERIFICADOS.txt

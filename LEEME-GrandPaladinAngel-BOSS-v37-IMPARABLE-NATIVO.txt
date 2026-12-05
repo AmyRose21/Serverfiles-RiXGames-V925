@@ -83,13 +83,29 @@ COMO PROBAR EN JUEGO
    la lluvia de espadas: deben funcionar como en v36.
 4. Si algo crashea: manda el informe WER/MonitorRix (modulo + offset).
 
+================================================================================
+VERIFICADO EN JUEGO — 2026-12-06 (S67)
+================================================================================
+El usuario confirmo en el servidor real: EL ANTI-STAGGER NATIVO v37 FUNCIONA —
+el angel ya no hace animacion de dolor. El "movimiento" probado fue exactamente
+este: apuntar el slot[68] de la vtable del clon a lo que ponen los Diablos
+(0x351a31d0, su ReceiveDamage retail).
+Identidad de lo probado: el entitiesmp.dll del repo del usuario (commit
+be15a53e) es BYTE A BYTE el v37 de este zip (MD5
+d87e9d97a4237b16cfafcaa3c1f8c1b0, cmp verificado 2026-12-06).
+Registro del hallazgo: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (entry #2).
+Sin reporte de fallos en NPCs normales / veneno / espadas (no confirmados
+formalmente; si algo raro aparece, verificar esos 3 puntos primero).
+
 ARCHIVOS DE ESTA SESION (todo en el zip)
 ----------------------------------------
 - entitiesmp.dll                        — v37 (el unico archivo del juego modificado)
-- MANIFEST-MD5-v37.txt                  — checksums
-- memory/                               — PROJECT_MEMORY, WORKLOG (S66), LEARNING
-                                          (S66), HEXDICT (actualizados), y el resto
-                                          de la cache de memoria al dia
+- MANIFEST-MD5-v37.txt                  — checksums + estado verificado en juego (S67)
+- memory/                               — cache completa al dia: PROJECT_MEMORY, WORKLOG
+                                          (S66+S67), LEARNING (S66+S67), HEXDICT,
+                                          CACHE (§6c v37) y el registro nuevo
+                                          DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32,
+                                          #2 v37)
 - scripts/v37_build.py                   — el builder (1 dword + 5 retail restores)
 - scripts/v37_static_verify.py          — bateria estatica 18/18
 - scripts/v37_unicorn_battery.py         — bateria de emulacion 10/10

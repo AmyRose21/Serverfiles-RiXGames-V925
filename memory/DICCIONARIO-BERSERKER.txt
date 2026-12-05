@@ -1,0 +1,85 @@
+================================================================================
+DICCIONARIO BERSERKER WOLF — Rakion RiXGames V925 (EntitiesMP.dll + creatures.dat)
+================================================================================
+Sesion S68 (2026-12-06). Todo 100% verificado por analisis estatico + emulacion
+unicorn 10/10 (ver scripts/v38_*.py). Estado: PENDIENTE prueba en juego.
+Slot creatures.dat 106 | item 8106 | creaturebook linea 41 | .ecl NpcBerserkerWolf
+================================================================================
+
+[IDENTIDAD / ARBOL DE CLASES (server EntitiesMP.dll)]
+CNpcBerserkerWolf    DLLClass id 0x52d (1325) | ficha export CNpcBerserkerWolf_DLLClass
+                     RVA 0x634ff8 | nombre ECC 'NpcBerserkerWolf' @0x354e6898
+CNpcBerserkerWolfBase DLLClass id 0x52c (1324) | ficha RVA 0x635280 | 'NpcBerserkerWolfBase' @0x354e6dd4
+  parent de ambos: CNpcBase (id 0x44d, ficha 0x634a68) — la familia wolf-base del
+  berserker es INDEPENDIENTE de la de los otros lobos:
+  CNpcGoldenWolf id 0x527 ficha 0x639098 | CNpcWhiteWolf id 0x526 ficha 0x640980
+  -> ambos parent CNpcWolfBase id 0x525 ficha 0x640a90 -> CNpcBase.
+  SetDefaultProperties exports: BerserkerWolf 0x3517c2f0 | BerserkerWolfBase
+  0x3517c830 | GoldenWolf 0x351c62d0 | WhiteWolf 0x35256830 | WolfBase 0x352570e0.
+
+[VTABLES (hallazgo clave S68)]
+- La vtable RUNTIME del berserker NO es la de su ficha ECC: el New real
+  0x3517c560 (push 0x39b0 = sizeof; operator new; call ctor comun 0x351777a0;
+  `mov [esi], 0x354e6b2c`) instala la propia .rdata 0x4e6b2c (VA 0x354e6b2c).
+  El ctor in-place 0x3517c6d0 instala LA MISMA vtable (unicos 2 instaladores).
+- vtable runtime CNpcBerserkerWolf   @RVA 0x4e6b2c | slot[68] @0x4e6c3c
+- vtable CNpcBerserkerWolfBase       @RVA 0x4e68b4 | slot[68] @0x4e69c4 = 0x35176b10
+- vtable CNpcGoldenWolf              @RVA 0x4f1c74 | slot[68] @0x4f1d84 = 0x35169030 (override propio)
+- vtable CNpcWhiteWolf               @RVA 0x50864c | slot[68] @0x50875c = 0x35171dd0 (override propio)
+- vtable CNpcWolfBase                @RVA 0x4f19ec (parcial; no tocada)
+- ANTES de v38: slot[68] berserker = 0x35176b10 (dispatch COMPARTIDO angel, 5
+  rutas de dolor 0x72/0x7f/0x70/0x81/0x83 -> stagger/Tried/AcidPoison/Weakening/Stun)
+  = por que el berserker caia al suelo y quedaba aturdido.
+- v38: slot[68] berserker -> 0x351a31d0 (CNpcDiablo::ReceiveDamage retail =
+  imparable nativo, mismo patron v37 verificado en juego con el angel).
+  .reloc del dword pre-existente (type 3, page 0x4e6000 offset 0xc3c, 1 sola vez).
+- Metodo para localizar vtables: escanear .rdata por el VA del export
+  ?SetDefaultProperties@<clase> y verificar que caiga en slot 130 de la vtable
+  candidata — PERO confirmar SIEMPRE con el instalador real (mov [esi], imm):
+  las fichas ECC generan vtables espejo que NO son las runtime (el caso berserker:
+  espejo 0x4e694c con 'stub RD' 0x3517cd20 en offset 0x110 — senuelo).
+- El stub 0x3517cd20 (49 instrs, 0 calls, 1 ret) NO es el ReceiveDamage: vive en
+  slot 106 de las vtables berserker (coincidencia numerica con el slot dat).
+
+[PANEL DE STATS — MAPEO PRECISO (calibrado con el Dragon original slot 9 +
+wiki Fandom: Attack 90 / Energy 260 / Speed 3.0 / Attack Speed 8.0 / Vision 100 /
+Speed (distance) 6.0 / Attack Speed (d.) 6.0 / Recovery 0.15)]
+  Attack            = s2  (u16 @792,  +2/nv)   Damage = hitN x STR x 0.01
+  Energy            = s4  (u16 @1188)
+  Attack Speed      = s8  (float @2574)       (dragon 8.0 const)
+  Vision Range      = s9  (float @2970)        (dragon 100 const)
+  Speed (distance)  = s10 (float @3366)
+  Attack Speed (d.) = s12 (float @4158)
+  Recovery Time     = s15 (float @5148)
+  Speed             = s20 (float @6534; dragon 400=4.0, lobos 90=0.9 — volar vs correr)
+  (s7/s11: campos internos del angel; NO son labels del panel de criaturas)
+
+[STATS BERSERKER — antes (retail) / v38]
+  serie   nv1 antes  nv99 antes | nv1 v38  nv50 v38  nv99 v38   como se aplico
+  s4      220        1298       | 385      924       1463      shift +165 curva completa
+  s2      45         241        | 65       163       261       shift +20 curva completa
+  s8      2.0        0.5        | 1.2      0.85      0.5       lineal 1.2->0.5 (piso retail)
+  s12     2.0        1.0        | 1.5      1.1       0.5       lineal 1.5->0.5 (delta -1.0 retail)
+  s10     4.0        13.8       | 3.0      7.9       12.8      shift -1.0 curva completa
+  s15     2.5        2.5        | 1.9      1.9       1.9       flat 1.9 (como retail flat)
+  Resto de series del bloque 106 intactas (s0 NaN, s1 EXP 90, s5 1.0, s6 4.5,
+  s7 200->298, s9 70->168, s11 200->298, s13 180, s14 1, s16 0, s17 50->412,
+  s18 1200->8256, s19 5->2, s20 90, s22 0, s23/s24 1).
+
+[REFERENCIA CRUZADA LOBOS (bloques 137 golden / 138 white, INTACTOS)]
+  nv1: golden s2=60 s4=270 s10=8 s15=20 s16=1.5 | white igual a golden excepto
+  s24=0 y s7/s9 (ver dumps work/s68/berserker_series_13[78].txt)
+
+[VERIFICADORES]
+  scripts/re_berserker_stats.py (dump + diff copias) | scripts/re_wolf_vtables.py
+  scripts/re_wolf_vt2.py / re_wolf_vt3.py (vtables + instaladores) |
+  scripts/re_wolf_rd.py / re_wolf_new.py (New/ctor/RD) |
+  scripts/v38_build.py (builder) | scripts/v38_static_verify.py (31/31) |
+  scripts/v38_unicorn_battery.py (10/10: RD Diablo retail completa hasta ret 8,
+  HP 900/sec -50 exactos, kick, 0 pain, controles retail, golden/white intactos)
+
+[EVIDENCIA]
+  work/s68/berserker_series_106.txt (dump completo 25 series) |
+  work/s68/berserker_series_137.txt / _138.txt (golden/white) |
+  work/s68/berserker_new_rd.txt (New, ctor, RD stub, thunks) |
+  work/s68/*.txt (ver zip)

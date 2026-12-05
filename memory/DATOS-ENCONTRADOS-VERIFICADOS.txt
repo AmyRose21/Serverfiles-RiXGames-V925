@@ -1,0 +1,69 @@
+================================================================================
+DATOS ENCONTRADOS VERIFICADOS — Rakion RiXGames V925 (EntitiesMP.dll)
+Verified-findings registry: SOLO hallazgos confirmados EN EL JUEGO REAL
+================================================================================
+Reglas de oro #9/#10: precision 100%. Diferencia clave que mantiene este archivo:
+  - VERIFICADO EN JUEGO = el usuario lo confirmo funcionando en el servidor real.
+  - VERIFICADO POR ANALISIS = estatico/emulacion unic0 (17/17, 20/20, 24/24...).
+Solo lo primero autoriza a decir "funciona". Lo segundo dice "deberia funcionar".
+Cada entry declara exactamente QUE se probo y que NO se probo.
+Ultima actualizacion: 2026-12-06 (S67). Siguiente entry = proximo numero.
+================================================================================
+
+[VERIFICADO #1 — 2026-12-05 (S59/S60) — confirmado por el usuario en juego]
+QUE: v32 AIRTOUCH-FIRECHAIN — la lluvia de espadas del angel dana al dragon en
+el aire (espadas que antes lo atravesaban sin efecto).
+MECANISMO: espada con touch aereo -> cadena retail Fire vt[158] (0x3515c1e0)
+-> child CIceWind (0x56a01) + EIceWind {owner, target, range 50, DI} -> filtro
+IceBall (ignora owner/proyectiles, TeamCheck) -> vt[104] -> dano.
+POR QUE FUNCIONA: usa la cadena retail COMPLETA (cero inventos de entrega).
+STATUS: WORKING in-game. Linaje: dentro de todos los DLL posteriores (v33+).
+
+[VERIFICADO #2 — 2026-12-06 (S67) — confirmado por el usuario en juego]
+QUE: v37 IMPARABLE NATIVO — el Grand Paladin Angel (slot/serie 156) YA NO HACE
+animacion de dolor / stagger. El anti-stagger FUNCIONA en el servidor real.
+PALABRAS DEL USUARIO: "Verificado tu movimiento v37 apuntando a lo que ponen
+los diablos funciono".
+EL MOVIMIENTO (que se probo): apuntar el slot[68] (ReceiveDamage) de la vtable
+del clon del boss a LO MISMO QUE USAN LOS DIABLOS:
+  .exp2 RVA 0x9a9110 (vtable clon VA 0x359a9000, slot 68):
+      0x35176b10 (RD angel, 5 rutas de dolor) -> 0x351a31d0 (CNpcDiablo::
+      ReceiveDamage retail — el mismo codigo exacto que corren los 4 Diablos).
+IDENTIDAD DE LO PROBADO: el entitiesmp.dll del repo del usuario (commit
+be15a53e) == v37 entregado BYTE A BYTE (cmp OK, MD5
+d87e9d97a4237b16cfafcaa3c1f8c1b0, verificado S67). Lo testeado ES lo entregado.
+POR QUE FUNCIONA (base S65, verificada por analisis 24/24): la inmunidad del
+Diablo NO es un flag — es AUSENCIA de rutas de control en su ReceiveDamage
+propia (0 llamadas a stagger 0x175690 / Tried 0x167f80 / AcidPoison 0x168220
+/ Weakening 0x1680c0 / Stun 0x175410). Un vt[68] sin rutas = inmune total a
+dolor/aturdimiento/veneno/debilitamiento, pero SIGUE recibiniendo dano, HP
+([0x270]-=DI[2]), kick/retroceso y dando CP.
+CONDICIONES DEL EXITO:
+  - Solo 1 dword de vtable + 0 codigo nuevo (el diff v36->v37 son 21 bytes).
+  - El .reloc del slot ya existia (entry 0x9a9110 tipo 3) => ASLR-safe gratis.
+  - Las 5 llamadas del dispatch compartido quedaron RETAIL (== v23 gold del
+    usuario): las otras ~135 criaturas y el veneno/espadas intactos.
+QUE NO SE PROBO EXPLICITAMENTE (sin reporte de fallos, pero sin confirmacion
+formal del usuario): NPCs normales tambaleandose retail, nube de veneno,
+lluvia de espadas bajo v37. Si el usuario reporta algo raro, verificar esas 3.
+RECETA PARA REPLICARLO EN OTRO NPC (probada en juego):
+  1. Localizar la vtable que su ctor instala (patron 'mov [esi], imm32' en el
+     New/ctor del NPC; la del clon angel esta en .exp2 0x9a9000).
+  2. Localizar su slot[68] (ReceiveDamage; thiscall: this=ecx,
+     arg1=[ebp+8] atacante, arg2=[ebp+0xc] DamageInfo*, ret 8).
+  3. Sobrescribir el dword del slot[68] con 0x351a31d0 (Diablo retail RD).
+     - OJO reloc: si el slot ya contenia un VA del mismo modulo, su fixup
+       HIGHLOW ya existe (caso del angel); si el slot tenia otra cosa, hay que
+       anadir la entry .reloc (patron S62: block in-situ + terminator en
+       padding, NUNCA desplazar el tail).
+  4. El resto de la vtable queda intacto => ataques/Main/modelo del NPC
+     originales; solo cambia la recepcion de dano.
+  5. Verificar: estatica (slot correcto, resto intacto, reloc OK) + emulacion
+     unicorn (bateria v37_unicorn_battery.py reutilizable: RD retail completa
+     hasta ret 8, setters de HP con args exactos, control positivo NPC).
+  - Efecto lateral esperado y aceptado: el NPC pierde los extras de su RD
+    familiar (el angel perdio un SendEvent(EDamage,0) self-notify gateado por
+    NoAnimation_Switch — auditado inofensivo, retail-proven por los Diablos).
+STATUS: WORKING in-game. Linaje actual del servidor: repo HEAD be15a53e.
+
+[SIGUIENTE ENTRY — reservado]

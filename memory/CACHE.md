@@ -21,7 +21,12 @@
 | v32 | AIRTOUCH-FIRECHAIN | sword air-touch → retail Fire chain (EIceWind + CIceWind child) → damage | **WORKING in-game** |
 | v33 | IMPULSAR | unstoppable mode (anti-stagger gate slot 156) | superseded by v34/v35 |
 | v34 | IMPARABLE | vtable-identity gate (1 route 0x72) | superseded by v35 (5 routes + je fix) |
-| v35 | IMPARABLE-5RUTAS | 5 stagger routes gated by clone-vtable identity + reacción 0.5 | delivered 2026-12-05, pending in-game test |
+| v35 | IMPARABLE-5RUTAS | 5 stagger routes gated by clone-vtable identity + reacción 0.5 | superseded by v36 (JMP broke poison) |
+| v36 | VENENO-FIX | 5 CALL-convention hooks (boss gate + exact callee cleanup) | superseded by v37 |
+| v37 | IMPARABLE-NATIVO | clone vt[68] -> Diablo RD 0x351a31d0 (native pattern); shared dispatch restored to retail | **WORKING in-game — user VERIFIED 2026-12-06** |
+| v38 | BERSERKER-BUFF+IMPARABLE | berserker runtime vt[68] @0x4e6c3c -> Diablo RD + stats block 106 (6 series) | delivered 2026-12-06, pending in-game test |
+
+In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32, #2 v37; #3 v38 on user confirmation).
 
 ## 2. DLL RE MAP — EntitiesMP.dll (v925, Rakion) [VA = preferred base 0x35000000; RVA = VA - 0x35000000]
 
@@ -131,3 +136,17 @@ SetSkaModel(<model id>)
 - MD5 v35 a28e49f856e3e461f75afaaa48b7bdc3 (rollback v34 6689e77cee50e9b31afa69919d9f8028). Verified static 7/7 + unicorn 20/20 (2 bases × 5 routes × boss-RET/npc-jmp; PC-final method; sections loaded BY RVA, map covers .exp2 VA 0x9bb400).
 - v35 data: creatures.dat s10 recovery 1.5→0.5 flat (4 copies, MD5 be1d0bd9d9a2ddd1faf049d69481a0cb); v33 stats intact.
 - .exp2 full map: 0x9a9000 vtable clon | 0x9a9420 ctor | 0x9a9500 string | 0x9a9900..0x9a9a4f stub v32 | 0x9a9a60..0x9a9aa7 stubs v34/v35 | 0x9aa000+ node arrays (DO NOT TOUCH).
+
+### 6c. V37 PATCH GEOMETRY (IMPARABLE NATIVO — S66; CURRENT, IN-GAME VERIFIED 2026-12-06)
+- ONE dword: .exp2 RVA 0x9a9110 (clone vtable VA 0x359a9000, slot[68]) 0x35176b10 -> 0x351a31d0 (CNpcDiablo::ReceiveDamage). The slot's .reloc entry pre-existed (type 3, page-block 0x9a9000) => ASLR-safe, nothing added.
+- 5 call sites restored to retail E8: 0x176c10->0x175690, 0x176c54->0x167f80, 0x176ca4->0x168220, 0x176ce5->0x1680c0, 0x176d2b->0x175410 (shared angel RD == v23 gold byte-identical). v36 stubs 0x9a9a60..0x9a9af0 = documented dead bytes. Diff v36->v37 = 21 bytes.
+- MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0. Verified static 18/18 + unicorn 10/10 + IN-GAME by the user (2026-12-06): boss never staggers; damage/knockback/CP still apply.
+- RECIPE (in-game proven) to make ANY NPC unstaggerable the Diablo way: point ITS vtable slot[68] at 0x351a31d0 (check the slot's reloc exists; the rest of the vtable stays original). Full recipe + caveats: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt entry #2.
+
+### 6d. V38 PATCH GEOMETRY + PANEL LABEL MAP (BERSERKER — S68; CURRENT)
+- ONE dword: .rdata RVA 0x4e6c3c (runtime vtable of CNpcBerserkerWolf @0x4e6b2c, slot[68]) 0x35176b10 (shared RD) -> 0x351a31d0 (Diablo RD retail). Pre-existing .reloc (type 3). Diff v37->v38 = 3 bytes (0x35 high byte shared).
+- GoldenWolf slot[68] @0x4f1d84 = 0x35169030, WhiteWolf @0x50875c = 0x35171dd0, BerserkerWolfBase @0x4e69c4 = 0x35176b10: ALL retail (verified in emulation on 2 ASLR bases).
+- RUNTIME VTABLE METHOD (the S68 lesson): the real vtable is the one the New/factory installs (`mov [esi], imm32`); ECC ficha mirrors (e.g. 0x4e694c) are decoys. Berserker New = 0x3517c560 (sizeof 0x39b0, common ctor 0x351777a0), in-place ctor = 0x3517c6d0.
+- PANEL LABEL MAP (calibrated dragon slot 9 vs Fandom wiki, 100% match): Attack=s2, Energy=s4, Attack Speed=s8, Vision=s9, Speed (distance)=s10, Attack Speed (d.)=s12, Recovery Time=s15, Speed=s20. s7/s11 internal. CORRECTION: s10 = Speed (distance), NOT recovery; recovery = s15.
+- creatures.dat v38: root lineage be1d0bd9 -> f0dd5fb0 (block 106 only: s4 +165 whole curve, s2 +20, s8 linear 1.2->0.5, s12 linear 1.5->0.5, s10 -1.0 whole curve, s15 flat 1.9). The 3 non-root repo copies are a3b179b4 (stale angel) — LEEME says install v38 in all 4 paths.
+- Full berserker sheet: memory/DICCIONARIO-BERSERKER.txt.

@@ -1,0 +1,117 @@
+================================================================================
+LEEME — BERSERKER WOLF v38 — BUFFASO + IMPARABLE DIABLO — S68
+================================================================================
+Fecha: 2026-12-06 | Entidad: RiXGames V925 | Sobre: repo HEAD be15a53e (v37 verificado)
+================================================================================
+
+QUE ES v38 (resumen en 10 lineas)
+--------------------------------
+1. EL BUFFASO DEL BERSERKER WOLF (slot 106, item 8106, clase CNpcBerserkerWolf
+   id 0x52d — familia APARTE de GoldenWolf 0x527 y WhiteWolf 0x526, que cuelgan
+   de CNpcWolfBase 0x525: TU LOBO BERSERKER NO COMPARTE NADA CON ELLOS).
+2. IMPARABLE NATIVO (el mismo patron Diablo verificado en juego con el angel
+   v37): la vtable runtime del berserker (.rdata 0x354e6b2c) apuntaba su
+   slot[68] (ReceiveDamage) al dispatch COMPARTIDO 0x35176b10 — el mismo que
+   usan ~135 criaturas y que tiene las 5 rutas de dolor (stagger/Tried/
+   AcidPoison/Weakening/Stun). Por eso le pegaban pam y caia al suelo.
+3. v38 cambia UN dword: slot[68] del berserker -> 0x351a31d0 = LA MISMA
+   ReceiveDamage retail que corren los 4 Diablos. Resultado: cero animacion
+   de dolor, cero tirón al suelo, cero stun/veneno/debilitamiento. COMO UN DIABLO.
+4. NO es inmune al dano (pierde vida normal), NI al empuje fisico (retrocede
+   con el kick) y sigue dando CP al atacante.
+5. GoldenWolf, WhiteWolf y BerserkerWolfBase quedan 100% RETAIL (verificado
+   estatica 31/31 + emulacion 10/10): solo el lobo berserker cambia.
+6. TODO lo demas del v37 queda intacto (angel imparable verificado, espadas,
+   veneno, dispatch compartido byte-identico a tu v23 de oro).
+7. STATS (creatures.dat, bloque 106, 99 niveles, mapeo del panel calibrado
+   con el Dragon original):
+
+   Stat del panel      Serie   Antes (nv1)   Nuevo nv1      nv50        nv99
+   Energy              s4      220           385           924         1463
+   Attack              s2      45            65            163         261
+   Attack Speed        s8      2.0           1.2 (escala)  0.85        0.5
+   Attack Speed (d.)   s12     2.0           1.5           1.1         0.5
+   Speed (distance)    s10     4.0           3.0           7.9         12.8
+   Recovery Time       s15     2.5           1.9           1.9         1.9
+
+8. Como se aplicaron: Energy/Attack/Speed-distance desplazan la curva COMPLETA
+   (el escalado por nivel del juego se conserva: nv99 energy 1298->1463,
+   attack 241->261, speeddist 13.8->12.8). Attack Speed y Attack Speed (d.)
+   son curvas lineales nuevas (1.2 y 1.5 en nv1 bajando a 0.5 en nv99 —
+   "escalable por nivel" = mas rapido cada nivel, el mismo piso retail del
+   attack speed). Recovery pasa de constante 2.5 a constante 1.9.
+9. El dano de golpe se calcula hitN x STR x 0.01: attack 65 nv1 = el panel
+   de dano del lobo pasa de 45 a 65 en nv1 (y toda la curva sube +20).
+10. MD5 v38: entitiesmp.dll cd9fe450b68b78bade3293cc4e6c6844 |
+    creatures.dat f0dd5fb0d2a239f3424981467e512197
+
+COMO FUNCIONA (tecnico, para el registro)
+------------------------------------------
+- La vtable RUNTIME del berserker NO es la de su ficha ECC: el New real
+  (0x3517c560) llama al ctor comun 0x351777a0 y luego instala con
+  `mov [esi], 0x354e6b2c` la vtable propia (.rdata 0x4e6b2c). Su slot[68]
+  @RVA 0x4e6c3c valia 0x35176b10 (dispatch compartido).
+- Cambio UNICO: 0x35176b10 -> 0x351a31d0 (CNpcDiablo::ReceiveDamage retail,
+  608 instrs, 0 llamadas a funciones de control — inmunidad por AUSENCIA de
+  rutas, no hay flag).
+- La entry .reloc de ese dword YA existia (type 3 HIGHLOW) -> ASLR-safe sin
+  tocar .reloc. Diferencia total v37 -> v38: 3 bytes (los VAs comparten el
+  byte alto 0x35).
+- creatures.dat: solo el bloque 106 (berserker), solo las 6 series, 99 niveles
+  cada una; las otras 19 series del bloque y los 159 bloques restantes
+  byte-identicos (incluidos angel 156, golden 137, white 138 y la tabla de
+  dano secundaria).
+- Verificacion: estatica 31/31 (scripts/v38_static_verify.py) + emulacion
+  10/10 (scripts/v38_unicorn_battery.py, 2 bases ASLR): el dispatch del
+  berserker ejecuta la RD del Diablo retail COMPLETA hasta `ret 8`; el
+  setter de HP recibe EXACTO 900.0 (1000-100) y el secundario -50.0;
+  el kick se ejecuta; NUNCA entra a ninguna de las 5 funciones de dolor ni
+  al dispatch compartido; los controles positivos (criatura normal) llegan
+  al stagger/Weakening por la llamada retail con la direccion de retorno
+  retail exacta; y las vtables de GoldenWolf/WhiteWolf/BerserkerWolfBase
+  reubicadas apuntan a SU codigo original.
+
+INSTALACION
+-----------
+1. entitiesmp.dll (el de este zip) -> tu Client V925RiXGames\Bin\ (reemplaza
+   el v37).
+2. creatures.dat (el de este zip) -> reemplaza TODAS las copias que uses del
+   repo (raiz, DataSetup\, datos de rakion\datasetup\, client-data\) para
+   que queden coherentes. DERIVA DE LA RAIZ (tu linaje con el angel
+   reaccion 0.5): si tu servidor corria la copia client-data (que tenia el
+   angel con reaccion 1.5, estado pre-v35), al instalar este quedara TODO
+   el linaje al dia (angel reaccion 0.5, stats 3000, berserker bufeado).
+3. Rollback: v37 (d87e9d97a4237b16cfafcaa3c1f8c1b0) restaura el DLL;
+   creatures.dat raiz anterior be1d0bd9d9a2ddd1faf049d69481a0cb.
+
+COMO PROBAR EN JUEGO
+--------------------
+1. IMPARABLE: invoca al berserker y pegale con TODO: espada, flechas, magia,
+   skills con stun/debilitar, veneno. NUNCA debe caer al suelo ni hacer
+   animacion de dolor ni interrumpirse (como un Diablo / como tu angel).
+   SI debe: perder vida, retroceder con el empujon y darte CP.
+2. BUFF: el lobo nv1 debe mostrar Energy 385 / Attack 65 / Recovery 1.9 /
+   Attack Speed 1.2 / Atk Spd (d) 1.5 / Speed (distance) 3.0 en el libro de
+   criaturas; y pegar visiblemente mas fuerte y mas rapido que antes.
+3. GOLDEN WOLF y WHITE WOLF: invocalos: se tambalean EXACTAMENTE igual que
+   siempre (quedaron 100% retail) y sus stats no cambiaron.
+4. TUS SISTEMAS: angel imparable, nube de veneno y lluvia de espadas:
+   igual que en v37.
+5. Si algo crashea: manda el informe WER/MonitorRix (modulo + offset).
+
+ARCHIVOS DE ESTA SESION (todo en el zip)
+----------------------------------------
+- entitiesmp.dll                        — v38 (imparable berserker)
+- creatures.dat                         — v38 (stats berserker bloque 106)
+- MANIFEST-MD5-v38.txt                  — checksums + linaje
+- memory/                               — cache completa al dia (ver lista
+                                          en README del zip anterior) +
+                                          DICCIONARIO-BERSERKER.txt nuevo
+- scripts/re_berserker_stats.py         — dump/verificacion del bloque 106
+- scripts/re_wolf_vtables.py / vt2/vt3  — analisis fichas ECC + vtables wolf
+- scripts/re_wolf_rd.py / re_wolf_new.py— New/ctor/RD del berserker
+- scripts/v38_build.py                  — el builder (1 dword + 6 series)
+- scripts/v38_static_verify.py          — bateria estatica 31/31
+- scripts/v38_unicorn_battery.py        — bateria emulacion 10/10
+- work/s68/*.txt                        — dumps de evidencia (series 106/137/138,
+                                          New/RD, mapa vtables)

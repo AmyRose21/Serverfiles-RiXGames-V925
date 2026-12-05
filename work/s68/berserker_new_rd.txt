@@ -1,0 +1,391 @@
+===== ficha+0x30 = ¿New CNpcBerserkerWolf? (0x3517c560) @ VA 0x3517c560 (RVA 0x17c560) =====
+  0x3517c560  55                   push ebp
+  0x3517c561  8bec                 mov ebp, esp
+  0x3517c563  6aff                 push -1
+  0x3517c565  683f6c4335           push 0x35436c3f
+  0x3517c56a  64a100000000         mov eax, dword ptr fs:[0]
+  0x3517c570  50                   push eax
+  0x3517c571  51                   push ecx
+  0x3517c572  56                   push esi
+  0x3517c573  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3517c578  33c5                 xor eax, ebp
+  0x3517c57a  50                   push eax
+  0x3517c57b  8d45f4               lea eax, [ebp - 0xc]
+  0x3517c57e  64a300000000         mov dword ptr fs:[0], eax
+  0x3517c584  68b0390000           push 0x39b0
+  0x3517c589  e832242800           call 0x353fe9c0
+  0x3517c58e  8bf0                 mov esi, eax
+  0x3517c590  83c404               add esp, 4
+  0x3517c593  8975f0               mov dword ptr [ebp - 0x10], esi
+  0x3517c596  c745fc00000000       mov dword ptr [ebp - 4], 0
+  0x3517c59d  85f6                 test esi, esi
+  0x3517c59f  7429                 je 0x3517c5ca
+  0x3517c5a1  8bce                 mov ecx, esi
+  0x3517c5a3  e8f8b1ffff           call 0x351777a0
+  0x3517c5a8  c786ac39000000000000 mov dword ptr [esi + 0x39ac], 0
+  0x3517c5b2  c7062c6b4e35         mov dword ptr [esi], 0x354e6b2c
+  0x3517c5b8  8bc6                 mov eax, esi
+  0x3517c5ba  8b4df4               mov ecx, dword ptr [ebp - 0xc]
+  0x3517c5bd  64890d00000000       mov dword ptr fs:[0], ecx
+  0x3517c5c4  59                   pop ecx
+  0x3517c5c5  5e                   pop esi
+  0x3517c5c6  8be5                 mov esp, ebp
+  0x3517c5c8  5d                   pop ebp
+  0x3517c5c9  c3                   ret 
+  0x3517c5ca  33c0                 xor eax, eax
+  0x3517c5cc  8b4df4               mov ecx, dword ptr [ebp - 0xc]
+  0x3517c5cf  64890d00000000       mov dword ptr fs:[0], ecx
+  0x3517c5d6  59                   pop ecx
+  0x3517c5d7  5e                   pop esi
+  0x3517c5d8  8be5                 mov esp, ebp
+  0x3517c5da  5d                   pop ebp
+  0x3517c5db  c3                   ret 
+  0x3517c5dc  cc                   int3 
+  0x3517c5dd  cc                   int3 
+  0x3517c5de  cc                   int3 
+  0x3517c5df  cc                   int3 
+  0x3517c5e0  56                   push esi
+  0x3517c5e1  8bf1                 mov esi, ecx
+  0x3517c5e3  e8b8b1ffff           call 0x351777a0
+  0x3517c5e8  c706b4684e35         mov dword ptr [esi], 0x354e68b4
+  0x3517c5ee  c786ac39000000000000 mov dword ptr [esi + 0x39ac], 0
+  0x3517c5f8  8bc6                 mov eax, esi
+  0x3517c5fa  5e                   pop esi
+  0x3517c5fb  c3                   ret 
+  0x3517c5fc  cc                   int3 
+  0x3517c5fd  cc                   int3 
+  0x3517c5fe  cc                   int3 
+  0x3517c5ff  cc                   int3 
+  0x3517c600  55                   push ebp
+  0x3517c601  8bec                 mov ebp, esp
+  0x3517c603  6aff                 push -1
+  0x3517c605  68686c4335           push 0x35436c68
+  0x3517c60a  64a100000000         mov eax, dword ptr fs:[0]
+  0x3517c610  50                   push eax
+  0x3517c611  51                   push ecx
+  0x3517c612  56                   push esi
+  0x3517c613  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3517c618  33c5                 xor eax, ebp
+  0x3517c61a  50                   push eax
+  0x3517c61b  8d45f4               lea eax, [ebp - 0xc]
+  0x3517c61e  64a300000000         mov dword ptr fs:[0], eax
+  0x3517c624  8bf1                 mov esi, ecx
+  0x3517c626  8975f0               mov dword ptr [ebp - 0x10], esi
+  0x3517c629  8b8eac390000         mov ecx, dword ptr [esi + 0x39ac]
+  0x3517c62f  c745fc00000000       mov dword ptr [ebp - 4], 0
+  0x3517c636  ff1554e04b35         call dword ptr [0x354be054]
+  0x3517c63c  8bce                 mov ecx, esi
+  0x3517c63e  c745fcffffffff       mov dword ptr [ebp - 4], 0xffffffff
+  0x3517c645  e8d6b4ffff           call 0x35177b20
+  0x3517c64a  8b4df4               mov ecx, dword ptr [ebp - 0xc]
+  0x3517c64d  64890d00000000       mov dword ptr fs:[0], ecx
+  0x3517c654  59                   pop ecx
+  0x3517c655  5e                   pop esi
+  0x3517c656  8be5                 mov esp, ebp
+  0x3517c658  5d                   pop ebp
+  0x3517c659  c3                   ret 
+  0x3517c65a  cc                   int3 
+  0x3517c65b  cc                   int3 
+  0x3517c65c  cc                   int3 
+  0x3517c65d  cc                   int3 
+  0x3517c65e  cc                   int3 
+  0x3517c65f  cc                   int3 
+  0x3517c660  55                   push ebp
+  0x3517c661  8bec                 mov ebp, esp
+  0x3517c663  6aff                 push -1
+  0x3517c665  68986c4335           push 0x35436c98
+  0x3517c66a  64a100000000         mov eax, dword ptr fs:[0]
+  0x3517c670  50                   push eax
+  0x3517c671  51                   push ecx
+  0x3517c672  56                   push esi
+  0x3517c673  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3517c678  33c5                 xor eax, ebp
+  0x3517c67a  50                   push eax
+  0x3517c67b  8d45f4               lea eax, [ebp - 0xc]
+
+===== New CNpcDiablo (0x3519b770, patron conocido) @ VA 0x3519b770 (RVA 0x19b770) =====
+  0x3519b770  55                   push ebp
+  0x3519b771  8bec                 mov ebp, esp
+  0x3519b773  6aff                 push -1
+  0x3519b775  68cdb34335           push 0x3543b3cd
+  0x3519b77a  64a100000000         mov eax, dword ptr fs:[0]
+  0x3519b780  50                   push eax
+  0x3519b781  51                   push ecx
+  0x3519b782  56                   push esi
+  0x3519b783  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3519b788  33c5                 xor eax, ebp
+  0x3519b78a  50                   push eax
+  0x3519b78b  8d45f4               lea eax, [ebp - 0xc]
+  0x3519b78e  64a300000000         mov dword ptr fs:[0], eax
+  0x3519b794  68883a0000           push 0x3a88
+  0x3519b799  e822322600           call 0x353fe9c0
+  0x3519b79e  8bf0                 mov esi, eax
+  0x3519b7a0  83c404               add esp, 4
+  0x3519b7a3  8975f0               mov dword ptr [ebp - 0x10], esi
+  0x3519b7a6  33c0                 xor eax, eax
+  0x3519b7a8  8945fc               mov dword ptr [ebp - 4], eax
+  0x3519b7ab  3bf0                 cmp esi, eax
+  0x3519b7ad  740f                 je 0x3519b7be
+  0x3519b7af  8bce                 mov ecx, esi
+  0x3519b7b1  e83a000000           call 0x3519b7f0
+  0x3519b7b6  c70654c64e35         mov dword ptr [esi], 0x354ec654
+  0x3519b7bc  8bc6                 mov eax, esi
+  0x3519b7be  8b4df4               mov ecx, dword ptr [ebp - 0xc]
+  0x3519b7c1  64890d00000000       mov dword ptr fs:[0], ecx
+  0x3519b7c8  59                   pop ecx
+  0x3519b7c9  5e                   pop esi
+  0x3519b7ca  8be5                 mov esp, ebp
+  0x3519b7cc  5d                   pop ebp
+  0x3519b7cd  c3                   ret 
+  0x3519b7ce  cc                   int3 
+  0x3519b7cf  cc                   int3 
+  0x3519b7d0  56                   push esi
+  0x3519b7d1  6a3c                 push 0x3c
+  0x3519b7d3  8bf1                 mov esi, ecx
+  0x3519b7d5  6a00                 push 0
+  0x3519b7d7  56                   push esi
+  0x3519b7d8  e8d3322600           call 0x353feab0
+  0x3519b7dd  83c40c               add esp, 0xc
+  0x3519b7e0  8bc6                 mov eax, esi
+  0x3519b7e2  5e                   pop esi
+  0x3519b7e3  c3                   ret 
+  0x3519b7e4  cc                   int3 
+  0x3519b7e5  cc                   int3 
+  0x3519b7e6  cc                   int3 
+  0x3519b7e7  cc                   int3 
+  0x3519b7e8  cc                   int3 
+  0x3519b7e9  cc                   int3 
+  0x3519b7ea  cc                   int3 
+  0x3519b7eb  cc                   int3 
+  0x3519b7ec  cc                   int3 
+  0x3519b7ed  cc                   int3 
+  0x3519b7ee  cc                   int3 
+  0x3519b7ef  cc                   int3 
+  0x3519b7f0  55                   push ebp
+  0x3519b7f1  8bec                 mov ebp, esp
+  0x3519b7f3  6aff                 push -1
+  0x3519b7f5  6806b44335           push 0x3543b406
+  0x3519b7fa  64a100000000         mov eax, dword ptr fs:[0]
+  0x3519b800  50                   push eax
+  0x3519b801  51                   push ecx
+  0x3519b802  56                   push esi
+  0x3519b803  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3519b808  33c5                 xor eax, ebp
+  0x3519b80a  50                   push eax
+  0x3519b80b  8d45f4               lea eax, [ebp - 0xc]
+  0x3519b80e  64a300000000         mov dword ptr fs:[0], eax
+  0x3519b814  8bf1                 mov esi, ecx
+  0x3519b816  8975f0               mov dword ptr [ebp - 0x10], esi
+  0x3519b819  e882bffdff           call 0x351777a0
+  0x3519b81e  c706c4c34e35         mov dword ptr [esi], 0x354ec3c4
+  0x3519b824  c745fc00000000       mov dword ptr [ebp - 4], 0
+  0x3519b82b  c786a839000000000000 mov dword ptr [esi + 0x39a8], 0
+  0x3519b835  8d8eb0390000         lea ecx, [esi + 0x39b0]
+  0x3519b83b  c645fc01             mov byte ptr [ebp - 4], 1
+  0x3519b83f  ff1538e44b35         call dword ptr [0x354be438]
+  0x3519b845  6a3c                 push 0x3c
+  0x3519b847  8d86d0390000         lea eax, [esi + 0x39d0]
+  0x3519b84d  6a00                 push 0
+  0x3519b84f  50                   push eax
+  0x3519b850  e85b322600           call 0x353feab0
+  0x3519b855  6a3c                 push 0x3c
+  0x3519b857  8d860c3a0000         lea eax, [esi + 0x3a0c]
+  0x3519b85d  6a00                 push 0
+  0x3519b85f  50                   push eax
+  0x3519b860  e84b322600           call 0x353feab0
+  0x3519b865  6a3c                 push 0x3c
+  0x3519b867  8d86483a0000         lea eax, [esi + 0x3a48]
+  0x3519b86d  6a00                 push 0
+  0x3519b86f  50                   push eax
+
+===== CNpcBerserkerWolf::ReceiveDamage COMPLETO (0x3517cd20) @ VA 0x3517cd20 (RVA 0x17cd20) =====
+  0x3517cd20  55                   push ebp
+  0x3517cd21  8bec                 mov ebp, esp
+  0x3517cd23  6aff                 push -1
+  0x3517cd25  68716d4335           push 0x35436d71
+  0x3517cd2a  64a100000000         mov eax, dword ptr fs:[0]
+  0x3517cd30  50                   push eax
+  0x3517cd31  83ec08               sub esp, 8
+  0x3517cd34  56                   push esi
+  0x3517cd35  57                   push edi
+  0x3517cd36  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3517cd3b  33c5                 xor eax, ebp
+  0x3517cd3d  50                   push eax
+  0x3517cd3e  8d45f4               lea eax, [ebp - 0xc]
+  0x3517cd41  64a300000000         mov dword ptr fs:[0], eax
+  0x3517cd47  8bf1                 mov esi, ecx
+  0x3517cd49  d9e8                 fld1 
+  0x3517cd4b  6a00                 push 0
+  0x3517cd4d  83ec10               sub esp, 0x10
+  0x3517cd50  d954240c             fst dword ptr [esp + 0xc]
+  0x3517cd54  d95c2408             fstp dword ptr [esp + 8]
+  0x3517cd58  8dbec0040000         lea edi, [esi + 0x4c0]
+  0x3517cd5e  d9052c804c35         fld dword ptr [0x354c802c]
+  0x3517cd64  8bcf                 mov ecx, edi
+  0x3517cd66  d95c2404             fstp dword ptr [esp + 4]
+  0x3517cd6a  d9054c1a4c35         fld dword ptr [0x354c1a4c]
+  0x3517cd70  d91c24               fstp dword ptr [esp]
+  0x3517cd73  ff1564e24b35         call dword ptr [0x354be264]
+  0x3517cd79  682c6e4e35           push 0x354e6e2c
+  0x3517cd7e  8d4dec               lea ecx, [ebp - 0x14]
+  0x3517cd81  ff15c8e44b35         call dword ptr [0x354be4c8]
+  0x3517cd87  6a06                 push 6
+  0x3517cd89  8d45ec               lea eax, [ebp - 0x14]
+  0x3517cd8c  50                   push eax
+  0x3517cd8d  57                   push edi
+  0x3517cd8e  8bce                 mov ecx, esi
+  0x3517cd90  c745fc00000000       mov dword ptr [ebp - 4], 0
+  0x3517cd97  ff1524e54b35         call dword ptr [0x354be524]
+  0x3517cd9d  8d4dec               lea ecx, [ebp - 0x14]
+  0x3517cda0  c745fcffffffff       mov dword ptr [ebp - 4], 0xffffffff
+  0x3517cda7  ff1524e24b35         call dword ptr [0x354be224]
+  0x3517cdad  8b4df4               mov ecx, dword ptr [ebp - 0xc]
+  0x3517cdb0  64890d00000000       mov dword ptr fs:[0], ecx
+  0x3517cdb7  59                   pop ecx
+  0x3517cdb8  5f                   pop edi
+  0x3517cdb9  5e                   pop esi
+  0x3517cdba  8be5                 mov esp, ebp
+  0x3517cdbc  5d                   pop ebp
+  0x3517cdbd  c3                   ret 
+  0x3517cdbe  cc                   int3 
+  0x3517cdbf  cc                   int3 
+  0x3517cdc0  55                   push ebp
+  0x3517cdc1  8bec                 mov ebp, esp
+  0x3517cdc3  6aff                 push -1
+  0x3517cdc5  68956d4335           push 0x35436d95
+  0x3517cdca  64a100000000         mov eax, dword ptr fs:[0]
+  0x3517cdd0  50                   push eax
+  0x3517cdd1  83ec08               sub esp, 8
+  0x3517cdd4  56                   push esi
+  0x3517cdd5  57                   push edi
+  0x3517cdd6  a1d8826435           mov eax, dword ptr [0x356482d8]
+  0x3517cddb  33c5                 xor eax, ebp
+  0x3517cddd  50                   push eax
+  0x3517cdde  8d45f4               lea eax, [ebp - 0xc]
+  0x3517cde1  64a300000000         mov dword ptr fs:[0], eax
+  0x3517cde7  8bf1                 mov esi, ecx
+  0x3517cde9  d9e8                 fld1 
+  0x3517cdeb  6a00                 push 0
+  0x3517cded  83ec10               sub esp, 0x10
+
+===== ficha+0x34.. thunks (0x3517c280..) @ VA 0x3517c280 (RVA 0x17c280) =====
+  0x3517c280  c3                   ret 
+  0x3517c281  cc                   int3 
+  0x3517c282  cc                   int3 
+  0x3517c283  cc                   int3 
+  0x3517c284  cc                   int3 
+  0x3517c285  cc                   int3 
+  0x3517c286  cc                   int3 
+  0x3517c287  cc                   int3 
+  0x3517c288  cc                   int3 
+  0x3517c289  cc                   int3 
+  0x3517c28a  cc                   int3 
+  0x3517c28b  cc                   int3 
+  0x3517c28c  cc                   int3 
+  0x3517c28d  cc                   int3 
+  0x3517c28e  cc                   int3 
+  0x3517c28f  cc                   int3 
+  0x3517c290  c3                   ret 
+  0x3517c291  cc                   int3 
+  0x3517c292  cc                   int3 
+  0x3517c293  cc                   int3 
+  0x3517c294  cc                   int3 
+  0x3517c295  cc                   int3 
+  0x3517c296  cc                   int3 
+  0x3517c297  cc                   int3 
+  0x3517c298  cc                   int3 
+  0x3517c299  cc                   int3 
+  0x3517c29a  cc                   int3 
+  0x3517c29b  cc                   int3 
+  0x3517c29c  cc                   int3 
+  0x3517c29d  cc                   int3 
+  0x3517c29e  cc                   int3 
+  0x3517c29f  cc                   int3 
+  0x3517c2a0  c3                   ret 
+  0x3517c2a1  cc                   int3 
+  0x3517c2a2  cc                   int3 
+  0x3517c2a3  cc                   int3 
+  0x3517c2a4  cc                   int3 
+  0x3517c2a5  cc                   int3 
+  0x3517c2a6  cc                   int3 
+  0x3517c2a7  cc                   int3 
+  0x3517c2a8  cc                   int3 
+  0x3517c2a9  cc                   int3 
+  0x3517c2aa  cc                   int3 
+  0x3517c2ab  cc                   int3 
+  0x3517c2ac  cc                   int3 
+  0x3517c2ad  cc                   int3 
+  0x3517c2ae  cc                   int3 
+  0x3517c2af  cc                   int3 
+  0x3517c2b0  c3                   ret 
+  0x3517c2b1  cc                   int3 
+  0x3517c2b2  cc                   int3 
+  0x3517c2b3  cc                   int3 
+  0x3517c2b4  cc                   int3 
+  0x3517c2b5  cc                   int3 
+  0x3517c2b6  cc                   int3 
+  0x3517c2b7  cc                   int3 
+  0x3517c2b8  cc                   int3 
+  0x3517c2b9  cc                   int3 
+  0x3517c2ba  cc                   int3 
+  0x3517c2bb  cc                   int3 
+  0x3517c2bc  cc                   int3 
+  0x3517c2bd  cc                   int3 
+  0x3517c2be  cc                   int3 
+  0x3517c2bf  cc                   int3 
+  0x3517c2c0  c3                   ret 
+  0x3517c2c1  cc                   int3 
+  0x3517c2c2  cc                   int3 
+  0x3517c2c3  cc                   int3 
+  0x3517c2c4  cc                   int3 
+  0x3517c2c5  cc                   int3 
+  0x3517c2c6  cc                   int3 
+  0x3517c2c7  cc                   int3 
+  0x3517c2c8  cc                   int3 
+  0x3517c2c9  cc                   int3 
+  0x3517c2ca  cc                   int3 
+  0x3517c2cb  cc                   int3 
+  0x3517c2cc  cc                   int3 
+  0x3517c2cd  cc                   int3 
+  0x3517c2ce  cc                   int3 
+  0x3517c2cf  cc                   int3 
+  0x3517c2d0  c3                   ret 
+  0x3517c2d1  cc                   int3 
+  0x3517c2d2  cc                   int3 
+  0x3517c2d3  cc                   int3 
+  0x3517c2d4  cc                   int3 
+  0x3517c2d5  cc                   int3 
+  0x3517c2d6  cc                   int3 
+  0x3517c2d7  cc                   int3 
+  0x3517c2d8  cc                   int3 
+  0x3517c2d9  cc                   int3 
+  0x3517c2da  cc                   int3 
+  0x3517c2db  cc                   int3 
+  0x3517c2dc  cc                   int3 
+  0x3517c2dd  cc                   int3 
+  0x3517c2de  cc                   int3 
+  0x3517c2df  cc                   int3 
+  0x3517c2e0  c3                   ret 
+  0x3517c2e1  cc                   int3 
+  0x3517c2e2  cc                   int3 
+  0x3517c2e3  cc                   int3 
+  0x3517c2e4  cc                   int3 
+  0x3517c2e5  cc                   int3 
+  0x3517c2e6  cc                   int3 
+  0x3517c2e7  cc                   int3 
+  0x3517c2e8  cc                   int3 
+  0x3517c2e9  cc                   int3 
+  0x3517c2ea  cc                   int3 
+  0x3517c2eb  cc                   int3 
+  0x3517c2ec  cc                   int3 
+  0x3517c2ed  cc                   int3 
+  0x3517c2ee  cc                   int3 
+  0x3517c2ef  cc                   int3 
+
+===== thunk 0x353fd2de (vt[156..] del berserker) @ VA 0x353fd2de (RVA 0x3fd2de) =====
+  0x353fd2de  ff250ce14b35         jmp dword ptr [0x354be10c]
+  0x353fd2e4  ff2510e14b35         jmp dword ptr [0x354be110]
+  0x353fd2ea  ff2514e14b35         jmp dword ptr [0x354be114]
+  0x353fd2f0  ff2518e14b35         jmp dword ptr [0x354be118]
+  0x353fd2f6  ff251ce14b35         jmp dword ptr [0x354be11c]
+

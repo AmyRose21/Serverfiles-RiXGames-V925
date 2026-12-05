@@ -364,3 +364,37 @@ RD no-damage windows (both RDs): [this+0x83c]==1 (via getter) OR [this+0x7ec]==1
 RD kick suppression (both): [0x3920] pain-state exists AND [0x3948]!=0 -> skip kick.
 IAT slots resolved this session: [0x354be2a0]CEntity::SendEvent(ev,int) [0x354be074]??0CTString(char*) [0x354be248]~CTString [0x354be05c]~CEntityEvent [0x354be058/54]Add/RemReference [0x354be6a0]IsDerivedFromClass( cdecl) [0x354be388]IsDerivedFromClass(ent,CDLLEntityClass*) [0x354be07c]IsOfClass( cdecl) [0x354be634]IsLocalEntity [0x354be630]IsFlagOn(this,ulong) [0x354bea44/3c]??0/1CNetMessage [0x354be6d4]CNetMessage<< [0x354beb2c]SendPacket_Reliable(4 args) [0x354be8f8]GetMySlotNumber [0x354be5b0]GetEntityClassInfo [0x354be4bc]CShell::GetINDEX [0x354bf2b8]_CIsqrt [0x354be078]GetPlacement [0x354be308]??0CTString(const&) [0x354be380]GetBoneRelPosition(3 args) [0x354be23c]??0CEntityEvent(long) [0x354be238]??4CEntityEvent [0x354be4a0]??0CEntityID [0x354be06c]CreateEntity(4) [0x354be068]Initialize(ev,int) [0x354be27c/524]PlaySoundA [0x354bf294]operator new [0x354bf2a4]operator delete [0x354bf280]memset [0x354bf288]memmove [0x354bf290]_CxxThrowException [0x354bf284]__CxxFrameHandler3.
 Engine globals on the RD path: _pTimer [0x354be280] -> obj -> [obj]=inner -> [inner+0xc]=tick float; world/net singleton .data [0x356b0964] (vtable slot 0x7b0 = 2-arg call); _pShell [0x354be4c0].
+
+--- S67 (2026-12-06): IN-GAME VERIFIED (user) ---
+v37 WORKS IN-GAME: the Grand Paladin Angel does NOT stagger (vt[68] -> 0x351a31d0
+transplant confirmed on the live server, first-try pass). Identity proof: repo HEAD
+be15a53e entitiesmp.dll == delivered v37 BYTE-FOR-BYTE (MD5
+d87e9d97a4237b16cfafcaa3c1f8c1b0). In-game-verified findings registry:
+memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (entry #2 = v37, includes the replication
+recipe for any NPC + the not-explicitly-tested side-checks). Full session: WORKLOG S67.
+
+--- S68 (2026-12-06): BERSERKER WOLF family map (see memory/DICCIONARIO-BERSERKER.txt) ---
+CLASS TREE (server DLL): CNpcBerserkerWolf ECC 0x52d(ficha 0x634ff8, str 'NpcBerserkerWolf'
+@0x354e6898) -> CNpcBerserkerWolfBase 0x52c(0x635280, 'NpcBerserkerWolfBase' @0x354e6dd4) ->
+CNpcBase 0x44d. SEPARATE branch: CNpcGoldenWolf 0x527(ficha 0x639098)/CNpcWhiteWolf
+0x526(0x640980) -> CNpcWolfBase 0x525(0x640a90) -> NpcBase. SetDefaultProperties exports:
+Berserker 0x3517c2f0 | BerserkerBase 0x3517c830 | Golden 0x351c62d0 | White 0x35256830 |
+WolfBase 0x352570e0.
+RUNTIME VTABLES (installed via mov [esi],imm — the ONLY way to find them; ECC mirrors are
+decoys): Berserker 0x354e6b2c (RVA 0x4e6b2c; New 0x3517c560 sizeof 0x39b0 ctor-common
+0x351777a0; in-place ctor 0x3517c6d0) slot[68] @RVA 0x4e6c3c was 0x35176b10 (shared RD)
+-> v38: 0x351a31d0 (Diablo RD). BerserkerWolfBase 0x354e68b4 (slot68 @0x4e69c4=0x35176b10
+retail). GoldenWolf 0x354f1c74 (slot68 @0x4f1d84=0x35169030 own override). WhiteWolf
+0x3550864c (slot68 @0x50875c=0x35171dd0 own). WolfBase 0x354f19ec (partial). ECC-mirror
+decoy: 0x4e694c (has 49-instr stub 0x3517cd20 at offset 0x110 — that stub is slot-106
+code, NOT a ReceiveDamage; coincidence with dat slot 106).
+PANEL LABEL MAP (calibrated dragon slot 9 vs Fandom wiki 100%): Attack=s2(792,u16,+2/nv)
+Energy=s4(1188,u16) AttackSpeed=s8(2574,f) Vision=s9(2970,f) SpeedDistance=s10(3366,f)
+AttackSpeedD=s12(4158,f) RecoveryTime=s15(5148,f) Speed=s20(6534,f). s7/s11 internal.
+CORRECTION vs S60/S63: s10=Speed(distance) NOT recovery; recovery=s15.
+CREATURES.DAT v38 (block 106, MD5 f0dd5fb0d2a239f3424981467e512197): s4 +165 whole curve
+(220->385/1463), s2 +20 (45->65/261), s8 linear 1.2->0.5, s12 linear 1.5->0.5,
+s10 -1.0 whole curve (4.0->3.0/12.8), s15 flat 1.9. Dragon slot 9 reference dump: s2=90
+s4=260 s8=8 const s9=100 const s10=6 s12=6 s20=400. Golden 137 nv1: s2=60 s4=270 s10=8
+s15=20 s16=1.5; White 138 similar (s24=0). Non-root repo copies = a3b179b4 (stale angel
+reaccion 1.5); v38 root-based, install in all 4 paths.
