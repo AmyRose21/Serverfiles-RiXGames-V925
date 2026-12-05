@@ -1,0 +1,129 @@
+================================================================================
+ GRAND PALADIN ANGEL (ex AngelKnightExp 8156) — v33 — MODO IMPARABLE
+ (RiXGames V925 — serverfiles — 2026-12-05)
+================================================================================
+
+TU PEDIDO
+---------
+"Cambiemos el nombre del angelknightexp a Grand Paladin Angel y colocale el
+modo imparable (como el musketer king y diablo, que aunque reciban dano no
+entran en animacion de dolor). Su energia sera aumentada de 1050 a 3000,
+su dano +65%, su recovery time de 1.5, su speed distanse base +100%, su
+atack speed distanse +100%, su rango de vision +40%. Su velocidad de
+movimiento sigue igual."
+
+ESTE ZIP ENTREGA: LA PARTE DLL (el modo IMPARABLE, 100% listo y verificado).
+LOS STATS + EL NOMBRE estan programados en 2 editores listos para correr,
+pero necesitan TUS archivos de datos (ver "QUE NECESITO DE TI" abajo) — en
+el sandbox ya no estan (el disco se reciclo y solo quedo la linea de DLLs).
+
+QUÉ DESCUBRÍ (el secreto del "imparable")
+-----------------------------------------
+Desensamble el ReceiveDamage de las criaturas (0x35176b10 — el MISMO que
+usan tu boss, el angel retail y el musketer king). Descubri que el juego
+YA TIENE criaturas "imparables" de fabrica: LOS GOLEMS. En cada rama de
+efectos de dano, el retail pregunta:
+
+    si eres NpcMasterGolem o NpcGoldGolem -> NO stagger (exencion total)
+
+El "stagger" (0x35175690) es LA animacion de dolor: el knockdown + la
+interrupcion de estado + el efecto visual de golpe. Y lo importante: el
+DANO SE APLICA EN OTRA PARTE, DESPUES del dispatch (la cola de la funcion:
+reduce HP, registra al atacante, etc.). O sea que saltarse el stagger NO
+le quita ni un punto de dano recibido — es exactamente el tratamiento que
+el retail les da a los golems.
+
+QUE HACE LA v33 (1 cambio quirurgico en entitiesmp.dll)
+-------------------------------------------------------
+Hook de 5 bytes en el call al stagger (0x176c10) -> stub de 18 bytes en
+nuestra seccion .exp2:
+
+    cmp [ecx+0x38ac], 156   ; eres el Grand Paladin Angel (nuestro slot)?
+    jne retail
+    ret                     ; BOSS: recibe el dano PERO sin anim de dolor
+  retail:
+    jmp stagger_original    ; todo el resto del mundo: igual que siempre
+
+- Solo el boss (slot 156) deja de tambalearse. El angel retail (103), el
+  musketer king (52), dragones, golems y TODAS las demas criaturas pasan
+  directo por el codigo original, byte a byte.
+- El dano al boss se aplica igual que siempre (la cola de la funcion no
+  se toca): HP baja, muere si debe morir — solo que sin stun, sin
+  interrupcion y sin anim de dolor. IMPARABLE como pediste.
+- La lluvia de espadas de la v32 sigue intacta (verificado byte a byte),
+  el veneno expansivo de la v11 intacto, modelos sin cambios.
+
+VERIFICACION (regla de oro de la casa)
+--------------------------------------
+- verifica_v33.py: 18/18 OK (el .text solo cambia el rel32 del hook,
+  .reloc/.rdata/.data/headers byte-identicos a la v32, zona de nodos
+  runtime intacta, stubs v11/v32 intactos).
+- emu_v33.py (unicorn): 5/5 OK en bases reubicadas 0x606b0000 y 0x70000000:
+  boss -> el stagger NO se ejecuta; angel retail/king/otro -> stagger
+  retail; pila balanceada en todos los casos.
+
+QUE NECESITO DE TI (para stats + nombre — 2 minutos)
+----------------------------------------------------
+Sube al chat estos archivos de TU servidor (los que tiene vivos ahora):
+
+  1. creatures.dat  (las que tengas; ideal las 3 copias:
+                     <root>/DataSetup/creatures.dat  <- la MAS importante
+                     <client>/data/creatures.dat
+                     "datos de rakion"/creatures.dat)
+  2. items.dat      (ambas copias: servidor + cliente)
+  3. creaturebook.xml (datasetup/xml/creaturebook/creaturebook.xml)
+  4. creaturelist.txt  (solo para verificar la linea 156)
+
+Con esos archivos ejecuto los editores que ya van listos y verificados en
+este zip (scripts/fix_v33_creatures.py y scripts/fix_v33_nombre.py) y te
+entrego la v33 COMPLETA. Los editores son a prueba de fallos: verifican
+que tu archivo sea el linaje vivo esperado ANTES de tocar un byte, y si
+algo no cuadra abortan sin escribir nada.
+
+LOS STATS PROGRAMADOS (bloque 156, tabla del libro de criaturas)
+----------------------------------------------------------------
+  Energia (s4):        1050 -> 3000 en nv1 (curva escalada; nv99 ~14760)
+  Dano    (s16):       multiplicador x1.65 (3.0 -> 4.95 = +65% de dano)
+  Recovery (s10):      1.5 fijo en todos los niveles (curva del king era 1.0->10.8)
+  Vision  (s9):        +40%  (216 -> 302.4 en nv1)
+  SpeedDist (s7):      x2    (432 -> 864 en nv1)
+  AtkSpeedDist (s11):  x2    (504 -> 1008 en nv1)
+  Speed del panel (s6): SIN CAMBIOS (3.5)
+  Vel. de movimiento (s20): SIN CAMBIOS (100) — como pediste
+  Bloque 103 y TODAS las demas criaturas: sin un solo byte de cambio.
+
+EL NOMBRE PROGRAMADO
+--------------------
+  items.dat: registro 8156, nombre "AngelKnightExp" -> "Grand Paladin Angel"
+  (el nombre es de longitud variable: el archivo se reconstruye, +5 bytes;
+  todos los demas 4574 registros quedan byte-identicos — verificado
+  re-parseando con el parser exacto del cliente).
+  creaturebook.xml: mismo reemplazo. La BD iteminfo se re-sincroniza sola
+  al reiniciar el World (Catalog925 importa items.dat). El .ecl interno
+  NO se toca (nadie lo ve).
+
+COMO INSTALAR (esta parte DLL)
+------------------------------
+1. Copia entitiesmp.dll (reemplaza el de la v32).
+2. Reinicia el mundo / el servidor.
+3. Prueba: golpea al Grand Paladin Angel con armas — la vida baja pero
+   NO se tambalea, no lo stunean, no interrumpe sus ataques.
+
+QUE MIRAR EN EL JUEGO
+---------------------
+- Golpes melee y armas de jugador: el angel los ENCAJA sin animacion de
+  dolor (como el musketer king / diablo / los golems).
+- Los ataques que el angel recibia antes y lo interrumpian: ya no lo
+  interrumpen. Sigue peleando mientras recibe dano.
+- El dano SI se aplica (la barra de vida baja normal) y puede morir.
+- Todo lo demas (espadas v32 contra el dragon, veneno, otros NPC):
+  sin ningun cambio (verificado byte a byte).
+
+MD5
+---
+entitiesmp.dll v33 (imparable) .............. ddcc30a9af14907940673877a930c5bb
+stub v33 (@0x9a9a60, 18 B) .................. e80a8ee34546696e80dc6a2dc737eef8
+entitiesmp.dll v32 (base, superada) ......... c29596ad6512d5a45c79708e17b13dec
+michael.smc (original) ...................... 842791c91fea65b3c96257d3fe85e19a
+angelknight_sword_fire.smc (original) ....... 7bb1368fc869fa4f68c567ec68179e18
+angelknight_sword_fire_b.smc (original) ..... 97e81f5e7d3605bef5320f22b45d5796c3

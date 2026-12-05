@@ -1,3 +1,41 @@
+## Session 2026-12-05 (S60) — v33 GRAND PALADIN ANGEL: el modo imparable (el stagger retail y la exención golem)
+
+### USER REQUEST
+"cambiemos el nombre del angelkinghexp a no se Grand Paladin Angel y colocale el modo imparable. tu sabes que el musketer king y diablo tienen una facultad... que aunque reciban daño ellos no entran en animacion de dolor... su energia sera aumentada de 1050 a 3000. Su daño aumentara 65% mas y su recovery time sera de 1.5 y su speed distanse base aumentara 100% mas y su atack speed distanse tambien. su rango de vision sera de 40% mas. Ojo su velocidad de movimiento seguira siendo igual."
+
+### WHAT THE RE PROVED (deep8_imparable.py)
+1. **El vt[68] (ReceiveDamage) del boss NO es exclusivo**: la vtable copy del Exp (@0x9a9000) tiene slot[68]=0x35176b10, que es el MISMO override que usan el angel retail y el musk-king (@0x354fe8ec). La diferencia de "no dolor" del king/diablo NO está en el vtable slot.
+2. **0x35176b10 = dispatch de EFECTOS por [DamageInfo+0x50]** con un patrón de EXENCIÓN en CADA rama: `IsOfClass(this, "NpcMasterGolem") || IsOfClass(this, "NpcGoldGolem")` (IAT [0x354be07c], los nombres viven en .rdata 0x354e570c/0x354e56fc como STRINGS) → si es golem, SALTA el efecto. Ramas: 0x72→stagger 0x175690 (el call @0x35176c10, tras guardar el daño en [this+0x390c]), 0x7f→0x167f80, 0x70→AcidPoison 0x168220, 0x81→0x1680c0, 0x83→0x175410. El stagger 0x175690 = knockdown 0x170230 + estado (0x125ed0, this+0x3920) + entidad de efecto visual (CreateEntity clase 0x44d09). 13 call-sites al stagger en todo .text.
+3. **LA COLA (0x35176d30+) aplica el daño DESPUÉS del dispatch**: virtual slot 0x258 del vtable del entity + bookkeeping del atacante ([ebx+0xb8]) + factores por clase (NpcDragon2/NpcPanzer4 en tipos 6/0xa/0xb/0xe, IAT [0x354be6a0]). CONSECUENCIA: saltarse el stagger NO afecta el daño — es exactamente el tratamiento retail de los golems.
+4. **v33 = hook E8 5B @0x176c10 → stub 18B @.exp2 0x9a9a60**: `cmp [ecx+0x38ac],0x9c / jne retail / ret / retail: jmp 0x35175690` (patrón v10, ecx=this viene del `mov ecx,ebx` del call-site). rel32 → 0 relocs, ASLR-inmune. MD5 ddcc30a9af14907940673877a930c5bb. verifica_v33 18/18 + emu_v33 5/5 (boss canary=0, angel/king/otros canary=1, pila balanceada, convergencia 0x176d30, bases 0x606b0000 y 0x70000000).
+
+### PENDIENTE (requiere archivos del usuario — no estaban en el sandbox)
+creatures.dat bloque 156 (fix_v33_creatures.py, con auto-detección del header H por firma s6-v12 3.5/8.4/13.2 en bloques 103+156 + compuertas de linaje): s4 x3000/1050, s16 x1.65, s10 flat 1.5, s9 x1.4, s7 x2, s11 x2; s6/s20 intactos. items.dat 8156 + creaturebook.xml (fix_v33_nombre.py: parser cliente completo, rebuild +5B del nombre). El .ecl NO se toca (nombre interno invisible).
+
+### NEW RULES
+- **Rule #88 (the imparable rule)**: la inmunidad a flinch retail de los golems = exención `IsOfClass(this,"nombre")` en CADA rama de efectos del ReceiveDamage compartido. NUNCA renombres tu clase a un nombre exento (cruza a TODOS los IsOfClass del juego con side-effects impredecibles); la forma limpia para un slot = hook del CALL al stagger con gate `[this+0x38ac]`, dejando intactos angel retail, king y el resto (comparten esa función).
+- **Rule #89 (byte-diff expectations)**: cuando el byte de opcode del hook no cambia (E8→E8, solo rel32), el byte-diff real del .text es 4, no 5; y un stub con 0x00 dentro de sus inmediatos "no difiere" en esos bytes. Escribe las expectativas de la batería DESDE el diff computado, no desde el tamaño nominal del parche — y compara offsets ABSOLUTOS consistentemente (el bug de esta sesión: mezclar offsets de sección con absolutos dio 2 FAILs falsos).
+- **Rule #90 (signature-located data editors)**: para editar archivos de datos que NO están en el sandbox, construye editores que AUTO-DETECTEN el layout (firma de valores conocidos + verificación de stride entre dos hits) con COMPUERTAS de linaje que abortan si los valores actuales no son los esperados — nunca offsets hardcodeados de una sesión anterior sin re-verificar contra el archivo real.
+
+## Session 2026-12-05 (S59) — v32: Plan B (learn from the projectiles that DO damage) — the delivery-chain lesson
+
+### USER FEEDBACK
+"ne... es inutil.... maldita sea... la espada solo traspasa al dragon!!!! Ok plan B >:l puedes tomar de referencia el ataque de la Nak o bombas del blazer. para saber que es lo que debe tener el proyectil para que haga daño" — v31 also failed live (swords pass through, zero damage). The user prescribed the right methodology: STOP inventing deliveries, REVERSE-ENGINEER a projectile that damages and copy its recipe.
+
+### WHAT THE RE PROVED (the architecture lesson)
+1. **The ranged NPC attacks (Blazer/Dragon/Crossbow/Golem/Yeti...) ALL spawn "NpcProjectile" entities** (class 0x1f5). Their per-type init sets **SetPhysicsFlags(0xa0000204) + SetCollisionFlags(0xa3ac08)** — THOSE flags are what make the ENGINE deliver touch events to them. The sword has none, so it can NEVER receive engine touches — it passes through everything.
+2. **The projectile itself NEVER delivers vt[68] damage.** On impact it spawns children (explosion + a pure-logic area "dealer" entity). The final damage goes through the chain, and the chain's touch filter is **TeamCheck(toucher, OWNER)** — owner=the shooter, which is why the retail fire damages the dragon.
+3. **The direct vt[68] delivery (the "poison tick" recipe) passes THIS=the poison-OWNING NPC as the attacker** — a real combatant with a team. v31 passed the SWORD (visual entity, no team) — the receiving side discards it. Rule #83.
+4. The CORRECT approach for a visual entity that must deal damage: **don't deliver anything yourself — trigger the RETAIL chain** (build the exact retail event + spawn the retail child entity that carries the damage). That is v32: on touch, the sword executes the retail Fire's exact recipe (real EIceWind event ctor + real DI + CreateEntity(0x56a01) + Initialize via real import thunks), so the retail CIceWind→IceBall→touch→area-damage chain is born right on the dragon. Zero invented damage logic.
+
+### NEW RULES
+- **Rule #83 (the attacker-identity rule)**: a vt[68] ReceiveDamage delivery carries the ATTACKER as an argument. Retail callers pass a real combatant NPC (with team/stats). Passing a visual entity (the sword) gets the delivery silently discarded by the receiver. If you must deliver damage from a visual entity, DON'T deliver directly — trigger a retail damage chain whose OWNER is your visual entity (the chain's own team filter compares toucher vs owner, and the DI is built by the retail FillDamageInfoParam from whatever entity you pass).
+- **Rule #84 (the cdecl-mock rule)**: when mocking CRT imports for unicorn, check the calling convention with the CALLER's cleanup: memset is CDECL (the DI ctor cleans with `add esp,0xc` after the call) — a mock with `ret 0xc` double-pops, shifts the stack, and the caller's `pop esi/pop ebx` read zeros. Symptom: callee-saved regs become 0 AFTER the call, esp still "balanced" because of the callee's frame restore. Check every mock's ret-N against the caller's cleanup.
+- **Rule #85 (the SIGPIPE-truncation rule)**: piping a build script through `head -N` can SIGPIPE-kill it AFTER the prints but BEFORE writing the deliverable — the downstream test then runs the STALE artifact and you chase ghosts (the "48.5 range" that was already fixed). Always let build scripts run to completion and CHECK THE FINAL MD5 LINE before testing.
+- **Rule #86 (unicorn 32-bit FS)**: UC_X86_REG_FS_BASE is a NO-OP in unicorn 32-bit (warning id 250). Real retail ctors with SEH prologues read/write fs:[0] — map page 0 (mem_map(0, 0x1000)) and the default FS base 0 makes fs:[0]=[0]=0 readable/writable. Verify with a `mov eax, fs:[0]` self-test.
+- **Rule #87 (immediates by hand)**: never hand-hex float immediates into the mini-assembler ("00004242" vs "00004842" = 48.5 vs 50.0). Always `struct.pack('<I', BITS)` from a named constant.
+
+
 ## Session 2026-12-05 (S58) — v31: the v30 shipped and the LIVE game said NO (the mock-callee trap, the FPU leak, the sentinel)
 
 ### USER FEEDBACK (the video)

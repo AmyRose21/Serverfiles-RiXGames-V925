@@ -442,3 +442,59 @@ STUB v30 (SWORDHIT @ 0x9a9900, 208 B, MD5 24c1ed5a1086adc2defed7f07a4ff83c):
   + victim->vt[68](espada, &DI) -> latch: [+0x368]=0 -> jmp Main retail
   (ecx=this). Cero refs absolutas (rel32/vtable-indirect/immediatos).
   entitiesmp.dll v30 MD5 52729380ea250dfc6a57d942b6018e0e.
+
+--- v33 (S60) — GRAND PALADIN ANGEL: modo IMPARABLE (el stagger retail decodificado) ---
+ReceiveDamage NPC 0x35176b10 (el vt[68] de la vtable copy del Exp @0x9a9000,
+  del angel retail y del musk-king @0x354fe8ec — COMPARTIDO; el "no dolor" del
+  king NO vive en el vtable): dispatch de EFECTOS por [DamageInfo+0x50]:
+  0x72 -> guarda daño en [this+0x390c] (0x35158f40) + EXENCION GOLEM + stagger;
+  0x7f -> 0x35167f80; 0x70 -> AcidPoison 0x35168220 (DI 0x78 POR VALOR); 0x81 ->
+  0x351680c0; 0x83 -> 0x35175410. EXENCION GOLEM (en CADA rama): IsOfClass(this,
+  'NpcMasterGolem' str @0x354e570c / 'NpcGoldGolem' str @0x354e56fc) via IAT
+  [0x354be07c] -> skip efecto. COLA 0x35176d30+ (todos los tipos, DESPUES del
+  dispatch): hit-point effect 0x351693b0 (excepto tipos 0x32/0x80) + 0x3515e850 +
+  VIRTUAL slot 0x258 del vtable ([ebx]) = APLICA EL DAÑO + atacante [ebx+0xb8] +
+  tiempo [ebx+0xbc] + factores NpcDragon2 @0x354e56f0 / NpcPanzer4 @0x354e56e4
+  (tipos 6/0xa/0xb/0xe, IAT [0x354be6a0], factor [0x354c2b64]) + [ebx+0x3961]/
+  +0x3964 + si atacante IsOfClass 'Player' (str @0x354c9848): 0x3526ee70 +
+  0x3515e980... => SALTAR EL STAGGER NO TOCA EL DAÑO (el tratamiento golem).
+STAGGER 0x35175690 (la "animación de dolor"): knockdown 0x35170230 + estado
+  0x35125ed0(this+0x3920, 1) + IAT 0x354be04c/0x354bebec/0x354bebe8 (cajas del
+  modelo) + vtable slot 0x68 + CreateEntity clase 0x44d09 (entidad efecto visual
+  que hereda placement/rotacion +0x13c..+0x144/+0x1ac..+0x1b4/+0x238) via IAT
+  0x354be06c + Initialize 0x354be068 + timer 0x35158f40(this+0x3914).
+  13 CALL SITES en .text (xref por bytes E8): 0x15c940 (FreeFall-family 0x15c840),
+  0x176c10 (NPC 0x176b10 = LA NUESTRA), 0x183709, 0x187499, 0x197039, 0x1ad8a6,
+  0x1dfbb9, 0x1ec190, 0x238de9, 0x23dee9, 0x243569, 0x250959, 0x255759.
+V33 IMPARABLE: hook E8 @RVA 0x176c10 (call 0x175690 de la rama 0x72; previo
+  'mov ecx,ebx' 8b cb) -> stub 18B @.exp2 0x9a9a60 (zona libre: v32 stub
+  termina 0x9a9a50, nodos runtime 0x9a9b00): cmp [ecx+0x38ac],0x9c / jne +1 /
+  ret / jmp rel32 0x175690. E8 igual -> diff .text = 4 B (solo rel32);
+  0 relocs; .reloc/.rdata/.data/headers byte-identicos a v32.
+  MD5 v33 ddcc30a9af14907940673877a930c5bb (stub e80a8ee34546696e80dc6a2dc737eef8).
+  EMU: unicorn 5/5 bases 0x606b0000/0x70000000 (boss canary=0, angel 103/king 52/
+  slot 0 canary=1, pila balanceada, convergencia 0x176d30).
+CREATURES.DAT v33 (PENDIENTE archivo del usuario; editor fix_v33_creatures.py
+  con auto-deteccion del header H por firma s6 v12 = 3.5/8.4/13.2 nv1/50/99 en
+  bloques 103+156 [distan 53*8316] + compuertas linaje: s4-156=1050/3108/5166,
+  s4-103=250/740/1230, s7=432, s9=216, s10=1.0, s11=504, s16=3.0, s20=100):
+  CAMBIOS bloque 156: s4 x(3000/1050) [nv1 3000, nv50 8880, nv99 14760] |
+  s16 x1.65 [3.0->4.95] | s10 FLAT 1.5 [99 valores] | s9 x1.4 [216->302.4] |
+  s7 x2 [432->864] | s11 x2 [504->1008]; INTACTOS s6 (panel Speed 3.5) y s20
+  (movspeed real 100) y bloque 103. SERIES OFFSETS in-block (serie-major, 99
+  valores c/u): s0@0 s1@396 s2@792 s3@990 s4@1188 s5@1386 s6@1782 s7@2178
+  s8@2574 s9@2970 s10@3366 s11@3762 s12@4158 s13@4554 s14@4950 s15@5148
+  s16@5544 s17@5940 s18@6138 s19@6336 s20@6534 s21@6930 s22@7326 s23@7524
+  s24@7920 (fin @8316); 4B-float: s0,1,5,6,7,8,9,10,11,12,13,15,16,20,21,23,24;
+  2B-u16: s2,3,4,14,17,18,19,22. PANEL: Attack=s2(110) Energy=s4(1050)
+  Speed=s6(3.5) VisionRange=s9 AttackSpeed~s8/s12 SpeedDist=s7(432)
+  AttackSpeedD=s11(504) RecoveryTime=s10.
+ITEMS.DAT 8156 'Grand Paladin Angel' (PENDIENTE archivo; editor
+  fix_v33_nombre.py): [u16 sentinel 42501 @offset 0][records desde offset 2];
+  registro = [u16 id][u32 int_id][u32 ?][u32 link][name\0][u32 ?][desc\0]
+  [model\0][bA][bB=CLASS 63][bC][u32 x5][b x25 idx13=TYPE 8][u32 x7][b x3]
+  [u16 x8][f32 x3][b x2][f32][b][str x5]; nombre NUL-terminado VARIABLE ->
+  rename = rebuild (+5 B); 8156 = record #1418; creaturebook.xml replace;
+  creaturelist.txt linea 156 = slot->ecl (sin nombre visible); .ecl NO se
+  toca (npcangelknight1exp.ecl, interno); iteminfo BD: upsert de Catalog925
+  al boot del World (items.dat es autoritativo).
