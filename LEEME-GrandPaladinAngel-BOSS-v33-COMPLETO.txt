@@ -1,0 +1,94 @@
+================================================================================
+ GRAND PALADIN ANGEL v33 — COMPLETA (stats + nombre + imparable)
+ (RiXGames V925 — 2026-12-05 — S61)
+================================================================================
+
+QUE SE EJECUTO EN ESTA ENTREGA
+------------------------------
+La parte DLL (imparable) ya estaba lista y verificada (v33 ddcc30a9).
+Esta sesion ejecuto los DOS pendientes sobre tu repo
+(Serverfiles-RiXGames-V925), tal como los pediste:
+
+  1) STATS  (creatures.dat, bloque 156, solo el boss):
+     Energia        1050  -> 3000   (nv1; nv99 ~14760, curva escalada)
+     Dano            +65%  (multiplicador 3.0 -> 4.95)
+     Recovery time   1.5   (fijo, los 99 niveles)
+     Vision          +40%  (216 -> 302.4)
+     SpeedDist       x2    (432 -> 864)
+     AtkSpeedDist    x2    (504 -> 1008)
+     SIN CAMBIOS: velocidad de movimiento (100), speed del panel (3.5),
+     el angel retail (bloque 103) y las otras 159 criaturas.
+
+  2) NOMBRE: "AngelKnightExp" -> "Grand Paladin Angel"
+     items.dat (registro 8156) en los 2 arboles (servidor + cliente):
+     solo crece el campo del nombre +5 bytes; los otros 4574 registros
+     quedan byte-identicos (verificado re-parseando con el parser exacto
+     del cliente). El creaturebook.xml NO lleva nombres (solo ItemIDs) —
+     nada que tocar ahi. El .ecl interno no se toca (nadie lo ve).
+     La BD: al reiniciar el World, Catalog925 importa items.dat y hace
+     upsert del iteminfo — el nombre se sincroniza solo. (Manual:
+      UPDATE iteminfo SET itemname='Grand Paladin Angel' WHERE itemid=8156;)
+
+  3) creatures.dat v33 propagada IDENTICA a los 4 arboles del repo
+     (raiz, client-data, datos de rakion/datasetup, DataSetup):
+     tu repo tenia 4 linajes distintos del mismo archivo (v12 vivo, v9,
+     retail, y el boss-tune viejo). El v33 se construyo UNICAMENTE desde
+     el linaje vivo (v12, el que juegas) y despues se copio igual a los
+     4 arboles para que ninguna copia vieja lo pise (la regression v8
+     de antaño no puede volver a pasar).
+
+VERIFICACION (bateria completa, todo OK)
+----------------------------------------
+  creatures.dat x4 arboles: MD5 a3b179b4cb0aa554f91bbeac80ea4ae3
+    - 12 checks por arbol (48/48): valores nv1/nv50/nv99 exactos,
+      s6/s20/bloque-103 intactos, todos los diffs dentro del bloque 156.
+  items.dat x2 arboles:
+    - re-parse 4574 registros, IDs identicos, 0 duplicados, EOF exacto;
+      'AngelKnightExp' ya no existe; nombre nuevo presente 1 vez;
+      todos los demas registros byte-identicos (comparacion con shift +5).
+  entitiesmp.dll v33 re-verificado en el repo:
+    - hook E8 @RVA 0x176c10 -> stub @0x9a9a60 (capstone),
+    - stub 18B: cmp [ecx+0x38ac],0x9c / jne / ret / jmp stagger retail,
+    - stubs v11/v32 intactos, zona de nodos runtime en ceros,
+    - MD5 ddcc30a9af14907940673877a930c5bb.
+  .ecl (npcangelknight1exp.ecl): intacto (MD5 4e3ba3b3...).
+
+COMO INSTALAR
+-------------
+1. Reemplaza en tu servidor los archivos de este zip (ver abajo).
+2. Reinicia el World (asi items.dat se re-importa y la BD iteminfo
+   se sincroniza con el nombre nuevo).
+3. Prueba en juego:
+   - El angel se llama "Grand Paladin Angel" (libro/tienda/tooltip).
+   - Panel: energia 3000 en nv1, vision 302.4, recovery 1.5,
+     SpeedDist 864, AtkSpeedDist 1008; velocidad de movimiento igual.
+   - Golpealo: la vida baja PERO no entra en animacion de dolor,
+     no se tambalea, no lo stunean (como el musketer king/diablo).
+   - Sus stats de combate: +65% de dano.
+   - La lluvia de espadas de la v32 sigue igual (dragones incluidos).
+
+ARCHIVOS DEL ZIP (solo los modificados/creados — regla de oro #2)
+------------------------------------------------------------------
+  creatures.dat                (MD5 a3b179b4...)  <- v33 stats
+  client-data/creatures.dat    (idem)
+  "datos de rakion"/datasetup/creatures.dat (idem)
+  DataSetup/creatures.dat      (idem)
+  "datos de rakion"/datasetup/items.dat  (MD5 b3649678...) <- v33 nombre
+  client-data/items.dat        (MD5 9adfa155...)
+  memory/CACHE.md, memory/LEARNING.md, memory/WORKLOG.md
+    (actualizados con la sesion S61 — reglas #4/#5/#8/#9)
+  LEEME-GrandPaladinAngel-BOSS-v33-COMPLETO.txt  (este archivo)
+  scripts/... (los fix/verifica de la v33, sin cambios)
+
+  El entitiesmp.dll v33 (ddcc30a9...) NO viene en este zip porque tu
+  repo YA lo tiene instalado (verificado) — incluirlo seria meter un
+  archivo intacto, contra la regla de oro #2. Si tu servidor de juego
+  todavia corre una version anterior, usa el zip v33-IMPULSAR anterior.
+
+MD5s DE REFERENCIA
+------------------
+  creatures.dat v33 ....... a3b179b4cb0aa554f91bbeac80ea4ae3
+  items.dat srv v33 ........ b36496789541c8c403d6541217fe4199
+  items.dat cli v33 ........ 9adfa155182bcf7174b75ad2abb81c68
+  entitiesmp.dll v33 ...... ddcc30a9af14907940673877a930c5bb (ya en tu repo)
+  .ecl .................... 4e3ba3b30eb7376314f0fa05bc759344 (intacto)

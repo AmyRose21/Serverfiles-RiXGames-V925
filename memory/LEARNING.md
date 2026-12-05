@@ -1,5 +1,17 @@
 ## Session 2026-12-05 (S60) — v33 GRAND PALADIN ANGEL: el modo imparable (el stagger retail y la exención golem)
 
+## S61 — 2026-12-05 — v33 executed on the user's repo (stats + rename complete)
+
+1. **HIT: ask for the repo, get everything.** The S60 blocker ("user must upload data files") dissolved when the user pushed the whole server repo — the S60 zip's PENDIENTE files were all inside it (plus the v33 DLL already installed). First action on any new session: look for a repo/link BEFORE declaring missing inputs.
+2. **HIT (rule #12 executed)**: pristine copies of ALL 8 target files to work-orig/ BEFORE any edit (creatures x4 + items x2 + creaturebook + creaturelist), MD5s logged; every verification below compares v33 vs ITS pristine.
+3. **HIT: 4 different lineages hiding in 4 trees of the same filename.** root=v12, client-data=v9, datos-de-rakion=retail, DataSetup=pre-v9-boss-tune. The fix script's lineage gates (designed for the v12 live file) PASSED only on root — exactly as rule #17 predicted ("build from the INTENDED LIVE state"). Propagated the canonical v33 to all trees so no stale copy can overwrite it later (the S30 multi-tree-overwrite regression can never recur from these trees).
+4. **HIT: creaturebook.xml carries NO display names** (only <Creature ItemID=.../> entries) — the rename only touches items.dat (client parser replica) + the DB row. Do not "fix" files that don't carry the data.
+5. **MISS (mine, rule #89 again): expected the v32 stub to open with a 'push ebp; mov ebp,esp' prologue — it opens with its GATE (cmp [ecx+0x7c4],1 / jne). Expectations must come from the documented design of THIS stub, never from generic boilerplate.**
+6. **GOTCHA: file-offset math needs the PE optsize.** First section parse ignored OptionalHeader size and produced garbage sections (compressed section names are NOT utf-8 either — decode latin-1). Always: optsize = pe+20..22, first header at pe+24+optsize; .text VA 0x1000 raw 0x400 => hook RVA 0x176c10 lives at FILE 0x177010 (0x176c10-0x1000+0x400).
+7. **GOTCHA: 'EOF exact' expectations.** items.dat parse ends with a closing sentinel record at 1,533,434 of 1,533,611 total — a 177-byte tail region follows (identical in pristine/v33). Not a parse failure.
+8. **Verification craft**: for a +5B insertion, compare record CONTENT with shift, not absolute offsets (records after the insertion are byte-identical but shifted); count old-name occurrences (0 in v33, 1 in pristine) as a cheap exactness proof.
+
+
 ### USER REQUEST
 "cambiemos el nombre del angelkinghexp a no se Grand Paladin Angel y colocale el modo imparable. tu sabes que el musketer king y diablo tienen una facultad... que aunque reciban daño ellos no entran en animacion de dolor... su energia sera aumentada de 1050 a 3000. Su daño aumentara 65% mas y su recovery time sera de 1.5 y su speed distanse base aumentara 100% mas y su atack speed distanse tambien. su rango de vision sera de 40% mas. Ojo su velocidad de movimiento seguira siendo igual."
 
