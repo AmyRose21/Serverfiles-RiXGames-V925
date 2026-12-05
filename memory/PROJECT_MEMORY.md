@@ -1,0 +1,112 @@
+# PROJECT MEMORY — RAKION SERVER MOD (RiXGames)
+
+> **RULE #1**: ALWAYS read this file (and CACHE.md, WORKLOG.md, HEXDICT.txt) FIRST in every new chat.
+> This file is the permanent project memory. Keep it updated after EVERY session (mandatory).
+> Language: English (per user request — easier for the model to parse across sessions).
+
+## 1. WHAT THIS PROJECT IS
+
+- **Game**: Rakion (Softnyx), a PvP/action game running on a **modified Serious Engine 1 (SE1)** architecture.
+- **Client version**: **v925** (user's server; newer than openrakion's documented v258, but the SE1 skeleton is inherited — class names, ECC registration, vtables, damage pipeline are the same family; ADDRESSES/offsets do NOT transfer between versions and must be re-located per DLL).
+- **Work type**: binary modding of `EntitiesMP.dll` (native MSVC C++, NOT .NET — decompiling does not give rebuildable source; the method is surgical byte patching + stubs informed by RE).
+- **Mod**: boss creature "AngelKnightExp-BOSS" — an angel boss (slot 156 in creatures.dat series 156) that rains swords on enemies. Now renamed-to-be **"Grand Paladin Angel"** (queen protector concept).
+- **Lineage**: v25 → ... → v31 (failed) → v32 (working) → v33 (delivered, pending stats/rename completion).
+
+## 2. GOLDEN RULES (from user — follow EXACTLY)
+
+1. ALWAYS do a fetch of reference repos/docs at the start of every session, no matter what, to keep the repertoire up to date.
+2. The delivery ZIP contains ONLY modified/created files — never intact/retail files.
+3. Re-analyze ONLY files that were really edited recently (or, in some cases, only the files I modified myself before a pull). Do not re-do wholesale analysis.
+4. Investigate completely and keep a registry file of what was done, so later chats know what each thing does.
+5. LEARN: scan files and record what each thing does and how it connects, as a safety cache. Register info in files; the memory base is a cache so things are located fast. The cache must be kept updated MANDATORILY. This cache + learning memory file must be IN ENGLISH and always included in the ZIP.
+6. Always write what was learned into LEARNING.md (memory/learning mode: record hits and errors to keep improving).
+7. Test to 100%, verify and re-verify until completely sure the code works; be extremely careful with errors; check the files I modified for open-time errors or runtime errors in the modified code path (e.g., if movement is used, movement must not throw).
+8. This is a Rakion server. Anything learnable about Rakion is valuable.
+9. Keep the WORKLOG so no section of progress loses context.
+10. All decompiled data goes into the learning files, so later sessions can just "observe, compare, done" instead of re-decompiling every time.
+11. Keep hex/offset dictionary files always updated with findings and corrections.
+12. ALWAYS make a WORK COPY of every input file the moment it arrives, and work ONLY on the copy — never modify the user's uploaded original in place. Then start doing the ordered task immediately on that copy (do not re-ask or re-derive what is already known).
+13. Support links: https://github.com/JohnPitter/openrakion (master) and https://github.com/Croteam-official/Serious-Engine
+
+## 3. WHERE THINGS LIVE (workspace map)
+
+- `/home/z/my-project/rakion/` — project memory (this file, CACHE.md, WORKLOG.md, HEXDICT.txt, LEARNING.md).
+- `/home/z/my-project/upload/` — files the user uploads (DLLs, creatures.dat, items.dat, etc.).
+- `/home/z/my-project/scripts/` — persisted scripts (RE, builders, emulators). Never inline long scripts.
+- `/home/z/my-project/download/` — deliverables (ZIPs, LEEME). Only files here are visible to the user.
+
+**NOTE**: the sandbox gets recycled between sessions. Processes don't survive; files under `/home/z/my-project/` do. If the user doesn't re-upload the DLLs, rebuilds are impossible — always ask for the data files when a task needs them.
+
+## 4. CURRENT STATE (as of 2026-12-05)
+
+- **v32 AIRTOUCH-FIRECHAIN**: WORKING in-game (user confirmed). Swords rain damages the dragon while it flies.
+- **v33 IMPULSAR**: DLL logic DONE and delivered (unstoppable mode = anti-stagger gate for slot 156), but **PENDING**: stat edits + rename in the data files (creatures.dat / items.dat), blocked on user uploads:
+  - `creatures.dat` (the DataSetup root copy is the important one; ideally all 3 copies)
+  - `items.dat` (server + client)
+  - `creaturebook.xml` and `creaturelist.txt`
+- v33 DLL facts: hook RVA 0x176c10 (call 0x175690 → 5 bytes), stub 18 bytes in .exp2 @0x9a9a60, gate by slot 156 (boss), 18/18 static checks + 5/5 unicorn emulation, MD5 prefix `ddcc30a9...`.
+- **PENDING TASKS** (user's last message): 
+  1. Finish the "Grand Paladin Angel" upgrade (stats + rename once data files arrive).
+  2. The name change AngelKingHexP → "Grand Paladin Angel".
+
+## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
+
+Retail damage recipe (the only chain proven to damage the dragon):
+```
+sword touch (air) → Fire retail vt[158] call:
+  push [esi+0x7c4]            ; state = 1
+  push 50.0 (const @0x354c2580)
+  push &bonePos                ; "R Hand" bone pos via 0x35166ef0(espada, "R Hand")
+  push &[esi+0x368]            ; pointer to target field
+  ecx = esi; call vt[158]      ; Fire
+Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=dragon, range=50, DI}
+  → IceBall (0x49a01 family 0x49a0000, DI at +0x14)
+  → touch handler filter: ignore owner, ignore projectile classes, TeamCheck(toucher, owner) → vt[104] damage state → damage lands
+```
+- v31 failed because it passed the sword as ATTACKER; retail always passes a real combatant NPC (owner = THIS of the poison-owner NPC). Receiver validates attacker via team-check and rejects the sword.
+- v32 spawns the retail chain itself — zero invented delivery — so it works.
+
+## 6. KEY KNOWLEDGE — UNSTOPPABLE MODE (v33)
+
+- Retail "unstoppable" NPCs are only the golems: in NPC ReceiveDamage (RVA 0x15c840), golems are exempted by NAME: `IsOfClass(this, "NpcMasterGolem")` / `IsOfClass(this, "NpcGoldGolem")` → skip stagger.
+- The stagger function (RVA 0x175690) = pain animation + knockdown + hit visual effect.
+- Damage is applied AFTER the dispatch (virtual slot 0x258 + damage math at the tail of 0x176b10) → skipping the stagger does NOT reduce HP.
+- The boss vtable copy has slot[68] = RVA 0x176b10 (angel-family's own override, shared with musketeer king). Branch 0x72 (player weapons/swords) → damage saved → golem exemptions → call 0x175690 (stagger).
+- v33: hook at the call site RVA 0x176c10 (`call 0x175690`, 5 bytes) + 18-byte stub in .exp2 @0x9a9a60 with a slot-156 gate: only the boss skips the stagger; everything else runs retail code byte-for-byte.
+- 13 sites in the DLL call the stagger (one per NPC family variant); only the boss's site is hooked.
+
+## 7. KEY KNOWLEDGE — CREATURES.DAT LAYOUT (stat panel)
+
+- creatures.dat has 25 series; boss block is series/slot 156.
+- Stat panel (creature book) field offsets within the series entry: s4=Energy, s9=vision, s10=recovery, s16=multiplier of damage, s7=432→SpeedDist, s11=504→AttackSpeedD (calibrated big-distance stats).
+- Name lives in items.dat as NUL-terminated variable-length string → rename = file REBUILD, not a fixed-byte patch.
+- creaturebook.xml + creaturelist.txt reference the display name (parser exact).
+
+## 8. KEY KNOWLEDGE — PROJECTILE SYSTEM (Rakion v925 EntitiesMP.dll)
+
+- All damaging projectiles (Blazer/Dragon FireBall, arrows, Golem stone) are `NpcProjectile` entities initialized:
+  ```
+  InitAsSkaModel()
+  SetPhysicsFlags(0xa0000204)    ; PHYSICS flags
+  SetCollisionFlags(0xa3ac08)    ; COLLISION flags  (Golem stone uses 0x40000207)
+  SetSkaModel(projectile model id)
+  ```
+- Central projectile model registry: 0x1f529 FireBall Blazer, 0x1f52b ThrowStone Golem, 0x1f52c FireBall Dragon, 0x1f52d Arrow Crossbow, 0x1f52e PR_Arrow Longbow.
+- Weapon-type map: 0x4e=FireBall Blazer, 0x50=Golem stone, 0x51=arrows, 0x52=Succubus, 0x53=BerserkerWolf, 0x54=Medusa, 0x57=FireBall Dragon...
+- Projectile damage is NOT delivered by the projectile itself: on impact it spawns children + an area "dealer" (variant 04, id 0x1f504; event family 0x25b0000: 0x25b0000→handler 0x3503f6f0, 0x25b0001→0x3503f900, 0x25b0002→0x3503ec00, tick→0x3503eca0) — dealer is a pure logical entity (physics=0, collision=0), attacker at event +0x20, area vector radius +0x10..0x18, mode +0x8.
+- Fire/CIceWind family events: 0x56a0000-0x56a0031 (handlers 0x35159890-0x3515bb10; 0x56a0008→0x3515b2e0 = sword init, matches S58).
+- IAT of Engine.dll covers 0x354be000-0x354bf030 (1036 imports) — all slots resolvable; [0x354be06c]=CEntity::CreateEntity, [0x354be554]=GetNearestPolygon, [0x354be558]=CPlacement3D ctor, [0x354be430]/[0x354be2ac]/[0x354be2b0]/[0x354be360] = init-physics/collision/model functions, [0x354bf280]=memset (MSVCR100).
+- The class registry pattern: descriptor records `[name*, binder 0x352B42D5, class_id, parent_def*, factory*]` — 116 classes in v258 (openrakion census); class ids: NpcProjectile 0x459, IceWind 0x49a, NpcBase 0x44D, NpcWatcher 0x44F, NpcBasicEffect 0x457, NpcMasterGolem 0x465, NpcGoldGolem 0x469, Player 0x191...
+
+## 9. SUPPORT REPOS (fetched & verified 2026-12-05)
+
+- **openrakion (JohnPitter/openrakion, master)**: open-source Rakion v258 private server in .NET 9. Layout: client/ (RakionLauncher, RakionClientCompat = version.dll proxy + RakionClientPatch.dll), server/ (Broker, World, Buddy, Common, LauncherWeb:80, Admin:8080), tools/ (xfs_repack/xfs_read, headless probes), database/ (MariaDB rakion_all.sql), docs/ (protocols, systems, guides, audits). Key docs: `docs/audits/entity-class-census.md` (116 classes with verdicts), `docs/audits/re-status-summary.md` (29 domains; 10 NPC family bases documented: Nak, Panzer, CrossBow, Blazer, Golem, SoulCannon, LongBow, Taurus, Dragon, IceWind; 3 special classes MasterGolem/GoldGolem/ChocolateCake), `docs/audits/dynamic-validation.md` (headless dual-client combat tests; World server authoritative for hitbox/damage/score/death/respawn; opcodes 0x030A movement, 0x0311/0x030F combat, 0x4F death, 0x4A round end, 0x44 match end; damage events "client-side authoritative + replicated" in retail Rakion).
+- **Croteam-official/Serious-Engine**: SE1 v1.10 sources (GPLv2, 2016). Sources/ contains Engine, **EntitiesMP** (all gameplay entities as .es + generated .h), GameMP, Ecc (the .es compiler). This is the "golden source dictionary" used to understand Rakion binaries (same skeleton). Do NOT try to recompile & swap Rakion's DLLs with it (Rakion's Engine.dll is modified; ABI mismatch) — read-only reference.
+- Croteam sources are the dictionary; openrakion docs are the applied map on Rakion v258.
+
+## 10. SESSION INDEX (see WORKLOG.md for details)
+
+- S58: v32 built? (earlier sessions pre-history)
+- S59: Plan B → v32 AIRTOUCH-FIRECHAIN delivered & working.
+- S60: v33 IMPULSAR (unstoppable mode DLL) delivered; stats+rename pending data files.
+- S61 (this session, 2026-12-05): context recovery from shared chat link + full memory rebuild (sandbox had been recycled, nothing survived). No DLLs available in sandbox — waiting for user uploads to finish v33.

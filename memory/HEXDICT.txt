@@ -1,0 +1,326 @@
+================================================================
+ HEXDICT.TXT — RAKION ENTITIESMP.DLL (CLIENT v925) DICTIONARY
+ 100% precise hex/offset control registry. Always keep updated
+ (Golden Rules #10 and #11: every decompiled finding goes here,
+ corrections included; new sessions observe-compare-done).
+ VA = virtual address at preferred base 0x35000000.
+ RVA = VA - 0x35000000 (what the patcher writes/patches).
+================================================================
+
+----------------------------------------------------------------
+[ZONE MAP]
+----------------------------------------------------------------
+0x35000000-0x35100000   misc / low code
+0x35100000-0x3517ffff   fire & sword family (CIceWind, Fire, NPC ReceiveDamage)
+0x3524bfd4              NpcBombNakBase class registration cluster
+0x352c0000-0x352e0000   NpcProjectile class (ctors, inits, dispatcher, impact)
+0x352cc000-0x352cf000   weapon-type ID usage cluster (Blazer 0x352ccc3d, Dragon 0x352cd48d/0x352cdebd, Crossbow/Longbow 0x352cead7-ade)
+0x35341c40              mystery helper (projectile family)
+0x353b3a72              "bomb_nak" string reference
+0x353fe000              thunk zone: jmp [IAT]
+0x354be000-0x354bf030   IAT Engine.dll (1036 imports, all slots named)
+0x354cc0b8              const: explosion area radius (3.5)
+0x354c2580              const: 50.0f (EIceWind range)
+0x354dbb78              string "Projectile" (class id 0x1f5, ctor 0x352cc340)
+.exp2 RVA 0x9a9a60      free stub zone (v32 stub 336B; v33 stub 18B)
+.exp2 RVA 0x9a9b00      runtime node zone (do not touch)
+
+----------------------------------------------------------------
+[CLASSES / REGISTRY]
+----------------------------------------------------------------
+Descriptor layout: [name*, binder 0x352B42D5, class_id, parent_def*, factory*]
+116 concrete classes (v258 census; v925 superset — re-dump for new ones).
+Class IDs (v258 documented):
+  Player 0x191 | PlayerWeapons 0x192 | PlayerView 0x193 | PlayerAnimator 0x196
+  Item 0x320 | RangeWeapon 0x41A | SoulCharge 0x41E
+  WeaponEffect* 0x426-0x42B (client-side presentation)
+  NpcBase 0x44D | NpcWatcher 0x44F | NpcBasicEffect 0x457
+  NpcProjectile 0x459 (generic projectile — Dragon family)
+  NpcMasterGolem 0x465 | NpcGoldGolem 0x469
+  IceWind 0x49A (family class; dedicated projectile CIceWind)
+  NpcGolemStoneDebris ... family classes span 0x461-0x49B
+  NpcChocolateCake 0x49C | BasicEffect 0x259 | FloatingScore 0x26A
+  ExplosionEffect 0x270 | CPEffect 0x271 | Freeze 0x272 | Indicator 0x52AF
+  ChristmasBox 0x52B3 | EventItem 0x52B5
+  Mage skills: BlessBall, MagicBomb, MagicMissile, FireEff, MageHold (0x3CAC-0x3CB0)
+  NpcNakBase / NpcBombNakBase / NpcTwinHeadDragonBase (name-dispatch in DLL)
+Boss entity ids used by the mod:
+  CIceWind child 0x56a01 | IceBall 0x49a01 | dealer variant 04 0x1f504
+  Projectile entity family id 0x1f5 (string @0x354dbb78)
+
+----------------------------------------------------------------
+[PROJECTILE MODEL REGISTRY]
+----------------------------------------------------------------
+0x1f529  FireBall Blazer
+0x1f52b  ThrowStone Golem
+0x1f52c  FireBall Dragon
+0x1f52d  Arrow Crossbow
+0x1f52e  PR_Arrow Longbow
+
+----------------------------------------------------------------
+[WEAPON TYPE MAP] ([entity+0x368])
+----------------------------------------------------------------
+0x4e FireBall Blazer | 0x50 Golem stone | 0x51 arrows | 0x52 Succubus
+0x53 BerserkerWolf | 0x54 Medusa | 0x57 FireBall Dragon
+Impact child types: 0x38/0x39/0x3a/0x3c run 0x352d11a0/0x352d1480/0x352d1920/0x352d1930
+
+----------------------------------------------------------------
+[EVENTS]
+----------------------------------------------------------------
+EIceWind             family 0x49a0000 (DI at +0x14; ctor 0x35110500)
+  0x49a0001 -> 0x3510fb90 | 0x49a0002 -> 0x3510fdc0 | 0x49a0003 -> 0x3510fc20
+ELaunchProjectile    {handler, global, id 0x1f5001a, param}
+  fields: owner, weapon type [0x368], velocity, string, 120-byte DI template -> [weapon+0x59c]
+Fire family          0x56a0000-0x56a0031, handlers 0x35159890-0x3515bb10
+  0x56a0008 -> 0x3515b2e0 (sword init; S58 anchor)
+Damage dealer family 0x25b0000
+  0x25b0000 -> 0x3503f6f0 | 0x25b0001 -> 0x3503f900
+  0x25b0002 -> 0x3503ec00 | tick -> 0x3503eca0
+  event layout: attacker +0x20 | radius vector +0x10..+0x18 | mode +0x8
+Projectile Main      dispatcher 0x352d4360 (switch [edi+4], cases 0x50003..0x50011)
+
+----------------------------------------------------------------
+[KEY FUNCTIONS] (VA / RVA)
+----------------------------------------------------------------
+Fire retail (sword vtable slot 158)  vt[158]
+Fire body                             VA 0x3515c1e0   (builds EIceWind + spawns CIceWind)
+EIceWind ctor                         VA 0x35110500
+IceBall handlers                      VA 0x3510fb90 / 0x3510fdc0 / 0x3510fc20
+Bone pos ("R Hand")                   VA 0x35166ef0(sword, &"R Hand")
+Fire call site args:
+  push [esi+0x7c4]      ; state = 1
+  push 50.0f            ; const @0x354c2580
+  push &bonePos         ; "R Hand"
+  push &[esi+0x368]     ; pointer to target field
+  ecx = esi ; call vt[158]
+Attacker stats filler (FillDamageInfoParam) VA 0x35165140 (stats x level scale)
+Poison tick (attacker=THIS owner NPC)     VA 0x35214d60 (call site @0x215011)
+NPC ReceiveDamage                          RVA 0x15c840 (golem exemptions by name)
+Angel-family ReceiveDamage override        RVA 0x176b10 (boss vtable slot[68]; shared musketeer king)
+  branch 0x72 (player weapons) -> damage saved -> golem exempt -> call stagger
+Stagger (pain anim + knockdown + VFX)      RVA 0x175690
+Boss stagger call site (v33 hook)          RVA 0x176c10 = call 0x175690 (5 bytes)
+Projectile impact common                   VA 0x352cf0f0(weapon, [weapon+0x544])
+Area scan                                  radius 3.5 vs [0x354cc0b8], sqrt; per-entity VA 0x352ca7b0
+Dragon FireBall model loader               VA 0x350171e0 (velocity -> [this+0x12c]); caller 0x3501e70f
+"Projectile" ctor                          VA 0x352cc340 (class id 0x1f5)
+Projectile tick                            VA 0x352cab50
+Golem stagger exemptions (by NAME)         IsOfClass(this, "NpcMasterGolem" / "NpcGoldGolem")
+
+----------------------------------------------------------------
+[IAT Engine.dll — resolved slots]
+----------------------------------------------------------------
+0x354be06c  CEntity::CreateEntity(placement, id, ...)
+0x354be554  GetNearestPolygon
+0x354be558  CPlacement3D ctor
+0x354be430  init/physics setup family
+0x354be2ac  SetPhysicsFlags
+0x354be2b0  SetCollisionFlags
+0x354be360  SetSkaModel
+0x354bf280  memset (MSVCR100)   [thunk 0x353feab0 = jmp [0x354bf280]]
+
+----------------------------------------------------------------
+[INIT RECIPE — damaging projectiles]
+----------------------------------------------------------------
+InitAsSkaModel()
+SetPhysicsFlags(0xa0000204)
+SetCollisionFlags(0xa3ac08)      ; Golem stone variant: 0x40000207
+SetSkaModel(<model id from registry above>)
+
+----------------------------------------------------------------
+[CREATURES.DAT STAT PANEL] (series 156 = boss AngelKingHexP)
+----------------------------------------------------------------
+s4  Energy           (retail 1050 -> target 3000)
+s7  SpeedDist        (432 -> x2)
+s9  Vision range    (+40%)
+s10 Recovery time   (-> 1.5)
+s11 AttackSpeedD    (504 -> x2)
+s16 Damage multiplier (x1.65 = +65%)
+Movement speed: DO NOT CHANGE (user explicit)
+
+----------------------------------------------------------------
+[ITEMS.DAT]
+----------------------------------------------------------------
+Name = NUL-terminated variable-length string -> rename = file REBUILD
+(offsets shift), parser = exact client parser. Related:
+creaturebook.xml + creaturelist.txt (display name refs).
+
+----------------------------------------------------------------
+[V33 PATCH GEOMETRY] (unstoppable mode — delivered)
+----------------------------------------------------------------
+Hook:   RVA 0x176c10, original 5 bytes = call 0x175690 -> call <stub>
+Stub:   18 bytes @ .exp2 RVA 0x9a9a60; gate = boss slot 156
+        slot==156 -> skip stagger (return) ; else -> original call
+Checks: 18/18 static + 5/5 unicorn (2 relocated bases, balanced stack)
+MD5 prefix: ddcc30a9
+Note:   13 stagger call sites exist in DLL (one per NPC family);
+        ONLY the boss site 0x176c10 is hooked. Damage unaffected
+        (applied after dispatch at vt slot 0x258 + tail math).
+
+----------------------------------------------------------------
+[V32 PATCH GEOMETRY] (airtouch-firechain — WORKING)
+----------------------------------------------------------------
+Stub: 336 bytes / 89 instructions @ .exp2 (before v33 stub)
+Behavior: sword air-touch on dragon -> build retail DI + EIceWind
+  {owner=sword, target=dragon, range=50, DI 0x72} + spawn CIceWind
+  0x56a01 at sword pos via real thunks (CreateEntity/Initialize).
+  Ground fire preserved. 1 air hit per sword. Boss slot 156 only.
+Emulation: 17/17 ALL PASS. ASLR-safe (rel32 + IAT only).
+
+----------------------------------------------------------------
+[RAKION NET/COMBAT OPCODES] (v258 docs; verify per version)
+----------------------------------------------------------------
+0x030A movement relay | 0x0311 combat (damage anim kind=2) | 0x030F combat
+0x4F death | 0x4A round end / PvE clear settle | 0x44 match end
+0x4b PvE enter | 0x53 PvE settlement | 0x2E buy | 0x2F sell
+0x2C inventory | 0x74/0x28 enchant | 0x6B-0x6D presents
+0x34 Power User | 0x0C ranking login | 0x22 chat
+Entity events 0x830C; EPlayerRemainHP publishes HP;
+EPlayerDamage exists in binary but never used in normal play
+(client-side authoritative damage + replication).
+
+================================================================
+END OF HEXDICT — append new findings below with session tag.
+================================================================
+
+----------------------------------------------------------------
+[V34 PATCH GEOMETRY] (IMPARABLE real — reemplaza al gate v33)
+----------------------------------------------------------------
+CAUSA RAÍZ v33: el gate leía [this+0x38ac] — campo INEXISTENTE
+  (cero writes en el DLL) → nunca == 156 → siempre stagger retail.
+IDENTIDAD REAL: vtable del clon NpcAngelKnight1Exp = .exp2 RVA 0x9a9000
+  (VA 0x359a9000), instalada por su ctor RVA 0x9a9420 con
+  mov [esi], 0x359a9000 (reloc HIGHLOW @0x9a948e).
+Stub v34 @ .exp2 RVA 0x9a9a60 (14 bytes):
+  81 39 00 90 9a 35   cmp dword ptr [ecx], 0x359a9000
+  74 06               je +6 -> ret
+  e9 <rel32>          jmp 0x35175690 (stagger retail)
+  c3                  ret
+Reloc: block page 0x9a9000 + entry 0x3a62 (typ 3, off 0xa62 = imm del stub)
+  → block_size 372->374; sin duplicados tipo3; pefile OK.
+Hook: RVA 0x176c10 = call 0x359a9a60 (intacto desde v33).
+Checks: 13/13 (9 static + 4 unicorn: boss RET / NPC jmp, 2 bases).
+MD5 v34: 6689e77cee50e9b31afa69919d9f8028 (rollback v33: ddcc30a9af14907940673877a930c5bb)
+
+[NUEVOS DATOS DE RE (v34)]
+IsOfClass (engine.dll)      RVA 0x139890: strcmp(entity->[0x78]->[0x20]->[0x20], name)
+Stagger guard               [this+0x3920]!=0 && [this+0x391c]!=0 → pain-child activo
+RD early-guard              [this+0x39a0]!=0 → ReceiveDamage sale antes
+Pain-child entity id        0x44d09 (creado por el stagger; physics 0x400002c7)
+Boss class export           CNpcAngelKnight1Exp_DLLClass @ RVA 0x9a94c0
+Boss class string           'NpcAngelKnight1Exp' @ RVA 0x9a9500 (.exp2)
+Boss skeleton               'NpcSkeletonMusketeer2' (mismo esqueleto del Musketeer King)
+Boss ctor                   RVA 0x9a9420: alloc 0x3c00, llama ctor retail 0x351777a0,
+                             instala vtable 0x359a9000
+Vtables NPC: 135 con slot[68]=0x35176b10 (todas .rdata + 1 en .exp2 = la del clon)
+
+----------------------------------------------------------------
+[S63 — 2026-12-05 — DIABLO RE COMPLETO + v35 IMPARABLE REAL]
+----------------------------------------------------------------
+[EL SECRETO DEL DIABLO — cómo funciona]
+CNpcDiablo::ReceiveDamage = RVA 0x1a31d0 (608 instrs, ret 8 @0x1a3a21).
+NO llama a NINGUNA función de stagger/pain-child. Hace: guards
+(IsFlagOn(8) via 0x3516a660/0x3515eaf0; [this+0x39a0]!=0 -> exit),
+loop de receivers [this+0x38d4] (0x352e4ef0), daño vt slot[0x258],
+HP/b8/bc, knockback vector (0x3516f380 GetSpeed + SetDesiredTranslation
+via vt slot[0x1e0] + 0x35344530), sonido pain (0x3515e850 = PlaySoundA
+wrapper), VFX blood, y RET. SIN animación de dolor = IMPARABLE.
+Clases Diablo (5 variantes, todas slot[68]=0x351a31d0):
+  CNpcDiablo id 0x566 desc@0x636a20 factory 0x3519b770 ctor 0x3519b7f0
+  CNpcBlackDiablo / Diablo3 / Diablo4 / DiabloBase (id 0x565 desc@0x637248)
+  vtables: 0x4ec3c4, 0x4ec654, 0x4ec96c, 0x4ecc34, 0x4ecef4 (.rdata)
+  ctor Diablo = ctor angel retail (0x351777a0) + extras 0x39b0/0x39d0/0x3a0c/0x3a48
+Diablo DATA: creaturelist 147-150 (NpcDiablo.ecl..NpcDiablo4.ecl),
+  Package: TFNM Bin\Entities.dll / Class: CNpcDiablo (BlackDiablo, etc.)
+  creatures.dat slots 147-150: s4 8000/600 HP, s10 recovery 5.0 curva,
+  s6 speed 6.0, s16 5.0. Modelo modelssv/npc/diablo/ (diablo.ba/.bm/.bs/
+  .smc + black/blue/yellow variants, .tex).
+  creaturebook.xml = solo ItemIDs de tienda (8xxx), sin nombres.
+
+[EL FALLO v34 — causa raíz completa (2 partes)]
+1) El ReceiveDamage del angel (0x35176b10 familia, slot[68]) despacha el
+   stagger a CINCO funciones según damage-kind [edi+0x50]:
+   0x72 -> 0x35175690 (stagger A, pain-child 0x44d09)  <- única cubierta v34
+   0x7f -> 0x35167f80 (pain-child 0x44d0a) guard [this+0x3954]
+   0x70 -> 0x35168220 (pain-child 0x44d0b) guard [this+0x396c]
+   0x81 -> 0x351680c0 (pain-child 0x44d0c) guard [this+0x3960]
+   0x83 -> 0x35175410 (stagger B, pain-child 0x44d0e) guards 0x3948/0x3944
+   El arma del usuario dispara damage-kind != 0x72 => v34 no cubría.
+2) BUG LATENTE v34: stub 'je +6' caía 1 byte MÁS ALLÁ del ret (ret en
+   stub+13, je targetaba +14) => rama boss caía en padding (00 00 = add
+   [eax],al...). v35: 'je +5' cae EXACTO en el ret.
+Stagger A (0x35175690) internals: guards 0x3920/0x391c; PauseAnimation
+(GetModelInstance->GetCurrentAnimID->PauseAnimation IAT 0x354bebe8);
+crea pain-child 0x44d09 via CreateEntity (IAT 0x354be06c), Initialize
+(0x354be068), copia placement 0x13c..0x238, physics 0x400002c7.
+Stagger B (0x35175410): guards 0x3948/0x3944, pain-child 0x44d0e,
+PauseAnimation + push 0x6e6e6eff (¿color?), mismo patrón CreateEntity.
+12 call-sites de 0x35175690 en el DLL (uno por familia NPC): 0x15c940,
+0x183709, 0x187499, 0x197039, 0x1ad8a6, 0x1dfbb9, 0x1ec190, 0x238de9,
+0x23dee9, 0x243569, 0x250959, 0x255759. El call-site del angel = 0x176c10.
+Pain-children census (CreateEntity + push id): 0x44d01@0x1687fd,
+0x44d02@7sites(0x170e46...), 0x44d04@0x1656ca,0x1720ed, 0x44d05@0x1723e7,
+0x44d07@0x15f263, 0x44d09@0x175771, 0x44d0a@0x16801f, 0x44d0b@0x1682ed,
+0x44d0c@0x168186, 0x44d0d@0x177f7c, 0x44d0e@0x17551c.
+
+[V35 PATCH GEOMETRY — IMPARABLE REAL (reemplaza v34)]
+5 hooks en ReceiveDamage del angel (RVA 0x176b10), todos con
+'mov ecx, ebx' (this) justo antes en retail:
+  #1 0x176c10 rama 0x72: call stub @0x9a9a60 (YA instalado v33/v34, re-fix je)
+  #2 0x176c54 rama 0x7f: jmp  stub @0x9a9a70
+  #3 0x176ca4 rama 0x70: jmp  stub @0x9a9a7e
+  #4 0x176ce5 rama 0x81: jmp  stub @0x9a9a8c
+  #5 0x176d2b rama 0x83: jmp  stub @0x9a9a9a
+Stub (14 B, idéntico patrón): cmp [ecx],0x359a9000 ; je +5 (ret) ;
+jmp <stagger original> ; ret.
+  stubs/targets: 0x9a9a60->0x35175690 | 0x9a9a70->0x35167f80 |
+  0x9a9a7e->0x35168220 | 0x9a9a8c->0x351680c0 | 0x9a9a9a->0x35175410
+Relocs: 4 entries HIGHLOW nuevas en block page 0x9a9000 (0x3a72, 0x3a80,
+0x3a8e, 0x3a9c) + la v34 (0x3a62). Block 374->380; terminator movido 6B
+dentro del padding (NUNCA desplazar el tail completo: pisa el .exp2/vtable).
+Zonas .exp2 usadas (mapa completo):
+  0x9a9000 vtable clon | 0x9a9420 ctor | 0x9a9500 string 'NpcAngelKnight1Exp'
+  0x9a9900..0x9a9a4f stub v32 (airtouch 336B) | 0x9a9a60..0x9a9a6d stub rama72
+  0x9a9a70/7e/8c/9a stubs v35 | 0x9aa000+ node arrays (no tocar)
+MD5 v35: a28e49f856e3e461f75afaaa48b7bdc3
+rollback v34: 6689e77cee50e9b31afa69919d9f8028
+Checks: estática 7/7 (hooks/stubs/relocs/vtable-intacta/diffs-confinados) +
+unicorn 20/20 (2 bases, 5 rutas x boss-RET/nPC-jmp).
+V35 DATA: creatures.dat reacción s10 1.5->0.5 (4 copias, MD5 be1d0bd9
+d9a2ddd1faf049d69481a0cb); stats v33 (s4 3000, s16 x1.65, etc.) intactos.
+
+----------------------------------------------------------------
+[S64 — 2026-12-05 — VENENO ROTO por CONVENCIÓN + v36]
+----------------------------------------------------------------
+[EL BUG v35 (lección eterna)]
+Hooks #2-5 (ramas 0x7f/0x70/0x81/0x83) se instalaron como JMP en vez de
+CALL. Los stagger son CALLEE-CLEANUP: ret 4 / ret 0x7c / ret. Sin call
+no hay retaddr: el ret N consume el primer ARG como dirección de retorno
+=> stack corruption en TODA NPC dañada por esas ramas (mató el tick del
+veneno). REGLA: hook sobre call a callee-cleanup => seguir siendo call +
+stub con ret N IDÉNTICO al del callee en la rama de escape.
+[Convención por función (flujo lineal de entrada)]
+0x35175690 (A, rama 0x72): ret           | 0x35167f80 (0x7f): ret 4
+0x35168220 (0x70): ret 0x7c (args 4+0x78)| 0x351680c0 (0x81): ret 4
+0x35175410 (B, rama 0x83): ret
+[REFERENCIA DE ORO del usuario]
+v23 FUSION espadas-v13+veneno-v17: MD5 31afe1ecb394ec2183a225e6965332b1.
+Verificado byte a byte: ficha ECC .exp2 0x9a94c0 (array 0x359a9b00,
+count 3) == linaje; thunks veneno .text 0x49a669/0x49a670/0x49a689/
+0x49a6c0/0x4b8f66 == linaje. Nodos veneno: NO están en el file .exp2
+(0x9a9b00 en ceros SIEMPRE): los thunks XCU los construyen al cargar.
+[V36 PATCH GEOMETRY (reemplaza v35)]
+5 hooks CALL (retail 5 B): 0x176c10->0x359a9a60 | 0x176c54->0x359a9a80
+| 0x176ca4->0x359a9a98 | 0x176ce5->0x359a9ac0 | 0x176d2b->0x359a9ae0
+5 stubs .exp2: cmp [ecx],0x359a9000; je->ret N; jmp <stagger>; ret N:
+  0x9a9a60 (14B) jmp 0x35175690 ret      | 0x9a9a80 (16B) jmp 0x35167f80 ret 4
+  0x9a9a98 (16B) jmp 0x35168220 ret 0x7c | 0x9a9ac0 (16B) jmp 0x351680c0 ret 4
+  0x9a9ae0 (14B) jmp 0x35175410 ret
+Relocs nuevas: 0x3a82/0x3a9a/0x3ac2/0x3ae2 (+ la v34 0x3a62);
+block page 0x9a9000: 374->382; terminator reescrito en padding.
+MD5 v36: 04524894bab51c240107a5dbfcbc51b7 (rollback v34 6689e77c...;
+v35 a28e49f8 = NO USAR, bug de convención)
+Checks: estática 8/8 + unicorn 20/20 convención REAL (boss: PC==retaddr,
+ESP+4+N, eax intacto; npc: entrada al stagger con [esp]==retaddr del
+call y args intactos, layout retail).
+creatures.dat: sin cambios vs v35 (reacción 0.5, be1d0bd9...).

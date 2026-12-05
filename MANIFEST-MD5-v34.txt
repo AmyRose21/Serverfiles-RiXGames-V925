@@ -1,0 +1,12 @@
+MANIFEST-MD5-v34 — Grand Paladin Angel BOSS — modo IMPARABLE (fix real)
+=====================================================================
+entitiesmp.dll v34 (IMPARABLE por vtable-puntero)  MD5 6689e77cee50e9b31afa69919d9f8028
+rollback v33 (IMPULSAR, gate muerto)              MD5 ddcc30a9af14907940673877a930c5bb
+diff v33->v34: 20 bytes (stub 14 + padding 4 + reloc block_size 2 + entry 2)
+
+Contenido del patch:
+  hook    RVA 0x176c10  call -> stub (intacto v33)
+  stub    RVA 0x9a9a60  cmp [ecx],0x359a9000; je ret; jmp 0x175690; ret
+  reloc   page 0x9a9000 + entry 0x3a62 (HIGHLOW, imm del stub, ASLR-safe)
+
+Bateria: 13/13 PASS (estatica 9 + unicorn 4 en 2 bases).

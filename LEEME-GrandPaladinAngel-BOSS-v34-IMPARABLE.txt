@@ -1,0 +1,89 @@
+LEEME — Grand Paladin Angel BOSS v34 — MODO IMPARABLE (FIX REAL)
+================================================================
+
+QUÉ PASÓ (resumen honesto)
+--------------------------
+La v33 entregada antes tenia el diseño correcto (hook en el sitio de
+stagger del ReceiveDamage del boss) pero el GATE que decidi "es el boss?"
+leia un campo que NO EXISTE en el NPC ([this+0x38ac] no lo escribe nadie
+en todo el DLL). Resultado: la condicion nunca se cumplia, el stub caia
+siempre a la funcion original y el boss SEGUIA mostrando animacion de
+dolor. Esta v34 corrige la causa raiz.
+
+CAUSA RAIZ (demostrada con censos sobre el binario)
+---------------------------------------------------
+1. ReceiveDamage del boss (0x35176b10) descenso COMPLETO: ebx==this en
+   el hook site (0x176c10) — el hook estaba bien colocado.
+2. Censo de accesos a [reg+0x38ac] en TODO el .text/.exp2: CERO
+   escrituras. El campo es un fantasma.
+3. El mecanismo REAL de identidad: el constructor del clon
+   (NpcAngelKnight1Exp, RVA 0x9a9420) instala SU propia vtable
+   (.exp2 RVA 0x9a9000 / VA 0x359a9000) en cada instancia del boss.
+   En runtime, [this] == 0x359a9000 SOLO para el boss. Ninguna otra
+   clase del DLL apunta a esa vtable.
+
+QUÉ HACE LA v34
+---------------
+Stub nuevo (14 bytes, mismo sitio .exp2 0x9a9a60):
+    cmp dword ptr [ecx], 0x359a9000   ; ¿el this es el clon del boss?
+    je  saltar                        ; si: RET sin llamar al stagger
+    jmp 0x35175690                    ; no: stagger retail original
+  saltar:
+    ret
+- El "stagger" (0x35175690) es la rutina retail que lanza la animacion
+  de dolor + knockdown + VFX. El daño HP se aplica DESPUES, en otra
+  rama (vt slot 0x258 + matematica final) → NO se toca el daño.
+- Mismo patron que las exenciones retail de NpcMasterGolem/NpcGoldGolem
+  (IsOfClass por nombre) — pero por puntero de vtable: mas barato y
+  igual de exacto.
+- ASLR-SAFE: el inmediato 0x359a9000 del stub tiene su propia entrada
+  de reubicacion HIGHLOW (page 0x9a9000, offset 0xa62) — el loader lo
+  corrige a la base real en cada arranque. (La v33 no tenia este fixup.)
+
+VERIFICACION (13/13 PASS)
+-------------------------
+- Estatica: disasm del stub == diseño; reloc nueva presente y sin
+  duplicados; pefile parse OK; diff v33→v34 = 20 bytes confinados al
+  stub + bloque reloc; hook intacto; vtable del clon 80/80 slots intactos.
+- Emulacion (unicorn, 2 bases distintas 0x35000000 y 0x71000000):
+  * entity del boss → RET directo SIN ejecutar el stagger; stack y
+    registros intactos.
+  * NPC normal → jmp al stagger retail (comportamiento original).
+- Emulacion del censo: 0Escribe0x38ac confirmado (causa raiz).
+
+INSTALACION
+-----------
+1) Respaldar su entitiesmp.dll actual (la v33):
+   copy entitiesmp.dll entitiesmp_v33_backup.dll
+2) Copiar el entitiesmp.dll de este zip a la carpeta del servidor
+   (raiz del Serverfiles, junto a Servidor.exe).
+3) MD5 del nuevo: 6689e77cee50e9b31afa69919d9f8028
+   (rollback v33: ddcc30a9af14907940673877a930c5bb)
+4) Reiniciar el World:
+   .\servidor.ps1 stop World ; .\servidor.ps1 start World
+5) Los stats y el renombre "Grand Paladin Angel" de la v33-COMPLETA
+   siguen vigentes (no se tocaron).
+
+COMO PROBAR
+-----------
+- Invocar al boss (Grand Paladin Angel) y pegarle: ya NO debe mostrar
+  la animacion de dolor ni interrumpirse; el HP baja igual (el daño no
+  se toca).
+- Probar tambien con NPCs normales (Nak, Blazer, etc.): deben seguir
+  mostrando su dolor normal (el cambio es solo para el boss).
+- Si el cliente pide huella: .\servidor.ps1 approve-fingerprint
+  (toma la ultima del world.log) — es el flujo usual tras tocar XFS/DLL.
+
+LINEA DE CRASHES
+----------------
+Si algo cierra el World: revisar logs/world.log (modulo+offset) y
+reportarlo; el manifiesto MD5 permite volver a la v33 en un copiado.
+
+ARCHIVOS DEL ZIP (solo modificados/creados — regla de oro #2)
+-------------------------------------------------------------
+entitiesmp.dll                    (v34 IMPARABLE fix)
+LEEME-...v34-IMPARABLE.txt        (este archivo)
+MANIFEST-MD5-v34.txt              (huellas + rollback)
+memory/CACHE.md, LEARNING.md,
+  WORKLOG.md, HEXDICT.txt         (memoria actualizada, ingles)
+scripts/v34_build.py, v34_verify.py (build + bateria 13/13, reproducibles)

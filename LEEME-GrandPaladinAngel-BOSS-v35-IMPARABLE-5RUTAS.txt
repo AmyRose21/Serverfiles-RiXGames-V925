@@ -1,0 +1,99 @@
+LEEME — Grand Paladin Angel BOSS v35 — IMPARABLE 5 RUTAS (2026-12-05)
+======================================================================
+
+QUÉ PASÓ (el porqué falló el v34)
+----------------------------------
+El usuario reportó que el ángel SEGUÍA recibiendo stagger (animación de
+dolor) con el v34. La investigación completa del Diablo (CNpcDiablo) reveló
+que el fallo tenía DOS causas:
+
+1) EL ReceiveDamage del ángel (0x35176b10) tiene CINCO rutas de stagger,
+   no una. Despacha según el damage-kind [edi+0x50]:
+     0x72 -> 0x35175690  (stagger A, pain-child 0x44d09)
+     0x7f -> 0x35167f80  (pain-child 0x44d0a)
+     0x70 -> 0x35168220  (pain-child 0x44d0b)
+     0x81 -> 0x351680c0  (pain-child 0x44d0c)
+     0x83 -> 0x35175410  (stagger B, pain-child 0x44d0e)
+   El hook v34 solo cubría la rama 0x72 (armas del jugador melee). El arma
+   con la que pegaste dispara otro damage-kind y la animación seguía.
+
+2) BUG LATENTE del stub v34: el 'je +6' saltaba 1 byte MÁS ALLÁ del 'ret'
+   (el ret está en el byte 13 del stub, el je apuntaba al 14). La rama de
+   inmunidad caía en padding tras el stub (ceros = add [eax],al...) en vez
+   de retornar limpio. Corregido a 'je +5'.
+
+EL SECRETO DEL DIABLO (averiguado hasta el fondo)
+-------------------------------------------------
+El NPC se llama Diablo (5 variantes: NpcDiablo, NpcBlackDiablo, NpcDiablo3,
+NpcDiablo4 — creaturelist 147-150, .ecl Package "TFNM Bin\Entities.dll").
+Su ReceiveDamage PROPIO (RVA 0x1a31d0, 608 instrucciones) NO LLAMA A
+NINGUNA función de stagger: aplica el daño, knockback (SetDesiredTranslation),
+sonido de dolor (PlaySoundA) y VFX de sangre, pero jamás crea los
+pain-children (entities 0x44d09..0x44d0e) que reproducen la animación de
+dolor. La inmunidad del Diablo es AUSENCIA de stagger, no un flag.
+Modelo: modelssv/npc/diablo (diablo.ba/.bm/.bs/.smc/.tex + variantes
+black/blue/yellow). Stats creatures.dat slots 147-150 (HP 8000/600,
+recovery 5.0 curva).
+
+QUÉ HACE EL v35
+---------------
+Cubre las CINCO rutas de stagger del ReceiveDamage del ángel con el mismo
+gate de identidad del v34 (puntero de vtable del clon 0x359a9000 — el
+árbol de herencia del boss que creamos en v12; ningún otro NPC comparte
+ese puntero):
+  - hook 0x176c10 (rama 0x72) -> stub 0x9a9a60 -> jmp stagger A si no-boss
+  - hook 0x176c54 (rama 0x7f) -> stub 0x9a9a70 -> jmp 0x35167f80 si no-boss
+  - hook 0x176ca4 (rama 0x70) -> stub 0x9a9a7e -> jmp 0x35168220 si no-boss
+  - hook 0x176ce5 (rama 0x81) -> stub 0x9a9a8c -> jmp 0x351680c0 si no-boss
+  - hook 0x176d2b (rama 0x83) -> stub 0x9a9a9a -> jmp 0x35175410 si no-boss
+  stub (14 B): cmp [ecx],0x359a9000 ; je +5 (ret inmediato) ; jmp <stagger>
+  => BOSS: RET inmediato (sin stagger, CERO animación de dolor).
+  => Cualquier otro NPC: jmp al stagger original (comportamiento retail).
+  El daño/knockback/HP NO se tocan (el stagger es cosmético: se aplica
+  después del dispatch de daño).
+
+DATOS (creatures.dat): REACCIÓN 1.5 -> 0.5 (serie s10/recovery, 99 niveles,
+bloque 156). Los stats del v33 (energía 3000, daño +65%, etc.) intactos.
+
+VERIFICACIÓN (antes de entregar)
+--------------------------------
+- Estática 7/7: 5 hooks apuntan bien; 5 stubs con je+5/jmp correctos;
+  4 relocs HIGHLOW nuevas en block page 0x9a9000 (0x3a72/0x3a80/0x3a8e/
+  0x3a9c), sin duplicados, terminator intacto; vtable del clon intacta
+  (slot0 y slot[68]=0x35176b10); diffs confinados (106 B, fuera de zonas: 0).
+- Unicorn 20/20 (2 bases ASLR: 0x35000000 y 0x37000000; 5 rutas × 2 casos):
+  BOSS -> RET directo con stack/eax intactos; NPC -> jmp al stagger original.
+  (Método PC-final, secciones cargadas por RVA.)
+
+INSTALACIÓN
+-----------
+1. entitiesmp.dll  -> carpeta Bin del CLIENTE (reemplaza el v34).
+   (En el sandbox ya quedó instalada en rix-server/entitiesmp.dll.)
+2. creatures.dat   -> reemplazar EN TODAS las ubicaciones que uses:
+   raíz del servidor / DataSetup / datos de rakion/datasetup / client-data.
+   (Las 4 copias ya están actualizadas con MD5 idéntico.)
+3. Rollback si algo sale mal: el zip del v34 (o el retail del repo);
+   MD5s en MANIFEST-MD5-v35.txt.
+
+CÓMO PROBAR EN JUEGO
+--------------------
+Pégale al ángel con TODO tipo de daño y verifica que NUNCA hace la
+animación de dolor ni se interrumpe (como el Diablo):
+  - melee (espadas/hachas: rama 0x72)
+  - proyectiles (flechas/bolas: otras ramas)
+  - skills/áreas
+La reacción (recovery) baja de 1.5 a 0.5: tras recibir daño se recupera
+al instante. El daño, knockback, HP y drops siguen funcionando igual.
+
+LÍNEA DE CRASHES
+----------------
+Si el juego cierra al golpear al ángel: manda el módulo culpable +
+offset del informe WER (MonitorRix) y se cierra en una sesión (patrón
+probado: offset WER -> RVA -> disasm -> fix mínimo 1-6 bytes).
+
+VERSIONES / MD5
+---------------
+entitiesmp v35: a28e49f856e3e461f75afaaa48b7bdc3
+creatures.dat:  be1d0bd9d9a2ddd1faf049d69481a0cb (4 copias idénticas)
+rollback v34:   6689e77cee50e9b31afa69919d9f8028
+rollback v33:   ddcc30a9af14907940673877a930c5bb

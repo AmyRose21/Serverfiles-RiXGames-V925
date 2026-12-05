@@ -1,0 +1,39 @@
+MANIFEST-MD5-v35 — RiXGames-GrandPaladinAngel-BOSS-v35-IMPARABLE-5RUTAS (2026-12-05)
+======================================================================================
+
+ARCHIVOS MODIFICADOS/ENTREGADOS
+--------------------------------
+entitiesmp.dll (v35)                    a28e49f856e3e461f75afaaa48b7bdc3
+creatures.dat (reacción 0.5)            be1d0bd9d9a2ddd1faf049d69481a0cb
+LEEME-GrandPaladinAngel-BOSS-v35-       (texto, sin MD5 relevante)
+IMPARABLE-5RUTAS.txt
+
+ROLLBACK (por si algo falla)
+----------------------------
+entitiesmp.dll v34                     6689e77cee50e9b31afa69919d9f8028
+entitiesmp.dll v33                     ddcc30a9af14907940673877a930c5bb
+creatures.dat antes del cambio (v33)   a3b179b4cb0aa554f91bbeac80ea4ae3
+
+PARCHE v35 (geometría exacta)
+-----------------------------
+Hooks (ReceiveDamage del ángel, RVA 0x176b10):
+  0x176c10 (rama 0x72): e8 -> call 0x359a9a60 (heredado v33/v34, re-fix je)
+  0x176c54 (rama 0x7f): e9 -> jmp  0x359a9a70   (antes: call 0x35167f80)
+  0x176ca4 (rama 0x70): e9 -> jmp  0x359a9a7e   (antes: call 0x35168220)
+  0x176ce5 (rama 0x81): e9 -> jmp  0x359a9a8c   (antes: call 0x351680c0)
+  0x176d2b (rama 0x83): e9 -> jmp  0x359a9a9a   (antes: call 0x35175410)
+Stubs (.exp2, 14 B c/u, je+5):
+  0x9a9a60 -> jmp 0x35175690 | 0x9a9a70 -> jmp 0x35167f80
+  0x9a9a7e -> jmp 0x35168220 | 0x9a9a8c -> jmp 0x351680c0
+  0x9a9a9a -> jmp 0x35175410
+Relocs nuevas: 0x3a72, 0x3a80, 0x3a8e, 0x3a9c (block page 0x9a9000,
+374->380; terminator movido 6 B dentro del padding del .reloc).
+Gate: cmp [ecx], 0x359a9000 (vtable del clon, identity).
+Diff total v34->v35: 106 bytes confinados (4 hooks 5 B + 5 stubs 14 B +
+block .reloc + stub legacy re-fix).
+
+VERIFICACIÓN
+------------
+Estática 7/7 + unicorn 20/20 (2 bases ASLR, 5 rutas × boss-RET/npc-jmp).
+creatures.dat: solo s10 del bloque 156 cambió (1.5 -> 0.5 flat); s4/s16
+del v33 intactos; 4 copias con MD5 idéntico.
