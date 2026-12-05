@@ -326,22 +326,3 @@ tope REAL del array de criaturas del cliente; `?ReadCreatureListFile`
   `CanPlaceInActiveZone`); los per-slot assets verificados contra los Diablos
   (147-150) como criaturas de parche.
 - Pendiente de verificar EN VIVO (cuando arranques el server): log "World listo" con los items.dat/creatures.dat nuevos (debe seguir diciendo ~4945 items), invocar la 8156 en el juego y el fingerprint.
-
----
-
-## 11. La familia Diablo (slots 147-150 — desglose completo S65, 24/24 checks)
-
-> Informe narrativo: `LEEME-DIABLO-RESEARCH.txt` (raíz del repo) — chapa de
-> direcciones: `memory/DICCIONARIO-DIABLO.txt` + sección [DIABLO FAMILY] del
-> `HEXDICT.txt`. Verificador: `scripts/verifica_diablo.py` (24/24 en el DLL v36).
-
-| Pieza | Valor |
-|---|---|
-| Variantes | 8147 Diablo / 8148 BlackDiablo / 8149 BlueDiablo / 8150 YellowDiablo (slots 147-150) |
-| Clases | CNpcDiablo/Black/Blue/Yellow (ids 1382-1385) sobre CNpcDiabloBase (1381, DLLClass 0x565) |
-| **Anti-stagger** | **VERIFICADO**: las 5 vtables sobreescriben vt[68]=0x351a31d0 (propio); ese ReceiveDamage NO tiene NINGUNA de las 5 rutas de control (0x72/0x7f/0x70/0x81/0x83) → sin stagger, sin veneno, sin stun, sin weakening. SÍ recibe daño + knockback (KickEntity) + da CP al atacante |
-| Daño | tabla en la SECUNDARIA del creatures.dat (11 skills × 33 B): daño = hitN × STR(s2) × 0.01; skill 6 el más fuerte (hit1=100 rojo → 100 nv1 / 590 nv99) |
-| Ataques | [0x828] 1=Attack_01, 2=Attack_02, 4/5/6=Range_Attack_01/02/03, 7=Distance_Attack_01 (PROYECTIL DE FUEGO EID 0x56502 desde FIRE_Point), 9=Effect_Attack_01, 10=Overall_Attack_01 (AoE) — el Main vt[73] despacha por BONE FLAGS (HIT/FIRE/R_WEAPON) a vt[156-160] |
-| Entidad polimórfica | la clase 1381 sirve de invocación + proyectil (serial 2) + efecto de área (serial 0, ESpawnEffect 0x47) |
-| Stats destacados (rojo nv1) | HP 8000 (¡13x el negro!), STR 100, s16 dmg-mult 5.0, s13 cono 300°, s5 melee 1.0 (es caster), s23/s24 tierra+aire=1 |
-| Contenido | BOSS del Chaos Dungeon 61-69 (nv 50, "dropitem, marked as boss"); items req. nivel 90; creaturebook.xml SOLO tiene 8149/8150 (8147/8148 FALTAN — gap) |

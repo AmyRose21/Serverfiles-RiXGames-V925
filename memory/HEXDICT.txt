@@ -348,3 +348,19 @@ Setters [0x828]: 1@0x19DACA 2@0x19DB11 4@0x1A08D1 5@0x1A0F18 6@0x1A0FE8 7@0x1A11
 Strings anims 0x354ED240-0x354ED40C | gam_iBlood 0x354E56C4 | sons npcDiablo 0x354ED240+
 creatures.dat: bloques 147-150 (rojo HP 8000 nv1!), secundaria 1330560+slot*363 (11 skills
 x 33 B, hit1@+2 hit2@+0 hit3@+6 hit4@+4, flag, 6 floats) — damage = hitN x STR x 0.01
+
+--- S66 additions (v37 IMPARABLE NATIVO — pattern Diablo for Grand Paladin Angel) ---
+RD signature CONFIRMED: thiscall ReceiveDamage(this=ecx, attacker=[ebp+8], DamageInfo*=[ebp+0xc]) ret 8.
+v37 changes (from v36 04524894bab51c240107a5dbfcbc51b7):
+  - .exp2 0x9a9110 (clone vtable slot[68]): 0x35176b10 -> 0x351a31d0 (Diablo retail RD). Reloc entry @0x9a9110 (type 3) pre-existed.
+  - 0x176c10/0x176c54/0x176ca4/0x176ce5/0x176d2b restored to retail E8-rel32 calls (0x175690/0x167f80/0x168220/0x1680c0/0x175410).
+  - v36 stubs 0x9a9a60/80/98/c0/e0 = dead bytes (never executed; verified).
+PAIN-FUNCTION CALL CENSUS (46 sites in .text): base RD 0x15c940-0x15ca5b; family RDs: 0x176c10-0x176d2b (angel, now retail), 0x183709.., 0x187499.., 0x197039.., 0x1ad8a6..(+Stun), 0x1dfbb9..(+Stun), 0x1ec190..(all 5!), 0x238de9.., 0x23dee9.., 0x243569..(+Stun), 0x250959.., 0x255759..(+Stun); + 2 DEAD branches in the CNpcBase FSM dispatcher 0x1745d0 (0x174723 Weakening / 0x174737 Tried, reachable only from states 0x19A502E/0x19A502F which have ZERO senders in any server DLL).
+XENESIS HOPPING PROPERTIES (anti-cheat): CNpcBase fields like [0x270] HP / [0x278] secondary / [0x83c] window / [0x3920] pain-state are 8-byte {u32 enc_value@+0, u32 key@+4}; getter 0x29af0 / setter 0x158f40 / dispatcher 0x4aa00 -> IAT [0x354be584] get / [0x354be700] set; key ROTATES per access (obfuscated walkers 0x15d560/0x15d5a0/0x15d5c0 + PRNG 0xb08c0 + lazy 4.4MB table). get called with 1 stack arg (field ptr), set with 2 (field, value).
+CNpcBase FSM dispatcher = 0x1745d0 (NOT a vtable entry; registered in the class event table .data 0x6348d4-0x6348e4: event 0x44d0084 -> 0x1745d0). Handles Jump(0x50013), EDamage(0x50010 -> branch 0x174836), class events 0x44d00XX. The boss clone's per-frame Main = .exp2 stub 0x9a9700 (v32) which FIRST calls retail per-frame 0x158520 then does the sword-rain logic (slot==156 gated).
+EDamage event code = 0x50010 (ctor in engine.dll @0x1bf970 sets [this+4]=0x50010).
+Angel-only RD extra (lost in v37, retail-proven harmless): SendEvent(EDamage,0) self-notify @0x1771ac gated by 0x166e10(this,"NoAnimation_Switch")==0 && kind not 0x32/0x80 && [this+0x81c]==0.
+RD no-damage windows (both RDs): [this+0x83c]==1 (via getter) OR [this+0x7ec]==1 (raw) -> skip HP subtraction.
+RD kick suppression (both): [0x3920] pain-state exists AND [0x3948]!=0 -> skip kick.
+IAT slots resolved this session: [0x354be2a0]CEntity::SendEvent(ev,int) [0x354be074]??0CTString(char*) [0x354be248]~CTString [0x354be05c]~CEntityEvent [0x354be058/54]Add/RemReference [0x354be6a0]IsDerivedFromClass( cdecl) [0x354be388]IsDerivedFromClass(ent,CDLLEntityClass*) [0x354be07c]IsOfClass( cdecl) [0x354be634]IsLocalEntity [0x354be630]IsFlagOn(this,ulong) [0x354bea44/3c]??0/1CNetMessage [0x354be6d4]CNetMessage<< [0x354beb2c]SendPacket_Reliable(4 args) [0x354be8f8]GetMySlotNumber [0x354be5b0]GetEntityClassInfo [0x354be4bc]CShell::GetINDEX [0x354bf2b8]_CIsqrt [0x354be078]GetPlacement [0x354be308]??0CTString(const&) [0x354be380]GetBoneRelPosition(3 args) [0x354be23c]??0CEntityEvent(long) [0x354be238]??4CEntityEvent [0x354be4a0]??0CEntityID [0x354be06c]CreateEntity(4) [0x354be068]Initialize(ev,int) [0x354be27c/524]PlaySoundA [0x354bf294]operator new [0x354bf2a4]operator delete [0x354bf280]memset [0x354bf288]memmove [0x354bf290]_CxxThrowException [0x354bf284]__CxxFrameHandler3.
+Engine globals on the RD path: _pTimer [0x354be280] -> obj -> [obj]=inner -> [inner+0xc]=tick float; world/net singleton .data [0x356b0964] (vtable slot 0x7b0 = 2-arg call); _pShell [0x354be4c0].

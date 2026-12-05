@@ -37,17 +37,25 @@
 
 **NOTE**: the sandbox gets recycled between sessions. Processes don't survive; files under `/home/z/my-project/` do. If the user doesn't re-upload the DLLs, rebuilds are impossible — always ask for the data files when a task needs them.
 
-## 4. CURRENT STATE (as of 2026-12-05)
+## 4. CURRENT STATE (as of 2026-12-05, end of S66)
 
 - **v32 AIRTOUCH-FIRECHAIN**: WORKING in-game (user confirmed). Swords rain damages the dragon while it flies.
 - **v33 IMPULSAR**: DLL logic DONE and delivered (unstoppable mode = anti-stagger gate for slot 156), but **PENDING**: stat edits + rename in the data files (creatures.dat / items.dat), blocked on user uploads:
   - `creatures.dat` (the DataSetup root copy is the important one; ideally all 3 copies)
   - `items.dat` (server + client)
   - `creaturebook.xml` and `creaturelist.txt`
-- v33 DLL facts: hook RVA 0x176c10 (call 0x175690 → 5 bytes), stub 18 bytes in .exp2 @0x9a9a60, gate by slot 156 (boss), 18/18 static checks + 5/5 unicorn emulation, MD5 prefix `ddcc30a9...`.
-- **PENDING TASKS** (user's last message): 
-  1. Finish the "Grand Paladin Angel" upgrade (stats + rename once data files arrive).
-  2. The name change AngelKingHexP → "Grand Paladin Angel".
+- v33 DLL facts (SUPERSEDED by v37): hook RVA 0x176c10, stub @0x9a9a60, MD5 `ddcc30a9...`.
+- **v37 IMPARABLE NATIVO (S66, CURRENT)**: the boss's anti-stagger is now the RETAIL Diablo
+mechanism — clone vtable slot[68] = 0x351a31d0 (Diablo RD), the 5 v36 hooks restored to retail,
+shared dispatch 100% byte-identical to v23 gold. MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0. Verified
+static 18/18 + unicorn 10/10 (full retail RD executed to ret 8; exact HP -100 / sec -50 setter
+args; kick reached; npc positive control staggers via retail calls). The stats (v33-COMPLETA:
+Energy 3000, dmg+65%, etc.), rename (items.dat "Grand Paladin Angel") and reacción 0.5 are all
+in place. PENDING: user in-game test of v37.
+
+**PENDING TASKS**:
+  1. User in-game test of v37 (all damage types vs the boss; normal NPCs must stagger retail).
+  2. Optional (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
 
 ## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
 
@@ -124,3 +132,4 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - S63: DIABLO DEEP-RE (first pass: 5 vtables, own ReceiveDamage, no stagger calls) + v35 IMPARABLE-REAL (5 routes hooked) + s10 reaction 1.5->0.5.
 - S64: poison-broken diagnosis (callee-cleanup vs JMP hooks) + v36 (CALL-convention hooks, current DLL).
 - S65 (2026-12-05): DIABLO FULL BREAKDOWN — stats table, damage table (11 skills), attack FSM, polymorphic entity, flame system, s15 semantics, content audit (creaturebook gap), 24/24 battery. Read-only.
+- S66 (2026-12-05): v37 IMPARABLE NATIVO — the Diablo pattern applied to the Grand Paladin Angel (native vt[68] + retail restoration of the shared dispatch). Static 18/18 + unicorn 10/10.

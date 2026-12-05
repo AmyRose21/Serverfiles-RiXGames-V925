@@ -1,0 +1,96 @@
+================================================================================
+LEEME — Grand Paladin Angel BOSS v37 — IMPARABLE NATIVO (patrón Diablo) — S66
+================================================================================
+Fecha: 2026-12-05 | Entidad: RiXGames V925 | Sobre: repo HEAD 132a95de (v36)
+================================================================================
+
+QUE ES v37 (resumen en 8 lineas)
+--------------------------------
+1. EL ANTI-STAGGER DEL ANGEL PALADIN, HECHO DE LA FORMA NATIVA DEL DIABLO.
+   La investigacion S65 probo que la inmunidad del Diablo NO es un flag: es que
+   su familia usa SU PROPIA ReceiveDamage (0x351a31d0) que NO CONTIENE NINGUNA
+   de las 5 rutas de control (stagger 0x72, Tried 0x7f, AcidPoison 0x70,
+   Weakening 0x81, Stun 0x83). v37 le da al Grand Paladin Angel EXACTAMENTE ese
+   mecanismo: la vtable del clon (slot 156) ahora apunta su vt[68] a ESA MISMA
+   funcion retail del Diablo.
+2. El angel queda inmune para siempre a: animacion de dolor, aturdimiento,
+   veneno (AcidPoison), debilitamiento (Weakening) y "Tried". COMO UN DIABLO.
+3. NO es inmune al dano (pierde vida normal), NI al retroceso fisico (recibe
+   el empujon/KickEntity) y el atacante sigue ganando CP por pegarle.
+4. Los HOOKS de v33-v36 (que eran la forma "parche" de lo mismo) SE RETIRARON:
+   el dispatch compartido 0x176b10 que usan las otras ~135 criaturas quedo
+   100% IDENTICO AL RETAIL (byte a byte contra tu v23 de oro). El riesgo de la
+   clase de bugs del v35 (el veneno roto por stack) queda ELIMINADO de raiz:
+   ya no hay ni un byte modificado en el codigo compartido.
+5. El diff total v36 -> v37 son 21 BYTES: 1 dword de vtable (el slot 68) y las
+   5 llamadas restauradas a retail. Nada mas. Cero codigo nuevo.
+6. Espadas (v13), veneno (v17), lluvia aerea (v32), stats (3000 HP, dano+65%,
+   vision+40%), reaccion 0.5 y el nombre "Grand Paladin Angel": TODO SIGUE
+   IGUAL (verificado por diff: v37 = v36 - 25 bytes de hook + 1 dword, todo
+   lejos de las zonas de espadas/veneno).
+7. Verificacion: estatica 18/18 + emulacion unicorn 10/10 ejecutando la
+   ReceiveDamage retail COMPLETA de entrada a `ret 8`, en 2 bases ASLR:
+   el boss NUNCA entra a ninguna de las 5 funciones de dolor; el setter de HP
+   recibe EXACTO 900.0 (1000-100) y el secundario EXACTO -50.0 (0-50); el kick
+   (retroceso) se ejecuta; y el control positivo (NPC normal) llega al stagger
+   por la llamada retail con la direccion de retorno retail exacta
+   (0x176c15) — es decir, las demas criaturas se tambalean igual que siempre.
+8. MD5 v37: d87e9d97a4237b16cfafcaa3c1f8c1b0
+
+COMO FUNCIONA (tecnico, para el registro)
+------------------------------------------
+- ReceiveDamage es el metodo virtual vt[68] (thiscall: this=ecx,
+  arg1=atacante, arg2=DamageInfo*, ret 8). TODO dano del juego entra por ahi.
+- Censo completo del DLL (S66): las 5 funciones de dolor tienen 46 call sites;
+  44 viven en las 13 ReceiveDamage de las familias + 2 ramas MUERTAS en el
+  dispatcher FSM 0x1745d0 (estados 0x19A502E/0x19A502F: NADIE los envia en
+  ningun DLL del servidor). Conclusion: la ReceiveDamage del receptor es la
+  UNICA via viva de control. Un mob cuya vt[68] no tenga rutas = inmune total.
+- Cambios exactos de v37:
+    * .exp2 0x9a9110 (vtable del clon, slot 68): 0x35176b10 -> 0x351a31d0.
+      (La entrada .reloc de ese dword ya existia: el loader la reubica bajo
+      ASLR exactamente igual que siempre.)
+    * 0x176c10/54/a4/e5/d2b restauradas a los CALL retail originales
+      (-> 0x175690/0x167f80/0x168220/0x1680c0/0x175410).
+    * Los 5 stubs del v36 (.exp2 0x9a9a60..0x9a9af0) quedan como bytes MUERTOS
+      documentados (nada los ejecuta; verificado en emulacion).
+- Diferencia semantica angel vs Diablo (auditada instruccion por instruccion):
+  lo UNICO que pierde el angel es un SendEvent(EDamage) interno extra que se
+  autopnotify cuando le pegan (gated por el hueso NoAnimation_Switch) — el
+  Diablo retail NUNCA lo hace. Perderlo = aun MENOS reaccion al dano. Todo lo
+  demas (ventanas [0x83c]/[0x7ec], matematica de HP [0x270]/[0x278], supresion
+  de kick [0x3920]/[0x3948], efecto de golpe 0x32/0x80, kick escalado por
+  DI+0xc/0x10/0x14, muerte, CP, sangre, sonido) es IDENTICO en ambas.
+
+INSTALACION
+-----------
+1. entitiesmp.dll (el de este zip) -> tu Client V925RiXGames\Bin\ (reemplaza
+   el v36). Ese es el unico archivo del juego que cambia.
+2. creatures.dat: SIN CAMBIOS (el de la v35/v36 con reaccion 0.5 sigue).
+3. Rollback: v36 (04524894bab51c240107a5dbfcbc51b7) restaura los hooks;
+   v34 (6689e77cee50e9b31afa69919d9f8028) = imparable 1-ruta; tu v23
+   (31afe1ecb394ec2183a225e6965332b1) = oro sin imparable.
+
+COMO PROBAR EN JUEGO
+--------------------
+1. IMPARABLE: pegale al angel con TODO: espada cuerpo a cuerpo, flechas,
+   magia, skills con stun/debilitar, veneno. NUNCA debe hacer animacion de
+   dolor ni interrumpirse ni envenenarse ni debilitarse (como un Diablo).
+   SI debe: perder vida, retroceder con el empujon y darte CP.
+2. NPCS NORMALES: golpea nak/panzer/etc: se tambalean EXACTAMENTE igual que
+   siempre (su codigo quedo 100% retail).
+3. TUS SISTEMAS: invoca al angel y verifica la nube de veneno (a enemigos) y
+   la lluvia de espadas: deben funcionar como en v36.
+4. Si algo crashea: manda el informe WER/MonitorRix (modulo + offset).
+
+ARCHIVOS DE ESTA SESION (todo en el zip)
+----------------------------------------
+- entitiesmp.dll                        — v37 (el unico archivo del juego modificado)
+- MANIFEST-MD5-v37.txt                  — checksums
+- memory/                               — PROJECT_MEMORY, WORKLOG (S66), LEARNING
+                                          (S66), HEXDICT (actualizados), y el resto
+                                          de la cache de memoria al dia
+- scripts/v37_build.py                   — el builder (1 dword + 5 retail restores)
+- scripts/v37_static_verify.py          — bateria estatica 18/18
+- scripts/v37_unicorn_battery.py         — bateria de emulacion 10/10
+- scripts/s66_*.py                      — censos y analisis de la sesion

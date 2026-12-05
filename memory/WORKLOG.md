@@ -122,3 +122,68 @@
 10. PENDING (noted, not requested): MusketeerKing (slot 52, npcskeletonmusketeer2.ecl) uses the SHARED vt[68] — its "no pain" is NOT vtable-based (unlike Diablo); if the user ever wants the same treatment for another creature, the Diablo pattern (class-level vt[68] override) or the v36 stubs pattern are the two proven routes.
 
 **Deliverable**: LEEME-DIABLO-RESEARCH.txt + memory/DICCIONARIO-DIABLO.txt + updated WORKLOG/PROJECT_MEMORY/HEXDICT/LEARNING + zip RiXGames-DIABLO-RESEARCH-S65.zip (only created/modified files).
+
+## S66 — 2026-12-05 — v37 IMPARABLE NATIVO (patrón Diablo) para el Grand Paladin Angel
+**User request**: "ok ahora podemos añadir el anti stagger a angel paladin?" — after reading the
+S65 Diablo research (its native anti-stagger), the user wants the same treatment for the boss.
+
+**Decision (the important one)**: the boss ALREADY had hook-based anti-stagger (v33→v36 saga, in
+the shared angel RD 0x176b10), but the S65 research proved the retail-native mechanism is a
+class-level vt[68] override with ZERO control routes. v37 REPLACES the fragile shared-dispatch
+hooks with the native pattern + restores the shared dispatch to retail:
+  1. clone vtable (.exp2 0x9a9000) slot[68]: 0x35176b10 (angel RD) -> 0x351a31d0 (Diablo retail
+     RD, the exact code all 4 Diablo variants run). ONE dword @0x9a9110; its .reloc fixup already
+     existed (entry 0x9a9110, type 3) so ASLR relocates it like the loader always did.
+  2. The 5 v36 hook call sites inside the shared angel RD 0x176b10 restored to RETAIL bytes
+     (E8 rel32 -> pain fn). After this the ENTIRE shared dispatch is byte-identical to the user's
+     v23 gold (verified S3). The 5 v36 stubs in .exp2 (0x9a9a60..0x9a9aef) become unreachable
+     dead bytes — left intact with their relocs (nothing executes them; verified in emulation).
+  3. NO other changes. v37-vs-v36 diff = exactly 21 bytes (18 rel32 bytes + 3 vtable dword bytes).
+**Semantic diff angel RD vs Diablo RD (verified exhaustively this session)**: the ONLY behavioral
+differences are (a) the 5 pain routes (+ golem exemptions) which the angel has and Diablo lacks,
+and (b) one angel-extra SendEvent(EDamage,0) self-notification gated by the NoAnimation_Switch
+bone check (0x166e10) + [0x81c]==0 + kind not 0x32/0x80. Everything else is IDENTICAL: same
+validation (IsFlagOn(this,8) via 0x16a660), same [0x83c]/[0x7ec] no-damage windows, same HP math
+([0x270]-=DI[2], [0x278]-=DI[4] via getter/setter), same kick suppression [0x3920]/[0x3948], same
+MdlHitEffect skip 0x32/0x80, same kick (0x16f380 + CalcPlaneDelta + DI+0xc/0x10/0x14 scaling),
+same death/CP/net-notify/blood tail, same `ret 8`. Losing the EDamage self-notification makes
+the boss FULLY Diablo-behaved (even fewer damage reactions) — retail-proven by every Diablo.
+**Route census (complete)**: 46 direct call sites of the 5 pain functions in the whole .text =
+13 family-RD copies (0x15c840 base + 12 family overrides) + 2 dead branches in the CNpcBase FSM
+dispatcher 0x1745d0 (states 0x19A502E/0x19A502F -> Tried/Weakening: ZERO senders anywhere in
+entitiesmp/engine/gamemp = dead code). => the ReceiveDamage routes are the ONLY live CC path;
+a boss that never enters them cannot be staggered/weakened/poisoned/stunned at all.
+**Verification**:
+  - STATIC 18/18 (scripts/v37_static_verify.py): diff scope 21B; 5 sites == gold; whole angel RD
+    == gold; slot68 == 0x351a31d0; other 199 slots untouched (slot73 sword stub 0x359a9700 intact);
+    reloc block identical + entry present + no dups; Diablo RD bytes untouched; stub zone intact;
+    v37-vs-gold == v36-vs-gold minus sites plus slot68 (no unexpected deltas); PE/sections/
+    exports identical to v36.
+  - UNICORN 10/10 (scripts/v37_unicorn_battery.py): REAL sections + REAL HIGHLOW relocs + 2
+    ASLR bases; IAT mocked like the loader; the FULL retail RD executed from entry to its final
+    `ret 8`:
+      boss (0x72/0x70/0x83 x2 bases): NEVER enters any of the 5 pain functions nor the angel RD
+        nor the dead stubs; HP setter receives EXACTLY 900.0f (1000-100); secondary setter EXACTLY
+        -50.0f (0-50); knockback (KickEntity) reached; returns to the caller with PC==retaddr and
+        ESP == entry+8 (ret 8 convention, stack balanced).
+      npc control (0x72/0x81 x2 bases): the restored retail dispatch reaches the stagger/Weakening
+        functions via the RETAIL CALL with the exact retail return address on the stack
+        (0x176c15/0x176cea+base) — normal NPCs stagger exactly as retail.
+**New reverse-engineered knowledge (recorded in HEXDICT + LEARNING)**:
+  - ReceiveDamage thiscall signature CONFIRMED: arg1=[ebp+8]=ATTACKER, arg2=[ebp+0xc]=DamageInfo*,
+    ret 8. (First time the full RD was executed in emulation.)
+  - The Xenesis anti-cheat property system: CNpcBase fields ([0x270] HP, [0x278], [0x83c],
+    [0x3920], [0x3948]...) are 8-byte HOPPING properties {u32 enc_value, u32 key} accessed via
+    getter 0x29af0 / setter 0x158f40 / dispatcher 0x4aa00 -> xHoppingMemory::get/set imports,
+    with KEY ROTATION on every access (obfuscated walkers 0x15d560/0x15d5a0/0x15d5c0 + PRNG
+    0xb08c0 + a lazy 4.4MB static table). See LEARNING S66 for the full emulation recipe.
+**Build**: work/s66/entitiesmp_v37.dll, MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0.
+Base: repo HEAD 132a95de entitiesmp.dll (v36, 04524894bab51c240107a5dbfcbc51b7).
+**Install**: repo entitiesmp.dll = v37. creatures.dat UNTOUCHED (reacción 0.5 v35 stays).
+**Delivery**: RiXGames-GrandPaladinAngel-BOSS-v37-IMPARABLE-NATIVO.zip (entitiesmp.dll v37 +
+LEEME + MANIFEST + memory/ + scripts/).
+**Pendiente**: user in-game test: (1) pégale al angel con TODO (melee, flechas, skills, magia):
+jamás animación de dolor/aturdimiento/veneno/debilitamiento, pero SÍ retrocede, pierde vida y
+da CP; (2) NPCs normales siguen tambaleándose igual que siempre (retail); (3) veneno de la nube
+y espadas siguen como en v36 (byte lineage intact by construction: v37 = v36 - 25 hook bytes
++ 1 dword, all far from the poison/sword zones).
