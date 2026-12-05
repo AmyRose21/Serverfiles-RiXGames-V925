@@ -1,0 +1,34 @@
+MANIFIESTO MD5 — RiXGames AngelKnightExp BOSS v30 (2026-12-05)
+==============================================================================
+v30 = LA ESPADA GOLPEA EN EL AIRE (1er cambio de DLL desde v24)
+
+ARCHIVOS DEL ZIP:
+  LEEME-AngelKnightExp-BOSS-v30.txt ......................... 6a1a0465def44ec776ec0fff9337e1e5
+  entitiesmp.dll ............................................ 52729380ea250dfc6a57d942b6018e0e
+  modelssv/npc/michael/michael.smc .......................... 842791c91fea65b3c96257d3fe85e19a
+  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire.smc .. 7bb1368fc869fa4f68c567ec68179e18
+  modelssv/npc/angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc .. 97e81f5e7d3605bef532f0b22d5796c3
+  scripts/fix_v30_swordhit.py ............................... ebe22cacd4c210d8c9b4d8176295104e
+  scripts/fix_v30_restore_smc.py ............................ 5d2660da27d1c33384630f0379ac2216
+  scripts/emu_v30_sword.py .................................. 981da3dbf7b63f4c2c4b766c2686cfae
+  scripts/verifica_v30.py ................................... fdd2993e557d81a20117c314196a9700
+  scripts/deep5_swordhit.py ................................. b375904cb7c0445dd78ba6af0359e5ca
+  scripts/deep5b_entrega.py ................................. b711c5dd16ec599f3fb5fc5403b51525
+  scripts/deep5c_stubcheck.py ............................... f6e2f885e4d69e2a4fbb251198171129
+  scripts/stub_v30.bin ...................................... 24c1ed5a1086adc2defed7f07a4ff83c
+  memory/CACHE.md ........................................... bba64b8a6ceb31462657cc5aa71f11a9
+  memory/LEARNING.md ........................................ e186d10322b93e5009e1e8dd9bd029c0
+  memory/WORKLOG.md ......................................... b1f5f77148ac00ce7a5ad521c8ae1fb6
+  memory/DICCIONARIO-HEX.txt ................................ e565ffb92da02387e406a0dddde42dcf
+  memory/DICCIONARIO-MODELOS-COLISION.txt ................... d95e457789bb25367aeea098b7b331ef
+
+REFERENCIAS (no incluidos):
+  entitiesmp.dll v24 (base intocada) ......... c486cc10f7a403cc7cb1515fece09308
+  stub v30 (@0x9a9900, 208 B) .............. 24c1ed5a1086adc2defed7f07a4ff83c
+  creatures.dat v12 (SIN CAMBIOS, no incluida)  e8540aa8fb5fd5bb1ed2a5b5874d82ec
+  v27 sword .smc (superadas: restaurar) ..... ddef208f8c7487588f1f851c575a7a76 / 00c34e2074b800822e32f44fe29c1d84
+  v29 michael.smc (superada: restaurar) ..... d3a9784778a79b64b1371390a3ed7002
+
+EL UNICO CAMBIO vs v24: slot vt[73] @0x354e5158 (4 B) + stub 208 B @0x9a9900.
+.text / .reloc / headers BYTE-IDENTICOS. Verificado: verifica_v30.py ALL PASS,
+emu_v30_sword.py 12/12 (gates, contacto, latch, stack, ASLR).

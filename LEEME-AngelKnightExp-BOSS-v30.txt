@@ -1,0 +1,89 @@
+================================================================================
+ AngelKnightExp BOSS — v30 — LA ESPADA POR FIN GOLPEA EN EL AIRE
+ (RiXGames V925 — serverfiles — 2026-12-05)
+================================================================================
+
+QUE RESUELVE
+------------
+El pedido de siempre: "colocarle una hitbox a la espada del ataque 2 (la
+lluvia) para que golpee a los dragones / sky blazers que vuelan alto".
+
+Por que no salia antes (RE verificada byte a byte en el DLL vivo):
+- La espada que cae es 100% VISUAL en el juego original: ningun codigo revisa
+  enemigos mientras cae. Todo el dano salia del "fire" (el espiritu que usa el
+  modelo Michael.smc) que nace recien cuando la espada toca el suelo, y ese
+  fire nace apuntando hacia abajo.
+- Por eso las cajas del .smc (v25/v26/v27: 8/20/47 unidades) nunca cambiaron
+  nada: la caja de la espada NO era un volumen de dano. El bloqueo era
+  LOGICA, no tamano.
+
+QUE HACE LA v30 (1 solo cambio: entitiesmp.dll)
+-----------------------------------------------
+Cada espada de la lluvia DEL BOSS revisa cada tick mientras cae: si pasa a
+distancia de toque de su objetivo guardado (el dragon/blazer al que se lanzo
+la lluvia), le descarga el dano directamente EN PLENO VUELO:
+- MISMO dano que el fire (misma fuente de stats, mismo tipo de golpe 0x72
+  con su tirón/derribo). Lo que siente el dragon es identico a recibir el
+  fire, pero en el aire.
+- 1 golpe por espada: la que golpea queda "gastada" (esa ya no hace su fire
+  en el suelo; las otras espadas siguen cayendo y sacando su fire del suelo
+  exactamente igual).
+- Radio de toque: ~4 unidades entre superficies (ya descontando el tamano
+  del dragon) — la espada tiene que PASAR CERCA. Si el dragon esta lejos del
+  recorrido de esa espada, esa espada no lo toca.
+- SOLO las espadas del BOSS (slot 156). El angel retail (103), las IceWind
+  (cuerpo y balas), los fuegos y todo lo demas pasa DIRECTO por el codigo
+  original: cero cambios para ellos.
+
+SEGURIDAD (el mismo patron vivo del veneno v11 y el melee v13)
+--------------------------------------------------------------
+- Cambian 4 bytes de la vtable (el slot de Main) + un stub de 208 bytes en
+  una zona de ceros de nuestra seccion .exp2. El .text, el .reloc y los
+  headers quedan BYTE-IDENTICOS al v24 (verificado).
+- El stub NO toca el registro de componentes (la zona prohibida del crash
+  v14-v22): no hay XCU, no hay relocs nuevas, no hay .text tocado.
+- Verificado con emulacion completa (unicorn): 12 escenarios + rebase ASLR,
+  stack balanceado en todos, y los gates dejan pasar intactos a fires,
+  bullets y angeles retail.
+
+IMPORTANTE — RESTAURACIONES DE MODELOS (van incluidas en el zip)
+----------------------------------------------------------------
+Copia la carpeta modelssv/ encima de la del servidor. Son 3 restauraciones:
+
+1. michael.smc -> ORIGINAL. Si instalaste la v29 (caja agrandada), esta
+   version NO la necesita: el fire del suelo vuelve a su tamano retail.
+   (No toca IceWind.smc ni nada de las criaturas: eso sigue vetado.)
+2. angelknight_sword_fire.smc  -> ORIGINAL (deshace la caja gigante v25-v27).
+3. angelknight_sword_fire_b.smc -> ORIGINAL (la variante B, igual).
+
+   Razon: la nueva comprobacion de distancia SI usa el tamano de caja de la
+   espada. Con la caja de 47 la espada golpearia "desde lejos" (burbuja de
+   ~30 unidades); con la caja original el toque es un toque real. Ademas la
+   caja retail devuelve el comportamiento 100% original del resto de la logica.
+
+creatures.dat NO cambia (sigue la v12 que ya tienes).
+
+COMO INSTALAR
+-------------
+1. Copia entitiesmp.dll (reemplaza el actual del servidor).
+2. Copia la carpeta modelssv/ (las 3 restauraciones).
+3. Reinicia el mundo / el servidor.
+
+QUE MIRAR EN EL JUEGO
+---------------------
+- El dragon volando recibe el golpe de cada espada que pase cerca de el, en
+  pleno vuelo, con dano y derribo. La espada que golpea no hace su fire en el
+  suelo (se gasto en el dragon); las demas siguen con su fire del suelo.
+- Nota honesta: la espada golpea SOLO a su objetivo guardado (el blanco de
+  la lluvia), igual que como funciona el fire retail. Si quieres que golpee a
+  CUALQUIER enemigo que este en su camino de caida, o un radio mas generoso
+  (6/8 unidades), es un cambio chico para la v31 — pideselo al que te arma
+  esto y sale solo con eso.
+
+MD5
+---
+entitiesmp.dll v30 .......................... 52729380ea250dfc6a57d942b6018e0e
+michael.smc (original) ....................... 842791c91fea65b3c96257d3fe85e19a
+angelknight_sword_fire.smc (original) ........ 7bb1368fc869fa4f68c567ec68179e18
+angelknight_sword_fire_b.smc (original) ...... 97e81f5e7d3605bef532f0b22d5796c3
+(base v24 intocada para comparar ............. c486cc10f7a403cc7cb1515fece09308)

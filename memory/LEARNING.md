@@ -1,3 +1,63 @@
+## Session 2026-12-05 (S57) — v30: the sword finally hits mid-air (the Main-wrapper pattern on the FreeFall family)
+
+### USER FEEDBACK
+"ehhhhhh pero olvidamos lo principal. buscaba era colocarle hitbox a la espada del ataque 2 del angelknight_sword q es tecnicamente el modelo de la espada del angel no modificar el michael o como diablos se diga." — the user rejects the michael (v29 fire-box) route and re-asks for THE SWORD's own hitbox. This closes the S55 verdict ("a sword hitbox mid-air = new DLL code = the forbidden stub zone"): the code was the only way, and the SAFE pattern existed all along (v11's Main wrapper).
+
+### WHAT THE RE FOUND (read-only, the full sword map)
+1. **Model naming truth**: the falling sword's model IS AngelKnight_Sword_Fire.SMC (the "fire" in the name is historical); michael.smc = the ground fire's body; angelknight_sword.smc = the melee sword. The rain (0x158670) spawns 10 swords per volley (cmp eax,0xa @0x158ad5 in the LIVE v24) — each with owner[+0x364]=angel, target[+0x368]=[angel+0x628], a pre-built DI at [+0x494], delay i*0.75 at [+0x380].
+2. **Main 0x15b1c0 = base 0x176780 + two FIRE_Flag polls.** Poll #2 (0x15b24b..0x15b2c3) is the fire trigger: state[+0x7c4]==1 && latch[+0x7d0]==0 && target[+0x368]!=0 → Fire(this,&target,&bonePos("R Hand"),50.0,state) + latch=1. Poll #1 (inverted) resets the latch + calls vt[157] when FIRE_Flag goes off.
+3. **Fire 0x15c1e0 aims DOWN in practice**: it creates the CIceWind (Michael.smc) at the sword's "R Hand" bone aimed at the stored target ONLY if a 20° cone check passes (cos const 0x354c1a08 = 20.0, 134 xrefs = SHARED, untouchable) — a flying dragon beside/above the falling sword always fails the cone → the fire spawns aimed straight down. That's why the ground fire NEVER reaches the flyers.
+4. **The retail damage-delivery recipe** (poison tick 0x214d60): DamageInfo ctor 0x35004c90 (thiscall) + FillDamageInfoParam(0x168980, thiscall, ret 8) + DI+0x50=type + victim->vt[+0x110](attacker,&DI) (ret 8). IsValidForEnemy 0x166b20 (ret 4) validates the target. CollisionDist 0x16a2f0 (ret 4) = center distance − 0.5×Zlen(enemy box) − 0.5×Zlen(OWN box) — the OWN .smc box feeds the distance!; GetRenderType(target) ∉ {9,0xA} → −1.0 sentinel.
+5. **The vtable 0x354e5034 (~320+ entries) is shared by FreeFall (swords) + CIceWind (fires/bullets)** — only 2 persisting stamps (0x158fab FreeFall ctor, 0x15c820 CIceWind New); two other stamps re-stamp 0x354e52b4 (a different family). vt[73]=Main @+0x124; the slot 0x354e5158 is HIGHLOW reloc-COVERED.
+
+### THE EDIT (v30 — the first DLL change since v24; ONE change)
+vt[73] slot 0x354e5158: 0x3515b1c0 → 0x359a9900 (our stub, .exp2, the old v14 zero zone) + a 208-byte reloc-free stub (all rel32 / vtable-indirect / immediates):
+gates (state==1 sword && latch==0 && target!=0 && owner-slot==156) → IsValidForEnemy → CollisionDist<=4.0f (retail fcom/fnstsw/test-ah idiom — capstone AND unicorn both reject FCOMIP!) → build DI (ctor + Fill(this=SWORD, field 1) + 0x72) → victim->vt[68](sword,&DI) → one-shot latch = NULL the stored target [+0x368] (the retail polls skip on target==0 → zero side effects; using [+0x7d0] instead would fire poll #1 = glitch) → tail-jmp retail Main with ecx=this.
+ASLR: the slot's EXISTING HIGHLOW reloc applies delta to the new value — zero .reloc edits. .text/.reloc/headers byte-identical.
+
+### THE CONFOUND CAUGHT (why v30 also restores 3 .smc boxes)
+CollisionDist subtracts 0.5×Zlen of the SWORD'S OWN box → the installed v27 box (Z 50.25) would turn the 4.0 contact threshold into a ~32-unit bubble. v30 ships: michael.smc pristine (undo v29) + angelknight_sword_fire{,_b}.smc retail (undo v25-27; exactly 2 lines each, diff-verified against the v27 zip).
+
+### VERIFICATION (regla #6)
+- fix_v30_swordhit.py: instruction-by-instruction re-disassembly (62 instrs), diff containment (only the slot + the stub zone), .text/.reloc/headers identical, deterministic rebuild (round-trip byte-exact). entitiesmp.dll v30 MD5 52729380ea250dfc6a57d942b6018e0e; stub 208 B MD5 24c1ed5a1086adc2defed7f07a4ff83c.
+- emu_v30_sword.py 12/12 ALL PASS: the gates (fire-visual state, retail latch, no target, retail-angel owner, no owner, invalid target, far 9.0), contacts (0.5/3.9/4.0 hit), delivery args (attacker=sword, &DI on the stack, DI+0x50=0x72), the one-shot latch on the second tick, stack+sentinel balance, ecx=this on arrival at retail Main, and the full ASLR rebase at 0x60000000 with the loader relocs applied.
+
+### RULES BORN
+#75 the v11 Main-wrapper pattern (vtable[73] slot swap + gated stub + tail-jmp retail) is THE safe way to add per-tick logic to a game entity family: the slot's existing HIGHLOW reloc makes the swap ASLR-safe with ZERO .reloc edits; keep the stub free of absolute refs (rel32 calls, vtable-indirect dispatch, immediates).
+#76 the direct damage-delivery recipe (no projectile needed): DI ctor 0x35004c90 + FillDamageInfoParam(attacker-entity, &DI, field) + DI+0x50 = type + victim->vt[68](attacker, &DI) — the exact poison-tick idiom; the damage source is the ATTACKER entity's own NpcData.
+#77 the cleanest one-shot latch for a spawned effect = NULL the stored target [+0x368]: the retail polls already skip on target==0, so there are zero side effects; NEVER use the retail latch [+0x7d0] for a custom hit (poll #1 fires on it).
+#78 CollisionDist (0x16a2f0) subtracts 0.5×Zlen of BOTH boxes (enemy AND own): the attacker's .smc box inflates/deflates any distance threshold — pin the box state (retail) before shipping a distance-based hit, and beware the −1.0 sentinel for GetRenderType ∉ {9,0xA}.
+#79 neither capstone 32-bit nor unicorn decodes FCOMIP (df f9): hand-built float compares must use the retail idiom (fcom st(1) + fnstsw ax + test ah,imm8) — fully emulable and Pentium-safe.
+
+### NEXT IF THE TEST FALLS SHORT
+- Higher contact radius: one immediate in the stub (0x40800000 = 4.0f → 6.0/8.0), nothing else.
+- Hit ANY enemy in the sword's path (not just the stored target): needs the AABB enemy-enumeration recipe (poison tick's container + 0x354be4b8 enumerator + team filter 0x33d9f0) — a bigger stub, same pattern.
+- If NO hit ever registers in game: check the sword's [0x7c4]==1 assumption at runtime (a log stub writing to a spare field would prove the gate path).
+
+---
+
+## Session 2026-12-05 (S56) — v29: the wrong-file mistake (class NAME ≠ model FILE)
+
+### USER FEEDBACK
+"No no podemos mejorar el ice no? xq eso afectaria a las icewind y las haria mas fuertes en ese caso no?. Y el codigo es lo unico que puede resolverlo verdad?" — the user vetoed the IceWind files (shared with the IceWind creatures) and asked whether the DLL was now the only way.
+
+### THE MISTAKE (and how the user's instinct caught it)
+v28 edited IceWind.smc + redIceWind.smc because S55 claimed "the fire's model = IceWind.smc". That claim was INFERRED from the class-manifest component name ({3, 0x56a01} = "EFNMClasses\IceWind.ecl" — the fire IS class CIceWind) and was never verified against the id→file mapping. Both halves of the user's instinct were right: (a) IceWind.smc/redIceWind.smc are the retail IceWind CREATURES' bodies (NpcIceWind2/NpcIceWind4 — verified in the binary), so touching them changes the IceWind cells; (b) the fix never needed the DLL.
+
+### LESSON 1 — rule #71: NEVER infer a model FILE from a class/.ecl NAME
+Trace the full chain: SetSkaModel(id) → the id's ONLY registration (the AddComponent cluster, proj 0x4987xx-0x49axx: `push <"EFNM...path">; push 0; push <id>; push <type>; mov ecx,<record/node>; call [0x354be218]`) → the filename string. Here: fire = class CIceWind ("IceWind.ecl") wearing **Michael.smc** ("EFNMModelsSV\NPC\Michael\Michael.smc" — the archangel spirit; its state effects are Michael\Attack_02/03/04\rebirth.mdl). A class named X does NOT wear X's model. Then CENSUS before calling the edit surgical: the id (0x56b0a = exactly 2 occurrences: definition + consumer) and the string (pushed once; no michael.ecl; no CNpcMichael export). That census is what makes the v29 edit provably surgical.
+
+### LESSON 2 — rule #72: the model lives in the RECORD's init THUNK, not the virtual SetDefaultProperties
+The exported ?SetDefaultProperties@CIceWind@@ (0x110080) is a FIELD-RESET (releases owner/target, zeroes positions). The model assignment lives in the class RECORD's init thunk 0x158bd0 (the 7-thunk trailer pattern of S28: SetPhysicsFlags/SetCollisionFlags/SetAlive/InitAsSkaModel/SetSkaModel/Jump). CBlackIceWind's exported SetDefaultProperties is just `jmp 0x110080`. When asking "what model does entity X wear", follow the record's thunks, not the C++ virtual names.
+
+### LESSON 3 — a DWORD-safe float is still a GLOBAL edit
+The "range 50.0" float @0x354c2580 (S55's "next lever") has 80+ .text references engine-wide: it is a SHARED constant. Editing it would silently change dozens of unrelated behaviors. ALWAYS count the xrefs of a .rdata constant before treating it as a per-feature knob. (This also retired that lever permanently.)
+
+### THE FIX (v29 — still 0 DLL bytes)
+michael.smc (the fire's REAL, exclusive model; original "Default" {-0.5,0,-0.5,0.5,2.7,0.5} = a matchstick): "Default" + ALLFRAMESBBOX → {-8.0,-23.5,-23.5, 8.0,23.5,23.5}. 2 lines, 0 DLL bytes, 0 IceWind collateral. verifica_v29.py ALL PASS (19 checks).
+
+---
+
 ## Session 2026-12-05 (S55) — v28: the fire's hitbox + why the sword was never the weapon
 
 ### USER FEEDBACK

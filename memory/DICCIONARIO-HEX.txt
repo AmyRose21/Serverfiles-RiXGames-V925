@@ -12,6 +12,50 @@ RVA 0x9a9000 .exp2  (seccion NUESTRA appended: vtable+metodos+registro de CNpcAn
 EXPORTS: 7053 funciones | *_DLLClass: 419 registros de clase
 IMPORT DIR: RVA 0x5c27d4 | IAT total slots: 1214
 
+--- S56: el REGISTRO DE COMPONENTES (como un id llega a un ARCHIVO) ---
+El DLL registra cada componente de cada clase en un CLUSTER de mini-funciones
+de init (proj 0x4987xx-0x49axx, una por registro, separadas por int3). Dos formas:
+  [A] AddComponent  [IAT 0x354be218]: push <"EFNM+ruta">; push 0; push <id>;
+      push <tipo>; mov ecx,<nodo/registro .data>; call  => tipo 3 = manifiesto
+      .ecl de clase, tipo 5 = archivo de modelo (.smc).
+  [B] CreateClass  [IAT 0x354be214]: push 0;0;0; push <nombre>; push <sizeof>;
+      push <id>; push <tipo>; mov ecx,<registro>; call => crea la clase
+      (id + alloc size + tipo).
+  "EFNM" = PREFIJO del namespace de datos del cliente: "EFNMClasses\X.ecl" ->
+  classes\x.ecl; "EFNMModelsSV\NPC\..." -> modelssv\npc\...
+LOS DEL FIRE (la familia espada/fire del angel, todo verificado S56):
+  {3, 0x45f01} = "EFNMClasses\FreeFallModel.ecl" @0x498802 (la ESPADA)
+  {5, 0x45f0a} = "EFNMModelsSV\NPC\AngelKnight\AngelKnight.SMC" @0x49881b
+  {3, 0x56a00} = "EFNMClasses\BasicEffect.ecl" @0x4989c2
+  {3, 0x56a01} = "EFNMClasses\IceWind.ecl" @0x4989db  <= EL FIRE: clase CIceWind
+  {5, 0x56b0a} = "EFNMModelsSV\NPC\Michael\Michael.smc" @0x498890 <= SU MODELO
+  (icewind.ecl = "Package: TFNM Bin\Entities.dll / Class: CIceWind")
+  init-thunk del fire (Initialize del record, el trailer de 7 thunks de S28):
+  0x158bd0 = SetPhysicsFlags(0x40000207) + SetCollisionFlags(0x37c02) +
+  SetAlive + InitAsSkaModel + SetSkaModel(0x56b0a) [0x158c20] + Jump(0x56a0031).
+  OJO (regla #72): ?SetDefaultProperties@CIceWind@@ EXPORTADO = 0x110080 = un
+  FIELD-RESET (libera owner/target, cera posiciones) — NO es donde se asigna el
+  modelo; el de CBlackIceWind = jmp 0x110080.
+CENSO QUIRURGICO (regla #71, S56): 0x56b0a aparece EXACTAMENTE 2 veces en todo
+  el binario (definicion 0x498890 + consumo 0x158c21); el string
+  "EFNMModelsSV\NPC\Michael\Michael.smc" se empuja 1 vez; NO existe michael.ecl
+  (classes/ tiene icewind/npcicewind/blackicewind/freefallmodel/basiceffect);
+  NINGUN export contiene "Michael"; efectos del fire:
+  "ModelsSV\NPC\Michael\Attack_02\rebirth.mdl" @0x354c4df0 (push 0x17425),
+  Attack_03 @0x354c4e1c (push 0x173ff), Attack_04 @0x354c4e48 (push 0x173d9).
+LOS DE LAS CRIATURAS ICEWIND (NUNCA TOCAR — regla #73):
+  NpcIceWind2 -> "ModelsSV\NPC\IceWind\IceWind.smc" (strings 0x354f44d0-area)
+  NpcIceWind4 -> "ModelsSV\NPC\IceWind\redIceWind.smc" (0x354f4a6c-area)
+  CBlackIceWind -> "ModelsSV\NPC\BlackIceWind\IceWind.smc" (0x354f479c-area)
+  bullet retail -> "ModelsSV\NPC\IceWind\IceWind\Icewind_bullet\icebullet.SMC"
+  CELL-MAPPER (criatura, NO el fire): fn 0x131c84-area, switch 0..0x2e, jump
+  table @0x35131d30; caso IceWind = push 0x354e04dc
+  ("ModelsSV\NPC\IceWind\IceWind.SMC") @0x131d00 — el UNICO otro consumidor
+  de una ruta IceWind.SMC en codigo, y es del lado CRIATURA.
+FLOAT range 50.0 @0x354c2580: 80+ referencias .text en todo el engine =
+  CONSTANTE COMPARTIDA — jamas usarla como palanca (regla: contar xrefs de toda
+  const .rdata antes de tratarla como knob de UNA feature).
+
 --- el registro CTClass (export *_DLLClass apunta AQUI; layout 100% verificado S22/S23) ---
 +0x00  0x3565bb5c  ancla lista/modulo (iguales en todas las clases)
 +0x08  0x3565bb60  ancla 2
@@ -348,3 +392,53 @@ EDIT v28: icewind.smc + redicewind.smc Stand+ALLFRAMESBBOX =
   DLL v24 INTACTO. Verificacion: verifica_v28.py ALL PASS.
 PROXIMA PALANCA: float range 50.0 @0x354c2580 (DWORD-safe, sin relocs) o el
   timing del FIRE_Flag en la anim Attack_02 del angel.
+
+--- S57: LA ESPADA DEL ATAQUE 2 — mapa completo + stub v30 (TODO verificado en el v24 vivo) ---
+NOMBRES (regla de S57): la espada que LLUEVE = Angelknight_Sword_Fire.SMC (el
+  "fire" del nombre es historico — ES la espada que cae); michael.smc = cuerpo
+  del fire del suelo; angelknight_sword.smc = espada melee (mano).
+LA LLUVIA VIVA (0x158670, base v24): 10 espadas/volea (cmp eax,0xa @0x158ad5;
+  S51 documento 7 en el retail de entonces), dispersion pwRandF*4.0 + 1.5
+  lateral + Y+7.5 (consts 0x354c5f10/0x354c8600/0x354cf180), pitch 90, delay
+  i*0.75 [0x354cab68]; cada espada (FreeFall 0x45f01): owner [edi+0x364]=angel,
+  target [edi+0x368]=[angel+0x628], pos [edi+0x36c..374], dir [edi+0x398..3a4],
+  timer [edi+0x380], DI [edi+0x494] (FillDamageInfoParam(this=ANGEL,1) +
+  [+0x4e4]=1 + [+0x4e8]=0xc), modelo CTString [edi+0x378].
+Main 0x15b1c0 (vt[73]): base 0x176780 + poll2 FIRE_Flag @0x15b24b
+  (state[+0x7c4]==1 && latch[+0x7d0]==0 && target[+0x368]!=0 -> Fire(this,
+  &target, &bonePos("R Hand"), 50.0, state) + latch=1) + poll1 @0x15b1e0
+  (FIRE_Flag apagado + latch!=0 + target!=0 -> latch=0 + vt[157] 0x15c170).
+Fire 0x15c1e0 (vt[158], +0x278): DI local (ctor 0x35004c90 + FillDamageInfoParam
+  (this=ESPADA, &DI, 1) 0x168980 ret8 + DI+0x50=0x72 @0x15c24f) + EIceWind
+  {owner=espada, target, range 50} + CreateEntity(0x56a01)=CIceWind en "R Hand"
+  orientado al target SOLO si CanAttackEnemy(cono cos 0x354c1a08=20.0 — 134
+  xrefs COMPARTIDA) pasa; sino RECTO ABAJO => el fire del suelo NUNCA apunta
+  al volador.
+ENTREGA DIRECTA (tick veneno 0x214d60 @0x215011-23, la receta): edx=[victim]+
+  0x110 (vt[68]); push &DI; push ATACANTE; ecx=victim; call edx (ret 8).
+  IsValidForEnemy 0x166b20 ret4 (vivo + equipo + no-owner + no-item).
+  CollisionDist 0x16a2f0 ret4 = dist centros - 0.5*Zlen(caja ENEMIGO)
+  - 0.5*Zlen(caja PROPIA) (0x16a220 = vector de posiciones; colas de caja via
+  GetModelInstance 0x354be04c + GetCurrentColisionBox 0x354beb9c; factor 0.5 @
+  0x354c1a30); GetRenderType (IAT 0x354be3a0) no en {9,0xA} -> -1.0 centinela.
+FillDamageInfoParam 0x168980: thiscall(this, &DI[+8], field[+0xc]) ret 8;
+  llena DI+2/4/6/8 (u16*0.01*nivel), +0xc..0x24 desde la tabla de campos.
+VTABLE 0x354e5034 (320+ entradas; strings "Michael\..." tras [322]):
+  73=Main @+0x124 (slot VA 0x354e5158), 68=ReceiveDamage 0x15c840 @+0x110,
+  104=ShouldHit 0x15c520 @+0x1a0, 130=SetDefaultProperties 0x15f5a0,
+  157=0x15c170 @+0x274, 158=Fire 0x15c1e0 @+0x278. Familia: FreeFall (ctor
+  0x158f70 con stamp 0x158fab PERSISTENTE) + CIceWind (New 0x15c7d0, stamp
+  0x15c820 PERSISTENTE); los stamps 0x158ea0/0x159040 re-sellan 0x354e52b4
+  (OTRA familia — no pasa por Main).
+.exp2 LIBRE: 0x9a9850..0x9aa000 en ceros (v14 zone 0x9a9900..0x9a9a3a
+  incluida); 0x9aa000..0x9bb3a0 OCUPADO (~70KB) — NO TOCAR.
+STUB v30 (SWORDHIT @ 0x9a9900, 208 B, MD5 24c1ed5a1086adc2defed7f07a4ff83c):
+  slot vt[73] 0x354e5158: 0x3515b1c0 -> 0x359a9900 (la entrada HIGHLOW de
+  .reloc ya existente aplica delta al valor nuevo = ASLR-safe, 0 edits).
+  gates: [+0x7c4]==1 / [+0x7d0]==0 / [+0x368]!=0 / [owner+0x364]->[+0x38ac]
+  ==156 -> IsValidForEnemy -> CollisionDist<=4.0f (push 0x40800000; fld [esp];
+  add esp,4; fcom st(1); fnstsw ax; test ah,1; jne nohit — FCOMIP NO existe en
+  capstone/unicorn, regla #79) -> ctor DI + Fill(this=ESPADA,1) + DI+0x50=0x72
+  + victim->vt[68](espada, &DI) -> latch: [+0x368]=0 -> jmp Main retail
+  (ecx=this). Cero refs absolutas (rel32/vtable-indirect/immediatos).
+  entitiesmp.dll v30 MD5 52729380ea250dfc6a57d942b6018e0e.

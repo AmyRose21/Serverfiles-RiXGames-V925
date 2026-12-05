@@ -43,12 +43,14 @@ TABLE OF RELEVANT BOXES
 Path (under "datos de rakion/modelssv/npc/") | entry | box (minX,minY,minZ,maxX,maxY,maxZ) | note
 angelknight/angelknight.smc                  | Collision | -0.6,0,-0.43,0.6,2.4,0.37 | angel body (melee target)
 angelknight/angelknight_b.smc                 | Collision | -0.6,0,-0.43,0.6,2.4,0.37 | black/red variant
-angelknight/angelknight_sword_fire/angelknight_sword_fire.smc     | Collision | v25: -1.0,-0.5,-8.0,1.0,0.5,3.25 | RAIN sword (this edit)
-angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc   | Collision | v25: -1.0,-0.5,-8.0,1.0,0.5,3.25 | RAIN sword variant (this edit)
+angelknight/angelknight_sword_fire/angelknight_sword_fire.smc     | Collision | v30: -0.5,-0.15,0.0500001,0.5,0.15,3.25 | RAIN sword (RESTAURADO retail en v30)
+angelknight/angelknight_sword_fire/angelknight_sword_fire_b.smc   | Collision | v30: -0.5,-0.15,0.0500001,0.5,0.15,3.25 | RAIN sword variant (RESTAURADA retail en v30)
 angelknight/angelknight_sword/angelknight_sword.smc                | Collision | -0.3,-0.1,-0.4,0.3,0.1,1.6 | melee sword (untouched)
 angelknight/angelknight_sword/angelknight_sword_b.smc              | Collision | -0.3,-0.1,-0.4,0.3,0.1,1.6 | melee variant (untouched)
-icewind/icewind.smc                           | Stand      | -0.5,0,-0.5,0.5,2,0.5 | the damaging projectile body
-icewind/icewind_bullet/icebullet.smc          | Default    | -0.5,-0.5,-0.5,0.5,0.5,1.5 | IceWind bullet
+michael/michael.smc                           | Default    | -0.5,0,-0.5,0.5,2.7,0.5 | the fire's damage body (v30: RESTAURADO pristine; v29 superseded)
+icewind/icewind.smc                           | Stand      | -0.5,0,-0.5,0.5,2,0.5 | IceWind CREATURE body (NpcIceWind2) — user-VETOED, never edit (rule #73)
+icewind/redicewind.smc                        | Stand      | -0.5,0,-0.5,0.5,2,0.5 | RED IceWind CREATURE body (NpcIceWind4) — VETOED (rule #73)
+icewind/icewind_bullet/icebullet.smc          | Default    | -0.5,-0.5,-0.5,0.5,0.5,1.5 | IceWind bullet (retail creature projectile)
 dragon/dragon.smc                             | Stand      | -1.75,0,-2.75,1.75,2.5,2.75 | flying dragon (Y 2.5 tall, Z 5.5 long)
 dragon/dragon.smc                             | CollisionDie | -0.5,1,-2.5,0.5,1.4,1.5 | death box
 blazer/blazer.smc                             | Stand      | -0.5,0,-0.5,0.5,2,0.5 | sky blazer body
@@ -74,27 +76,46 @@ In-game result (user, same day): "aun no puede golpearlo, 20 no es suficiente".
 MD5 v26: normal 60366971e4573c0914247603864ebb21
          _B     b6d1d3e34c051fc5968b932d65796033
 
-V28 EDIT (S55, 2026-12-05) — CURRENT: THE FIRE'S BOX (the real damager)
+V28 EDIT (S55, 2026-12-05) — SUPERSEDED BY S56/v29: WRONG FILE (never install)
+---------------------------------------------------------------------------
+S55 claimed the fire's model was IceWind.smc, inferred from the class-manifest
+name ({3,0x56a01} = "EFNMClasses\IceWind.ecl") — the id->file mapping was never
+verified. S56 proved the fire's model = Michael.smc; IceWind.smc/redIceWind.smc
+are the retail IceWind CREATURES' bodies (NpcIceWind2/4) — the exact collateral
+the user vetoed. v28 widened both IceWind files:
+
+    MD5 v28: icewind.smc     7996c3049dacd9b55372009b02e672f8
+             redicewind.smc 1f04f2e53dc8002a3272701f74bf0981
+If it was ever installed, restore the originals from git
+(MD5s 67c2d3d74ce7f3479e477247c040f5d0 / a9fc7c4058d20712ea7b996bfd24d7a1).
+
+V29 EDIT (S56, 2026-12-05) — CURRENT: THE FIRE'S REAL BOX (Michael.smc)
 -----------------------------------------------------------------------
-S55 RE: the falling sword is 100% cosmetic (no damage code in FreeFall::Main);
-Fire (0x15c1e0) spawns the CIceWind entity (CreateEntity 0x56a01) at the "R Hand"
-bone with {target, range 50.0, DamageInfo 0x72} — THE FIRE IS THE ONLY DAMAGER.
-CIceWind::SetDefaultProperties 0x158bd0 = SetSkaModel(0x56b0a) => IceWind.smc,
-whose "Stand" box is "the damaging projectile body". v28 widens IT:
+S56 RE (read-only, on the GitHub entitiesmp.dll = live v24, MD5 c486cc10): the
+fire's init thunk 0x158bd0 calls SetSkaModel(0x56b0a), and the ONLY registration
+of 0x56b0a in the whole binary (proj 0x498890) maps it to
+"EFNMModelsSV\NPC\Michael\Michael.smc" — the Michael archangel spirit (its state
+effects: Michael\Attack_02/03/04\rebirth.mdl). CENSUS: 0x56b0a appears exactly
+TWICE (definition + consumer); the name-string is pushed once; no michael.ecl;
+no CNpcMichael export; the only other IceWind.SMC path consumer is the CELL-mapper
+(0x131c84, creature side). => Michael.smc is EXCLUSIVELY the fire's damage body.
 
-    original: ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;      (X 1, Y 2, Z 1)
-              "Stand"      {-0.5,0,-0.5,0.5,2,0.5;}
-    v28:      ALLFRAMESBBOX -8.0,-23.5,-23.5,8.0,23.5,23.5;
-              "Stand"      {-8.0,-23.5,-23.5,8.0,23.5,23.5;}
+    original: ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;     (X 1, Y 2, Z 1)
+              "Default"    {-0.5,0,-0.5,0.5,2.7,0.5;}   (a matchstick — why the
+                                                          ground fire never
+                                                          reached the flyers)
+    v29:      ALLFRAMESBBOX -8.0,-23.5,-23.5,8.0,23.5,23.5;
+              "Default"    {-8.0,-23.5,-23.5,8.0,23.5,23.5;}
 
-X 16 wide, Y 47 tall (column up from the ground fire), Z 47 long (reach toward
-the target — the fire spawns oriented at it). BOTH variants (icewind.smc,
-redicewind.smc = the black/red angel's fire).
-MD5 v28: icewind.smc     7996c3049dacd9b55372009b02e672f8
-         redicewind.smc 1f04f2e53dc8002a3272701f74bf0981
-MD5 originales (git HEAD): 67c2d3d74ce7f3479e477247c040f5d0 / a9fc7c4058d20712ea7b996bfd24d7a1
-DLL: untouched (v24 c486cc10f7a403cc7cb1515fece09308).
-NEXT LEVER (documented): the range-50.0 float @0x354c2580 (DWORD-safe, no relocs).
+X 16 wide (forgiveness for the 4.0-unit rain dispersion), Y 47 tall (column up
+from the ground fire), Z 47 long (the fire spawns ORIENTED at the saved dragon
+target — +Z is the reach toward it).
+MD5: original 842791c91fea65b3c96257d3fe85e19a | v29 d3a9784778a79b64b1371390a3ed7002
+DLL: untouched (v24 c486cc10f7a403cc7cb1515fece09308) and NOT shipped.
+IceWind files: untouched and NOT shipped (the user's veto respected).
+Ladder (rule #65, L=47 also feeds the fire's sector-sample distance): if ALL
+fire damage stops -> step down 32, then 26; if the highest dragons still miss
+-> step up 63, then 79. Always 2 lines, never the DLL.
 
 V27 EDIT (S54, 2026-12-05) — SUPERSEDED AS A DAMAGE LEVER (sword box = cosmetic)
 ------------------------------------------------------------------------------
@@ -103,12 +124,27 @@ The sword's box (v25 8 up / v26 20 up / v27 47 up, column {-1.5,-0.75,-47.0,
 distance (eye+dir*L) — it was NEVER a damage volume (S55). Keep it or roll it
 back; it does not affect damage either way.
 
+
+V30 EDIT (S57, 2026-12-05) — CURRENT: LAS 3 CAJAS A RETAIL + EL HIT ES DEL STUB
+-------------------------------------------------------------------------------
+El dano de la espada en el aire NO viene de ninguna caja: es el stub v30
+(slot vt[73] -> 0x9a9900, ver DICCIONARIO-HEX S57). Las cajas se restauran a
+retail porque CollisionDist (0x16a2f0) resta 0.5*Zlen de la caja PROPIA del
+atacante (regla #78): con la caja v27 (Z 50.25) el umbral de contacto 4.0
+seria una burbuja de ~32 unidades.
+    michael.smc:  v29 {-8,...} -> ORIGINAL (842791c9...)
+    sword_fire{,_b}.smc: v27 {-1.5,-0.75,-47,...} -> ORIGINAL
+        ALLFRAMESBBOX -0.5,0,-0.5,0.5,2,0.5;  "Collision" {-0.5,-0.15,0.0500001,0.5,0.15,3.25;}
+        (MD5s 7bb1368fc869fa4f68c567ec68179e18 / 97e81f5e7d3605bef532f0b22d5796c3)
+Superadas: v25 (8 arriba), v26 (20), v27 (47), v29 (michael 16x47x47).
+
 HOW TO EDIT / VERIFY
 --------------------
 python scripts/hitbox_smc_tool.py check  <file.smc>
 python scripts/hitbox_smc_tool.py set-default <file.smc> [--backup DIR]
 python scripts/hitbox_smc_tool.py set <file.smc> --min x,y,z --max x,y,z
-python scripts/verifica_v28.py        # static battery (FIRE box), ALL PASS required
+python scripts/verifica_v29.py        # static battery (fire box), ALL PASS required
+python scripts/verifica_v28.py        # superseded battery (kept for the record)
 python scripts/verifica_v27.py        # static battery (sword box), ALL PASS
 
 RULES
@@ -129,3 +165,14 @@ RULES
     FatalError — this family's models must carry FIRE_Flag/HIT_Flag/R Hand.
 #70 trace the damage volume before tuning boxes: follow Fire/CreateEntity + the
     spawned entity's SetDefaultProperties SetSkaModel — edit the DAMAGER.
+#71 (S56) NEVER infer a model file from a class/.ecl NAME — trace the component
+    id to its ONLY registration (AddComponent cluster proj 0x4987xx-0x49axx) and
+    read the filename string; then CENSUS id + string before calling an edit
+    surgical. A class named CIceWind wears Michael.smc here.
+#72 (S56) the model assignment lives in the class RECORD's init THUNK (0x158bd0,
+    the 7-thunk trailer), NOT in the exported virtual SetDefaultProperties
+    (0x110080 = a field-reset).
+#73 (S56) IceWind.smc / redIceWind.smc = retail IceWind CREATURE bodies
+    (NpcIceWind2 / NpcIceWind4) — user-vetoed, never edit.
+#74 (S56) Michael.smc = the fire's EXCLUSIVE damage body — the only entity in
+    the whole game wearing it; the correct and surgical edit target (v29).
