@@ -1,0 +1,53 @@
+
+=== STATIC v42 angel x1.35 (MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6) ===
+  [PASS] 1. .exp2 VirtSize/RawSize 0x12800 — V=0x12800 R=0x12800
+  [PASS] 2. archivo 0x6EF400 y raw == EOF
+  [PASS] 3. SizeOfImage cubre el cave (0x359BB68D < end) — 0x359bc000
+  [PASS] 4. cave lineal: ret 8 unico en +0x8A (141 bytes), sin int3 — rets=[(47, '0x8a', '8')]
+  [PASS] 6. gate cmp [esi+0x38ac],0x9C presente — @cave+0x5B
+  [PASS] 6b. jne salta push(MULT)+fmul+add (11 bytes) — jne -> 0x359BB672 (esperado 0x359BB672)
+  [PASS] 6c. bloque saltado = push MULT; fmul [esp]; add esp,4 — ['push 0x3faccccd', 'fmul dword ptr [esp]', 'add esp, 4']
+  [PASS] 7. MULT=1.35 (0x3FACCCCD) en cave @file 0x6EF268
+  [PASS] 8. estructura == CAVE_A lobo (instrucciones identicas; saltos +0xC max)
+  [PASS] 9. cero direcciones absolutas de imagen en el cave — []
+  [PASS] 10. .reloc byte-identico a v41
+  [PASS] 11. cero relocs apuntando al bloque nuevo [0x9BB600,0x9BB800) — bad=0
+  [PASS] 12. caves lobo (0x6EF000..0x6EF200) byte-identicos a v41
+  [PASS] 13. los 4 sites del lobo siguen apuntando a sus caves v41
+  [PASS] 14. site angel 0x351585A7 -> cave 0x359BB600 — -> 0x359BB600
+  [PASS] 14. site angel 0x351586F4 -> cave 0x359BB600 — -> 0x359BB600
+  [PASS] 15. fn 0x35158540: diff == solo el call (2 bytes) — diffs=['0x69', '0x6a']
+  [PASS] 15. fn 0x35158670: diff == solo el call (2 bytes) — diffs=['0x86', '0x87']
+  [PASS] 16. sitios anim NO-ataque del angel (idle/walk/run/rise/replay/archangel) intactos
+  [PASS] 17. tabla A de estados byte-identica (eventos 0x045F0009/0x045F000C intactos)
+  [PASS] 18. pool de nodos 0x9A9B00+ y stubs v37 intactos vs v41
+  [PASS] 19. cero dd-referencias al cave (solo rel32 de los sites) — []
+  [PASS] 20. vista loader: PE parsea OK, SizeOfImage 0x9BC000
+
+=== STATIC ctrl x1.0 (MD5 102a813de8aa39617735c8172eb5c518) ===
+  [PASS] 1. .exp2 VirtSize/RawSize 0x12800 — V=0x12800 R=0x12800
+  [PASS] 2. archivo 0x6EF400 y raw == EOF
+  [PASS] 3. SizeOfImage cubre el cave (0x359BB68D < end) — 0x359bc000
+  [PASS] 4. cave lineal: ret 8 unico en +0x8A (141 bytes), sin int3 — rets=[(47, '0x8a', '8')]
+  [PASS] 6. gate cmp [esi+0x38ac],0x9C presente — @cave+0x5B
+  [PASS] 6b. jne salta push(MULT)+fmul+add (11 bytes) — jne -> 0x359BB672 (esperado 0x359BB672)
+  [PASS] 6c. bloque saltado = push MULT; fmul [esp]; add esp,4 — ['push 0x3f800000', 'fmul dword ptr [esp]', 'add esp, 4']
+  [PASS] 7. MULT=1.0 (0x3F800000) en cave @file 0x6EF268
+  [PASS] 8. estructura == CAVE_A lobo (instrucciones identicas; saltos +0xC max)
+  [PASS] 9. cero direcciones absolutas de imagen en el cave — []
+  [PASS] 10. .reloc byte-identico a v41
+  [PASS] 11. cero relocs apuntando al bloque nuevo [0x9BB600,0x9BB800) — bad=0
+  [PASS] 12. caves lobo (0x6EF000..0x6EF200) byte-identicos a v41
+  [PASS] 13. los 4 sites del lobo siguen apuntando a sus caves v41
+  [PASS] 14. site angel 0x351585A7 -> cave 0x359BB600 — -> 0x359BB600
+  [PASS] 14. site angel 0x351586F4 -> cave 0x359BB600 — -> 0x359BB600
+  [PASS] 15. fn 0x35158540: diff == solo el call (2 bytes) — diffs=['0x69', '0x6a']
+  [PASS] 15. fn 0x35158670: diff == solo el call (2 bytes) — diffs=['0x86', '0x87']
+  [PASS] 16. sitios anim NO-ataque del angel (idle/walk/run/rise/replay/archangel) intactos
+  [PASS] 17. tabla A de estados byte-identica (eventos 0x045F0009/0x045F000C intactos)
+  [PASS] 18. pool de nodos 0x9A9B00+ y stubs v37 intactos vs v41
+  [PASS] 19. cero dd-referencias al cave (solo rel32 de los sites) — []
+  [PASS] 20. vista loader: PE parsea OK, SizeOfImage 0x9BC000
+
+=== v42: 23/23 | ctrl: 23/23 ===
+STATIC: TODOS PASS

@@ -1,0 +1,24 @@
+== creatures.dat v39 — verificacion estatica ==
+  [PASS  1] tamano archivo == 160*8316 + 160*363 (1388640 bytes)
+  [PASS  2] MD5 v39 == 6b176e86ebcb497b2d75e1fe4fc6e0d5 6b176e86ebcb497b2d75e1fe4fc6e0d5
+  [PASS  3] s15 v39 == flat 2.5 (99 niveles) nv1=2.5 nv99=2.5
+  [PASS  4] s15 bloque106 v39 == retail BYTE A BYTE 
+  [PASS  5] s15 bloque106 v39 == base pre-v38 BYTE A BYTE 
+  [PASS  6] serie s2 (Attack) intacta vs v38 (nv1=65) 
+  [PASS  7] serie s4 (Energy) intacta vs v38 (nv1=385) 
+  [PASS  8] serie s8 (Attack Speed) intacta vs v38 (nv1=1.2) 
+  [PASS  9] serie s10 (Speed (distance)) intacta vs v38 (nv1=3) 
+  [PASS 10] serie s12 (Attack Speed (d.)) intacta vs v38 (nv1=1.5) 
+  [PASS 11] gate s4_angel == 3000 (3000)
+  [PASS 12] gate s10_angel == 0.5 (0.5)
+  [PASS 13] gate s16_angel == 4.95 (4.949999809265137)
+  [PASS 14] bloque 156 (angel) v39 == v38 byte a byte 
+  [PASS 15] bloque 137 (golden wolf) == retail byte a byte 
+  [PASS 16] bloque 138 (white wolf) == retail byte a byte 
+  [PASS 17] diff v39 vs v38 confinado a s15 bloque 106 (396 bytes distintos)
+  [PASS 18] diff v39 vs v38 == EXACTAMENTE 99 dwords (1 por nivel) (99 dwords)
+  [PASS 19] diff v39 vs base pre-v38 confinado a las 6 series del bloque 106 
+  [PASS 20] diff v39 vs retail confinado a bloques 106 y 156 
+  [PASS 21] repo entitiesmp.dll sigue siendo v38 (sin cambios) cd9fe450b68b78bade3293cc4e6c6844
+
+== RESULTADO: 21 PASS / 0 FAIL ==

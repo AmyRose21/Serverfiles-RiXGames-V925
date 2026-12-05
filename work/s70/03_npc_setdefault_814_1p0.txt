@@ -1,0 +1,59 @@
+=== CNpcBase::SetDefaultProperties — RVA 0x167650, zona 0x167ee3: [0x814] = 1.0f ===
+binario: entitiesmp.dll  VA 0x35167ee3 (RVA 0x167ee3)
+
+NOTAS:
+  fld1 ; fstp dword ptr [esi+0x814]  =>  TODA criatura NPC arranca con anim speed 1.0
+  [0x7dc] = 0 (edi) ; [0x7f8]=0 (prior target) ; [0x818]=0xff0000ff ; [0x820]=0x48
+  NINGUNA columna de creatures.dat alimenta [0x814] (verificado: cero escrituras en InitializeVar/SetLevel)
+  unicos otros writers de [0x814] en entitiesmp: Read_t (restore de stream) y Fuss (RemoveFromFuss) — no son rutas de combate NPC
+
+0x35167ecf: add       byte ptr [eax], al
+0x35167ed1: call      dword ptr [0x354be058]
+0x35167ed7: mov       ecx, dword ptr [esi + 0x7f8]
+0x35167edd: call      dword ptr [0x354be054]
+0x35167ee3: fld1      
+0x35167ee5: mov       dword ptr [esi + 0x7f8], edi
+0x35167eeb: fstp      dword ptr [esi + 0x814]
+0x35167ef1: fld       dword ptr [0x354c1a4c]
+0x35167ef7: mov       dword ptr [esi + 0x7fc], edi
+0x35167efd: mov       dword ptr [esi + 0x800], edi
+0x35167f03: mov       dword ptr [esi + 0x804], edi
+0x35167f09: mov       dword ptr [esi + 0x808], edi
+0x35167f0f: mov       dword ptr [esi + 0x80c], edi
+0x35167f15: mov       dword ptr [esi + 0x810], edi
+0x35167f1b: mov       dword ptr [esi + 0x818], 0xff0000ff
+0x35167f25: mov       dword ptr [esi + 0x81c], edi
+0x35167f2b: mov       dword ptr [esi + 0x820], 0x48
+0x35167f35: mov       dword ptr [esi + 0x824], edi
+0x35167f3b: mov       dword ptr [esi + 0x828], edi
+0x35167f41: mov       dword ptr [esi + 0x82c], edi
+0x35167f47: mov       dword ptr [esi + 0x830], edi
+0x35167f4d: fst       dword ptr [esi + 0x834]
+0x35167f53: mov       ecx, esi
+0x35167f55: fstp      dword ptr [esi + 0x838]
+0x35167f5b: call      dword ptr [0x354be440]
+0x35167f61: mov       ecx, dword ptr [ebp - 4]
+0x35167f64: pop       edi
+0x35167f65: pop       esi
+0x35167f66: xor       ecx, ebp
+0x35167f68: pop       ebx
+0x35167f69: call      0x353fe9de
+0x35167f6e: mov       esp, ebp
+0x35167f70: pop       ebp
+0x35167f71: ret       
+0x35167f72: int3      
+0x35167f73: int3      
+0x35167f74: int3      
+0x35167f75: int3      
+0x35167f76: int3      
+0x35167f77: int3      
+0x35167f78: int3      
+0x35167f79: int3      
+0x35167f7a: int3      
+0x35167f7b: int3      
+0x35167f7c: int3      
+0x35167f7d: int3      
+0x35167f7e: int3      
+0x35167f7f: int3      
+0x35167f80: push      ebp
+0x35167f81: mov       ebp, esp

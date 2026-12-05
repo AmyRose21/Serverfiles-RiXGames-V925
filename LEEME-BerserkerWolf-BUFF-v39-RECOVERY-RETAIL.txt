@@ -1,0 +1,93 @@
+================================================================================
+LEEME — BERSERKER WOLF v39 — RECOVERY TIME A RETAIL (FIX DEL BUG DE ATAQUE)
+================================================================================
+Fecha: 2026-12-06 | Entidad: RiXGames V925 | Sobre: v38 (que ya tienes instalado)
+================================================================================
+
+QUE ES v39 (resumen en 10 lineas)
+----------------------------------
+1. FIX DEL BUG DE ATAQUE que encontraste en juego con la v38: le devuelvo el
+   Recovery Time del lobo berserker EXACTAMENTE a como estaba (2.5, constante
+   en los 99 niveles) — con 1.9 se bugeaba la cadena de ataque (hacia el
+   ataque pero el 2do golpe no salia).
+2. CAMBIA SOLO creatures.dat. EL entitiesmp.dll NO CAMBIA NI UN BYTE: deja
+   instalado el v38 que ya tienes (el del imparable del berserker + todo lo
+   del angel v37). Este zip trae SOLO el creatures.dat corregido.
+3. TODO LO DEMAS DEL BUFF QUEDA INTACTO: Energy 385, Attack 65, Attack Speed
+   1.2 (escalando a 0.5), Attack Speed (d.) 1.5 (escalando a 0.5),
+   Speed (distance) 3.0 — y el IMPARABLE estilo Diablo (no cae, no stun,
+   no veneno, no debilitamiento).
+4. Que se cambio EXACTAMENTE: una sola serie (s15 = Recovery Time) del bloque
+   106 del berserker, 99 niveles: 1.9 constante -> 2.5 constante, copiada
+   BYTE A BYTE del retail original (no re-derivada: es la serie exacta del
+   archivo original).
+5. NADA mas se toco: el resto del bloque 106 (las otras 6+ series bufeadas y
+   las 19 intactas), el angel (bloque 156), golden wolf (137), white wolf
+   (138) y los otros 157 bloques quedan IDENTICOS a la v38/retail.
+6. La leccion (para el registro): el Recovery Time NO es un stat libre — esta
+   atado al timing de la maquina de estados del ataque (la ventana entre los
+   2 golpes del combo del berserker). Bajarlo del retail hace que el estado
+   avance antes de que dispare el 2do golpe. NO volver a bajarlo.
+   (Registrado en DATOS-ENCONTRADOS-VERIFICADOS.txt entry #3.)
+7. Stats finales del berserker nv1 (panel del libro de criaturas):
+
+   Stat del panel      Antes (retail)   v38        v39 (ESTA)
+   Energy              220              385        385
+   Attack              45               65         65
+   Attack Speed        2.0              1.2        1.2
+   Attack Speed (d.)   2.0              1.5        1.5
+   Speed (distance)    4.0              3.0        3.0
+   Recovery Time       2.5              1.9 (BUG)  2.5 (= retail)
+
+8. Verificacion: estatica 21/21 (scripts/v39_static_verify.py):
+   s15 == retail byte a byte == como estaba; las otras 5 series bufeadas
+   intactas; angel byte a byte igual que v38; golden/white byte a byte
+   retail; diff total v38 -> v39 == EXACTAMENTE los 99 dwords de la serie
+   recovery (nada mas). El DLL sigue siendo el v38 verificado.
+9. MD5 creatures.dat v39: 6b176e86ebcb497b2d75e1fe4fc6e0d5
+10. MD5 entitiesmp.dll v38 (NO cambia, referencia): cd9fe450b68b78bade3293cc4e6c6844
+
+INSTALACION
+-----------
+1. NO toques el entitiesmp.dll — deja el v38 que ya tienes en
+   Client V925RiXGames\Bin\ (si tienes dudas: MD5 cd9fe450...).
+2. creatures.dat (el de este zip) -> reemplaza TODAS las copias que uses del
+   repo (raiz, DataSetup\, datos de rakion\datasetup\, client-data\) para que
+   queden coherentes. Es la v38 que ya tenias + el recovery 2.5 restaurado.
+3. Rollback si algo falla: creatures.dat v38 f0dd5fb0d2a239f3424981467e512197
+   (con el bug del 2do ataque) | raiz pre-v38 be1d0bd9d9a2ddd1faf049d69481a0cb
+   (sin buff) | retail puro e8540aa8fb5fd5bb1ed2a5b5874d82ec.
+
+COMO PROBAR EN JUEGO
+--------------------
+1. ATAQUE ARREGLADO: el berserker debe encadenar sus 2 golpes normalmente
+   (el 2do ataque SI sale, sin bugs), igual que siempre hacia.
+2. BUFF: panel nv1 Energy 385 / Attack 65 / Recovery 2.5 / Attack Speed 1.2 /
+   Atk Spd (d) 1.5 / Speed (distance) 3.0; y pegando visiblemente mas fuerte
+   y mas rapido que el original.
+3. IMPARABLE: pegale con TODO (espada, flechas, magia, skills con stun,
+   veneno): NUNCA cae al suelo ni hace animacion de dolor (como un Diablo /
+   como tu angel); SI pierde vida, retrocede con el empujon y da CP.
+4. GOLDEN WOLF y WHITE WOLF: igual que siempre (100% retail, ni sus stats ni
+   su comportamiento cambiaron).
+5. TUS SISTEMAS: angel imparable, nube de veneno y lluvia de espadas igual
+   que en v37/v38.
+6. Si algo crashea: manda el informe WER/MonitorRix (modulo + offset).
+
+ARCHIVOS DE ESTA SESION (todo en el zip)
+----------------------------------------
+- creatures.dat                         — v39 (recovery 2.5 retail + buff v38)
+- MANIFEST-MD5-v39.txt                  — checksums + linaje
+- memory/                               — cache completa al dia (WORKLOG S69,
+                                          DATOS-ENCONTRADOS-VERIFICADOS con la
+                                          entry #3 = el bug del recovery,
+                                          DICCIONARIO-BERSERKER actualizado,
+                                          LEARNING S69, CACHE 6e, etc.)
+- scripts/re_s15_check.py              — dump s15 en las 3 lineas
+                                          (retail / pre-v38 / v38)
+- scripts/v39_build.py                  — el builder (gates angel antes de
+                                          escribir; serie retail copiada byte
+                                          a byte, NO re-derivada)
+- scripts/v39_static_verify.py          — bateria estatica 21/21
+- work/s69/s15_lineage_check.txt       — evidencia: s15 en las 3 lineas
+- work/s69/v39_static_verify.txt       — evidencia: salida completa 21/21

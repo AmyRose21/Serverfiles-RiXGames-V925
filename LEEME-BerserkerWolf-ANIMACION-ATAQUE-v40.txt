@@ -1,0 +1,105 @@
+================================================================================
+v40 — BERSERKER WOLF: ANIMACION DE ATAQUE x1.5 (solo ataque) — S71
+================================================================================
+Fecha: 2026-12-06 | Base: entitiesmp.dll v38 (cd9fe450) + creatures.dat v39
+                                                                 (SIN CAMBIOS)
+
+QUE HACE
+---------
+Acelera SOLO las animaciones de ATAQUE (Attack_01 y Attack_02) del lobo
+berserker: se ven 50% mas rapidas (1.5x). La cadencia real (cada cuanto pega)
+ya la tenias acelerada por el buff v38 (s8/s12 en creatures.dat); ahora el
+GESTO acompana: el lobo se ve golpear tan rapido como realmente golpea.
+
+- Solo ataque: idle / caminar / correr / levantarse / muerte / golpeado /
+  recall quedan a velocidad retail (1.0). Nada mas cambia.
+- Solo el berserker: ninguna otra criatura (golden/white/angel/boss) tiene
+  1 byte distinto. Jugadores: 0 cambios.
+- Se COMBINA con el slow: si el lobo esta relentizado (ej. black icewind
+  enemigo: speed 0.5), el ataque se anima a 0.5 x 1.5 = 0.75 — el slow sigue
+  frenandolo y el bufete sigue ayudando, como un jugador con haste + slow.
+- Estado "struck" (golpeado, flag [0x7dc]==2): velocidad forzada 1.0 retail
+  (comportamiento original respetado).
+- El campo de velocidad de animacion [npc+0x814] NO se escribe nunca: se CLONA
+  el codigo que lo lee y el clon multiplica por 1.5 al leerlo. El sistema de
+  slow (xHoppingMemory) queda 100% intacto.
+
+COMO FUNCIONA (resumen tecnico)
+-------------------------------
+El lobo reproduce sus animaciones por 4 caminos (2 por ataque). Se clonaron las
+2 funciones compartidas en un hueco de relleno de .exp2 (padding real entre
+bloques, verificado todo-ceros y sin referencias) y los 4 call sites (5 bytes
+cada uno, mismo E8) apuntan ahora a los clones. Diferencia unica de cada clon:
+speed = [npc+0x814] * 1.5 en vez de [npc+0x814]. Los clones son 100%
+posicion-independientes (ASLR-safe, 0 relocs nuevas): constantes via
+push imm32, imports via thunks jmp [IAT] de .text. Verificado:
+bateria estatica 60/60 PASS + emulacion x86 (unicorn) 21/21 PASS — las
+baterias atraparon y corrigieron 3 bugs de codificacion antes de entregar
+(fmul mal codificado como fadd, fst como fstp, y la constante 0.05f mal
+copiada: 0x3DCCCCCD en vez de 0x3D4CCCCD).
+
+INSTALAR
+--------
+1. Reemplaza entitiesmp.dll del servidor por el de este zip.
+2. creatures.dat QUEDA IGUAL (el v39 que ya tienes instalado — este zip no lo
+   trae porque NO cambia). El imparable y el buff de stats siguen intactos.
+
+AJUSTAR LA VELOCIDAD (opcional, editor hex)
+-------------------------------------------
+El multiplicador 1.5f vive en 2 dwords del entitiesmp.dll v40:
+  offset hex 0x6DD75C  (clon variante A — Attack_01/02 entrada de estado)
+  offset hex 0x6DD79D  (clon variante D — Attack_01/02 inicio del golpe)
+Cambiar AMBOS al mismo valor (little-endian):
+  1.3f = 3FA66666 | 1.4f = 3FB33333 | 1.5f = 3FC00000 (actual) |
+  1.6f = 3FCCCCCD | 1.67f = 3FD5EB85 (match visual exacto con la cadencia
+  buffeada de nv1: 2.0/1.2)
+Recomendado quedarse en 1.3..1.5 (rango seguro: valores mayores hacen que la
+animacion termine demasiado antes que el golpe y el lobo "espera" en pose final).
+
+POR QUE NO ESCALA POR NIVEL (tu duda)
+-------------------------------------
+Correcto: NO puede escalar por nivel, y asi es tambien en retail: ninguna
+columna de creatures.dat alimenta la velocidad de animacion ([npc+0x814]
+nace 1.0 fijo para TODA criatura en CNpcBase::SetDefaultProperties). En
+retail el propio s8 baja de 2.0 (nv1) a 0.5 (nv99) — 4x mas cadencia — con la
+animacion SIEMPRE a 1.0: Softnyx nunca acoplo animacion con nivel ni stat.
+Los stats s8/s12 escalan la CADENCIA (FireOrHit), nunca el gesto. Si mas
+adelante quieres que la animacion siga al stat por nivel (formula en el
+clon leyendo [npc+0x588]), se puede hacer como v41.
+
+POR QUE EL SLOW SI FUNCIONA EN CRIATURAS (y el haste no existia)
+----------------------------------------------------------------
+El slow es un SISTEMA DE ESTADO compartido: la entidad de estado (ej. la que
+suelta el icewind) se cuelga de la victima ([status+0x540] = host) y registra
+un OVERRIDE sobre la propiedad de la victima (el sistema se llama
+xHoppingMemory@Xenesis: cada propiedad puede apilar overrides con prioridad;
+ChangeAnimation lee el valor efectivo). Como la propiedad [npc+0x814] existe
+en TODAS las entidades, el slow afecta a jugadores Y criaturas por el mismo
+camino. El haste del jugador en cambio NO es un estado: es el sistema
+per-item de LUA (anillo Deathblow: SwingDrawSpeed/SwingShootSpeed ->
+[player+0x2f14]/[player+0x2f1c] -> animators t*(1+speed)) que solo existe
+para el equipo del jugador. Nadie construyo nunca el camino equivalente
+para criaturas — por eso el slow si y el haste no. Este v40 construye ese
+camino para el berserker (sin tocar el sistema de slow).
+
+QUE PROBAR EN JUEGO
+-------------------
+1. Animacion de ataque del berserker visiblemente mas rapida (1.5x), tanto
+   el mordisco 1 como el 2 del combo, sin verse "a millon".
+2. Caminar/correr/idle/morir a velocidad normal.
+3. Con slow de icewind enemigo encima: ataque se ve 0.75 (lento pero no
+   congelado); al quitarse el slow vuelve a 1.5.
+4. Golden wolf / white wolf / angel boss / diablo boss: comportamiento
+   identico a antes (retail).
+5. Cadencia de golpes e imparable exactamente igual que v39.
+6. Estabilidad: dejar al lobo peleando varios minutos (sin crash).
+
+ARCHIVOS
+--------
+entitiesmp.dll          v40 (e1f8b3f76852b3d12d51cba2a2279da1) — el unico cambio
+MANIFEST-MD5-v40.txt    hashes
+memory/                 WORKLOG, PROJECT_MEMORY, CACHE, DICCIONARIO-ANIMACION,
+                        LEARNING actualizados (S71)
+scripts/                an_s71_*.py (investigacion) + v40_build.py +
+                        v40_static_verify.py + v40_unicorn_battery.py
+work/s71/               evidencia: verificaciones, desensamblados

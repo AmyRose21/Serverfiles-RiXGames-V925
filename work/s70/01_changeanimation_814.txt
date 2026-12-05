@@ -1,0 +1,51 @@
+=== CNpcBase::ChangeAnimation(long animID, unsigned long flags) — RVA 0x16ac00 (VA 0x3516ac00) ===
+binario: entitiesmp.dll  VA 0x3516ac00 (RVA 0x16ac00)
+
+NOTAS:
+  [this+0x3920]/[this+0x3948] = guards (NoAnimation_Switch / stagger-guard): si !=0, NO cambia anim
+  [this+0x7dc] == 2  =>  speed = 1.0 (forzado normal)
+  [this+0x7dc] != 2  =>  speed = [this+0x814]  (fld [esi+0x814])
+  const 0.354c145c = 0.05 (arg blend/umbral)
+  llama vtable slot[11] = thunk -> ?AddAnimation@CEntity@@UAEXJKMJJMMJ@Z (ENGINE)
+     AddAnimation(animID, flags, 1.0, 1, modelIdx=-1, SPEED, 0.05, 41)
+
+0x3516ac00: push      ebp
+0x3516ac01: mov       ebp, esp
+0x3516ac03: push      esi
+0x3516ac04: mov       esi, ecx
+0x3516ac06: lea       ecx, [esi + 0x3920]
+0x3516ac0c: call      0x35029af0
+0x3516ac11: test      eax, eax
+0x3516ac13: jne       0x3516ac6c
+0x3516ac15: lea       ecx, [esi + 0x3948]
+0x3516ac1b: call      0x35029af0
+0x3516ac20: test      eax, eax
+0x3516ac22: jne       0x3516ac6c
+0x3516ac24: mov       eax, dword ptr [ebp + 8]
+0x3516ac27: cmp       eax, -1
+0x3516ac2a: je        0x3516ac6c
+0x3516ac2c: mov       edx, dword ptr [esi]
+0x3516ac2e: fld       dword ptr [0x354c145c]
+0x3516ac34: mov       edx, dword ptr [edx + 0x2c]
+0x3516ac37: push      0x29
+0x3516ac39: sub       esp, 8
+0x3516ac3c: cmp       dword ptr [esi + 0x7dc], 2
+0x3516ac43: fstp      dword ptr [esp + 4]
+0x3516ac47: jne       0x3516ac50
+0x3516ac49: fld1      
+0x3516ac4b: fst       dword ptr [esp]
+0x3516ac4e: jmp       0x3516ac5b
+0x3516ac50: fld       dword ptr [esi + 0x814]
+0x3516ac56: fstp      dword ptr [esp]
+0x3516ac59: fld1      
+0x3516ac5b: push      -1
+0x3516ac5d: push      1
+0x3516ac5f: push      ecx
+0x3516ac60: mov       ecx, dword ptr [ebp + 0xc]
+0x3516ac63: fstp      dword ptr [esp]
+0x3516ac66: push      ecx
+0x3516ac67: push      eax
+0x3516ac68: mov       ecx, esi
+0x3516ac6a: call      edx
+0x3516ac6c: pop       esi
+0x3516ac6d: pop       ebp

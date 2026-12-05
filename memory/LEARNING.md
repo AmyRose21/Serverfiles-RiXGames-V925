@@ -108,3 +108,121 @@
 6. **HIT (data-edit policy): "de 220 a 385" on a leveled stat = SHIFT THE WHOLE CURVE, not a flat write.** Flat 385 would make nv99 WEAKER than retail (1298). Energy/Attack/SpeedDist got whole-curve shifts (+165/+20/-1.0); the two attack-speed curves were rebuilt linearly to the retail floor (1.2→0.5, 1.5→0.5) honoring the user's "escalable por nivel".
 7. **HIT (verification reuse): the v37 unicorn battery framework ports to ANY vt[68] transplant in ~30 lines of diffs** (swap VT68_RVA + add relocated-image slot checks for sibling classes). The golden/white/base-wolf retail checks in the judge are what prove the blast radius is exactly one creature.
 8. **PROCESS: when the user distinguishes creatures by name ("a diferencia de golden wolf y white wolf"), VERIFY the class tree.** The wolves really are separate ECC branches (Berserker 0x52d→BerserkerBase 0x52c vs Golden/White→WolfBase 0x525) — the user's taxonomy matched the binary's.
+
+### S69 (2026-12-06 — v39: recovery time reverted; a data stat that is NOT free)
+1. **HIT (verified in-game by the user): Recovery Time (s15) is NOT a free stat — it is coupled to the NPC attack-chain FSM.** Berserker at recovery 1.9 (v38; retail 2.5) animated the attack but the 2nd combo hit NEVER came out. Fix v39 = copy the retail 99-dword series back BYTE A BYTE. RULE: stats that gate state-machine TIMING (recovery) must not be lowered below retail without auditing the FSM; magnitude stats (Energy, Attack, Speeds) buff linearly and safely.
+2. **PROCESS: a negative user report is ALSO a verified finding — record it.** The recovery bug went into DATOS-ENCONTRADOS-VERIFICADOS entry #3 with exact identity (which dat/DLL was tested) and the technical lesson. User-reported BUGS calibrate the RE model as much as user-reported successes.
+3. **HIT (data-fix hygiene): when reverting a series, COPY the retail bytes verbatim instead of re-deriving "2.5 flat" by hand.** Byte-identity vs retail then becomes a free PASS in the verification (proves BOTH value and encoding). The static battery asserted: diff v39-vs-v38 == EXACTLY the 99 s15 dwords of block 106 and nothing else (21/21).
+4. **PROCESS (golden rule #2 applied to revisions): a fix delivery ships ONLY the changed file.** v39 changed creatures.dat only; the DLL (v38) stays out of the zip and the LEEME says "keep your installed v38 DLL". Shipping unchanged binaries re-opens rollback ambiguity about which pair is coherent.
+5. **EXPECTATION FIX: docs written from a build table can carry typos — recompute panel values from the data when quoting them.** v38's LEEME said s12 nv50=1.1 but the actual built value is 1.0 (linear 1.5→0.5: 1.5-1.0*49/98). v39 docs quote recomputed values. When precision rules (#9/#10) meet prose, recompute, don't copy.
+
+### S70 (2026-12-06 — animation speed research: the player's secret is per-item LUA, the creature's is a hardcoded 1.0)
+1. **HIT (answer quality): the user's "stat didn't work" instinct was HALF right — the stat works, the MECHANISM is just different.** creatures.dat Attack Speed (s8->+[0x588], s12->[0x58c]) scales ONLY the next-hit delay in FireOrHit; the animation speed is a SEPARATE entity field [npc+0x814] (a DIVISOR: engine stores 1/speed) hardcoded to 1.0 for ALL creatures in CNpcBase::SetDefaultProperties. Before answering "it's by design", PROVE both halves: where the stat goes AND where the anim speed comes from.
+2. **HIT (method): the Deathblow ring was found through the DATA side, not the binary.** "Deathblow" as ASCII existed in items.dat (descriptions) but the item NAMES were in services/Panel/item_names.tsv and the EFFECT in scripts/item/7009.lua (per-item LUA tables named "Deathblow<itemid>"). LESSON: item EFFECTS live in scripts/item/<id>.lua keyed by table "<EffectName><itemid>"; grep those first for future item-effect questions.
+3. **HIT (key export): CPlayer::SwingShotTimeResetRing** (0x3528b360, called from CPlayer::Main) is the accumulator: loops the 17 equipment slots (stride 0x38, cap 0x3b8), sprintf("Deathblow%d", itemid), LUA read, accumulates into hopping props [player+0x2f14]/[player+0x2f1c]; the per-class ANIMATORS (CSwordManAnimator::UpdateAttackStateChangeAnimationChild etc., 28+40 field accesses) consume with t*(1+speed). The exported mangled name "SwingShotTimeResetRing" was the semantic giveaway.
+4. **GOTCHA (scan completeness): a byte-pattern scan with an opcode filter missed the key writer.** My first [0x814] writer scan only looked for mov/fld forms and missed `fstp [esi+0x814]` in SetDefaultProperties (the ONLY real NPC writer). The second scan (any mnemonic) found it at 0x35167eeb. RULE: when hunting field writers, scan ALL opcodes and classify, never pre-filter by mnemonic.
+5. **HIT (cheap in-memory map validation): the NpcData column formula col = 0x10 + 4*series_index** (validated: s9 vision ->[0x584] via +0x34, s13 cone ->+0x44, s15 recovery ->[0x7e0] via +0x4c, s8 ->+0x30 ->[0x588], s12 ->+0x40 ->[0x58c]). This closes the file-series -> memory-column gap for any future stat question.
+6. **REFACT (SE1 engine): ?AddAnimation@CEntity(animID, flags, 1.0, 1, modelIdx, speed, 0.05, 41) -> sub_36174940 does time_scale = 1.0/speed.** The anim "speed" argument is a DURATION DIVISOR, not a multiplier — 1.5 means 50% faster. Don't assume multiplier semantics; read the engine math.
+
+## S71 — v40 berserker attack-anim x1.5 (applied) + slow/status architecture
+1. **Hand-assembled x86/x87 code is NEVER "obviously right" — the battery caught 3 opcode bugs
+   that all survived visual inspection**: (a) FMUL [esp] is D8 0C 24 (ModRM /1), D8 04 24 is FADD;
+   (b) FST [esp] is D9 14 24 (/2, no pop), D9 1C 24 is FSTP — using FSTP where the callee later
+   needs st0 silently corrupts an arg AND unbalances x87; (c) 0.05f = 0x3D4CCCCD, but 0x3DCCCCCD
+   (one hex digit transposed) = 0.1f. The fix pattern that found all three: emulate the clone with
+   unicorn + capture the callee's stack args + compare floats BIT-EXACTLY (f2i), never visually.
+2. **x87 balance across a cloned function can be proven**: read FPSW TOP bits (11-13) before/after
+   (unicorn reg UC_X86_REG_FPSW); plus 16 back-to-back runs. Also proves no FPU stack leak.
+3. **ASLR-safe cave rules for this DLL** (DYNAMIC_BASE=ON, .reloc does NOT cover .exp2): constants
+   via `push imm32; fld [esp]; add esp,4`; imports via the EXISTING `jmp [IAT]` thunks in .text
+   (call rel32 to thunk); internal calls rel32; NEVER absolute addresses in cave code.
+4. **The engine has a full import-thunk table in .text** (0x353fd2xx-0x353fdaxx etc.) — any import
+   is callable position-independently. Found by scanning FF 25 <IAT slot> patterns.
+5. **.exp2 alignment holes are real free space**: the 0x512B zero hole at VA 0x359a9aee-0x359aa000
+   ends exactly on a page boundary (alignment padding between blocks) — 0 relocs point into it.
+   Verify hole emptiness + reloc-free + boundaries before use.
+6. **Cloning a function beats set/restore around a call** when the value must not be clobbered:
+   cloning ChangeAnimation with `speed=[0x814]*1.5` reads the property WITHOUT ever writing it —
+   so the slow-status override system stays intact and COMBINES (0.5*1.5=0.75). Set/restore would
+   have fought the hopping-override recompute.
+7. **By-value C++ struct args (CTString = 8 bytes) pass as 2 stack dwords; the callee-side
+   copy-ctor writes OVER the caller's placeholder pushes** (the "K" we recorded in S70 was the
+   string's high dword). Callee (ret 0xc/0x14) cleans them; the CALLEE also destroys the by-value
+   arg (dtor gets &arg1). Replicate the whole dance exactly.
+8. **Dropping an SEH frame in a clone is safe if you never touch the FS:[0] chain** (exceptions
+   unwind via the chain, not the raw stack; callers have their own handlers).
+9. **Status/slow architecture (answers the user's "why slow works on NPCs but no haste exists")**:
+   statuses attach to a HOST ([status+0x540]) and register overrides on host properties
+   (xHoppingMemory@Xenesis; priority at [override+0x548]); properties hold effective values in the
+   raw field (+0x814 etc.) so every reader sees the slowed value. Player haste is a DIFFERENT,
+   item-lua-driven system ([player+0x2f14]/[0x2f1c]) — never built for NPCs. Building the missing
+   NPC haste path = clone the readers with a multiplier (v40), not a new writer.
+10. **Unicorn battery trick**: mock callees by overwriting THEIR entry bytes in the EMULATED image
+    (or pointing IAT slots at mock stubs) — never the file. `mov eax,1; ret` for getters,
+    `ret N` with an entry-hook that dumps [esp+4..] for arg-capturing recorders.
+
+## S72 — the v40 crash: the free zone was a runtime pool (and other lessons)
+1. **A "free zone" of zeros in a RWX section can be a RUNTIME ARENA in repose.** The .exp2 padding at
+   0x9A9B00 was all zeros IN THE FILE (the builder verified "0x300 zeros + no references") — but it is
+   the game's runtime NODE POOL: .text code carries the absolute constants 0x359A9B00, 0x359A9B18,
+   0x359A9B30 (node slots, stride 0x18). The game writes nodes there at runtime, straight over any
+   code we parked there. v40's clones died this way: "verified zero padding" != "unused at runtime".
+   **How to vet a free zone from now on: scan the WHOLE binary for dwords pointing INTO the zone
+   (code + data); a zero region with .text references is a pool/arena, NOT a cave.**
+2. **READ YOUR OWN MEMORY BEFORE CHOOSING PATCH GEOMETRY.** CACHE.md §2.1 had said since the v32 era:
+   ".exp2 free zone for stubs (runtime node zone starts 0x9a9b00)" — the v40 builder picked exactly
+   0x359A9B00 anyway. The knowledge existed; the build didn't consume it. New rule: before placing
+   ANY code in .exp2, re-read CACHE §2.1 + §6 patches geometry.
+3. **A check that errors and then "passes" is a VACUOUS PASS.** v40's verify #6 printed "reloc parse:
+   'Structure' object has no attribute 'PageRVA'" and then "[PASS] sin relocs — 0 hits". The parser
+   died BEFORE the last block (the .exp2 page — the most important one!) and the battery treated the
+   empty result as success. New rule: a parse error in a check = HARD FAIL, never a vacuous pass.
+4. **The last .reloc block of this DLL covers the .exp2 page (PageRVA 0x9A9000, 185 entries) and
+   extends 4-8 bytes past the directory's declared Size — a retail quirk.** Parse .reloc to the END OF
+   THE SECTION, not the directory size. (v37 added its stub relocs by growing that last block:
+   BlockSize 0x174→0x17C — entries 0xA62/0xA82/0xA9A/0xAC2/0xAE2 — proving last-block edits load fine.)
+5. **When no proven hole fits, EXTEND the last section instead of gambling on unproven zeros.**
+   .exp2 is the last section and its raw data ends exactly at EOF: append 0x200 bytes, grow
+   VirtualSize+SizeOfRawData 0x12400→0x12600 (2 dwords in the section header @file 0x290/0x298),
+   and you get virgin RWX space at VA 0x359BB400+ inside the already-reserved SizeOfImage — zero
+   references, zero relocs, zero runtime use. This is the v41 cave location, verified by battery.
+6. **Static + unicorn batteries validate the FILE, not the RUNTIME.** v40 passed 60/60 + 21/21 and
+   crashed: batteries map the file and mock callees; they cannot see runtime arenas, loader
+   quirks or engine interactions. The differential ladder (identical architecture with multiplier
+   1.0 as a CONTROL build + a rollback) is the only way to isolate architecture vs value in-game.
+7. **Recovery kit that saved this session: every deliverable zip carries memory/ + scripts/ +
+   work/ evidence, and the repo has git** (retail cac239b4 → v37 be15a53e). When the sandbox gets
+   recycled, the full project state is reconstructible from download/ + git. Keep doing this.
+
+### S73 (2026-12-06 — v42 angel anim-ataque x1.35 boss-only; v41 verified in-game)
+1. **HIT: [npc+0x38ac] = SLOT DE CRIATURA (escrito, no "nunca escrito").** Censo de 167
+   instrucciones con disp 0x38ac: cada Initialize escribe el slot hardcodeado
+   (AngelKnight1 0x67@0x35156284; boss clone 0x9C@0x359A9274 — el clone vt130 del
+   boss es EXACTAMENTE el retail re-gateado 0x67→0x9C). El clone Main y el fn
+   sword-rain gatean ==0x9C desde v32 in-game. La conclusion S62 "[0x38ac] nunca se
+   escribe" era un mal diagnostico del bug je off-by-one de v34. LECCION: antes de
+   declarar "campo sin writers", censar el patron de disp32 por BYTES crudos
+   (el disasm lineal de .text entero se detiene en bytes invalidos y miente).
+2. **HIT: gate barato para sites COMPARTIDOS.** Cuando los call-sites de la feature
+   viven en funciones compartidas por varias criaturas (familia AngelKnight:
+   AngelKnight1/2 + boss comparten tabla A de estados), NO hace falta vtable-identity:
+   `cmp [esi+0x38ac], <slot>` es una constante inmediata = position-independent,
+   cero relocs, cero absolutos, y es el mismo gate que el juego ya corre en el clone
+   Main del boss. Clave para clonar variantes compartidas sin tocar retail.
+3. **HIT: formato de las tablas de estado NPC.** Entries 16B {fn, tag 0x354C0EA0,
+   evento (baseClass<<16)|code, next} en .data; la tabla que sirve a una familia es
+   la de la CLASE BASE (wolf 0x52c, angelknight 0x45f, archangel 0x56A). El registro
+   vive justo despues de la tabla {head, 2, table, count} y el walker referencia
+   el head (0x3565BBF0 @0x354987A9). Buscar la tabla por dwords apuntando a la
+   region de codigo de la familia, no por formato asumido.
+4. **MISS (repetido del v41, ahora a mano): fmul dword [esp] = D8 0C 24 = 3 BYTES,
+   no 2.** El salto del gate que salta push(5)+fmul(3)+add(3) = 11 bytes. Los checks
+   escritos a mano con "10" fallaban; el mini-ensamblador por labels da el valor
+   correcto siempre. LECCION: nunca hardcodear distancias de salto en checks;
+   derivarlas de labels o de decodificacion real.
+5. **HIT: identificadores de anim por NOMBRE + censo.** En la familia angel el
+   animID llega por GetAnimID(CTString) — los sites se clasifican leyendo la string
+   que construyen ('Attack_01' 0x354C6E90, 'Attack_02' 0x354E4FF4, Idle/Walk/Run/
+   Rise_Front...). El censo completo de sites (variante A + wrapper por nombre
+   0x35172220 + variantes B/C/D) en la region de la familia identifica TODAS las
+   rutas de anim; solo 2 son de ataque para el boss.

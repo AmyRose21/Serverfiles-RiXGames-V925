@@ -1,0 +1,58 @@
+=== CSwordManAnimator::UpdateAttackStateChangeAnimationChild(long, float) — RVA 0x3145d0 ===
+binario: entitiesmp.dll  VA 0x353145d0 (RVA 0x3145d0)
+
+NOTAS:
+  lea ecx,[player+0x2f1c] ; call getter hopping 0x35029af0
+  fld speed ; fld t(parametro fase) ; fmulp ; faddp  =>  t = t*(1+speed)
+  la fase de swing AVANZA mas rapido => el player se ve golpear mas rapido
+  clase hermana: CNinjaAnimator::UpdateAttackStateChangeAnimationChild (0x351502d0) — mismo patron
+
+0x353145d0: push      ebp
+0x353145d1: mov       ebp, esp
+0x353145d3: push      -1
+0x353145d5: push      0x3546d5a8
+0x353145da: mov       eax, dword ptr fs:[0]
+0x353145e0: push      eax
+0x353145e1: sub       esp, 0x60
+0x353145e4: push      ebx
+0x353145e5: push      esi
+0x353145e6: push      edi
+0x353145e7: mov       eax, dword ptr [0x356482d8]
+0x353145ec: xor       eax, ebp
+0x353145ee: push      eax
+0x353145ef: lea       eax, [ebp - 0xc]
+0x353145f2: mov       dword ptr fs:[0], eax
+0x353145f8: mov       esi, ecx
+0x353145fa: push      0x354c0ea0
+0x353145ff: lea       ecx, [ebp - 0x10]
+0x35314602: call      dword ptr [0x354be074]
+0x35314608: xor       ebx, ebx
+0x3531460a: mov       ecx, esi
+0x3531460c: mov       dword ptr [ebp - 4], ebx
+0x3531460f: xor       edi, edi
+0x35314611: call      0x352bac40
+0x35314616: lea       ecx, [eax + 0x2f1c]
+0x3531461c: call      0x35029af0
+0x35314621: mov       dword ptr [ebp - 0x64], eax
+0x35314624: fld       dword ptr [ebp - 0x64]
+0x35314627: fld       dword ptr [ebp + 0xc]
+0x3531462a: lea       eax, [ebp - 0x64]
+0x3531462d: fld       st(0)
+0x3531462f: push      eax
+0x35314630: fmulp     st(2)
+0x35314632: mov       ecx, esi
+0x35314634: faddp     st(1)
+0x35314636: fstp      dword ptr [ebp + 0xc]
+0x35314639: call      0x352bbd50
+0x3531463e: push      eax
+0x3531463f: lea       ecx, [ebp - 0x10]
+0x35314642: mov       byte ptr [ebp - 4], 1
+0x35314646: call      dword ptr [0x354be314]
+0x3531464c: lea       ecx, [ebp - 0x64]
+0x3531464f: mov       byte ptr [ebp - 4], bl
+0x35314652: call      dword ptr [0x354be248]
+0x35314658: mov       ecx, esi
+0x3531465a: call      0x352bac40
+0x3531465f: lea       ecx, [eax + 0x2c6c]
+0x35314665: call      0x35029af0
+0x3531466a: mov       ecx, esi

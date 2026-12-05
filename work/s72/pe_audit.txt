@@ -1,0 +1,73 @@
+=== S72 PE AUDIT: entitiesmp.dll v40 ===
+ImageBase (preferida) = 0x35000000   SizeOfImage = 0x9BC000
+Tamaño archivo = 0x6EF000 (7270400)
+
+--- Q4 DllCharacteristics = 0x0140 ---
+  DYNAMIC_BASE (ASLR)     : SI
+  NX_COMPAT (DEP)         : SI
+
+--- Q1/Q2 tabla de secciones ---
+  .text      VA=0x35001000 VirtSize=0x004BC9EA RawPtr=0x00000400 RawSize=0x004BCA00 R-X CODE
+  .rdata     VA=0x354BE000 VirtSize=0x00166B40 RawPtr=0x004BCE00 RawSize=0x00166C00 R-- INIT
+  .data      VA=0x35625000 VirtSize=0x002ED5C4 RawPtr=0x00623A00 RawSize=0x00023400 RW- INIT
+  .reloc     VA=0x35913000 VirtSize=0x00095D0E RawPtr=0x00646E00 RawSize=0x00095E00 R-- INIT
+  .exp2      VA=0x359A9000 VirtSize=0x00012400 RawPtr=0x006DCC00 RawSize=0x00012400 RWX CODE,INIT
+
+--- Q3 relocs (parseo MANUAL de .reloc) ---
+  [!] bloque reloc invalido @file 0x6DA4F4: BlockSize=0x17C
+  entradas .reloc: 295211 (tipos: [3])
+  CAVE_A [0x359A9B00..0x359A9B81): LIMPIO (0 relocs)
+  CAVE_D [0x359A9B90..0x359A9BE0): LIMPIO (0 relocs)
+  4 sites parchados: LIMPIO
+
+--- Q1/Q2 destino exacto de caves y sites ---
+  CAVE_A VA 0x359A9B00 -> seccion .exp2: off_arch=0x6DD700
+      rel_en_sec=0xB00  VirtSize=0x12400 (CUBIERTO)  RawSize=0x12400 (CUBIERTO)
+      perms R=S X=S
+  CAVE_D VA 0x359A9B90 -> seccion .exp2: off_arch=0x6DD790
+      rel_en_sec=0xB90  VirtSize=0x12400 (CUBIERTO)  RawSize=0x12400 (CUBIERTO)
+      perms R=S X=S
+  site1 0x3517D62C -> .text off=0x17CA2C X=S VirtSize=ok
+  site2 0x3517DFDC -> .text off=0x17D3DC X=S VirtSize=ok
+  site3 0x3517FDD7 -> .text off=0x17F1D7 X=S VirtSize=ok
+  site4 0x3517FEF5 -> .text off=0x17F2F5 X=S VirtSize=ok
+
+--- Q5 checksum PE ---
+  v38 (corria bien): campo=0x00000000 calculado=0x006F07F7 MISMATCH
+  v40 (crash): campo=0x00000000 calculado=0x006F48A0 MISMATCH
+
+--- Q6 VISTA LOADER (imagen mapeada como el SO) ---
+  caves tal como quedarian EN MEMORIA al cargar:
+    CAVE_A: 118/129 bytes no-cero en memoria !!! SOLO 118/129 — PARTE/TODO SE PIERDE AL MAPEAR
+      primeras 5: push ebp | mov ebp, esp | push esi | mov esi, ecx | lea ecx, [esi + 0x3920]
+    CAVE_D: 75/80 bytes no-cero en memoria !!! SOLO 75/80 — PARTE/TODO SE PIERDE AL MAPEAR
+      primeras 5: push ebp | mov ebp, esp | push esi | mov esi, ecx | fld dword ptr [esi + 0x814]
+  sites en memoria: 
+    0x3517D62C: e8cfc48200 -> E8 call 0x359A9B00
+    0x3517DFDC: e81fbb8200 -> E8 call 0x359A9B00
+    0x3517FDD7: e8b49d8200 -> E8 call 0x359A9B90
+    0x3517FEF5: e8969c8200 -> E8 call 0x359A9B90
+
+--- Q7 diff completo v40 vs v38 ---
+  regiones distintas: 13
+    archivo 0x0017CA2E..0x0017CA31 (3 bytes)  VA~0x3517D62E sec=.text
+    archivo 0x0017D3DE..0x0017D3E1 (3 bytes)  VA~0x3517DFDE sec=.text
+    archivo 0x0017F1D9..0x0017F1DC (3 bytes)  VA~0x3517FDD9 sec=.text
+    archivo 0x0017F2F7..0x0017F2FA (3 bytes)  VA~0x3517FEF7 sec=.text
+    archivo 0x006DD700..0x006DD70A (10 bytes)  VA~0x356DED00 sec=.data
+    archivo 0x006DD70C..0x006DD719 (13 bytes)  VA~0x356DED0C sec=.data
+    archivo 0x006DD71B..0x006DD745 (42 bytes)  VA~0x356DED1B sec=.data
+    archivo 0x006DD747..0x006DD759 (18 bytes)  VA~0x356DED47 sec=.data
+    archivo 0x006DD75B..0x006DD75C (1 bytes)  VA~0x356DED5B sec=.data
+    archivo 0x006DD75E..0x006DD780 (34 bytes)  VA~0x356DED5E sec=.data
+    archivo 0x006DD790..0x006DD79A (10 bytes)  VA~0x356DED90 sec=.data
+    archivo 0x006DD79C..0x006DD79D (1 bytes)  VA~0x356DED9C sec=.data
+    archivo 0x006DD79F..0x006DD7DF (64 bytes)  VA~0x356DED9F sec=.data
+
+--- Q8 caves candidatos en .text (>=0x90 CC/00, dentro VirtSize+RawSize, sin relocs) ---
+  candidatos: 3
+    .exp2: VA 0x359A9BDF run 00 x 0x421 (1057) bytes
+    .exp2: VA 0x359A9512 run 00 x 0x1EE (494) bytes
+    .exp2: VA 0x359A9843 run 00 x 0xBD (189) bytes
+
+=== FIN AUDIT S72 ===

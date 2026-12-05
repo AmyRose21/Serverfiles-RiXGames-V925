@@ -37,26 +37,43 @@
 
 **NOTE**: the sandbox gets recycled between sessions. Processes don't survive; files under `/home/z/my-project/` do. If the user doesn't re-upload the DLLs, rebuilds are impossible — always ask for the data files when a task needs them.
 
-## 4. CURRENT STATE (as of 2026-12-06, end of S68)
+## 4. CURRENT STATE (as of 2026-12-06, end of S73)
 
 - **v32 AIRTOUCH-FIRECHAIN**: WORKING in-game (user confirmed). Swords rain damages the dragon while it flies.
 - **v37 IMPARABLE NATIVO (angel)**: **WORKING IN-GAME** (user verified 2026-12-06, S67). Identity proof: repo HEAD
   be15a53e entitiesmp.dll == delivered (d87e9d97a4237b16cfafcaa3c1f8c1b0). In-game-verified findings tracked
-  in **memory/DATOS-ENCONTRADOS-VERIFICADOS.txt** (#1 v32, #2 v37).
-- **v38 BERSERKER WOLF (S68, CURRENT)**: buff + imparable for the Berserker Wolf (slot 106, class CNpcBerserkerWolf
-  0x52d — separate branch from Golden/WhiteWolf). DLL: vtable runtime .rdata 0x4e6b2c slot[68] @0x4e6c3c →
-  0x351a31d0 (Diablo RD, the v37 pattern); MD5 cd9fe450b68b78bade3293cc4e6c6844. creatures.dat (root lineage):
-  block 106, 6 series (Energy 220→385 whole-curve +165, Attack 45→65 +20, AtkSpeed 1.2→0.5 linear, AtkSpd(d)
-  1.5→0.5 linear, SpeedDist 4.0→3.0 -1.0 whole-curve, Recovery 2.5→1.9 flat); MD5 f0dd5fb0d2a239f3424981467e512197.
-  Verified static 31/31 + unicorn 10/10. Full sheet: memory/DICCIONARIO-BERSERKER.txt.
-  **PENDING: user in-game test** (imparable + stats panel + golden/white retail) → on confirmation, verified-
-  findings entry #3.
+  in **memory/DATOS-ENCONTRADOS-VERIFICADOS.txt** (#1 v32, #2 v37, #3 recovery-time bug, #4 v40 crash, #5 v41).
+- **v41 BERSERKER ANIM-ATAQUE x1.25 — GEOMETRIA COLA EXTENDIDA**: **WORKING IN-GAME** (user verified
+  2026-12-06, S73 — "Sucedió fue exitosa. Ahora sí funcionó"). Validates: extended .exp2 tail safe at
+  runtime (fix of the #4 node-pool crash) + the variant-A clone technique speeds attack anims visibly
+  without crashing. Also ran in that test without failures: v39 wolf recovery 2.5 (attack chain OK) and
+  the wolf imparable (v38). Verified entry #5 has the reusable recipe.
+- **v42 GRAND PALADIN ANGEL ANIM-ATAQUE x1.35 BOSS-ONLY (S73, CURRENT)**: same proven technique applied to
+  the angel BOSS ONLY: CAVE_ANGEL @ .exp2 extended tail VA 0x359BB600 (file 0x6EF200, 141B) = wolf-proven
+  variant-A clone + GATE `cmp [esi+0x38ac],0x9C` (creature slot; in-game-proven gate used by v32+ boss
+  code) in the spd814 branch; 2 sites retargeted (Attack_01 0x351585A7 / Attack_02 0x351586F4 — the ONLY
+  2 attack anim sites of the AngelKnight family tabla A); .exp2 header 0x12600→0x12800. MULT 1.35f
+  =0x3FACCCCD @ file 0x6EF268. Retail AngelKnight1/BlackAngelKnight/Archangel stay retail (verified
+  retail-speed in emulation). Wolf x1.25 coexists (regression-tested). entitiesmp.dll v42 MD5
+  9ecc346c7bb4f3cba1f739d3a2b3a3f6; ctrl10 102a813de8aa39617735c8172eb5c518; rollback = v41 (verified).
+  creatures.dat UNCHANGED = v39 (6b176e86ebcb497b2d75e1fe4fc6e0d5). Verified: static 23/23 x2 +
+  unicorn 26/26 x2. **PENDING: user in-game test: (1) boss attack anim visibly x1.35 faster, boss
+  idle/walk retail, sword rain + poison unchanged; (2) retail angel knights 8103/8115/8151 retail;
+  (3) wolf still x1.25; (4) icewind slow on boss combines (0.675); (5) stability.**
+- **v39 BERSERKER WOLF (S69)**: v38 buff + imparable with Recovery Time REVERTED to retail.
+  creatures.dat: MD5 6b176e86ebcb497b2d75e1fe4fc6e0d5 — block 106 s15 back to 2.5 flat
+  (byte-identical to retail) fixing the IN-GAME-VERIFIED attack-chain bug (recovery 1.9 made the 2nd
+  attack not come out — verified-findings entry #3); Energy 385 / Attack 65 / AtkSpeed 1.2→0.5 /
+  AtkSpd(d) 1.5→0.5 / SpeedDist 3.0 all kept. Ran without failures inside the verified v41 test (#5).
 
 **PENDING TASKS**:
-  1. User in-game test of v38 (see WORKLOG S68 checklist).
-  2. Optional (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
-  3. v37 side-checks not explicitly confirmed (no failure report either): normal NPCs stagger retail,
-     poison cloud + sword rain unchanged vs v36.
+  1. User in-game test of v42 (see WORKLOG S73): boss anim x1.35 visible + retail angels/wolf retail +
+     slow combines + stability. On confirmation -> verified entry #6.
+  2. OPTIONAL: attack-anim speed stat-driven per level (formula in the cave reading [npc+0x588],
+     normalized by retail curve) — if the user wants the anim to follow the s8 stat instead of flat.
+  3. Optional (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
+  4. v37 side-checks not explicitly confirmed (no failure report either): normal NPCs stagger retail,
+     poison cloud + sword rain unchanged vs v36 (ran fine inside the v41 test).
 
 ## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
 
@@ -149,3 +166,8 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - S66 (2026-12-05): v37 IMPARABLE NATIVO — the Diablo pattern applied to the Grand Paladin Angel (native vt[68] + retail restoration of the shared dispatch). Static 18/18 + unicorn 10/10.
 - S67 (2026-12-06): v37 VERIFIED IN-GAME by the user (no stagger on the boss). Identity proof vs repo be15a53e. memory/DATOS-ENCONTRADOS-VERIFICADOS.txt created (registry of in-game-verified findings: #1 v32, #2 v37).
 - S68 (2026-12-06): v38 BERSERKER WOLF — panel labels calibrated (s10=SpeedDist, s15=Recovery); runtime-vtable method (ECC mirrors are decoys); buff (6 series block 106) + imparable (slot68 → Diablo RD). Static 31/31 + unicorn 10/10. Delivered, pending in-game test.
+- S69 (2026-12-06): v39 recovery-time retail fix (verified-findings #3).
+- S70 (2026-12-06): ANIMSPEED research (why creature anims never accelerate + the Deathblow ring system). No changes.
+- S71 (2026-12-06): v40 wolf attack-anim ×1.5 (clones in .exp2 hole — later found to be the node pool).
+- S72 (2026-12-06): v40 CRASH root cause (runtime node pool) + v41 caves relocated to the extended .exp2 tail, ×1.25 + ctrl + rollback. Static 74/74 ×2 + unicorn 21/21 ×2.
+- S73 (2026-12-06): v41 VERIFIED IN-GAME (entry #5: extended-tail geometry safe + clone technique works). v42 = the same technique for the GRAND PALADIN ANGEL ×1.35 BOSS-ONLY: angel FSM mapped (tabla A events 0x045F000X; attack sites 0x351585A7/0x351586F4), gate [npc+0x38ac]==0x9C (creature slot id; census of 167 hits; corrects S62's "never written"), CAVE_ANGEL @0x359BB600, 2 sites retargeted, wolf ×1.25 regression-tested. Static 23/23 ×2 + unicorn 26/26 ×2. Delivered, pending in-game test.

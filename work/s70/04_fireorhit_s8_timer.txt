@@ -1,0 +1,36 @@
+=== CNpcBase::FireOrHit (RVA 0x172ee0) — zona 0x35172fbc: fmul [esi+0x588] ===
+binario: entitiesmp.dll  VA 0x35172f5f (RVA 0x172f5f)
+
+NOTAS:
+  [esi+0x580] = rango de golpe (CollisionDist <= [0x580])
+  timer: fdiv const ; fadd const ; fmul [esi+0x588]  (s8 ATTACK SPEED) ; fadd [ebp-0x10]
+  => [esi+0x5bc] = base_time * AttackSpeed + offset   (MENOR s8 = golpe ANTES = cadencia mas rapida)
+  CONCLUSION: s8/s12 SOLO escalan el DELAY del siguiente golpe (FSM), nunca la animacion
+
+0x35172f5f: fld       dword ptr [0x354c1a4c]
+0x35172f65: mov       edi, dword ptr [esi + 0x368]
+0x35172f6b: push      ecx
+0x35172f6c: fstp      dword ptr [esp]
+0x35172f6f: call      dword ptr [0x354be74c]
+0x35172f75: fstp      dword ptr [esp]
+0x35172f78: push      edi
+0x35172f79: mov       ecx, esi
+0x35172f7b: call      0x359a9800
+0x35172f80: test      eax, eax
+0x35172f82: je        0x35173059
+0x35172f88: mov       ecx, esi
+0x35172f8a: call      0x35170230
+0x35172f8f: mov       eax, dword ptr [0x354be280]
+0x35172f94: mov       ecx, dword ptr [eax]
+0x35172f96: fld       dword ptr [ecx + 0xc]
+0x35172f99: mov       ecx, esi
+0x35172f9b: fstp      dword ptr [ebp - 0x10]
+0x35172f9e: call      dword ptr [0x354be32c]
+0x35172fa4: fdiv      qword ptr [0x354c1cc0]
+0x35172faa: mov       eax, dword ptr [esi + 0x368]
+0x35172fb0: push      0x354cb4bc
+0x35172fb5: push      eax
+0x35172fb6: fadd      qword ptr [0x354c0ed0]
+0x35172fbc: fmul      dword ptr [esi + 0x588]
+0x35172fc2: fadd      dword ptr [ebp - 0x10]
+0x35172fc5: fstp      dword ptr [esi + 0x5bc]

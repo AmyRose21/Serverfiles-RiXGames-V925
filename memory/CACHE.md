@@ -24,9 +24,12 @@
 | v35 | IMPARABLE-5RUTAS | 5 stagger routes gated by clone-vtable identity + reacción 0.5 | superseded by v36 (JMP broke poison) |
 | v36 | VENENO-FIX | 5 CALL-convention hooks (boss gate + exact callee cleanup) | superseded by v37 |
 | v37 | IMPARABLE-NATIVO | clone vt[68] -> Diablo RD 0x351a31d0 (native pattern); shared dispatch restored to retail | **WORKING in-game — user VERIFIED 2026-12-06** |
-| v38 | BERSERKER-BUFF+IMPARABLE | berserker runtime vt[68] @0x4e6c3c -> Diablo RD + stats block 106 (6 series) | delivered 2026-12-06, pending in-game test |
+| v38 | BERSERKER-BUFF+IMPARABLE | berserker runtime vt[68] @0x4e6c3c -> Diablo RD + stats block 106 (6 series) | in-game ok inside v41 test |
+| v40 | ANIM-ATAQUE-x1.5 | 4 attack ChangeAnimation call sites -> clones parked at the node pool | CRASHED in-game (#4) |
+| v41 | ANIM-ATAQUE-x1.25 CRASHFIX | same clones relocated to the .exp2 EXTENDED TAIL (VA 0x359BB400/490, header 0x12400→0x12600) | **WORKING in-game — user VERIFIED 2026-12-06 (entry #5)** |
+| v42 | ANGEL ANIM-ATAQUE x1.35 BOSS-ONLY | CAVE_ANGEL @0x359BB600 (variant-A clone + gate [0x38ac]==0x9C); 2 angel attack sites retargeted; wolf ×1.25 coexists | delivered 2026-12-06 (S73), pending in-game test |
 
-In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32, #2 v37; #3 v38 on user confirmation).
+In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32, #2 v37, #3 recovery bug, #4 v40 crash, #5 v41 verified, #6 v42 pending).
 
 ## 2. DLL RE MAP — EntitiesMP.dll (v925, Rakion) [VA = preferred base 0x35000000; RVA = VA - 0x35000000]
 
@@ -38,7 +41,7 @@ In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1
 | 0x352d4360 | projectile Main / event handler dispatcher (switch [edi+4], events 0x50003..0x50011) |
 | 0x353fe000 | thunk zone (jmp [IAT]) |
 | 0x354be000-0x354bf030 | IAT Engine.dll (1036 imports, all named) |
-| .exp2 @ RVA 0x9a9a60 | free zone for stubs (used by v32 stub; runtime node zone starts 0x9a9b00) |
+| .exp2 @ RVA 0x9a9a60 | free zone for stubs (v37 stubs live 0x9a9a61-0x9a9aee — ALL proven in-game). ⚠ 0x9a9b00-0x9aa000 = RUNTIME NODE POOL (zeros at rest, game writes nodes stride 0x18; .text refs 0x359A9B00/B18/B30 — v40 parked caves HERE and CRASHED; see verified #4). Code goes in the EXTENDED TAIL: VA 0x359bb400+ (v41 wolf caves, header 0x12400→0x12600) and VA 0x359bb600+ (v42 angel cave, header 0x12600→0x12800) — extended-tail geometry VERIFIED in-game (entry #5) |
 
 ### 2.2 Key functions (VA → RVA where used)
 | Function | VA / RVA | Role |
@@ -150,3 +153,130 @@ SetSkaModel(<model id>)
 - PANEL LABEL MAP (calibrated dragon slot 9 vs Fandom wiki, 100% match): Attack=s2, Energy=s4, Attack Speed=s8, Vision=s9, Speed (distance)=s10, Attack Speed (d.)=s12, Recovery Time=s15, Speed=s20. s7/s11 internal. CORRECTION: s10 = Speed (distance), NOT recovery; recovery = s15.
 - creatures.dat v38: root lineage be1d0bd9 -> f0dd5fb0 (block 106 only: s4 +165 whole curve, s2 +20, s8 linear 1.2->0.5, s12 linear 1.5->0.5, s10 -1.0 whole curve, s15 flat 1.9). The 3 non-root repo copies are a3b179b4 (stale angel) — LEEME says install v38 in all 4 paths.
 - Full berserker sheet: memory/DICCIONARIO-BERSERKER.txt.
+
+### 6e. V39 DATA FIX (BERSERKER RECOVERY TIME — S69; CURRENT)
+- creatures.dat v39 = v38 with block 106 s15 (Recovery Time @off 5148, float, 99 lv) reverted
+  1.9 flat -> 2.5 flat COPIED BYTE A BYTE from retail (e8540aa8). MD5 6b176e86ebcb497b2d75e1fe4fc6e0d5.
+  ALL other v38 buffs kept (s4 385 / s2 65 / s8 1.2->0.5 / s12 1.5->0.5 / s10 3.0). DLL UNCHANGED (v38,
+  cd9fe450b68b78bade3293cc4e6c6844) — data-only fix.
+- WHY: in-game user test of v38 proved recovery < retail (1.9 < 2.5) bugs the attack chain (2nd combo
+  attack animates but never comes out). Verified-findings entry #3. s15 is FSM-tied, NOT a free stat;
+  never lower it below retail without auditing the attack state machine (golden/white = 20 flat).
+- Verified static 21/21 (v39_static_verify.py): diff v39-vs-v38 = EXACTLY the 99 s15 dwords of block
+  106; angel block 156 byte-identical vs v38; golden 137/white 138 byte-identical vs retail.
+
+### 8. ANIMATION SPEED — player vs creatures (S70 research; NO patch applied)
+- NPC anim speed = [npc+0x814], a DURATION DIVISOR (engine ?AddAnimation@CEntity RVA 0x13a1d0 ->
+  sub_36174961 does time_scale = 1/speed). Read by ALL 4 ?ChangeAnimation@CNpcBase variants (0x16ac00/
+  0x16ac70/0x16ab20/0x172190, 242 call sites). Hardcoded 1.0 for EVERY creature in
+  CNpcBase::SetDefaultProperties 0x35167ee3 (fld1; fstp [esi+0x814]). No creatures.dat column feeds it;
+  only writers in .text: that one + CTried::SetDefaultProperties+0x51f + Read_t/Fuss (not combat).
+- [0x7dc]==2 forces speed 1.0 in ChangeAnimation, but [0x7dc] is only ever 0 in live play (writers:
+  SetDefaultProperties=0, copy-ctor/operator= copy) => dead branch.
+- creatures.dat Attack Speed: s8 -> NpcData col +0x30 -> [npc+0x588]; s12 -> +0x40 -> [npc+0x58c]
+  (column formula: col = 0x10 + 4*series_index; validated s9/s13/s15 too). Consumed ONLY as next-hit
+  delay in ?FireOrHit@CNpcBase 0x35172fbc ([0x5bc] = base*[0x588]+off) and FireOrHit_13 0x3517314f.
+- PLAYER accel system (the Deathblow ring): scripts/item/<id>.lua table "Deathblow<itemid>"
+  {SwingDrawSpeed, SwingShootSpeed} (items 19542/19543 type 7 + 19070 type 6; names in
+  services/Panel/item_names.tsv; 0.05=+5%, dev comments Korean). CPlayer::Main -> SwingShotTimeResetRing
+  (0x3528b360) loops 17 equip slots (stride 0x38, cap 0x3b8) accumulating into hopping props
+  [player+0x2f14]/[player+0x2f1c]; per-class animators (?UpdateAttackStateChangeAnimationChild@
+  CSwordManAnimator 0x353145d0, @CNinjaAnimator 0x351502d0) consume with t = t*(1+speed).
+- v40 design (NOT applied): [npc+0x814]=1.3..1.67 in CNpcBerserkerWolf::SetDefaultProperties
+  (0x3517c2f0, berserker-exclusive) after the base call; .exp2 stub, NO new reloc needed
+  (push imm32 1.3f; fld [esp]; fstp [esi+0x814]; pop eax; ret). Full sheet:
+  memory/DICCIONARIO-ANIMACION.txt; evidence work/s70/.
+
+
+### 6g. V42 PATCH GEOMETRY — GRAND PALADIN ANGEL ANIM-ATAQUE x1.35 BOSS-ONLY (S73; CURRENT, pending in-game test)
+- **What the user sees**: ONLY the boss (creature 156) swings visibly faster (×1.35 anim
+  speed); retail AngelKnight1 (8103), BlackAngelKnight (8115), Archangel (8151) and every
+  other creature stay retail. Wolf's ×1.25 (v41) coexists in the same DLL.
+- CAVE_ANGEL @ .exp2 extended tail **VA 0x359BB600** (file 0x6EF200, 141 bytes): clone of
+  ChangeAnimation variant A (byte-proven by the in-game-verified wolf CAVE_A) + boss gate
+  inside the spd814 branch: `fld [esi+0x814]; cmp [esi+0x38ac],0x9C; jne retail(+0xB);
+  push 1.35f; fmul [esp]; add esp,4; retail: fstp [esp]; fld1`. Non-boss → EXACT retail
+  speed (same code path, no multiply). No absolutes, no relocs, no [0x814] writes (slow
+  combinable: 0.5×1.35=0.675). [0x7dc]==2 (Struck) still forces 1.0 for everyone.
+- 2 retargeted sites (E8 rel32): **0x351585A7** (Attack_01, state event 0x045F0009, fn
+  0x35158540) + **0x351586F4** (Attack_02, event 0x045F000C, fn 0x35158670) → CAVE_ANGEL.
+- Header: .exp2 VirtSize/RawSize 0x12600→0x12800; file 0x6EF200→0x6EF400. Tuning: MULT
+  **1.35f=0x3FACCCCD @ file 0x6EF268** (single point; also ctrl10 build exists).
+- MD5 v42 9ecc346c7bb4f3cba1f739d3a2b3a3f6, ctrl10 102a813de8aa39617735c8172eb5c518,
+  rollback = v41 19d20ecf860eb0d827c22f3c6e7fb51d (in-game verified, entry #5).
+
+### 6h. ANGELKNIGHT FAMILY FSM — RE MAP (S73; read before touching angel behavior)
+- Boss clone vtable 0x359A9000 = copy of retail 0x354E4784; only slots 68 (Diablo RD,
+  v37) / 73 Main (0x359A9700 = retail Main 0x35158520 call + boss poison/sword logic) /
+  130 (0x359A9270 = retail 0x35156280 re-gated, writes slot 0x9C) differ. Everything
+  else = shared retail family code.
+- State tables in .data, entry = 16B {fn, tag 0x354C0EA0, evento, next}: **tabla A
+  0x356339C8** (20 states, events 0x045F0001-14 = AngelKnightBase 1119 family →
+  AngelKnight1/2 + boss) ; **tabla B 0x35633C18** (events 0x056A000X = ArchangelBase
+  1386 → Archangel only, plays 'npcarchangel' sounds). Registration records after each
+  table ({head 0x3565BBF0, 2, table, count}); FSM walker code ≈0x354987A9.
+- Attack states (tabla A): 0x045F0009 → fn 0x35158540 'Attack_01' (site 0x351585A7),
+  0x045F000C → fn 0x35158670 'Attack_02' (site 0x351586F4). Both: CTString ctor
+  [0x354be074] + GetAnimID 0x3515EF30(this, CTString 8B) → ChangeAnimation A(animID, 8).
+  Angel-family census: only 10 A-sites in 0x35150000-0x35164000 (2 idle, 2 replay[0x644],
+  2 Rise_Front, 2 attacks above, 2 Archangel-B) + 10 wrapper 0x35172220 sites (Walk/
+  Idle/Run only; wrapper = by-NAME variant → GetAnimID → A, with [0x3920]/[0x3948]
+  guards + animID==-1 bail).
+- Anim-name strings: 'Attack_01' 0x354C6E90, 'Attack_02' 0x354E4FF4, 'Idle00/01/02'
+  0x354E4E80/88/98, 'Rise_Front' 0x354E4F60, 'Walk' 0x354CCA24, 'Run' 0x354CCA1C.
+- **[npc+0x38ac] = CREATURE SLOT ID** (S73 census, 167 hits; CORRECTS S62's "never
+  written" — v34's real bug was the je off-by-one found in v35): written hardcoded in
+  every creature's Initialize (`mov [esi+0x38ac], <slot>`): AngelKnight1 0x67@0x35156284,
+  AngelKnight2 0x73, Archangel 0x97, BerserkerWolf 0x6A, boss clone 0x9C@0x359A9274.
+  Copy-writers 0x35399325/0x3539ACEF (copy-ctor); readers incl. Diablo RD 0x351A2F36,
+  CNpcBase 0x35162004. The v32+ boss logic (clone Main + sword-rain fn) gates ==0x9C —
+  in-game proven since v32. Gate recipe for ANY boss-only hook: cmp [esi+0x38ac], 0x9C.
+
+### 6f. SLOW/STATUS SYSTEM + ANIM-SPEED ARCHITECTURE (S71 — answers "why slow works on NPCs but no haste exists")
+
+- Property system = **xHoppingMemory@Xenesis**: per-entity properties whose raw field holds the
+  EFFECTIVE value; statuses can stack OVERRIDES on a property. Setter = ?set@xHoppingMemory@Xenesis@@
+  QAEXAAVxIndexer@2@K@Z (IAT 0x354be700; wrapper thunk-ish at 0x3504aa00 region). CNpcBase hopping
+  properties: +0x2f8..+0x758 (stride 0xa0) and **+0x814** (anim speed); destroyed in dtors
+  (0x3514cbb8/0x3514ccd3 write-lea sites).
+- STATUS CHILD pattern: status entity holds [status+0x540] = HOST (the victim) and registers an
+  override on host+0x814. Evidence: detach 0x350cedc0 (lea ecx,[host+0x814]; call unregister
+  0x350d4f00); CEnemyBase::Read_t 0x350d38a1/0x350d397d (getter 0x3504aff0 on host+0x814);
+  override iteration with priority [override+0x548] (fn 0x3514bfd0). THIS is why the slow hits
+  players AND creatures: the property exists on every entity; statuses just attach to any victim.
+- The S70 statement "[0x7dc] only ever 0" was IMPRECISE: the wolf's event dispatcher 0x3517c8e0
+  sets [edi+0x7dc]=2 for the "Struck" state (that's the forced-1.0-speed branch). [0x644] = animID
+  of the last dispatcher event anim (Struck_Left/Right etc.), replayed by state fn 0x3517cf30.
+- Player-side ice enchants: [player+0x2ec8] += SlowProbability, [player+0x2ecc] += FreezeProbability
+  (equipment lua, same 17-slot loop as Deathblow: 0x3528ada0-0x3528afc9). On-hit effect delivery =
+  CEntityEvent ?SendEvent@CEntity@@QAEXABVCEntityEvent@@H@Z (IAT 0x354be2a0) to the victim.
+- IceWind family: CIceWind (vtable 0x354c8ad4) = the "IceBullet" projectile (string 0x354c8ac4);
+  fires children events 0x4f/0x50 (slot105 0x35110160 — the retail Fire chain replicated in v32).
+  CBlackIceWind vtable 0x354c8c84 (ctor 0x35032d60). NPC cells: CNpcIceWind1-4 (slots 8/36/37/38,
+  vtables 0x354f425c/450c/47f4/4aa4). Status-entity classes: CFreeze (vtable 0x354c8ad4-adjacent
+  family), CStun, CWeakening, CBloodSucking, CTried (ecl 1182, vtable 0x35517ef4, its
+  SetDefaultProperties+0x51f fmul-writes [0x814]).
+- WOLF ATTACK ANIM PATHS (exact, complete census 0x3517c000-0x35184000): variant A sites
+  0x3517d62c (Attack_01, state entry event 0x052c000b, fn 0x3517d5d0) + 0x3517dfdc (Attack_02,
+  event 0x052c0008, fn 0x3517df80); variant D sites 0x3517fdd7 (Attack_01 attack-start fn
+  0x3517fd80: [0x39a8]=3 + anim + PlaySoundA + [0x5a0]=0 hit timer) + 0x3517fef5 (fn 0x3517fec0).
+  Non-attack wolf anims (retail in v40): Idle00/01/02 0x3517cb4d, [0x644]-replay 0x3517cf68,
+  Rise_Front 0x3517d27b, Idle00-D 0x3517fd15/0x3517ffc5, Die str2anim 0x3517fba4, Run 0x35180a31,
+  Recall 0x35181b41/0x351826f1. Wolf state table in .data 0x35635090+: (event 0x052c00XX, next,
+  fn, 0x354c0ea0).
+- SIGNATURES corrected (S70 misread): variant D = (CTString 8 bytes BY VALUE, float M) ret 0xc —
+  the "K" was the CTString high-dword placeholder (ctor writes 8 bytes over BOTH pushes). Variant C
+  = (CTString 8B, 1.0, M, speed) ret 0x14. Const [0x354c145c] = 0.05f = **0x3D4CCCCD** (not
+  0x3DCCCCCD — that's 0.1f; hex-digit transposition caught by unicorn battery).
+- IMPORT THUNKS jmp [IAT] exist in .text (full table ~0x353fd2xx-0x353fdaxx + 0x3547dxxx + 0x354bxxxx):
+  CTString-from-char* 0x353fd1fa, GetPlacement 0x353fd200, AddAnimation 0x353fd24e, IsAnimationPlaying
+  0x353fd9bc, NewClearState 0x353fd9b6, CTString copy-ctor 0x353fd5cc, CTString dtor 0x354bd8b5.
+  => caves can call ANY import position-independently (call rel32 to thunk) — no new relocs ever.
+- .exp2 (RWX, RVA 0x9a9000, VSize 0x12400) is 77% non-zero (DLLClass registration data) BUT has
+  genuine alignment-padding holes: VA 0x359a9aee-0x359aa000 (0x512B, ends exactly on page boundary),
+  plus small ones at 0x359a9512/0x359a9843. The 0x512 hole hosts the v40 caves (CAVE_A 0x359a9b00
+  129B, CAVE_D 0x359a9b90 80B). Export dir lives in .rdata (RVA 0x5ceef0), NOT in .exp2.
+- PE header facts (matters for caves): ImageBase 0x35000000, DYNAMIC_BASE=ON (ASLR!) + big .reloc
+  (RVA 0x913000 size 0x95d0e, covers up to RVA 0x9a8d0e — .exp2 NOT covered => NO absolute
+  addresses in .exp2 code, thunks/rel32 only). PE checksum = 0 (nothing validates it). FileAlign
+  0x200 / SectAlign 0x1000. Reloc blocks do NOT point into the cave hole (verified).

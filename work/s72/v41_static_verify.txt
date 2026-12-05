@@ -1,0 +1,162 @@
+
+======================================================================
+=== VERIFICACION ESTATICA v41 x1.25 ===
+======================================================================
+  [PASS] tamaño == v38 + 0x200
+  [PASS] diff vs v38 == 4 sites + 2 dwords header (nada mas en el cuerpo)
+  [PASS] cola nueva: caves en tail[0:0xE0], resto puro cero (193 bytes no-cero, esperado <= 209)
+  [PASS] site 0x3517D62C: E8 intacto + retarget
+  [PASS] site 0x3517D62C -> 0x359BB400
+  [PASS] site 0x3517DFDC: E8 intacto + retarget
+  [PASS] site 0x3517DFDC -> 0x359BB400
+  [PASS] site 0x3517FDD7: E8 intacto + retarget
+  [PASS] site 0x3517FDD7 -> 0x359BB490
+  [PASS] site 0x3517FEF5: E8 intacto + retarget
+  [PASS] site 0x3517FEF5 -> 0x359BB490
+  [PASS] site retail intacto 0x3517CB4D -> 0x3516AC00
+  [PASS] site retail intacto 0x3517CF68 -> 0x3516AC00
+  [PASS] site retail intacto 0x3517D27B -> 0x3516AC00
+  [PASS] site retail intacto 0x3517FD15 -> 0x35172190
+  [PASS] site retail intacto 0x3517FFC5 -> 0x35172190
+  [PASS] site retail intacto 0x35180A31 -> 0x35172190
+  [PASS] site retail intacto 0x35181B41 -> 0x3516AC00
+  [PASS] site retail intacto 0x351826F1 -> 0x3516AC00
+  [PASS] CAVE_A: desensambla lineal completo (129/129)
+  [PASS] CAVE_A: sin int3/CC
+  [PASS] CAVE_A: termina en ret N
+  [PASS] CAVE_D: desensambla lineal completo (80/80)
+  [PASS] CAVE_D: sin int3/CC
+  [PASS] CAVE_D: termina en ret N
+  [PASS] margen tras CAVE_D hasta EOF: solo ceros
+  [PASS] CAVE_A == ORIGINAL A + 2 inserciones (semantica exacta)
+  [PASS] CAVE_A ret 8
+  [PASS] CAVE_D contiene 'fld dword ptr [esi + 0x814]'
+  [PASS] CAVE_D contiene 'fmul dword ptr [esp]'
+  [PASS] CAVE_D contiene 'mov eax, dword ptr [ebp + 0xc]'
+  [PASS] CAVE_D contiene 'sub esp, 0xc'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 8]'
+  [PASS] CAVE_D contiene 'lea edx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'fld dword ptr [ebp + 0x10]'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 4]'
+  [PASS] CAVE_D contiene 'fld1 '
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp]'
+  [PASS] CAVE_D contiene 'push eax'
+  [PASS] CAVE_D contiene 'push ecx'
+  [PASS] CAVE_D contiene 'mov ecx, esp'
+  [PASS] CAVE_D contiene 'push edx'
+  [PASS] CAVE_D contiene 'mov ecx, esi'
+  [PASS] CAVE_D contiene 'lea ecx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'pop esi'
+  [PASS] CAVE_D contiene 'mov esp, ebp'
+  [PASS] CAVE_D contiene 'pop ebp'
+  [PASS] CAVE_D contiene 'ret 0xc'
+  [PASS] CAVE_D sin fadd
+  [PASS] CAVE_D no toca fs:[0]
+  [PASS] CAVE_D: ctor thunk -> C -> dtor thunk
+  [PASS] thunk 0x353FD5CC == jmp [0x354BE308]
+  [PASS] thunk 0x354BD8B5 == jmp [0x354BE248]
+  [PASS] relocs parseadas (todos los bloques): 295396
+  [PASS] 0 relocs en CAVE_A
+  [PASS] 0 relocs en CAVE_D
+  [PASS] 0 relocs en site 0x3517D62C
+  [PASS] 0 relocs en site 0x3517DFDC
+  [PASS] 0 relocs en site 0x3517FDD7
+  [PASS] 0 relocs en site 0x3517FEF5
+  [PASS] bloque final pagina .exp2 parseado (185 entries)
+  [PASS] .exp2 header: VirtualSize extendida a 0x12600
+  [PASS] .exp2 header: SizeOfRawData extendida a 0x12600
+  [PASS] caves dentro del nuevo VirtualSize
+  [PASS] .exp2 X
+  [PASS] SizeOfImage cubre la extension
+  [PASS] vista loader: CAVE_A intacto en memoria mapeada
+  [PASS] vista loader: CAVE_D intacto en memoria mapeada
+  [PASS] POOL DE NODOS 0x9A9B00-0x9AA000 INTACTO byte a byte vs retail
+  [PASS] stubs v37 (0x9A9A61-0x9A9AEE) intactos vs v38
+  [PASS] CERO referencias a la zona nueva en todo el archivo — 0
+  [PASS] multiplicador CAVE_A @0x6EF05C == 1.25 — 1.25
+  [PASS] multiplicador CAVE_D @0x6EF09D == 1.25 — 1.25
+  [PASS] checksum campo == 0 (como v38)
+
+=== v41 x1.25: 74/74 PASS ===
+
+======================================================================
+=== VERIFICACION ESTATICA ctrl x1.00 ===
+======================================================================
+  [PASS] tamaño == v38 + 0x200
+  [PASS] diff vs v38 == 4 sites + 2 dwords header (nada mas en el cuerpo)
+  [PASS] cola nueva: caves en tail[0:0xE0], resto puro cero (193 bytes no-cero, esperado <= 209)
+  [PASS] site 0x3517D62C: E8 intacto + retarget
+  [PASS] site 0x3517D62C -> 0x359BB400
+  [PASS] site 0x3517DFDC: E8 intacto + retarget
+  [PASS] site 0x3517DFDC -> 0x359BB400
+  [PASS] site 0x3517FDD7: E8 intacto + retarget
+  [PASS] site 0x3517FDD7 -> 0x359BB490
+  [PASS] site 0x3517FEF5: E8 intacto + retarget
+  [PASS] site 0x3517FEF5 -> 0x359BB490
+  [PASS] site retail intacto 0x3517CB4D -> 0x3516AC00
+  [PASS] site retail intacto 0x3517CF68 -> 0x3516AC00
+  [PASS] site retail intacto 0x3517D27B -> 0x3516AC00
+  [PASS] site retail intacto 0x3517FD15 -> 0x35172190
+  [PASS] site retail intacto 0x3517FFC5 -> 0x35172190
+  [PASS] site retail intacto 0x35180A31 -> 0x35172190
+  [PASS] site retail intacto 0x35181B41 -> 0x3516AC00
+  [PASS] site retail intacto 0x351826F1 -> 0x3516AC00
+  [PASS] CAVE_A: desensambla lineal completo (129/129)
+  [PASS] CAVE_A: sin int3/CC
+  [PASS] CAVE_A: termina en ret N
+  [PASS] CAVE_D: desensambla lineal completo (80/80)
+  [PASS] CAVE_D: sin int3/CC
+  [PASS] CAVE_D: termina en ret N
+  [PASS] margen tras CAVE_D hasta EOF: solo ceros
+  [PASS] CAVE_A == ORIGINAL A + 2 inserciones (semantica exacta)
+  [PASS] CAVE_A ret 8
+  [PASS] CAVE_D contiene 'fld dword ptr [esi + 0x814]'
+  [PASS] CAVE_D contiene 'fmul dword ptr [esp]'
+  [PASS] CAVE_D contiene 'mov eax, dword ptr [ebp + 0xc]'
+  [PASS] CAVE_D contiene 'sub esp, 0xc'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 8]'
+  [PASS] CAVE_D contiene 'lea edx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'fld dword ptr [ebp + 0x10]'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 4]'
+  [PASS] CAVE_D contiene 'fld1 '
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp]'
+  [PASS] CAVE_D contiene 'push eax'
+  [PASS] CAVE_D contiene 'push ecx'
+  [PASS] CAVE_D contiene 'mov ecx, esp'
+  [PASS] CAVE_D contiene 'push edx'
+  [PASS] CAVE_D contiene 'mov ecx, esi'
+  [PASS] CAVE_D contiene 'lea ecx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'pop esi'
+  [PASS] CAVE_D contiene 'mov esp, ebp'
+  [PASS] CAVE_D contiene 'pop ebp'
+  [PASS] CAVE_D contiene 'ret 0xc'
+  [PASS] CAVE_D sin fadd
+  [PASS] CAVE_D no toca fs:[0]
+  [PASS] CAVE_D: ctor thunk -> C -> dtor thunk
+  [PASS] thunk 0x353FD5CC == jmp [0x354BE308]
+  [PASS] thunk 0x354BD8B5 == jmp [0x354BE248]
+  [PASS] relocs parseadas (todos los bloques): 295396
+  [PASS] 0 relocs en CAVE_A
+  [PASS] 0 relocs en CAVE_D
+  [PASS] 0 relocs en site 0x3517D62C
+  [PASS] 0 relocs en site 0x3517DFDC
+  [PASS] 0 relocs en site 0x3517FDD7
+  [PASS] 0 relocs en site 0x3517FEF5
+  [PASS] bloque final pagina .exp2 parseado (185 entries)
+  [PASS] .exp2 header: VirtualSize extendida a 0x12600
+  [PASS] .exp2 header: SizeOfRawData extendida a 0x12600
+  [PASS] caves dentro del nuevo VirtualSize
+  [PASS] .exp2 X
+  [PASS] SizeOfImage cubre la extension
+  [PASS] vista loader: CAVE_A intacto en memoria mapeada
+  [PASS] vista loader: CAVE_D intacto en memoria mapeada
+  [PASS] POOL DE NODOS 0x9A9B00-0x9AA000 INTACTO byte a byte vs retail
+  [PASS] stubs v37 (0x9A9A61-0x9A9AEE) intactos vs v38
+  [PASS] CERO referencias a la zona nueva en todo el archivo — 0
+  [PASS] multiplicador CAVE_A @0x6EF05C == 1.0 — 1.0
+  [PASS] multiplicador CAVE_D @0x6EF09D == 1.0 — 1.0
+  [PASS] checksum campo == 0 (como v38)
+
+=== ctrl x1.00: 74/74 PASS ===
+
+TODAS LAS VERIFICACIONES PASS

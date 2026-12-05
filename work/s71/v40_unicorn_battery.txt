@@ -1,0 +1,25 @@
+=== CAVE_A (clon variante A: AddAnimation con speed = [0x814]*1.5) ===
+  [PASS] CAVE_A normal 1.0 -> 1.5: arg6 == 1.5 — args=(7, 8, 1065353216, 1, 4294967295, 1069547520, 1028443341, 41)
+  [PASS] CAVE_A normal 1.0 -> 1.5: [0x814] intacto (1.0) — 1.0
+  [PASS] CAVE_A normal 1.0 -> 1.5: x87 balanceado (TOP 0->0)
+  [PASS] CAVE_A slow 0.5 -> 0.75 (combina): arg6 == 0.75 — args=(7, 8, 1065353216, 1, 4294967295, 1061158912, 1028443341, 41)
+  [PASS] CAVE_A slow 0.5 -> 0.75 (combina): [0x814] intacto (0.5) — 0.5
+  [PASS] CAVE_A slow 0.5 -> 0.75 (combina): x87 balanceado (TOP 0->0)
+  [PASS] CAVE_A slow 0.8 -> 1.2: arg6 == 1.2 — args=(7, 8, 1065353216, 1, 4294967295, 1067030938, 1028443341, 41)
+  [PASS] CAVE_A slow 0.8 -> 1.2: [0x814] intacto (0.8) — 0.800000011920929
+  [PASS] CAVE_A slow 0.8 -> 1.2: x87 balanceado (TOP 0->0)
+  [PASS] CAVE_A [0x7dc]==2: speed forzado 1.0 (retail) — arg6=1065353216
+  [PASS] CAVE_A [0x7dc]==2: x87 balanceado
+  [PASS] CAVE_A guard activo: NO llama AddAnimation (bail intacto)
+  [PASS] CAVE_A 16 corridas seguidas OK (sin fuga x87/stack)
+=== CAVE_D (clon variante D: C(... speed = [0x814]*1.5) ===
+  [PASS] CAVE_D normal 1.0 -> 1.5: C args = (CTString 8B marker, 1.0, M, speed=1.5) — C=(287454020, 1432778632, 1065353216, 1060320051, 1069547520)
+  [PASS] CAVE_D normal 1.0 -> 1.5: [0x814] intacto
+  [PASS] CAVE_D normal 1.0 -> 1.5: x87 balanceado (TOP 0->0)
+  [PASS] CAVE_D normal 1.0 -> 1.5: dtor destruye el CTString del caller (&arg1) — dtor 0x3f0fff04 == esp+4 0x3f0fff04; ctor slot 0x3f0ffee4
+  [PASS] CAVE_D slow 0.5 -> 0.75: C args = (CTString 8B marker, 1.0, M, speed=0.75) — C=(287454020, 1432778632, 1065353216, 1060320051, 1061158912)
+  [PASS] CAVE_D slow 0.5 -> 0.75: [0x814] intacto
+  [PASS] CAVE_D slow 0.5 -> 0.75: x87 balanceado (TOP 0->0)
+  [PASS] CAVE_D slow 0.5 -> 0.75: dtor destruye el CTString del caller (&arg1) — dtor 0x3f0fff04 == esp+4 0x3f0fff04; ctor slot 0x3f0ffee4
+
+=== RESULTADO UNICORN: 21/21 PASS ===

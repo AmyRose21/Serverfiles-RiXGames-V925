@@ -1,0 +1,50 @@
+
+=== UNICORN v41 x1.25 ===
+  [PASS] CAVE_A [0x814]=1.0 -> speed=1.25 — args=(7, 8, 1065353216, 1, 4294967295, 1067450368, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=1.0: campo intacto
+  [PASS] CAVE_A [0x814]=1.0: x87 balanceado
+  [PASS] CAVE_A [0x814]=0.5 -> speed=0.625 — args=(7, 8, 1065353216, 1, 4294967295, 1059061760, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=0.5: campo intacto
+  [PASS] CAVE_A [0x814]=0.5: x87 balanceado
+  [PASS] CAVE_A [0x814]=0.8 -> speed=1.0 — args=(7, 8, 1065353216, 1, 4294967295, 1065353216, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=0.8: campo intacto
+  [PASS] CAVE_A [0x814]=0.8: x87 balanceado
+  [PASS] CAVE_A struck [0x7dc]==2: forzado 1.0 retail
+  [PASS] CAVE_A struck: x87 balanceado
+  [PASS] CAVE_A guard activo: bail sin AddAnimation
+  [PASS] CAVE_A 16 corridas seguidas OK
+  [PASS] CAVE_D [0x814]=1.0 -> C(..., speed=1.25) — C=(287454020, 1432778632, 1065353216, 1060320051, 1067450368)
+  [PASS] CAVE_D [0x814]=1.0: campo intacto
+  [PASS] CAVE_D [0x814]=1.0: x87 balanceado
+  [PASS] CAVE_D [0x814]=1.0: dtor sobre &arg1 del caller — 0x3f0fff04 vs 0x3f0fff04
+  [PASS] CAVE_D [0x814]=0.5 -> C(..., speed=0.625) — C=(287454020, 1432778632, 1065353216, 1060320051, 1059061760)
+  [PASS] CAVE_D [0x814]=0.5: campo intacto
+  [PASS] CAVE_D [0x814]=0.5: x87 balanceado
+  [PASS] CAVE_D [0x814]=0.5: dtor sobre &arg1 del caller — 0x3f0fff04 vs 0x3f0fff04
+=== v41 x1.25: 21/21 PASS ===
+
+=== UNICORN ctrl x1.00 ===
+  [PASS] CAVE_A [0x814]=1.0 -> speed=1.0 — args=(7, 8, 1065353216, 1, 4294967295, 1065353216, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=1.0: campo intacto
+  [PASS] CAVE_A [0x814]=1.0: x87 balanceado
+  [PASS] CAVE_A [0x814]=0.5 -> speed=0.5 — args=(7, 8, 1065353216, 1, 4294967295, 1056964608, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=0.5: campo intacto
+  [PASS] CAVE_A [0x814]=0.5: x87 balanceado
+  [PASS] CAVE_A [0x814]=0.8 -> speed=0.8 — args=(7, 8, 1065353216, 1, 4294967295, 1061997773, 1028443341, 41)
+  [PASS] CAVE_A [0x814]=0.8: campo intacto
+  [PASS] CAVE_A [0x814]=0.8: x87 balanceado
+  [PASS] CAVE_A struck [0x7dc]==2: forzado 1.0 retail
+  [PASS] CAVE_A struck: x87 balanceado
+  [PASS] CAVE_A guard activo: bail sin AddAnimation
+  [PASS] CAVE_A 16 corridas seguidas OK
+  [PASS] CAVE_D [0x814]=1.0 -> C(..., speed=1.0) — C=(287454020, 1432778632, 1065353216, 1060320051, 1065353216)
+  [PASS] CAVE_D [0x814]=1.0: campo intacto
+  [PASS] CAVE_D [0x814]=1.0: x87 balanceado
+  [PASS] CAVE_D [0x814]=1.0: dtor sobre &arg1 del caller — 0x3f0fff04 vs 0x3f0fff04
+  [PASS] CAVE_D [0x814]=0.5 -> C(..., speed=0.5) — C=(287454020, 1432778632, 1065353216, 1060320051, 1056964608)
+  [PASS] CAVE_D [0x814]=0.5: campo intacto
+  [PASS] CAVE_D [0x814]=0.5: x87 balanceado
+  [PASS] CAVE_D [0x814]=0.5: dtor sobre &arg1 del caller — 0x3f0fff04 vs 0x3f0fff04
+=== ctrl x1.00: 21/21 PASS ===
+
+UNICORN: TODOS LOS BUILDS PASS

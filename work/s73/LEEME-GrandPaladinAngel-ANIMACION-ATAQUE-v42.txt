@@ -1,0 +1,104 @@
+================================================================================
+v42 — GRAND PALADIN ANGEL: ANIMACION DE ATAQUE x1.35 (SOLO EL BOSS)
+RiXGames — Rakion v925 — EntitiesMP.dll — 2026-12-06 (S73)
+================================================================================
+
+QUE HACE
+--------
+La misma mejora que ya verificaste en el lobo (v41), ahora para el GRAN PALADIN
+ANGEL: la ANIMACION de sus 2 ataques (Attack_01 y Attack_02) corre x1.35 mas
+rapida — el boss se VE golpear/lanzar espadas un 35% mas rapido, sin tocar su
+cadencia, dano, HP ni el resto de sus animaciones (idle/caminar/morir retail).
+
+QUE SE TOCO EXACTAMENTE (todo lo demas queda byte-identico a tu v41 verificado)
+--------------------------------------------------------------------------
+1. NUEVO codigo en la cola extendida de .exp2 (la geometria que ya validaste
+   con el lobo):
+   - CAVE_ANGEL @ VA 0x359BB600 (archivo 0x6EF200, 141 bytes) = clon de la
+     variante A de ChangeAnimation (la misma del lobo, byte-proven) con un
+     GATE de identidad:
+       * [npc+0x38ac] == 0x9C (slot 156 = el BOSS) -> speed = [0x814] * 1.35
+       * cualquier OTRA criatura -> speed RETAIL exacta (= [0x814], sin mult)
+   - Header .exp2: VirtualSize/SizeOfRawData 0x12600 -> 0x12800.
+2. Los 2 UNICOS sites de anim de ATAQUE de la familia angel redirigidos al
+   cave: 0x351585A7 (Attack_01) y 0x351586F4 (Attack_02).
+
+POR QUE LOS OTROS ANGELES NO CAMBIAN
+------------------------------------
+Los 2 sites de ataque son COMPARTIDOS por la familia (AngelKnight 8103,
+BlackAngelKnight 8115 y el boss comparten la misma tabla de estados). El gate
+[npc+0x38ac]==0x9C es el MISMO que el codigo del boss (veneno/lluvia de
+espadas) ya usa desde v32 — verificado en juego todo este tiempo. Solo la
+criatura 156 (Grand Paladin Angel) pasa el gate; 8103/8115/8151 y todo lo
+demas corren la velocidad retail EXACTA (probado en emulacion: 1.0 y con
+slow 0.5 se quedan en 0.5).
+
+QUE SE CONSERVA
+---------------
+- Lobo: su anim de ataque x1.25 (v41) SIGUE intacta dentro de este mismo DLL
+  (regresion probada en emulacion). Ambas mejoras conviven.
+- Angel: imparable (v37), lluvia de espadas (v32), veneno — intactos.
+- creatures.dat: SIN CAMBIOS (sigue siendo tu v39, MD5 6b176e86...).
+- El gate respeta el estado "Struck" retail (velocidad forzada 1.0) y el slow
+  de la icewind se COMBINA con el haste (0.5 x 1.35 = 0.675).
+
+INSTALACION
+-----------
+1. Reemplaza TU entitiesmp.dll por el "entitiesmp.dll" de este zip
+   (el de la raiz = v42, MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6).
+2. NO toques creatures.dat ni ningun otro archivo.
+
+ESCALON DE PRUEBAS RECOMENDADO
+------------------------------
+Paso 1 (diagnostico, opcional): instala "entitiesmp-v42-CTRL-1_0.dll"
+   (MD5 102a813de8aa39617735c8172eb5c518) = misma arquitectura pero
+   multiplicador 1.0 => el boss y todo debe verse y comportarse EXACTAMENTE
+   retail. Con esto validas la arquitectura por si algo raro apareciera.
+Paso 2 (entrega): instala "entitiesmp.dll" (v42 x1.35) y verifica:
+   [ ] El boss pega con la anim de ataque visiblemente mas rapida (x1.35)
+   [ ] Idle/caminar del boss normal (retail)
+   [ ] Lluvia de espadas + veneno + imparable igual que siempre
+   [ ] Angel knight normal (8103), Black angel (8115) y Archangel (8151)
+       invocables: anim de ataque NORMAL (retail) — el gate los excluye
+   [ ] El lobo sigue con su anim x1.25 (regresion)
+   [ ] Si le tiran slow al boss se ve mas lento (0.5x1.35 = 0.675: hasteado
+       pero relentizado a la vez — combinacion correcta)
+   [ ] Estabilidad (sin cuelgues ni cierres)
+Paso 3 (si algo sale mal): ROLLBACK inmediato =
+   "entitiesmp-v41-ROLLBACK.dll" (MD5 19d20ecf860eb0d827c22f3c6e7fb51d =
+   tu version actual ya verificada en juego).
+
+TUNEO DEL MULTIPLICADOR (hex, sin recompilar)
+---------------------------------------------
+Un SOLO punto de tuneo (el lobo tiene los suyos propios intactos):
+  entitiesmp.dll @ offset 0x6EF268 (4 bytes, little-endian float):
+    x1.25 = 3F A0 00 00   x1.30 = 3F A6 66 66   x1.35 = 3F AC CC CD (actual)
+    x1.40 = 3F B3 33 33   x1.50 = 3F C0 00 00   x1.60 = 3F CC CC CD
+  (cambia SOLO esos 4 bytes; nada mas necesita ajustarse.)
+
+VERIFICACION REALIZADA (antes de entregarte)
+---------------------------------------------
+- Estatica 23/23 x2 builds: diff v41->v42 == exactamente 2 calls + 2 dwords
+  de header + bloque nuevo; cave decodifica lineal, sin int3, sin direcciones
+  absolutas, sin relocs nuevas; caves del lobo/pool de nodos/stubs v37/tabla
+  de estados intactos; los 19 dwords de referencia al cave = 0; PE parsea OK.
+- Emulacion (unicorn) 26/26 x2 builds: BOSS 1.0/0.5/0.8 -> 1.35/0.675/1.08;
+  retail 8103/8115/8151 y lobo -> velocidad retail 1.0 (gate NO aplica);
+  retail con slow 0.5 -> 0.5; estado Struck forzado 1.0; guards y bail
+  intactos; 16 corridas seguidas estables (stack/x87); REGRESION lobo 1.25.
+
+CONTENIDO DEL ZIP
+-----------------
+- entitiesmp.dll ...................... v42 ENTREGA (boss x1.35 + lobo x1.25)
+- entitiesmp-v42-CTRL-1_0.dll ......... control diagnostico (multiplicador 1.0)
+- entitiesmp-v41-ROLLBACK.dll ......... tu v41 verificado (rollback)
+- LEEME (este archivo) + MANIFEST-MD5-v42.txt
+- memory/ + scripts/ (s73_*, v42_*) + work/s73 (evidencia de verificacion)
+
+MD5
+---
+entitiesmp.dll                  9ecc346c7bb4f3cba1f739d3a2b3a3f6  (v42 x1.35)
+entitiesmp-v42-CTRL-1_0.dll     102a813de8aa39617735c8172eb5c518  (ctrl x1.0)
+entitiesmp-v41-ROLLBACK.dll     19d20ecf860eb0d827c22f3c6e7fb51d  (v41, verificado)
+creatures.dat (SIN CAMBIOS)     6b176e86ebcb497b2d75e1fe4fc6e0d5  (tu v39 actual)
+================================================================================

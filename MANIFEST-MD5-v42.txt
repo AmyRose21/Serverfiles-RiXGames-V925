@@ -1,0 +1,18 @@
+MANIFEST MD5 — v42 GRAND PALADIN ANGEL ANIM-ATAQUE x1.35 (BOSS-ONLY) — 2026-12-06 (S73)
+Linaje: retail ddcc30a9 -> v32 -> v37 (d87e9d97) -> v38 (cd9fe450) -> v41 (19d20ecf)
+        -> v42 (9ecc346c) = v41 + CAVE_ANGEL @0x359BB600 + 2 sites angel + header .exp2 0x12600->0x12800
+creatures.dat SIN CAMBIOS (v39, 6b176e86ebcb497b2d75e1fe4fc6e0d5).
+
+ENTREGA:
+9ecc346c7bb4f3cba1f739d3a2b3a3f6  entitiesmp.dll                  (v42 x1.35 angel boss + x1.25 lobo)
+102a813de8aa39617735c8172eb5c518  entitiesmp-v42-CTRL-1_0.dll     (control: mismo parche con MULT 1.0)
+19d20ecf860eb0d827c22f3c6e7fb51d  entitiesmp-v41-ROLLBACK.dll     (rollback = tu version verificada)
+
+PATCH GEOMETRY (v42):
+  CAVE_ANGEL  VA 0x359BB600 (file 0x6EF200, 141 bytes) — clon variante A + gate [0x38ac]==0x9C
+  Sites retarget: 0x351585A7 (Attack_01, evento 0x045F0009) + 0x351586F4 (Attack_02, evento 0x045F000C)
+  Tuning MULT: file 0x6EF268 (4 bytes float; 1.35f = 3F AC CC CD)
+  Wolf caves v41 (0x359BB400/0x359BB490, MULT 0x6EF05C/0x6EF09D = 1.25f): INTACTOS
+  Pool de nodos 0x9A9B00-0x9AA000 + stubs v37 + tabla A de estados: INTACTOS
+
+VERIFICACION: estatica 23/23 x2 + unicorn 26/26 x2 (incluye regresion lobo x1.25).

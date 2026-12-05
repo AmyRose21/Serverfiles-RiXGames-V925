@@ -1,0 +1,31 @@
+=== S70 — CADENA COMPLETA DE LA VELOCIDAD DE ANIMACION ===
+
+JUGADOR (Deathblow 19542/19543/19070, tipo 7/6, Class 63):
+  equip -> CPlayer::Main -> SwingShotTimeResetRing (0x3528b360)
+    -> loop 17 slots equipo -> sprintf("Deathblow%d", itemid)
+    -> scripts/item/<id>.lua: Deathblow<itemid> = { SwingDrawSpeed, SwingShootSpeed }
+    -> acumula en hopping props [player+0x2f14] / [player+0x2f1c]
+  -> CSwordManAnimator / CNinjaAnimator ::UpdateAttackStateChangeAnimationChild
+       lee [0x2f14]/[0x2f1c] y hace t = t*(1+speed)
+       => LA ANIMACION DEL SWING SE ACELERA (fase + pose del modelo).
+
+NPC (berserker y TODAS las criaturas):
+  creatures.dat s8 (Attack Speed) -> NpcData col +0x30 -> [npc+0x588]
+  creatures.dat s12 (Atk Spd d.) -> NpcData col +0x40 -> [npc+0x58c]
+  FireOrHit (0x35172ee0): [npc+0x5bc] = base * [0x588] + off   (CADENCIA)
+  FireOrHit_13 (ranged): igual con [0x58c]
+  => el stat decide CUANDO sale el siguiente golpe, NO la velocidad visual.
+  ANIM: ChangeAnimation (0x3516ac00/0x3516ac70/0x3516ab20/0x35172190)
+        -> speed = [npc+0x814] (excepto si [0x7dc]==2 -> 1.0)
+        -> [npc+0x814] = 1.0 HARDCODEADO en CNpcBase::SetDefaultProperties (0x35167ee3)
+        -> nunca se toca en juego para NPCs => anims SIEMPRE 1.0x
+  ENGINE ?AddAnimation@CEntity (RVA 0x13a1d0) -> sub_36174940: time_scale = 1.0/speed.
+
+PALANCA PARA ACELERAR LA ANIM DEL BERSERKER (diseno v40, NO aplicado):
+  escribir [npc+0x814] = 1.3..1.7 (divisor) en el SetDefaultProperties del
+  CNpcBerserkerWolf (RVA 0x3517c2f0, exclusivo del berserker) DESPUES de la
+  llamada a CNpcBase::SetDefaultProperties. Stub sin reloc:
+    push 0x3FA66666 (1.3f) ; fld dword [esp] ; fstp [esi+0x814] ; pop eax ; ret
+  [0x814] es float plano (lectura directa fld, sin cifrado hopping).
+  Caveats: [0x814] afecta TODAS las anims del lobo (idle/walk/attack/muerte);
+  para acelerar SOLO el ataque habria que tocar los 5 call sites del handler.

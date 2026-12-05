@@ -1,0 +1,26 @@
+MANIFEST-MD5-v41 — S72 (2026-12-06)
+======================================================================
+
+ENTREGA: animacion de ataque del berserker x1.25 (solo ataque) — CAUSA RAIZ
+DEL CRASH v40 CORREGIDA (caves fuera del pool de nodos runtime de .exp2).
+creatures.dat QUEDA v39 (6b176e86ebcb497b2d75e1fe4fc6e0d5) — SIN CAMBIOS.
+
+LINAJE entitiesmp.dll:
+  retail          ddcc30a9af14907940673877a930c5bb  (git cac239b4)
+  v37 NATIVO      d87e9d97a4237b16cfafcaa3c1f8c1b0  (angel imparable, in-game OK)
+  v38 BERSERKER   cd9fe450b68b78bade3293cc4e6c6844  (imparable berserker — ROLLBACK)
+  v40 ANIM x1.5   e1f8b3f76852b3d12d51cba2a2279da1  (CRASH in-game: caves sobre el pool de nodos)
+  v41 ANIM x1.25  19d20ecf860eb0d827c22f3c6e7fb51d  (ESTA — caves en cola extendida .exp2)
+  ctrl x1.00      f44fd15eabf660e74d68d4e9eb266626  (CONTROL diagnostico: retail identico)
+
+MD5s:
+  19d20ecf860eb0d827c22f3c6e7fb51d  entitiesmp.dll                (v41 — PASO B)
+  f44fd15eabf660e74d68d4e9eb266626  entitiesmp-v41-CTRL-1_0.dll   (PASO A)
+  cd9fe450b68b78bade3293cc4e6c6844  entitiesmp-v38-ROLLBACK.dll   (emergencia)
+  6b176e86ebcb497b2d75e1fe4fc6e0d5  creatures.dat                 (v39 — sin cambios)
+
+VERIFICACION v41: estatica 74/74 x2 (v41 + ctrl) + unicorn 21/21 x2 —
+diff exacto vs v38 (4 sites + 2 dwords header .exp2 + cola nueva),
+clon==original semantico, thunks OK, relocs COMPLETAS (295,396, ultimo bloque
+incluido), vista loader con .exp2 extendida, POOL DE NODOS intacto byte a byte
+vs retail, stubs v37 intactos, cero referencias a la zona nueva — ver work/s72/.

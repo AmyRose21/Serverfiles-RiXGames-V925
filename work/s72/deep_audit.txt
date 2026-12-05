@@ -1,0 +1,430 @@
+=== S72 DEEP AUDIT: clones vs originales ===
+
+--- ORIGINAL A @0x3516ac00 (v38) (41 instr) ---
+  0x3516AC00: 55               push ebp
+  0x3516AC01: 8bec             mov ebp, esp
+  0x3516AC03: 56               push esi
+  0x3516AC04: 8bf1             mov esi, ecx
+  0x3516AC06: 8d8e20390000     lea ecx, [esi + 0x3920]
+  0x3516AC0C: e8dfeeebff       call 0x35029af0
+  0x3516AC11: 85c0             test eax, eax
+  0x3516AC13: 7557             jne 0x3516ac6c
+  0x3516AC15: 8d8e48390000     lea ecx, [esi + 0x3948]
+  0x3516AC1B: e8d0eeebff       call 0x35029af0
+  0x3516AC20: 85c0             test eax, eax
+  0x3516AC22: 7548             jne 0x3516ac6c
+  0x3516AC24: 8b4508           mov eax, dword ptr [ebp + 8]
+  0x3516AC27: 83f8ff           cmp eax, -1
+  0x3516AC2A: 7440             je 0x3516ac6c
+  0x3516AC2C: 8b16             mov edx, dword ptr [esi]
+  0x3516AC2E: d9055c144c35     fld dword ptr [0x354c145c]
+  0x3516AC34: 8b522c           mov edx, dword ptr [edx + 0x2c]
+  0x3516AC37: 6a29             push 0x29
+  0x3516AC39: 83ec08           sub esp, 8
+  0x3516AC3C: 83bedc07000002   cmp dword ptr [esi + 0x7dc], 2
+  0x3516AC43: d95c2404         fstp dword ptr [esp + 4]
+  0x3516AC47: 7507             jne 0x3516ac50
+  0x3516AC49: d9e8             fld1 
+  0x3516AC4B: d91424           fst dword ptr [esp]
+  0x3516AC4E: eb0b             jmp 0x3516ac5b
+  0x3516AC50: d98614080000     fld dword ptr [esi + 0x814]
+  0x3516AC56: d91c24           fstp dword ptr [esp]
+  0x3516AC59: d9e8             fld1 
+  0x3516AC5B: 6aff             push -1
+  0x3516AC5D: 6a01             push 1
+  0x3516AC5F: 51               push ecx
+  0x3516AC60: 8b4d0c           mov ecx, dword ptr [ebp + 0xc]
+  0x3516AC63: d91c24           fstp dword ptr [esp]
+  0x3516AC66: 51               push ecx
+  0x3516AC67: 50               push eax
+  0x3516AC68: 8bce             mov ecx, esi
+  0x3516AC6A: ffd2             call edx
+  0x3516AC6C: 5e               pop esi
+  0x3516AC6D: 5d               pop ebp
+  0x3516AC6E: c20800           ret 8
+
+--- CAVE A @0x359a9b00 (v40) (46 instr) ---
+  0x359A9B00: 55               push ebp
+  0x359A9B01: 8bec             mov ebp, esp
+  0x359A9B03: 56               push esi
+  0x359A9B04: 8bf1             mov esi, ecx
+  0x359A9B06: 8d8e20390000     lea ecx, [esi + 0x3920]
+  0x359A9B0C: e8dfff67ff       call 0x35029af0
+  0x359A9B11: 85c0             test eax, eax
+  0x359A9B13: 7567             jne 0x359a9b7c
+  0x359A9B15: 8d8e48390000     lea ecx, [esi + 0x3948]
+  0x359A9B1B: e8d0ff67ff       call 0x35029af0
+  0x359A9B20: 85c0             test eax, eax
+  0x359A9B22: 7558             jne 0x359a9b7c
+  0x359A9B24: 8b4508           mov eax, dword ptr [ebp + 8]
+  0x359A9B27: 83f8ff           cmp eax, -1
+  0x359A9B2A: 7450             je 0x359a9b7c
+  0x359A9B2C: 8b16             mov edx, dword ptr [esi]
+  0x359A9B2E: 68cdcc4c3d       push 0x3d4ccccd
+  0x359A9B33: d90424           fld dword ptr [esp]
+  0x359A9B36: 83c404           add esp, 4
+  0x359A9B39: 8b522c           mov edx, dword ptr [edx + 0x2c]
+  0x359A9B3C: 6a29             push 0x29
+  0x359A9B3E: 83ec08           sub esp, 8
+  0x359A9B41: 83bedc07000002   cmp dword ptr [esi + 0x7dc], 2
+  0x359A9B48: d95c2404         fstp dword ptr [esp + 4]
+  0x359A9B4C: 7507             jne 0x359a9b55
+  0x359A9B4E: d9e8             fld1 
+  0x359A9B50: d91424           fst dword ptr [esp]
+  0x359A9B53: eb16             jmp 0x359a9b6b
+  0x359A9B55: d98614080000     fld dword ptr [esi + 0x814]
+  0x359A9B5B: 680000c03f       push 0x3fc00000
+  0x359A9B60: d80c24           fmul dword ptr [esp]
+  0x359A9B63: 83c404           add esp, 4
+  0x359A9B66: d91c24           fstp dword ptr [esp]
+  0x359A9B69: d9e8             fld1 
+  0x359A9B6B: 6aff             push -1
+  0x359A9B6D: 6a01             push 1
+  0x359A9B6F: 51               push ecx
+  0x359A9B70: 8b4d0c           mov ecx, dword ptr [ebp + 0xc]
+  0x359A9B73: d91c24           fstp dword ptr [esp]
+  0x359A9B76: 51               push ecx
+  0x359A9B77: 50               push eax
+  0x359A9B78: 8bce             mov ecx, esi
+  0x359A9B7A: ffd2             call edx
+  0x359A9B7C: 5e               pop esi
+  0x359A9B7D: 5d               pop ebp
+  0x359A9B7E: c20800           ret 8
+
+--- ORIGINAL D @0x35172190 (v38) (41 instr) ---
+  0x35172190: 55               push ebp
+  0x35172191: 8bec             mov ebp, esp
+  0x35172193: 6aff             push -1
+  0x35172195: 68a6524335       push 0x354352a6
+  0x3517219A: 64a100000000     mov eax, dword ptr fs:[0]
+  0x351721A0: 50               push eax
+  0x351721A1: 56               push esi
+  0x351721A2: a1d8826435       mov eax, dword ptr [0x356482d8]
+  0x351721A7: 33c5             xor eax, ebp
+  0x351721A9: 50               push eax
+  0x351721AA: 8d45f4           lea eax, [ebp - 0xc]
+  0x351721AD: 64a300000000     mov dword ptr fs:[0], eax
+  0x351721B3: 8bf1             mov esi, ecx
+  0x351721B5: d98614080000     fld dword ptr [esi + 0x814]
+  0x351721BB: 8b450c           mov eax, dword ptr [ebp + 0xc]
+  0x351721BE: 83ec0c           sub esp, 0xc
+  0x351721C1: d95c2408         fstp dword ptr [esp + 8]
+  0x351721C5: 8d5508           lea edx, [ebp + 8]
+  0x351721C8: d94510           fld dword ptr [ebp + 0x10]
+  0x351721CB: c745fc00000000   mov dword ptr [ebp - 4], 0
+  0x351721D2: d95c2404         fstp dword ptr [esp + 4]
+  0x351721D6: d9e8             fld1 
+  0x351721D8: d91c24           fstp dword ptr [esp]
+  0x351721DB: 50               push eax
+  0x351721DC: 51               push ecx
+  0x351721DD: 8bcc             mov ecx, esp
+  0x351721DF: 896510           mov dword ptr [ebp + 0x10], esp
+  0x351721E2: 52               push edx
+  0x351721E3: ff1508e34b35     call dword ptr [0x354be308]
+  0x351721E9: 8bce             mov ecx, esi
+  0x351721EB: e83089ffff       call 0x3516ab20
+  0x351721F0: 8d4d08           lea ecx, [ebp + 8]
+  0x351721F3: c745fcffffffff   mov dword ptr [ebp - 4], 0xffffffff
+  0x351721FA: ff1548e24b35     call dword ptr [0x354be248]
+  0x35172200: 8b4df4           mov ecx, dword ptr [ebp - 0xc]
+  0x35172203: 64890d00000000   mov dword ptr fs:[0], ecx
+  0x3517220A: 59               pop ecx
+  0x3517220B: 5e               pop esi
+  0x3517220C: 8be5             mov esp, ebp
+  0x3517220E: 5d               pop ebp
+  0x3517220F: c20c00           ret 0xc
+
+--- CAVE D @0x359a9b90 (v40) (29 instr) ---
+  0x359A9B90: 55               push ebp
+  0x359A9B91: 8bec             mov ebp, esp
+  0x359A9B93: 56               push esi
+  0x359A9B94: 8bf1             mov esi, ecx
+  0x359A9B96: d98614080000     fld dword ptr [esi + 0x814]
+  0x359A9B9C: 680000c03f       push 0x3fc00000
+  0x359A9BA1: d80c24           fmul dword ptr [esp]
+  0x359A9BA4: 83c404           add esp, 4
+  0x359A9BA7: 8b450c           mov eax, dword ptr [ebp + 0xc]
+  0x359A9BAA: 83ec0c           sub esp, 0xc
+  0x359A9BAD: d95c2408         fstp dword ptr [esp + 8]
+  0x359A9BB1: 8d5508           lea edx, [ebp + 8]
+  0x359A9BB4: d94510           fld dword ptr [ebp + 0x10]
+  0x359A9BB7: d95c2404         fstp dword ptr [esp + 4]
+  0x359A9BBB: d9e8             fld1 
+  0x359A9BBD: d91c24           fstp dword ptr [esp]
+  0x359A9BC0: 50               push eax
+  0x359A9BC1: 51               push ecx
+  0x359A9BC2: 8bcc             mov ecx, esp
+  0x359A9BC4: 52               push edx
+  0x359A9BC5: e8023aa5ff       call 0x353fd5cc
+  0x359A9BCA: 8bce             mov ecx, esi
+  0x359A9BCC: e84f0f7cff       call 0x3516ab20
+  0x359A9BD1: 8d4d08           lea ecx, [ebp + 8]
+  0x359A9BD4: e8dc3cb1ff       call 0x354bd8b5
+  0x359A9BD9: 5e               pop esi
+  0x359A9BDA: 8be5             mov esp, ebp
+  0x359A9BDC: 5d               pop ebp
+  0x359A9BDD: c20c00           ret 0xc
+
+=== alineacion A: original vs cave (normalizada) ===
+  instrucciones original A consumidas: 5/41
+  instrucciones cave A sin match: 41
+    cave 0x359A9B0C: call 0x35029af0   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B11: test eax, eax   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B13: jne 0x359a9b7c   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B15: lea ecx, [esi + 0x3948]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B1B: call 0x35029af0   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B20: test eax, eax   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B22: jne 0x359a9b7c   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B24: mov eax, dword ptr [ebp + 8]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B27: cmp eax, -1   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B2A: je 0x359a9b7c   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B2C: mov edx, dword ptr [esi]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B2E: push 0x3d4ccccd   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B33: fld dword ptr [esp]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B36: add esp, 4   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B39: mov edx, dword ptr [edx + 0x2c]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B3C: push 0x29   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B3E: sub esp, 8   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B41: cmp dword ptr [esi + 0x7dc], 2   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B48: fstp dword ptr [esp + 4]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B4C: jne 0x359a9b55   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B4E: fld1    <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B50: fst dword ptr [esp]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B53: jmp 0x359a9b6b   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B55: fld dword ptr [esi + 0x814]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B5B: push 0x3fc00000   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B60: fmul dword ptr [esp]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B63: add esp, 4   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B66: fstp dword ptr [esp]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B69: fld1    <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B6B: push -1   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B6D: push 1   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B6F: push ecx   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B70: mov ecx, dword ptr [ebp + 0xc]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B73: fstp dword ptr [esp]   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B76: push ecx   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B77: push eax   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B78: mov ecx, esi   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B7A: call edx   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B7C: pop esi   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B7D: pop ebp   <-vs->   orig 0x3516AC0C: call 0x35029af0
+    cave 0x359A9B7E: ret 8   <-vs->   orig 0x3516AC0C: call 0x35029af0
+  original A restantes sin consumir: 36
+    orig 0x3516AC0C: call 0x35029af0
+    orig 0x3516AC11: test eax, eax
+    orig 0x3516AC13: jne 0x3516ac6c
+    orig 0x3516AC15: lea ecx, [esi + 0x3948]
+    orig 0x3516AC1B: call 0x35029af0
+    orig 0x3516AC20: test eax, eax
+    orig 0x3516AC22: jne 0x3516ac6c
+    orig 0x3516AC24: mov eax, dword ptr [ebp + 8]
+    orig 0x3516AC27: cmp eax, -1
+    orig 0x3516AC2A: je 0x3516ac6c
+    orig 0x3516AC2C: mov edx, dword ptr [esi]
+    orig 0x3516AC2E: fld dword ptr [0x354c145c]
+    orig 0x3516AC34: mov edx, dword ptr [edx + 0x2c]
+    orig 0x3516AC37: push 0x29
+    orig 0x3516AC39: sub esp, 8
+    orig 0x3516AC3C: cmp dword ptr [esi + 0x7dc], 2
+    orig 0x3516AC43: fstp dword ptr [esp + 4]
+    orig 0x3516AC47: jne 0x3516ac50
+    orig 0x3516AC49: fld1 
+    orig 0x3516AC4B: fst dword ptr [esp]
+    orig 0x3516AC4E: jmp 0x3516ac5b
+    orig 0x3516AC50: fld dword ptr [esi + 0x814]
+    orig 0x3516AC56: fstp dword ptr [esp]
+    orig 0x3516AC59: fld1 
+    orig 0x3516AC5B: push -1
+    orig 0x3516AC5D: push 1
+    orig 0x3516AC5F: push ecx
+    orig 0x3516AC60: mov ecx, dword ptr [ebp + 0xc]
+    orig 0x3516AC63: fstp dword ptr [esp]
+    orig 0x3516AC66: push ecx
+    orig 0x3516AC67: push eax
+    orig 0x3516AC68: mov ecx, esi
+    orig 0x3516AC6A: call edx
+    orig 0x3516AC6C: pop esi
+    orig 0x3516AC6D: pop ebp
+    orig 0x3516AC6E: ret 8
+
+=== alineacion D: original vs cave ===
+  instrucciones original D consumidas: 2/41
+  instrucciones cave D sin match: 27
+    cave 0x359A9B93: push esi   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9B94: mov esi, ecx   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9B96: fld dword ptr [esi + 0x814]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9B9C: push 0x3fc00000   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BA1: fmul dword ptr [esp]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BA4: add esp, 4   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BA7: mov eax, dword ptr [ebp + 0xc]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BAA: sub esp, 0xc   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BAD: fstp dword ptr [esp + 8]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BB1: lea edx, [ebp + 8]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BB4: fld dword ptr [ebp + 0x10]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BB7: fstp dword ptr [esp + 4]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BBB: fld1    <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BBD: fstp dword ptr [esp]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BC0: push eax   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BC1: push ecx   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BC2: mov ecx, esp   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BC4: push edx   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BC5: call 0x353fd5cc   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BCA: mov ecx, esi   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BCC: call 0x3516ab20   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BD1: lea ecx, [ebp + 8]   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BD4: call 0x354bd8b5   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BD9: pop esi   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BDA: mov esp, ebp   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BDC: pop ebp   <-vs->   orig 0x35172193: push -1
+    cave 0x359A9BDD: ret 0xc   <-vs->   orig 0x35172193: push -1
+  original D restantes sin consumir: 39
+    orig 0x35172193: push -1
+    orig 0x35172195: push 0x354352a6
+    orig 0x3517219A: mov eax, dword ptr fs:[0]
+    orig 0x351721A0: push eax
+    orig 0x351721A1: push esi
+    orig 0x351721A2: mov eax, dword ptr [0x356482d8]
+    orig 0x351721A7: xor eax, ebp
+    orig 0x351721A9: push eax
+    orig 0x351721AA: lea eax, [ebp - 0xc]
+    orig 0x351721AD: mov dword ptr fs:[0], eax
+    orig 0x351721B3: mov esi, ecx
+    orig 0x351721B5: fld dword ptr [esi + 0x814]
+    orig 0x351721BB: mov eax, dword ptr [ebp + 0xc]
+    orig 0x351721BE: sub esp, 0xc
+    orig 0x351721C1: fstp dword ptr [esp + 8]
+    orig 0x351721C5: lea edx, [ebp + 8]
+    orig 0x351721C8: fld dword ptr [ebp + 0x10]
+    orig 0x351721CB: mov dword ptr [ebp - 4], 0
+    orig 0x351721D2: fstp dword ptr [esp + 4]
+    orig 0x351721D6: fld1 
+    orig 0x351721D8: fstp dword ptr [esp]
+    orig 0x351721DB: push eax
+    orig 0x351721DC: push ecx
+    orig 0x351721DD: mov ecx, esp
+    orig 0x351721DF: mov dword ptr [ebp + 0x10], esp
+    orig 0x351721E2: push edx
+    orig 0x351721E3: call dword ptr [0x354be308]
+    orig 0x351721E9: mov ecx, esi
+    orig 0x351721EB: call 0x3516ab20
+    orig 0x351721F0: lea ecx, [ebp + 8]
+    orig 0x351721F3: mov dword ptr [ebp - 4], 0xffffffff
+    orig 0x351721FA: call dword ptr [0x354be248]
+    orig 0x35172200: mov ecx, dword ptr [ebp - 0xc]
+    orig 0x35172203: mov dword ptr fs:[0], ecx
+    orig 0x3517220A: pop ecx
+    orig 0x3517220B: pop esi
+    orig 0x3517220C: mov esp, ebp
+    orig 0x3517220E: pop ebp
+    orig 0x3517220F: ret 0xc
+
+=== liveness de .exp2 ===
+  .exp2 VA 0x359A9000..0x359BB400
+  E8 (call) desde .text a .exp2: 2   E9 (jmp): 0
+  primeros targets: ['0x359a9800', '0x359a9800']
+  punteros (dwords alineados) a .exp2 desde .rdata/.data: 1
+  muestra codigo .exp2 @0x359AB000 (tras el hueco):
+    0x359AB000: 90             nop 
+    0x359AB001: 07             pop es
+    0x359AB002: 1400           adc al, 0
+    0x359AB004: 2008           and byte ptr [eax], cl
+    0x359AB006: 1400           adc al, 0
+    0x359AB008: 90             nop 
+    0x359AB009: 3b1400         cmp edx, dword ptr [eax + eax]
+    0x359AB00C: 203c14         and byte ptr [esp + edx], bh
+    0x359AB00F: 00f0           add al, dh
+    0x359AB011: ae             scasb al, byte ptr es:[edi]
+    0x359AB012: 1300           adc eax, dword ptr [eax]
+    0x359AB014: 70b1           jo 0x359aafc7
+  muestra codigo .exp2 @0x359A9000 (inicio seccion):
+    0x359A9000: 12d2           adc dl, dl
+    0x359A9002: 3f             aas 
+    0x359A9003: 35904f1635     xor eax, 0x35164f90
+    0x359A9008: 1e             push ds
+    0x359A9009: d23f           sar byte ptr [edi], cl
+    0x359A900B: 3524d23f35     xor eax, 0x353fd224
+    0x359A9010: 2ad2           sub dl, dl
+    0x359A9012: 3f             aas 
+    0x359A9013: 3540f11535     xor eax, 0x3515f140
+    0x359A9018: 36d23f         sar byte ptr ss:[edi], cl
+    0x359A901B: 35f06f1535     xor eax, 0x35156ff0
+    0x359A9020: 42             inc edx
+
+=== contexto de los 4 sites (v40) ===
+  site 0x3517D62C:
+    0x3517D614: 0000           add byte ptr [eax], al
+    0x3517D616: 0000           add byte ptr [eax], al
+    0x3517D618: ff1574e04b35   call dword ptr [0x354be074]
+    0x3517D61E: 8bce           mov ecx, esi
+    0x3517D620: e80b19feff     call 0x3515ef30
+    0x3517D625: 8bf8           mov edi, eax
+    0x3517D627: 6a08           push 8
+    0x3517D629: 57             push edi
+    0x3517D62A: 8bce           mov ecx, esi
+    0x3517D62C: e8cfc48200     call 0x359a9b00 <<< SITE
+    0x3517D631: 57             push edi
+    0x3517D632: 8bce           mov ecx, esi
+    0x3517D634: e87722feff     call 0x3515f8b0
+    0x3517D639: d95df0         fstp dword ptr [ebp - 0x10]
+    0x3517D63C: d9e8           fld1 
+    0x3517D63E: 6a00           push 0
+  site 0x3517DFDC:
+    0x3517DFC4: 0100           add dword ptr [eax], eax
+    0x3517DFC6: 0000           add byte ptr [eax], al
+    0x3517DFC8: ff1574e04b35   call dword ptr [0x354be074]
+    0x3517DFCE: 8bce           mov ecx, esi
+    0x3517DFD0: e85b0ffeff     call 0x3515ef30
+    0x3517DFD5: 8bf8           mov edi, eax
+    0x3517DFD7: 6a08           push 8
+    0x3517DFD9: 57             push edi
+    0x3517DFDA: 8bce           mov ecx, esi
+    0x3517DFDC: e81fbb8200     call 0x359a9b00 <<< SITE
+    0x3517DFE1: 57             push edi
+    0x3517DFE2: 8bce           mov ecx, esi
+    0x3517DFE4: e8c718feff     call 0x3515f8b0
+    0x3517DFE9: d95df0         fstp dword ptr [ebp - 0x10]
+  site 0x3517FDD7:
+    0x3517FDBF: d91c24         fstp dword ptr [esp]
+    0x3517FDC2: 6a02           push 2
+    0x3517FDC4: 51             push ecx
+    0x3517FDC5: 8bcc           mov ecx, esp
+    0x3517FDC7: 8965f0         mov dword ptr [ebp - 0x10], esp
+    0x3517FDCA: 68906e4c35     push 0x354c6e90
+    0x3517FDCF: ff1574e04b35   call dword ptr [0x354be074]
+    0x3517FDD5: 8bce           mov ecx, esi
+    0x3517FDD7: e8b49d8200     call 0x359a9b90 <<< SITE
+    0x3517FDDC: 51             push ecx
+    0x3517FDDD: 8bcc           mov ecx, esp
+    0x3517FDDF: 8965f0         mov dword ptr [ebp - 0x10], esp
+    0x3517FDE2: 68906e4c35     push 0x354c6e90
+  site 0x3517FEF5:
+    0x3517FEDD: d91c24         fstp dword ptr [esp]
+    0x3517FEE0: 6a02           push 2
+    0x3517FEE2: 51             push ecx
+    0x3517FEE3: 8bcc           mov ecx, esp
+    0x3517FEE5: 8965fc         mov dword ptr [ebp - 4], esp
+    0x3517FEE8: 68f44f4e35     push 0x354e4ff4
+    0x3517FEED: ff1574e04b35   call dword ptr [0x354be074]
+    0x3517FEF3: 8bce           mov ecx, esi
+    0x3517FEF5: e8969c8200     call 0x359a9b90 <<< SITE
+    0x3517FEFA: a180e24b35     mov eax, dword ptr [0x354be280]
+    0x3517FEFF: 8b08           mov ecx, dword ptr [eax]
+    0x3517FF01: d9410c         fld dword ptr [ecx + 0xc]
+    0x3517FF04: 51             push ecx
+    0x3517FF05: 8bcc           mov ecx, esp
+
+=== sanity: getter 0x35029af0 + thunks ===
+  getter 0x35029af0 (v38):
+    0x35029AF0: 8bc1           mov eax, ecx
+    0x35029AF2: e901000000     jmp 0x35029af8
+    0x35029AF7: ff8b48045033   dec dword ptr [ebx + 0x33500448]
+    0x35029AFD: c8ff1584       enter 0x15ff, -0x7c
+    0x35029B01: e54b           in eax, 0x4b
+    0x35029B03: 35c3cccccc     xor eax, 0xccccccc3
+    0x35029B08: cc             int3 
+    0x35029B09: cc             int3 
+  ctor thunk 0x353fd5cc:
+    0x353FD5CC: ff2508e34b35   jmp dword ptr [0x354be308]
+  dtor thunk 0x354bd8b5:
+    0x354BD8B5: ff2548e24b35   jmp dword ptr [0x354be248]
+    0x354BD8BB: cc             int3 

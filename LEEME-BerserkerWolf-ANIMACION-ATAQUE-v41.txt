@@ -1,0 +1,106 @@
+================================================================================
+v41 — BERSERKER: ANIMACION DE ATAQUE x1.25 — CAUSA DEL CRASH v40 ENCONTRADA
+================================================================================
+Fecha: 2026-12-06 | Base: entitiesmp.dll v38 (cd9fe450) + creatures.dat v39
+                                                                (SIN CAMBIOS)
+
+QUE LE PASO AL v40 (el crash que reportaste)
+--------------------------------------------
+Encontre la causa raiz, y no era el multiplicador: el v40 puso el codigo de
+los clones en 0x359A9B00, que resulta ser el POOL DE NODOS RUNTIME del juego
+dentro de .exp2. Esa zona esta llena de CEROS en el archivo (por eso parecia
+un hueco libre — el builder la verifico como "padding"), pero el juego la usa
+como arena: escribe nodos de estado encima en cuanto corre (mismo sistema de
+propiedades/slow que ya mapeamos). Prueba: el codigo .text del propio juego
+referencia 0x359A9B00, 0x359A9B18 y 0x359A9B30 (= slots de nodos de 24 bytes).
+Entonces: el juego escribio nodos ENCIMA de nuestros clones -> el lobo ataco
+-> ejecuto nodos como si fueran codigo -> el server se congelo y murio
+("se pego y cerro"). Lo curioso: ese dato ESTABA en nuestra CACHE desde la
+era v32 ("runtime node zone starts 0x9a9b00") y el builder del v40 no lo
+reviso. Los stubs de v32..v37 siempre vivieron ANTES de 0x9a9b00 — por eso
+nunca fallaron.
+
+Ademas audite TODO lo que la bateria del v40 no verificaba (y que estaba
+perfecto): el codigo clon era byte-exacto contra las funciones originales, el
+mapeo a memoria, los thunks, las 295,396 relocations (incluido el ultimo
+bloque que la bateria v40 nunca llego a parsear por un bug), el checksum
+(el juego no lo verifica — v38 corria con checksum 0). El crash fue 100% la
+ubicacion, no el codigo ni el valor 1.5.
+
+QUE HACE EL v41
+---------------
+Misma mecanica que el v40 (solo las animaciones de ATAQUE Attack_01/02 del
+berserker se aceleran; idle/caminar/correr/morir/recall y todas las demas
+criaturas quedan retail; el slow se combina multiplicativamente; el estado
+struck fuerza 1.0), con DOS cambios:
+
+1. GEOMETRIA CORREGIDA: los clones ahora viven en la COLA EXTENDIDA de .exp2
+   (VA 0x359BB400+, espacio virgen dentro de lo que el PE ya reserva, mas
+   alla del pool de nodos y de TODO el contenido existente — verificado:
+   0 referencias, 0 relocations, pool intacto byte a byte). El pool de nodos
+   y los stubs del v37 quedan intactos.
+2. MULTIPLICADOR 1.25 (20% mas rapido la animacion) en vez de 1.5: primer
+   paso conservador despues del crash. Si va bien y quieres mas velocidad,
+   esta la tabla hex abajo (1.3, 1.4, 1.5, 1.67) — el crash del v40 NO fue
+   por el valor, asi que 1.5 deberia ser seguro, pero paso a paso.
+
+EL ZIP TRAE 3 DLLs — ESCALON DE PRUEBAS (en este orden)
+-------------------------------------------------------
+  1. entitiesmp.dll ............ v41 x1.25 (ESTA es la entrega)
+  2. entitiesmp-v41-CTRL-1_0.dll  misma arquitectura parcheada pero velocidad
+                                 retail 1.0 — build de CONTROL: debe comportarse
+                                 EXACTAMENTE como v39 (misma cadencia, mismo
+                                 imparable, anim a velocidad normal)
+  3. entitiesmp-v38-ROLLBACK.dll  el estado que funcionaba (imparable + stats +
+                                 recovery 2.5) — para volver atras al instante
+
+PRUEBA RECOMENDADA:
+  PASO A (opcional pero ideal): instala CTRL-1_0, invoca al berserker, deja
+     que pelee un rato. Si TODO se ve igual que siempre y no crashea, la
+     geometria nueva esta sana (esto valida que el fix es correcto).
+  PASO B: instala v41 (x1.25): la animacion de los 2 mordiscos se ve ~25%
+     mas rapida; caminar/idle normal; con slow de icewind encima se ve
+     0.5x1.25=0.625 (lento pero no congelado); golden/white/angel retail.
+  SI ALGO SALE MAL: instala ROLLBACK (v38) y me avisas QUE paso y en QUE
+     paso del escalon — con eso se exactamente que camino tomar.
+
+INSTALAR
+--------
+Reemplaza entitiesmp.dll del servidor (el del PASO B para la entrega normal).
+creatures.dat QUEDA IGUAL (el v39 que ya tienes). El imparable, el buff de
+stats y la cadena de ataque siguen intactos (nada de eso se toco).
+
+AJUSTAR LA VELOCIDAD (opcional, editor hex) — offsets NUEVOS del v41
+--------------------------------------------------------------------
+Los 2 dwords del multiplicador ahora viven en:
+  offset hex 0x6EF05C  (clon variante A — Attack_01/02 entrada de estado)
+  offset hex 0x6EF09D  (clon variante D — Attack_01/02 inicio del golpe)
+Cambiar AMBOS al mismo valor (little-endian):
+  1.25f = 3FA00000 (actual) | 1.3f = 3FA66666 | 1.4f = 3FB33333 |
+  1.5f  = 3FC00000 | 1.67f = 3FD5EB85 (match visual exacto con la cadencia
+  buffeada de nv1: 2.0/1.2)
+
+MD5s
+----
+  19d20ecf860eb0d827c22f3c6e7fb51d  entitiesmp.dll (v41 x1.25 — PASO B)
+  f44fd15eabf660e74d68d4e9eb266626  entitiesmp-v41-CTRL-1_0.dll (PASO A)
+  cd9fe450b68b78bade3293cc4e6c6844  entitiesmp-v38-ROLLBACK.dll (emergencia)
+  creatures.dat SIN CAMBIOS: v39 6b176e86ebcb497b2d75e1fe4fc6e0d5
+
+VERIFICACION (antes de entregar): estatica 74/74 x2 + emulacion unicorn
+21/21 x2 — ahora incluyendo: vista del loader con .exp2 extendida, parseo
+COMPLETO de las 295,396 relocations (incluido el ultimo bloque), pool de
+nodos intacto byte a byte contra el retail, y cero referencias a la zona
+nueva en todo el binario.
+
+ARCHIVOS
+--------
+entitiesmp.dll                   v41 x1.25 (PASO B — la entrega)
+entitiesmp-v41-CTRL-1_0.dll      control x1.0 (PASO A)
+entitiesmp-v38-ROLLBACK.dll      rollback (emergencia)
+MANIFEST-MD5-v41.txt             hashes
+memory/                          WORKLOG/LEARNING/DATOS/PROJECT_MEMORY/CACHE
+                                 actualizados (S72) — incluye la causa raiz
+scripts/                         s72_* (auditoria) + v41_* (build/verify)
+work/s72/                        evidencia: auditoria PE, diff linaje,
+                                 forense .reloc, verificaciones

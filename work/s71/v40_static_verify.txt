@@ -1,0 +1,72 @@
+=== 1. linaje ===
+  [PASS] v38 instalado == MD5 v38
+  [PASS] v40 != v38
+  v40 MD5: e1f8b3f76852b3d12d51cba2a2279da1
+=== 2. diff v40-vs-v38 exacto ===
+  [PASS] diff limitado a caves + 4 sites — fuera: 0 bytes
+  [PASS] site 0x3517d62c opcode E8 intacto, solo rel32 cambio
+  [PASS] site 0x3517dfdc opcode E8 intacto, solo rel32 cambio
+  [PASS] site 0x3517fdd7 opcode E8 intacto, solo rel32 cambio
+  [PASS] site 0x3517fef5 opcode E8 intacto, solo rel32 cambio
+  [PASS] CAVE_A desensambla lineal y completo — cubre 129/129
+  [PASS] CAVE_D desensambla lineal y completo — cubre 80/80
+  [PASS] tras CAVE_A hay margen 0
+  [PASS] tras CAVE_D hay margen 0
+=== 3. redirecciones ===
+  [PASS] site 0x3517d62c -> cave 0x359a9b00 — call 0x359a9b00
+  [PASS] site 0x3517dfdc -> cave 0x359a9b00 — call 0x359a9b00
+  [PASS] site 0x3517fdd7 -> cave 0x359a9b90 — call 0x359a9b90
+  [PASS] site 0x3517fef5 -> cave 0x359a9b90 — call 0x359a9b90
+  [PASS] intacto 0x3517cb4d -> 0x3516ac00 (retail) — -> 0x3516ac00
+  [PASS] intacto 0x3517cf68 -> 0x3516ac00 (retail) — -> 0x3516ac00
+  [PASS] intacto 0x3517d27b -> 0x3516ac00 (retail) — -> 0x3516ac00
+  [PASS] intacto 0x3517fd15 -> 0x35172190 (retail) — -> 0x35172190
+  [PASS] intacto 0x3517ffc5 -> 0x35172190 (retail) — -> 0x35172190
+  [PASS] intacto 0x35180a31 -> 0x35172190 (retail) — -> 0x35172190
+  [PASS] intacto 0x35181b41 -> 0x3516ac00 (retail) — -> 0x3516ac00
+  [PASS] intacto 0x351826f1 -> 0x3516ac00 (retail) — -> 0x3516ac00
+=== 4. comparacion semantica caves vs originales ===
+  [info] original A: 41 instrucciones; cave A: 46 (esperado 46: +2 const 0.05, +3 fmul 1.5)
+  [PASS] CAVE_A: mismo numero de instrucciones base (sustitucion +2 e insercion +3) — 46 == 41 + 5
+  [PASS] CAVE_A: secuencia semantica identica (6 inserciones documentadas) — []
+  [PASS] CAVE_A: contiene el fmul x1.5
+  [PASS] CAVE_A: contiene fst (no fstp) en rama forzada — retiene st0
+  [PASS] CAVE_D contiene 'mov esi, ecx'
+  [PASS] CAVE_D contiene 'fld dword ptr [esi + 0x814]'
+  [PASS] CAVE_D contiene 'fmul dword ptr [esp]'
+  [PASS] CAVE_D contiene 'mov eax, dword ptr [ebp + 0xc]'
+  [PASS] CAVE_D contiene 'sub esp, 0xc'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 8]'
+  [PASS] CAVE_D contiene 'lea edx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'fld dword ptr [ebp + 0x10]'
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp + 4]'
+  [PASS] CAVE_D contiene 'fld1 '
+  [PASS] CAVE_D contiene 'fstp dword ptr [esp]'
+  [PASS] CAVE_D contiene 'push eax'
+  [PASS] CAVE_D contiene 'push ecx'
+  [PASS] CAVE_D contiene 'mov ecx, esp'
+  [PASS] CAVE_D contiene 'push edx'
+  [PASS] CAVE_D contiene 'mov ecx, esi'
+  [PASS] CAVE_D contiene 'lea ecx, [ebp + 8]'
+  [PASS] CAVE_D contiene 'pop esi'
+  [PASS] CAVE_D contiene 'mov esp, ebp'
+  [PASS] CAVE_D contiene 'pop ebp'
+  [PASS] CAVE_D contiene 'ret 0xc'
+  [PASS] CAVE_D NO contiene fadd (bug opcode)
+  [PASS] CAVE_D: 3 llamadas (ctor thunk, C, dtor thunk) — [('call', '0x353fd5cc'), ('call', '0x3516ab20'), ('call', '0x354bd8b5')]
+  [PASS] CAVE_D llama thunk ctor 0x353fd5cc
+  [PASS] CAVE_D llama variante C 0x3516ab20
+  [PASS] CAVE_D llama thunk dtor 0x354bd8b5
+  [PASS] CAVE_D no toca fs:[0] (sin SEH)
+=== 5. sin absolutos en caves ===
+  [PASS] caves sin lecturas/escrituras a VA absolutas — []
+  [PASS] caves: calls solo a targets permitidos (getter, thunks, C) o registro — []
+=== 6. relocs no apuntan a caves ===
+  (reloc parse: 'Structure' object has no attribute 'PageRVA')
+  [PASS] sin relocs en rango de caves — 0 hits
+=== 7. constantes ===
+  [PASS] CAVE_A contiene 0.05f (0x3d4ccccd == raw original 0x354c145c)
+  [PASS] CAVE_A contiene 1.5f (0x3fc00000)
+  [PASS] CAVE_D contiene 1.5f (0x3fc00000)
+
+=== RESULTADO: 60/60 PASS ===

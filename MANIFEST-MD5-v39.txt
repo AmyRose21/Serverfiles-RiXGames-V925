@@ -1,0 +1,48 @@
+MANIFEST MD5 — v39 BERSERKER WOLF RECOVERY A RETAIL (S69) — 2026-12-06
+======================================================
+creatures.dat (v39)   6b176e86ebcb497b2d75e1fe4fc6e0d5
+  derivado de la v38 (f0dd5fb0d2a239f3424981467e512197): solo bloque 106,
+  solo la serie s15 (Recovery Time, float @5148, 99 niveles):
+  1.9 flat -> 2.5 flat COPIA BYTE A BYTE del retail (diff exacto =
+  99 dwords, 1 por nivel, nada mas).
+entitiesmp.dll — SIN CAMBIOS. Usar el v38 ya instalado:
+  cd9fe450b68b78bade3293cc4e6c6844 (berserker imparable + todo v37).
+
+POR QUE (reporte del usuario en juego con v38)
+  recovery 1.9 (< retail 2.5) bugea la cadena de ataque: el 2do golpe
+  no sale. Registrado como DATOS-ENCONTRADOS-VERIFICADOS entry #3.
+  s15 Recovery Time esta acoplado al timing de la FSM de ataque: REGLA =
+  no bajarlo del retail sin auditar la FSM (golden/white = 20 flat retail).
+
+LINEAGE (creatures.dat raiz)
+  retail puro (git cac239b4)  e8540aa8fb5fd5bb1ed2a5b5874d82ec
+  raiz pre-v38 (angel v33/35) be1d0bd9d9a2ddd1faf049d69481a0cb
+  v38 (buff + imparable)     f0dd5fb0d2a239f3424981467e512197  (bug 2do ataque)
+  v39 (recovery retail)      6b176e86ebcb497b2d75e1fe4fc6e0d5  (ESTA)
+  NOTA: las copias DataSetup / datos de rakion / client-data del repo tenian
+  MD5 a3b179b4... (angel con reaccion 1.5, estado pre-v35) — instalar esta
+  v39 en TODAS las rutas para unificar el linaje.
+
+LINEAGE (entitiesmp.dll) — SIN CAMBIOS EN v39
+  v23 gold          31afe1ecb394ec2183a225e6965332b1  (espadas+veneno, oro)
+  v34 IMPARABLE     6689e77cee50e9b31afa69919d9f8028
+  v35 5RUTAS        a28e49f856e3e461f75afaaa48b7bdc3  (NO USAR: rompio veneno)
+  v36 VENENO-FIX    04524894bab51c240107a5dbfcbc51b7  (5 rutas CALL)
+  v37 NATIVO        d87e9d97a4237b16cfafcaa3c1f8c1b0  (angel imparable VERIFICADO)
+  v38 BERSERKER     cd9fe450b68b78bade3293cc4e6c6844  (berserker imparable, ACTUAL)
+
+VERIFICACION v39
+  estatica  21/21 (scripts/v39_static_verify.py): s15 == retail byte a byte
+            == raiz pre-v38 byte a byte; las otras 5 series bufeadas
+            byte-identicas a v38; bloque angel 156 byte-identico a v38;
+            gates angel (s4=3000/s10=0.5/s16=4.95); bloques golden 137 y
+            white 138 byte-identicos al retail; diff v39-vs-v38 == exactamente
+            los 99 dwords de s15 del bloque 106; diff vs raiz pre-v38 == solo
+            las 6 series del bloque 106; diff vs retail == solo bloques
+            106+156; DLL sigue v38.
+  emulacion N/A (0 bytes de codigo cambiados — el DLL no se toco).
+
+ESTADO
+  Pendiente: prueba en juego del usuario (2do golpe normal + imparable +
+  stats + golden/white retail). Al confirmar -> entry #4 en
+  memory/DATOS-ENCONTRADOS-VERIFICADOS.txt y v39 = WORKING.

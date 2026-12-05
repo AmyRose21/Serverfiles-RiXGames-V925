@@ -1,0 +1,217 @@
+================================================================================
+DICCIONARIO ANIMACION — velocidad de animacion: jugador vs criaturas (S70)
+================================================================================
+Sesion S70 (2026-12-06), 100% estatico (desensamblado entitiesmp.dll v38
+cd9fe450 + engine.dll + items.dat + lua). NADA aplicado — SOLO INVESTIGACION.
+Responde: por que la animacion de las criaturas NO acelera con Attack Speed
+y como acelera el anillo Deathblow al jugador.
+================================================================================
+
+[RESPUESTA CORTA]
+1. NO es mala configuracion tuya: por DISENO, las anims de criaturas NO dependen
+   del stat Attack Speed. s8/s12 (Attack Speed / Attack Speed d.) SOLO escalan
+   el DELAY del siguiente golpe (cadencia FSM en FireOrHit), nunca la animacion.
+2. La velocidad de animacion de un NPC vive en [npc+0x814] (DIVISOR: 1.0=normal,
+   1.5=50% mas rapido; el engine guarda 1/speed) y esta HARDCODEADA a 1.0 para
+   TODAS las criaturas en CNpcBase::SetDefaultProperties (0x35167ee3: fld1; fstp
+   [esi+0x814]). Ninguna columna de creatures.dat la alimenta.
+3. El jugador SI tiene un sistema dedicado de aceleracion por ITEM (lua): el
+   Deathblow (ids 19542/19543 anillo tipo 7, 19070 tipo 6) define
+   SwingDrawSpeed/SwingShootSpeed en scripts/item/<id>.lua y CPlayer lo acumula
+   en [player+0x2f14]/[player+0x2f1c]; los ANIMATORS por clase
+   (CSwordManAnimator/Ninja/...) escalan las fases del swing con t*(1+speed).
+
+[NPC — LA CADENA EXACTA]
+creatures.dat s8  (Attack Speed,     float @2574) -> NpcData[col +0x30] -> [npc+0x588]
+creatures.dat s12 (Attack Speed (d.),float @4158) -> NpcData[col +0x40] -> [npc+0x58c]
+(mapeo in-memoria: col = 0x10 + 4*serie; verificado con +0x4c=s15=[0x7e0])
+?FireOrHit@CNpcBase (RVA 0x172ee0) @0x172fbc: fmul [esi+0x588] ->
+    [npc+0x5bc] = base_time * AttackSpeed + offset  (timer del proximo golpe)
+H0x044d005b_FireOrHit_13 (a distancia) @0x3517314f: fmul [esi+0x58c] (igual)
+=> MENOR s8 = golpe antes = cadencia mas rapida (dragon 8.0 lento; berserker
+   retail 2.0 -> buff v38 1.2 = ataca 1.67x mas seguido: ESTO SI FUNCIONO).
+
+[ANIMACION NPC — EL DIVISOR 0x814]
+?ChangeAnimation@CNpcBase (4 variantes):
+  A: RVA 0x16ac00 (J,K)        — usado por 242 sitios (todas las familias NPC)
+  B: RVA 0x16ac70 (J,K,M)      — con float extra
+  C: RVA 0x16ab20 (CTString,K,M,M,M) — por nombre de anim + 3 floats
+  D: RVA 0x172190 (CTString,K,M)     — llama a C
+Todas calculan speed asi (ver A @0x16ac3c):
+  cmp [this+0x7dc], 2   ->  si ==2: speed = 1.0 (forzado)
+  sino                  ->  speed = [this+0x814]
+  y llaman vtable slot[11] = thunk -> ?AddAnimation@CEntity (ENGINE.dll)
+  AddAnimation(animID, flags, 1.0, 1, modelIdx=-1, SPEED, 0.05, 41)
+ENGINE.dll ?AddAnimation@CEntity@@UAEXJKMJJMMJ@Z (RVA 0x13a1d0)
+  -> sub_36174940 @0x36174961: fld speed; fld1; fdivrp  =>  time_scale=1/speed
+  => [0x814] es DIVISOR de duracion (1.0 normal, 2.0 = mitad de tiempo).
+[0x814] float PLANO (lectura directa fld; NO es propiedad hopping cifrada).
+[0x7dc] = estado de ataque; unicos writers: SetDefaultProperties (=0) y
+  copy-ctor/operator= (copia). En juego vivo siempre 0 => nunca se activa el
+  forzado 1.0 => el speed SIEMPRE es [0x814] = 1.0.
+Escrituras de [0x814] en TODO entitiesmp .text:
+  0x35167eeb fstp (SetDefaultProperties@CNpcBase = 1.0)   <=== la unica real
+  0x3531df94/0x3531e16f/0x3531e175 (CTried::SetDefaultProperties +0x51f: fmul)
+  via lea+setter: 0x350cedce (CEnemyBase::RemoveFromFuss), 0x350d38a1/0x350d397d
+  (CEnemyBase::Read_t), 0x35175bd1 (CNpcBase::Read_t), 0x3514bfd7/0x3514cbb8/
+  0x3514ccd3 (sistema Fuss/colecciones)
+  => NINGUNA ruta de combate NPC lo escribe => todas las criaturas animan a 1.0x
+
+[JUGADOR — EL SISTEMA DEL ANILLO DEATHBLOW]
+items: 19542 "Deathblow" / 19543 "Deathblow" (tipo 7, Class 63, nv1) y 19070
+  (tipo 6); BD iteminfo rows verificados; nombre en services/Panel/item_names.tsv
+lua: scripts/item/7009.lua -> Deathblow19542 = { SwingDrawSpeed = 0.05,
+  SwingShootSpeed = 0.05 } (19070.lua igual; comentarios coreanos: 0.2 = +20%)
+lector: ?SwingShotTimeResetRing@CPlayer (RVA 0x28b360, llamada desde
+  CPlayer::Main+0xc8b): loop 17 slots de equipo (stride 0x38, hasta 0x3b8),
+  sprintf("Deathblow%d", itemid), lua_getfield SwingDrawSpeed/SwingShootSpeed,
+  acumula con getter/setter hopping (0x29af0/0x4aa00) en:
+    [player+0x2f14] = SwingDrawSpeed   [player+0x2f1c] = SwingShootSpeed
+consumo: ?UpdateAttackStateChangeAnimationChild@CSwordManAnimator (RVA 0x3145d0)
+  y @CNinjaAnimator (0x351502d0): fld [player+0x2f1c]; fld t; fmulp; faddp
+  => t = t*(1+speed): LA FASE DE SWING (pose del modelo) AVANZA MAS RAPIDO.
+  (28 accesos [0x2f14], 40 [0x2f1c] repartidos en los animators por clase.)
+
+[PALANCA PARA EL BERSERKER (diseno v40, NO aplicado)]
+objetivo: que el lobo se VEA golpear mas rapido (ademas de atacar mas seguido).
+instrumento: [npc+0x814] = divisor de anim (1.0 -> 1.3..1.7).
+injerto house-style: en ?SetDefaultProperties@CNpcBerserkerWolf (RVA 0x3517c2f0,
+  EXCLUSIVO del berserker) DESPUES de llamar a CNpcBase::SetDefaultProperties,
+  sobreescribir [esi+0x814]. Stub en .exp2 SIN reloc nuevo:
+    push 0x3FA66666 (1.3f) ; fld dword ptr [esp] ; fstp [esi+0x814] ; pop eax ; ret
+  (una constante por version: 1.3 = +30%, 1.5 = +50%, 1.67 = match visual con
+   la cadencia buffeada 2.0/1.2 del s8 retail->v38)
+matematica del valor: retail s8=2.0 con anim 1.0; buff s8=1.2 (1.67x cadencia).
+  para que el gesto visual dure lo mismo que la cadencia: divisor ~1.67.
+  1.3..1.5 es el rango seguro (evita que la anim termine muy antes que el
+  timer del proximo golpe y quede "esperando" en pose final).
+caveats:
+  - [0x814] afecta TODAS las anims del lobo (idle/caminar/ataque/muerte) —
+    el lobo entero se vuelve "hasteado" (estilo Deathblow). Para acelerar SOLO
+    el ataque: tocar los 5 call sites del handler BerserkerWolfBase
+    (0x3517cb4d/cf68/d27b/d62c/dfdc) con la variante C (floats explicitos) —
+    mas invasivo, no recomendado primera.
+  - [0x7dc]==2 fuerza 1.0: en juego vivo [0x7dc]=0 siempre (writers verificados)
+    => el [0x814] SI aplica.
+  - verificar con unicorn (bateria reutilizable) + estatica (diff 1 sola
+    inyeccion en zona exclusiva berserker).
+
+[EVIDENCIA]
+work/s70/01..09*.txt (desensamblados anotados + resumen de la cadena).
+
+================================================================================
+S71 (2026-12-06) — v40 APLICADO: anim de ataque x1.5 + respuesta al slow-icewind
+================================================================================
+RESPUESTAS A LAS DUDAS DEL USUARIO:
+1. "No puede escalar por nivel, no?" — CORRECTO: ninguna columna de creatures.dat
+   alimenta [npc+0x814]; retail s8 baja 2.0->0.5 (4x cadencia nv1->nv99) con la
+   anim SIEMPRE 1.0: nunca hubo acople anim<->nivel/stat. s8/s12 son CADENCIA pura.
+2. "Por que el slow de la icewind si ralentiza criaturas si no hay buffs de
+   speed para ellas?" — porque el slow NO es un stat: es un ESTADO que se cuelga
+   de la victima ([status+0x540]=host) y registra OVERRIDES sobre la propiedad
+   host+0x814 (sistema xHoppingMemory@Xenesis; prioridad [override+0x548];
+   unregister 0x350d4f00 al despegarse; getters 0x35029af0/0x3504aff0).
+   La propiedad existe en TODAS las entidades -> el slow pega igual a jugadores
+   y criaturas. El haste del jugador es otro sistema (lua de equipo ->
+   [player+0x2f14]/[0x2f1c] -> animators t*(1+speed)) que NO existe para NPCs.
+   Softnyx nunca construyo un writer que SUBA [npc+0x814]. El v40 lo construye.
+   (Correccion a S70: [0x7dc]==2 SI ocurre: es el estado "Struck" del dispatcher
+   0x3517c8e0 — por eso el clon A conserva esa rama forzada a 1.0.)
+
+CAMINOS EXACTOS DE LA ANIM DE ATAQUE DEL LOBO (censo 0x3517c000-0x35184000):
+  A-sites (variante A 0x3516ac00, (animID, flags) ret 8):
+    0x3517d62c  Attack_01 — entrada estado evento 0x052c000b (fn 0x3517d5d0)
+    0x3517dfdc  Attack_02 — entrada estado evento 0x052c0008 (fn 0x3517df80)
+  D-sites (variante D 0x35172190, (CTString 8B, float M) ret 0xc -> C 0x3516ab20
+           (CTString 8B, 1.0, M, speed) ret 0x14):
+    0x3517fdd7  Attack_01 — inicio de golpe (fn 0x3517fd80: [0x39a8]=3, anim+
+                PlaySoundA+timers [0x5a0])
+    0x3517fef5  Attack_02 — inicio de golpe (fn 0x3517fec0)
+  NO-ataque (retail en v40): Idle00/01/02 0x3517cb4d; replay [0x644] 0x3517cf68
+  ([0x644] = anim del ultimo evento del dispatcher: Struck_Left/Right...);
+  Rise_Front 0x3517d27b; Idle00-D 0x3517fd15/0x3517ffc5; Die 0x3517fba4;
+  Run 0x35180a31; Recall 0x35181b41/0x351826f1.
+  Tabla de estados del lobo: .data 0x35635090+ entradas (evento 0x052c00XX,
+  next, fn, 0x354c0ea0). Attack_01 = evento 0x0b, Attack_02 = evento 0x08.
+
+V40 APLICADO (entitiesmp.dll v38 -> v40, MD5 e1f8b3f76852b3d12d51cba2a2279da1):
+  - CAVE_A @ .exp2 VA 0x359a9b00 (129B) = clon variante A con
+        speed = [npc+0x814] * 1.5 (0x3FC00000) en la rama !=2;
+        rama ==2 (Struck) forzada 1.0 intacta; guards y bailout intactos.
+  - CAVE_D @ .exp2 VA 0x359a9b90 (80B) = clon variante D con el mismo fmul;
+        SEH omitido (cadena FS intacta); imports via thunks
+        (ctor CTString 0x353fd5cc, dtor 0x354bd8b5), C via rel32 0x3516ab20.
+  - 4 call sites redirigidos (E8 rel32, 5 bytes c/u). [0x814] NUNCA se escribe:
+    el slow (override) sigue vivo y se COMBINA (0.5*1.5=0.75).
+  - Hueco .exp2 = padding de alineacion VA 0x359a9aee-0x359aa000 (verificado
+    0x300 ceros + cero relocs apuntando ahi). Export dir vive en .rdata.
+  - Constantes in-situ: 0.05f = 0x3D4CCCCD (raw original [0x354c145c]; cuidado:
+    0x3DCCCCCD = 0.1f — transposicion de digito). Multiplier 1.5f en offsets
+    de archivo 0x6DD75C (CAVE_A) y 0x6DD79D (CAVE_D) — cambiar AMBOS para tunear:
+    1.3f=3FA66666 1.4f=3FB33333 1.5f=3FC00000 1.6f=3FCCCCCD 1.67f=3FD5EB85.
+  - Verificado: estatica 60/60 (v40_static_verify.py) + unicorn 21/21
+    (v40_unicorn_battery.py: arg6/arg5 = 1.5/0.75/1.2 con base 1.0/0.5/0.8,
+    forzado 1.0 con [0x7dc]=2, guard bail, 16 corridas sin fuga x87/stack,
+    [0x814] intacto, dtor del caller en &arg1).
+  - Bugs que las baterias atraparon ANTES de entregar (lecciones):
+    fmul codificado D8 04 24 (=fadd, /0) en vez de D8 0C 24 (/1);
+    fst codificado D9 1C 24 (=fstp, /3) en vez de D9 14 24 (/2) — desapilaba
+    el 1.0 que necesita arg3; constante 0.05f escrita 0x3DCCCCCD (=0.1f).
+    LOS TRES pasarian inspeccion visual: siempre unicornear hand-assembly.
+  - Opcional v41: speed = f([npc+0x588]) (stat-driven por nivel) — requiere
+    normalizar contra la curva retail (2.0->0.5) para no ir "a millon" a nv99.
+
+================================================================================
+S73 (2026-12-06) — v42 APLICADO: ANIM DE ATAQUE DEL GRAN PALADIN ANGEL x1.35 (SOLO BOSS)
+================================================================================
+PEDIDO: "apliquemos esa misma tematica al angel... colocale 1.35 osea la velocidad
+de animacion o haste al paladin" — misma tecnica v41 (verificada en juego, entry #5),
+ahora para el boss angel, con GATE de identidad porque sus sites son COMPARTIDOS.
+
+EL FSM DEL ANGEL (mapa nuevo, S73):
+  * Boss = NpcAngelKnight1Exp (slot 156) = clon vtable de CNpcAngelKnight1: solo
+    slots 68 (RD Diablo), 73 Main y 130 (Initialize que escribe slot 0x9C) difieren.
+  * Tabla A (familia AngelKnightBase 1119, sirve AngelKnight1/2 + BOSS):
+    .data 0x356339C8, 20 estados, entries 16B {fn, tag 0x354C0EA0, evento, next},
+    eventos 0x045F0001-0x045F0014.
+  * Tabla B (ArchangelBase 1386, SOLO Archangel): .data 0x35633C18, 0x056A000X.
+  * ATAQUES (tabla A): evento 0x045F0009 -> fn 0x35158540 ('Attack_01', site
+    0x351585A7) y 0x045F000C -> fn 0x35158670 ('Attack_02', site 0x351586F4).
+    Ambos: CTString(c) [0x354be074] -> GetAnimID 0x3515EF30(this, CTString) ->
+    variante A(animID, flags 8). UNICOS sites de ataque de la familia (censo
+    completo region 0x35150000-0x35164000: 10 sites A + 10 wrapper 0x35172220
+    por nombre — todos Walk/Idle/Run — + 1 C en toda la DLL).
+  * Censo sites A region angel: idle 0x35156EC1/0x351594A1 (Idle00/01/02 random);
+    replay-[0x644] 0x35157358/0x351598C8; Rise_Front 0x3515766B/0x35159BDB;
+    ATAQUES 0x351585A7/0x351586F4 (nuestros); Archangel-B 0x3515B346/0x3515C04A
+    ('Attack_01' / sprintf 'Attack_0%d' 2/3/4 + sonidos npcarchangel — NO boss).
+  * GetAnimID 0x3515EF30(this, CTString 8B BY VALUE) ret 4 = resuelve NOMBRE ->
+    animID del modelo; wrapper por nombre 0x35172220(this, CTString, flags) ret 8
+    con guards [0x3920]/[0x3948] + bail animID==-1 (solo Walk/Idle/Run lo usan).
+  * [npc+0x38ac] = SLOT DE CRIATURA (censo 167 instrucciones): lo escribe el
+    Initialize de cada criatura (AngelKnight1 0x67, AngelKnight2 0x73, Archangel
+    0x97, BerserkerWolf 0x6A, boss 0x9C en el clone vt130 0x359A9270). El clone
+    Main del boss y el fn sword-rain YA gatean ==0x9C (in-game desde v32+).
+    CORRECCION: S62 decia "[0x38ac] nunca se escribe" — FALSO; el bug v34 era
+    el je off-by-one hallado en v35.
+
+V42 APLICADO (entitiesmp.dll v41 -> v42, MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6):
+  - CAVE_ANGEL @ .exp2 cola extendida VA 0x359BB600 (file 0x6EF200), 141 B:
+    clon variante A (identico estructura al CAVE_A lobo verificado) + GATE en la
+    rama spd814: fld [0x814]; cmp [esi+0x38ac],0x9C; jne retail (salta 11B =
+    push MULT 5 + fmul [esp] 3 (D8 0C 24!) + add esp,4 3); retail: fstp [esp];
+    fld1. No-boss => velocidad RETAIL EXACTA (misma formula sin multiplicar).
+  - 2 sites E8 retarget -> 0x359BB600: 0x351585A7 (Attack_01) + 0x351586F4
+    (Attack_02). .exp2 header 0x12600->0x12800; EOF 0x6EF200->0x6EF400.
+  - MULT 1.35f = 0x3FACCCCD @ file 0x6EF268 (UN punto de tuneo). Escalon:
+    1.25=3FA00000 1.3=3FA66666 1.35=3FACCCCD 1.4=3FB33333 1.5=3FC00000
+    1.67=3FD5EB85.
+  - Lobo x1.25 convive (caves 0x359BB400/0x359BB490 intactos; REGRESION
+    probada en unicorn). creatures.dat INTACTO (v39).
+  - Verificado: estatica 23/23 x2 + unicorn 26/26 x2 (BOSS 1.35/0.675/1.08,
+    retail 0x67/0x73/0x97/0x6A y retail+slow => RETAIL 1.0/0.5, struck forzado
+    1.0, guards/animID-1 bail, 16 corridas, lobo 1.25).
+  - LECCION DE CONTEO: fmul [esp] = D8 0C 24 = 3 bytes (el mini-ensamblador por
+    labels calcula bien los saltos; los checks manuales "10 bytes" fallaban).
+  - Pendiente: test in-game (boss x1.35 visible; retail angels retail; lobo
+    1.25; slow 0.675; estabilidad) -> verified entry #6.

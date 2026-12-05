@@ -1,8 +1,9 @@
 ================================================================================
 DICCIONARIO BERSERKER WOLF — Rakion RiXGames V925 (EntitiesMP.dll + creatures.dat)
 ================================================================================
-Sesion S68 (2026-12-06). Todo 100% verificado por analisis estatico + emulacion
-unicorn 10/10 (ver scripts/v38_*.py). Estado: PENDIENTE prueba en juego.
+Sesion S68 (2026-12-06) + S69 (2026-12-06, fix recovery). DLL 100% verificado por
+analisis estatico + emulacion unicorn 10/10 (scripts/v38_*.py). Dat v39 verificado
+estatico 21/21 (scripts/v39_static_verify.py). Estado: PENDIENTE prueba en juego.
 Slot creatures.dat 106 | item 8106 | creaturebook linea 41 | .ecl NpcBerserkerWolf
 ================================================================================
 
@@ -54,17 +55,26 @@ Speed (distance) 6.0 / Attack Speed (d.) 6.0 / Recovery 0.15)]
   Speed             = s20 (float @6534; dragon 400=4.0, lobos 90=0.9 — volar vs correr)
   (s7/s11: campos internos del angel; NO son labels del panel de criaturas)
 
-[STATS BERSERKER — antes (retail) / v38]
-  serie   nv1 antes  nv99 antes | nv1 v38  nv50 v38  nv99 v38   como se aplico
+[STATS BERSERKER — antes (retail) / v39 ACTUAL]
+  serie   nv1 antes  nv99 antes | nv1 v39  nv50 v39  nv99 v39   como se aplico
   s4      220        1298       | 385      924       1463      shift +165 curva completa
   s2      45         241        | 65       163       261       shift +20 curva completa
   s8      2.0        0.5        | 1.2      0.85      0.5       lineal 1.2->0.5 (piso retail)
-  s12     2.0        1.0        | 1.5      1.1       0.5       lineal 1.5->0.5 (delta -1.0 retail)
+  s12     2.0        1.0        | 1.5      1.0       0.5       lineal 1.5->0.5 (delta -1.0 retail)
   s10     4.0        13.8       | 3.0      7.9       12.8      shift -1.0 curva completa
-  s15     2.5        2.5        | 1.9      1.9       1.9       flat 1.9 (como retail flat)
+  s15     2.5        2.5        | 2.5      2.5       2.5       v39: RETAIL EXACTO (v38 bajo a
+                                                               1.9 flat y bugeo el ataque)
   Resto de series del bloque 106 intactas (s0 NaN, s1 EXP 90, s5 1.0, s6 4.5,
   s7 200->298, s9 70->168, s11 200->298, s13 180, s14 1, s16 0, s17 50->412,
   s18 1200->8256, s19 5->2, s20 90, s22 0, s23/s24 1).
+
+[LECCION s15 — VERIFICADO EN JUEGO (entry #3 de DATOS-ENCONTRADOS-VERIFICADOS)]
+  Recovery Time NO es un stat libre: con 1.9 (v38) el berserker hacia el ataque
+  pero el 2do golpe NO salia. s15 esta acoplado al timing de la FSM de ataque
+  (ventana entre los 2 golpes del combo). REGLA: no bajar s15 del retail sin
+  auditar la FSM (golden/white retail = 20 flat; el retail del berserker = 2.5).
+  El fix v39 copio la serie retail BYTE A BYTE (99 dwords) — el resto del buff
+  y el imparable quedaron intactos.
 
 [REFERENCIA CRUZADA LOBOS (bloques 137 golden / 138 white, INTACTOS)]
   nv1: golden s2=60 s4=270 s10=8 s15=20 s16=1.5 | white igual a golden excepto
@@ -74,12 +84,17 @@ Speed (distance) 6.0 / Attack Speed (d.) 6.0 / Recovery 0.15)]
   scripts/re_berserker_stats.py (dump + diff copias) | scripts/re_wolf_vtables.py
   scripts/re_wolf_vt2.py / re_wolf_vt3.py (vtables + instaladores) |
   scripts/re_wolf_rd.py / re_wolf_new.py (New/ctor/RD) |
-  scripts/v38_build.py (builder) | scripts/v38_static_verify.py (31/31) |
+  scripts/re_s15_check.py (dump s15 retail/pre-v38/v38) |
+  scripts/v38_build.py (builder DLL+dat v38) | scripts/v38_static_verify.py (31/31)
   scripts/v38_unicorn_battery.py (10/10: RD Diablo retail completa hasta ret 8,
   HP 900/sec -50 exactos, kick, 0 pain, controles retail, golden/white intactos)
+  scripts/v39_build.py (builder dat v39: s15 a retail) |
+  scripts/v39_static_verify.py (21/21: diff v39-vs-v38 == exactamente los 99
+  dwords de s15; angel/golden/white byte-identicos; DLL sigue v38)
 
 [EVIDENCIA]
   work/s68/berserker_series_106.txt (dump completo 25 series) |
   work/s68/berserker_series_137.txt / _138.txt (golden/white) |
   work/s68/berserker_new_rd.txt (New, ctor, RD stub, thunks) |
-  work/s68/*.txt (ver zip)
+  work/s69/creatures_v39.dat (dat v39 final) |
+  work/s68/*.txt (ver zip v38)

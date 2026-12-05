@@ -7,7 +7,7 @@ Reglas de oro #9/#10: precision 100%. Diferencia clave que mantiene este archivo
   - VERIFICADO POR ANALISIS = estatico/emulacion unic0 (17/17, 20/20, 24/24...).
 Solo lo primero autoriza a decir "funciona". Lo segundo dice "deberia funcionar".
 Cada entry declara exactamente QUE se probo y que NO se probo.
-Ultima actualizacion: 2026-12-06 (S67). Siguiente entry = proximo numero.
+Ultima actualizacion: 2026-12-06 (S73). Siguiente entry = proximo numero.
 ================================================================================
 
 [VERIFICADO #1 — 2026-12-05 (S59/S60) — confirmado por el usuario en juego]
@@ -65,5 +65,82 @@ RECETA PARA REPLICARLO EN OTRO NPC (probada en juego):
     familiar (el angel perdio un SendEvent(EDamage,0) self-notify gateado por
     NoAnimation_Switch — auditado inofensivo, retail-proven por los Diablos).
 STATUS: WORKING in-game. Linaje actual del servidor: repo HEAD be15a53e.
+
+[VERIFICADO #3 — 2026-12-06 (S68 test / S69 fix) — confirmado por el usuario en juego]
+QUE: RECOVERY TIME DEL BERSERKER POR DEBAJO DE RETAIL BUGEA LA CADENA DE ATAQUE.
+El lobo con Recovery Time 1.9 (v38; retail = 2.5) hace el ataque pero el 2do
+golpe NO SALE ("hace 1 ataque bug... hace el ataque (el 2 ataque) pero no sale").
+PALABRAS DEL USUARIO: "devuelvele su recovery time a como estaba ya note que si
+es menor entonses se bugea al atacar."
+EL MOVIMIENTO (que se probo): creatures.dat v38, bloque 106 (BerserkerWolf),
+serie s15 (Recovery Time, float @5148, 99 niveles) en flat 1.9. Todo lo demas
+del buff v38 (Energy 385 / Attack 65 / AtkSpeed / SpeedDist) y el imparable
+Diablo (DLL v38) no fueron señalados como fallidos — pero sin confirmacion
+formal todavia.
+IDENTIDAD DE LO PROBADO: repo dat f0dd5fb0d2a239f3424981467e512197 (v38),
+DLL cd9fe450b68b78bade3293cc4e6c6844.
+LECCION TECNICA: s15 Recovery Time NO es un stat libre — esta acoplado al
+timing de la FSM de ataque del NPC (muy probablemente la ventana entre golpes
+del combo de 2 ataques del berserker). Valores MENORES que el retail hacen que
+el estado avance antes de que el evento/golpe 2 dispare => el 2do ataque se
+traga. Contexto: retail berserker = 2.5 flat; golden/white wolves = 20 flat.
+REGLA PRACTICA: NO bajar Recovery Time por debajo del retail en creatures.dat
+salvo que se audite la FSM de ataque; subirlo (mas lento) no tiene reporte de
+bugs. Otros stats (Energy/Attack/Attack Speed/Speed distance) sí responden
+lineal y seguro al buff.
+FIX APLICADO (v39, entregado): s15 vuelta a 2.5 flat COPIA BYTE A BYTE del
+retail (MD5 dat v39 6b176e86ebcb497b2d75e1fe4fc6e0d5; DLL sigue v38 SIN
+cambios). Pendiente: confirmacion en juego del fix (cadena de ataque normal)
++ confirmacion formal del imparable berserker (-> entry #4).
+
+#4 — CRASH v40 IN-GAME (2026-12-06) — CAUSA: POOL DE NODOS RUNTIME EN .exp2
+Reporte del usuario: "se pego y de cerro el juego" testeando v40 (anim x1.5).
+Auditoria S72: el CODIGO v40 era byte-perfecto (clon==original verificado instruccion
+a instruccion; mapeo/relocs/thunks limpios; tecnica .text-retarget+.exp2-stub probada
+por v37 in-game). CAUSA RAIZ: los caves se colocaron en 0x359A9B00 = POOL DE NODOS
+RUNTIME (stride 0x18; .text referencia 0x359A9B00/B18/B30 — file 0x499A71, 0x4B836B;
+documentado en CACHE §2.1 como "runtime node zone starts 0x9a9b00" desde la era v32).
+El pool esta en CEROS en el archivo (lo parecia padding) pero el juego escribe nodos
+encima en runtime -> clones corruptos -> crash al atacar. Los stubs v32..v37 viven
+ANTES de 0x9A9B00 y por eso nunca fallaron. REGLA PRACTICA: nunca colocar codigo en
+.exp2 entre 0x9A9B00 y el final del contenido — zona = pool+arrays ("DO NOT TOUCH");
+code nuevo va a la cola EXTENDIDA (v41: VA 0x359BB400+, header 0x12400->0x12600).
+FIX APLICADO (v41, entregado): caves reubicados a la cola extendida + MULT 1.25 +
+build de control x1.0 + rollback v38 en el mismo zip. DLL v41 MD5
+19d20ecf860eb0d827c22f3c6e7fb51d (creatures.dat sigue v39 6b176e86). Pendiente:
+escalon de pruebas in-game (ctrl -> v41 -> rollback si falla).
+
+[SIGUIENTE ENTRY — reservado]
+
+[VERIFICADO #5 — 2026-12-06 (v41 construido en S72 / confirmado en S73) — confirmado por el usuario en juego]
+QUE: v41 BERSERKER ANIM-ATAQUE x1.25 — la GEOMETRIA DE LA COLA EXTENDIDA de .exp2
+es segura en runtime y el clon de la variante A de ChangeAnimation con
+speed=[npc+0x814]xMULT acelera VISIBLEMENTE las anims de ataque del lobo SIN crash.
+PALABRAS DEL USUARIO: "Sucedió fue exitosa. Ahora sí funcionó."
+EL MOVIMIENTO (que se probo): entitiesmp.dll v41 (19d20ecf860eb0d827c22f3c6e7fb51d)
++ creatures.dat v39 (6b176e86): caves CAVE_A/CAVE_D reubicados a la cola extendida
+de .exp2 (VA 0x359BB400/0x359BB490, header .exp2 0x12400->0x12600), 4 call-sites
+del lobo redirigidos E8->caves, speed=[0x814]x1.25 en la rama !=Struck.
+QUE VALIDA ESTA PRUEBA:
+  1. El FIX del crash v40: colocar codigo NUEVO en la cola extendida de .exp2
+     (mas alla de TODO el contenido, dentro del SizeOfImage ya reservado) es
+     SEGURO en runtime (la leccion #4 confirmada: la zona 0x9A9B00-0x9AA000
+     era el pool de nodos y la cola extendida no lo es).
+  2. La TECNICA del clon de variante A acelera solo los call-sites redirigidos
+     (ataque), con idle/walk/run retail, estable.
+  3. En la misma sesion de juego quedaron corriendo v39 (recovery 2.5: la
+     cadena de ataque de 2 golpes del lobo salio bien — sin reporte del bug
+     del 2do golpe que motivo el v39) y el imparable v38 del lobo (sin ningun
+     reporte de stagger/aturdimiento). Sin confirmacion formal explicita de
+     esos 2 puntos, pero SIN NINGUN FALLO reportado en la prueba exitosa.
+RECETA (probada en juego, reutilizada por v42 para el angel):
+  1. Extender .exp2 un bloque alineado (VirtSize/RawSize +0x200) al final.
+  2. Clonar ahi la variante A (0x3516AC00) con speed=[0x814]xMULT en la rama
+     spd814 (guards/args/ret 8 identicos byte a byte; ver v41_build.py).
+  3. Redirigir con E8 rel32 los call-sites de anim de ATAQUE que interesen.
+  4. [0x814] NUNCA se escribe => el slow de icewind se combina (0.5x1.25=0.625).
+  5. Si los sites son COMPARTIDOS con otras criaturas: gatear dentro del clon
+     con cmp [esi+0x38ac], <slot> (ver #6/v42) en vez de redirigir solo.
+STATUS: WORKING in-game. Era el linaje instalado al momento de la confirmacion.
 
 [SIGUIENTE ENTRY — reservado]

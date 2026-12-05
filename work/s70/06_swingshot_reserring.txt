@@ -1,0 +1,108 @@
+=== CPlayer::SwingShotTimeResetRing (RVA 0x28b360, VA 0x3528b360) — lector del lua Deathblow ===
+binario: entitiesmp.dll  VA 0x3528b360 (RVA 0x28b360)
+
+NOTAS:
+  sprintf(buf, "Deathblow%d", itemid) — IAT 0x354bf10c
+  lee campo SwingDrawSpeed -> suma con getter hopping -> setter 0x3504aa00 sobre [player+0x2f14]
+  lee campo SwingShootSpeed -> idem sobre [player+0x2f1c]
+  bucle: ebx += 0x38 (registro de item de equipo), hasta 0x3b8 => 17 slots de equipamiento
+  llamado desde CPlayer::Main + 0xc8b (0x3529b96b)
+
+0x3528b360: push      ebp
+0x3528b361: mov       ebp, esp
+0x3528b363: push      -1
+0x3528b365: push      0x3545c740
+0x3528b36a: mov       eax, dword ptr fs:[0]
+0x3528b370: push      eax
+0x3528b371: sub       esp, 0x114
+0x3528b377: mov       eax, dword ptr [0x356482d8]
+0x3528b37c: xor       eax, ebp
+0x3528b37e: mov       dword ptr [ebp - 0x10], eax
+0x3528b381: push      ebx
+0x3528b382: push      esi
+0x3528b383: push      edi
+0x3528b384: push      eax
+0x3528b385: lea       eax, [ebp - 0xc]
+0x3528b388: mov       dword ptr fs:[0], eax
+0x3528b38e: mov       esi, ecx
+0x3528b390: call      0x35263b80
+0x3528b395: cmp       byte ptr [eax + 0x139], 1
+0x3528b39c: je        0x3528b510
+0x3528b3a2: mov       ecx, esi
+0x3528b3a4: call      0x35263b80
+0x3528b3a9: cmp       byte ptr [eax + 0x13f], 0
+0x3528b3b0: jne       0x3528b510
+0x3528b3b6: xor       ebx, ebx
+0x3528b3b8: mov       dword ptr [ebp - 0x11c], ebx
+0x3528b3be: mov       edi, edi
+0x3528b3c0: push      ecx
+0x3528b3c1: mov       ecx, dword ptr [ebp - 0x11c]
+0x3528b3c7: mov       eax, esp
+0x3528b3c9: mov       dword ptr [ebp - 0x114], esp
+0x3528b3cf: push      ecx
+0x3528b3d0: push      eax
+0x3528b3d1: mov       ecx, esi
+0x3528b3d3: call      0x35269e60
+0x3528b3d8: mov       ecx, esi
+0x3528b3da: call      0x35273830
+0x3528b3df: test      al, al
+0x3528b3e1: je        0x3528b4fb
+0x3528b3e7: mov       ecx, dword ptr [0x356b0964]
+0x3528b3ed: mov       edx, dword ptr [ecx]
+0x3528b3ef: mov       eax, dword ptr [edx + 0xc]
+0x3528b3f2: call      eax
+0x3528b3f4: mov       ecx, esi
+0x3528b3f6: call      0x35263b90
+0x3528b3fb: movzx     edi, word ptr [eax + ebx + 0x59]
+0x3528b400: test      di, di
+0x3528b403: je        0x3528b4fb
+0x3528b409: push      0x100
+0x3528b40e: lea       ecx, [ebp - 0x110]
+0x3528b414: push      0
+0x3528b416: push      ecx
+0x3528b417: call      0x353feab0
+0x3528b41c: push      edi
+0x3528b41d: lea       eax, [ebp - 0x110]
+0x3528b423: push      0x3550cd8c
+0x3528b428: push      eax
+0x3528b429: call      dword ptr [0x354bf10c]
+0x3528b42f: add       esp, 0x18
+0x3528b432: lea       ecx, [ebp - 0x110]
+0x3528b438: push      ecx
+0x3528b439: lea       edx, [ebp - 0x120]
+0x3528b43f: push      edx
+0x3528b440: call      0x353e3550
+0x3528b445: mov       ecx, eax
+0x3528b447: call      0x352b3290
+0x3528b44c: push      0x3550cd7c
+0x3528b451: lea       ecx, [ebp - 0x120]
+0x3528b457: mov       dword ptr [ebp - 4], 0
+0x3528b45e: call      0x352b4b30
+0x3528b463: fstp      dword ptr [ebp - 0x114]
+0x3528b469: lea       ecx, [esi + 0x2f14]
+0x3528b46f: call      0x35029af0
+0x3528b474: mov       dword ptr [ebp - 0x118], eax
+0x3528b47a: fld       dword ptr [ebp - 0x118]
+0x3528b480: lea       ecx, [esi + 0x2f14]
+0x3528b486: fadd      dword ptr [ebp - 0x114]
+0x3528b48c: fstp      dword ptr [ebp - 0x114]
+0x3528b492: mov       eax, dword ptr [ebp - 0x114]
+0x3528b498: push      eax
+0x3528b499: call      0x3504aa00
+0x3528b49e: push      0x3550cd6c
+0x3528b4a3: lea       ecx, [ebp - 0x120]
+0x3528b4a9: call      0x352b4b30
+0x3528b4ae: fstp      dword ptr [ebp - 0x118]
+0x3528b4b4: lea       ecx, [esi + 0x2f1c]
+0x3528b4ba: call      0x35029af0
+0x3528b4bf: mov       dword ptr [ebp - 0x114], eax
+0x3528b4c5: fld       dword ptr [ebp - 0x114]
+0x3528b4cb: fadd      dword ptr [ebp - 0x118]
+0x3528b4d1: fstp      dword ptr [ebp - 0x114]
+0x3528b4d7: mov       ecx, dword ptr [ebp - 0x114]
+0x3528b4dd: push      ecx
+0x3528b4de: lea       ecx, [esi + 0x2f1c]
+0x3528b4e4: call      0x3504aa00
+0x3528b4e9: lea       ecx, [ebp - 0x120]
+0x3528b4ef: mov       dword ptr [ebp - 4], 0xffffffff
+0x3528b4f6: call      0x353df3b0
