@@ -8827,8 +8827,8 @@ ld] field 1 'Come and Play' liberado (vacío)
 02:03:28.852 [INFO] [buddy] [127.0.0.1] conectado en :8600
 02:03:28.859 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
 02:03:29.077 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:52159 via :8600
-field 1 (0x48 a 1 player(s), replay 0x4B=0)
-14:16:08.293 [INFO] [lobby] [2] 0x48 cliente listo (field=1, seat=0)
+03:06:02.872 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+lobby] [2] 0x48 cliente listo (field=1, seat=0)
 14:16:08.296 [OK  ] [stage] [2] run 7030886f976d4ac28f5a7947ff97b0a1 iniciado: stage=15 players=1 duration=490s goal=time attack
 14:16:08.297 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
 14:16:08.298 [INFO] [field] [2] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
@@ -10384,3 +10384,763 @@ field 1 (0x48 a 1 player(s), replay 0x4B=0)
 02:15:15.087 [WARN] [client] [24] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (7B79EF63ED07C44C10733022E3D7A206)
 02:15:24.059 [OK  ] [field] field 1 MATCH OVER (motivo=0)
 02:15:24.072 [OK  ] [lobby] [24] 0x46 salida del stage -> game room (status=2)
+02:20:24.496 [INFO] [field] field 1 'Come and Play' liberado (vacío)
+02:20:24.498 [OK  ] [lobby] [24] 0x3A FieldExit -> lista de games (Status=2)
+02:20:24.707 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:20:39.724 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:20:54.734 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:21:09.741 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:21:24.748 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:21:39.756 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:21:54.771 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:22:09.775 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:22:24.783 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:22:39.791 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:22:54.798 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:23:09.798 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:23:24.806 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:23:39.824 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:23:54.836 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:24:09.838 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:24:24.852 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:24:39.860 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:24:54.867 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:25:09.884 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:25:24.893 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:25:39.903 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:25:54.916 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:26:09.924 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:26:24.934 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:26:39.948 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:26:54.947 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:27:09.962 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:27:24.980 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:27:39.991 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:27:54.995 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:28:10.007 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:28:25.007 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:28:40.024 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:28:55.038 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:29:10.043 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:29:25.047 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:29:40.063 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:29:55.070 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:30:10.084 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:30:25.101 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:30:40.108 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:30:55.120 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:31:10.132 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:31:25.134 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:31:40.154 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:31:55.159 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:32:10.160 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:32:25.159 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:32:40.172 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:32:55.174 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:33:10.182 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:33:25.187 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:33:40.190 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:33:55.211 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:34:10.212 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:34:25.215 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:34:40.228 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:34:55.244 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:35:10.254 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:35:25.263 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:35:40.268 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:35:55.278 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:36:10.279 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:36:25.295 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:36:40.304 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:36:55.308 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:37:10.308 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:37:25.308 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:37:40.315 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:37:55.318 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:38:10.333 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:38:25.335 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:38:40.342 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:38:55.348 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:39:10.356 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:39:25.367 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:39:40.366 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:39:55.366 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:40:10.367 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:40:25.367 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:40:40.365 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:40:55.380 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:41:10.380 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:41:25.383 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:41:40.388 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:41:55.399 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:42:10.405 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:42:25.407 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:42:40.422 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:42:55.436 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:43:10.439 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:43:25.438 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:43:40.439 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:43:55.448 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:44:10.446 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:44:25.452 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:44:40.451 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:44:55.456 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:45:10.455 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:45:25.454 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:45:40.462 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:45:55.462 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:46:10.467 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:46:25.480 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:46:40.483 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:46:55.485 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:47:10.491 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:47:25.491 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:47:40.502 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:47:55.502 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:48:10.502 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:48:25.509 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:48:40.508 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:48:55.512 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:49:10.511 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:49:25.519 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:49:40.519 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:49:55.518 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:50:10.518 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:50:25.518 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:50:40.524 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:50:55.526 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:51:10.540 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:51:25.543 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:51:40.547 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:51:55.548 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:52:10.551 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:52:25.556 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:52:40.566 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:52:55.566 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:53:10.574 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:53:25.579 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:53:40.583 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:53:55.582 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:54:10.587 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:54:25.598 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:54:40.598 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:54:55.599 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:55:10.603 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:55:25.613 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:55:40.612 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:55:55.619 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:56:10.623 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:56:25.627 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:56:40.635 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:56:55.639 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:57:10.638 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:57:25.638 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:57:40.643 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:57:55.643 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:58:10.647 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:58:25.647 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:58:40.651 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:58:55.660 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:59:10.662 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:59:25.670 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:59:40.676 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+02:59:55.679 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:00:10.684 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:00:25.687 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:00:40.691 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:00:55.695 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:01:10.699 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:01:25.703 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:01:40.704 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:01:55.708 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:02:10.710 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:02:25.715 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:02:40.716 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:02:55.715 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:03:10.718 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:03:25.727 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:03:40.732 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:03:55.736 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:04:10.741 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:04:25.739 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:04:40.739 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:04:55.742 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:05:10.743 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:05:25.747 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:05:40.747 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:05:55.758 [INFO] [room] [24] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+03:06:02.847 [WARN] [client] [24] la recepción devolvió 0 (el cliente cerró la conexión)
+03:06:02.878 [INFO] [channel] [24] salió del canal 0, slot local 0
+03:06:02.912 [INFO] [world] [24] sesión cerrada ('1') — 0/500 online
+12:13:02.122 [INFO] [boot] ==================================================
+12:13:02.375 [INFO] [boot]  Rakion World Server (.NET) — reconstruido del exe
+12:13:02.375 [INFO] [boot] ==================================================
+12:13:02.379 [INFO] [boot] config: C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\worldserver.ini
+12:13:02.610 [INFO] [config] ServerId=1 MaxUser=500 MaxField=2000 TCP=40708 UDP=40708/40709
+12:13:02.616 [INFO] [config] Broker=127.0.0.1:40706  DB=rixgames@127.0.0.1:3306/rakion  Auth.Type=0 GM=on
+12:13:02.617 [INFO] [config] Chat moderation=on burst=5/5s abuse='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\abusestring.txt'
+12:13:02.617 [INFO] [config] Clan=on members=99 treeChildren=7
+12:13:02.618 [INFO] [config] Gacha: Draw 1500 cash, Redraw 2000 cash, Preview 3000 oro
+12:13:02.618 [INFO] [config] Character delete pickup=off folder='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\mail-pickup'
+12:13:02.618 [INFO] [config] Bot Engine=on maxBots=4 pruebas925=off
+12:13:02.619 [INFO] [config] GameplayClock tick=auto interval=150ms heartbeat48=1000ms
+12:13:02.902 [INFO] [language] game text: original (us-ascii)
+12:13:02.980 [OK  ] [crypto] AES self-test OK (clave/IV del worldserv.exe, canal lobby cifrado)
+12:13:03.142 [OK  ] [chat] moderación activa con 29 regla(s)
+12:13:03.277 [OK  ] [world] Conexión TCP del juego disponible en 0.0.0.0:40708
+12:13:03.278 [OK  ] [broker] IPC UDP disponible en el puerto 40708
+12:13:03.326 [OK  ] [udp] gameplay UDP Escuchando en el puerto 40709; relay compatible=True
+12:13:03.351 [OK  ] [field] motor de la partida (FieldEngine) iniciado
+12:13:04.264 [OK  ] [db] conectado — 129 tablas en la base de datos
+12:13:04.942 [OK  ] [db] base de datos verificada (inventario, economía, chat, launcher y liquidaciones)
+12:13:04.998 [OK  ] [shop] pu_config: precio=8000/6000 bonificación=5 30d  xp×1.5 gold×1
+12:13:05.079 [OK  ] [enchant] config: 10 catalizador(es)  evento×1 PU×1
+12:13:05.310 [OK  ] [shop] Catálogo v925: precios, moneda, clase y nivel adaptados para 4575 objetos; 0 importados del catálogo
+12:13:05.800 [OK  ] [shop] iteminfo: catálogo v925 sincronizado (4946 operaciones)
+12:13:05.949 [OK  ] [shop] iteminfo: composición de 221 set(s) actualizada desde el catálogo v925
+12:13:05.949 [OK  ] [shop] catálogo de objetos cargado: 4946 definiciones
+12:13:05.960 [OK  ] [level] tabla de niveles cargada: 594 12:13:06.426 [OK  ] [buddy] Escuchando en 0.0.0.0:8600
+12:13:06.427 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8600
+12:13:06.429 [OK  ] [buddy] Escuchando en 0.0.0.0:8604
+12:13:06.430 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8604
+12:13:06.430 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+abla de niveles de criaturas cargada: 16000 entradas (creatures.dat del cliente), límite de nivel 99=169785
+12:13:06.264 [OK  ] [stage] catálogo cargado: 83 stages (stageinfo + LevelData v925)
+12:13:06.264 [INFO] [stage] datos originales del cliente v925, sin efecto en el servidor: 2 stages con umbrales de clasificación atípicos, 25 con referencias de flujo sin destino, 20 con nombres de flujo repetidos
+12:13:06.553 [OK  ] [quest] catálogo v925 cargado: 300 misiones, 8 tutoriales, 3 recompensas tutoriales
+12:13:06.741 [OK  ] [event] catálogo v925 cargado: 11 mapas con recompensas, 25 efectos de equipo, 17 descuentos
+12:13:06.908 [OK  ] [achievement] catálogo v925 cargado: 141 logros, 11 sublogros, 30 efectos
+12:13:06.927 [OK  ] [shop] venta limitada cargada: 2026-11-01 23:17 → 2026-12-20 23:59, 1 objeto(s)
+12:13:06.953 [OK  ] [event] Hot Time: apagado
+12:13:07.006 [OK  ] [event] eventos-porcentajes.xml cargado
+12:13:07.057 [OK  ] [event] evento de letras ACTIVO: 12 letra(s), 3 palabra(s), 1 punto(s) por caja (2 con Power User)
+12:13:07.104 [OK  ] [event] horario de eventos apagado: 0 ventana(s)
+12:13:07.170 [OK  ] [event] evento de criatura de temporada apagado: criatura 97, 1 marcador(es), 3 regalo(s)
+12:13:07.190 [OK  ] [event] evento de criatura en ronda 'Valentines Day' apagado: 1 criatura(s), 1 marcador(es), 3 regalo(s)
+12:13:07.203 [OK  ] [event] 1+1: apagado
+12:13:07.208 [OK  ] [event] bono por recomendador: apagado
+12:13:07.210 [OK  ] [event] Kill count: apagado
+12:13:07.214 [OK  ] [event] Event ticket: apagado
+12:13:07.217 [OK  ] [event] Super Mode: apagado
+12:13:07.277 [OK  ] [event] Play reward: apagado
+12:13:07.403 [OK  ] [event] Descuento especial: apagado
+12:13:07.407 [OK  ] [event] Descuento por horario: apagado
+12:13:07.436 [OK  ] [event] Encantar +20: apagado
+12:13:07.518 [OK  ] [world] World listo (ServerId=1)
+12:13:07.562 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+12:13:14.902 [OK  ] [web] LauncherWeb en http://127.0.0.1:18080/; legado=True; auth ticket=True; actualizaciones assinados=False
+12:13:19.285 [OK  ] [admin] Panel de administración iniciado: operador=admin, rol=Owner
+13:47:28.040 [INFO] [boot] ==================================================
+13:47:28.084 [INFO] [boot]  Rakion World Server (.NET) — reconstruido del exe
+13:47:28.084 [INFO] [boot] ==================================================
+13:47:28.085 [INFO] [boot] config: C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\worldserver.ini
+13:47:28.117 [INFO] [config] ServerId=1 MaxUser=500 MaxField=2000 TCP=40708 UDP=40708/40709
+13:47:28.117 [INFO] [config] Broker=127.0.0.1:40706  DB=rixgames@127.0.0.1:3306/rakion  Auth.Type=0 GM=on
+13:47:28.118 [INFO] [config] Chat moderation=on burst=5/5s abuse='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\abusestring.txt'
+13:47:28.118 [INFO] [config] Clan=on members=99 treeChildren=7
+13:47:28.118 [INFO] [config] Gacha: Draw 1500 cash, Redraw 2000 cash, Preview 3000 oro
+13:47:28.118 [INFO] [config] Character delete pickup=off folder='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\mail-pickup'
+13:47:28.118 [INFO] [config] Bot Engine=on maxBots=4 pruebas925=off
+13:47:28.119 [INFO] [config] GameplayClock tick=auto interval=150ms heartbeat48=1000ms
+13:47:28.158 [INFO] [language] game text: original (us-ascii)
+13:47:28.185 [OK  ] [crypto] AES self-test OK (clave/IV del worldserv.exe, canal lobby cifrado)
+13:47:28.199 [OK  ] [chat] moderación activa con 29 regla(s)
+13:47:28.253 [OK  ] [world] Conexión TCP del juego disponible en 0.0.0.0:40708
+13:47:28.255 [OK  ] [broker] IPC UDP disponible en el puerto 40708
+13:47:28.268 [OK  ] [udp] gameplay UDP Escuchando en el puerto 40709; relay compatible=True
+13:47:28.356 [OK  ] [field] motor de la partida (FieldEngine) iniciado
+13:47:28.878 [OK  ] [db] conectado — 129 tablas en la base de datos
+13:47:29.456 [OK  ] [db] base de datos verificada (inventario, economía, chat, launcher y liquidaciones)
+13:47:29.475 [OK  ] [shop] pu_config: precio=8000/6000 bonificación=5 30d  xp×1.5 gold×1
+13:47:29.489 [OK  ] [enchant] config: 10 catalizador(es)  evento×1 PU×1
+13:47:29.616 [OK  ] [shop] Catálogo v925: precios, moneda, clase y nivel adaptados para 4575 objetos; 0 importados del catálogo
+13:47:29.910 [OK  ] [shop] iteminfo: catálogo v925 sincronizado (4946 operaciones)
+13:47:30.085 [OK  ] [shop] iteminfo: composición de 221 set(s) actualizada desde el catálogo v925
+13:47:30.085 [OK  ] [shop] catálogo de objetos cargado: 13:47:30.201 [INFO] [boot] ================================================
+13:47:30.642 [OK  ] [buddy] Escuchando en 0.0.0.0:8600
+13:47:30.643 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8600
+13:47:30.647 [OK  ] [buddy] Escuchando en 0.0.0.0:8604
+13:47:30.650 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8604
+13:47:30.652 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+13:48:47.366 [INFO] [buddy] [127.0.0.1] conectado en :8600
+13:48:48.272 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+13:48:48.285 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:56924 via :8600
+13:48:50.111 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+13:48:54.281 [INFO] [buddy] [127.0.0.1] conectado en :8600
+13:48:54.297 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+13:48:54.752 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:56925 via :8600
+13:51:39.495 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+15:05:28.188 [INFO] [buddy] [127.0.0.1] conectado en :8600
+15:05:28.738 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+15:05:28.780 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:54722 via :8600
+15:05:34.356 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+15:06:26.567 [INFO] [buddy] [127.0.0.1] conectado en :8600
+15:06:26.579 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+15:06:27.077 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:62118 via :8600
+15:07:35.440 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+evento de criatura de temporada apagado: criatura 97, 1 marcador(es), 3 regalo(s)
+13:47:31.109 [OK  ] [event] evento de criatura en ronda 'Valentines Day' apagado: 1 criatura(s), 1 marcador(es), 3 regalo(s)
+13:47:31.120 [OK  ] [event] 1+1: apagado
+13:47:31.125 [OK  ] [event] bono por recomendador: apagado
+13:47:31.127 [OK  ] [event] Kill count: apagado
+13:47:31.129 [OK  ] [event] Event ticket: apagado
+13:47:31.130 [OK  ] [event] Super Mode: apagado
+13:47:31.134 [OK  ] [event] Play reward: apagado
+13:47:31.138 [OK  ] [event] Descuento especial: apagado
+13:47:31.141 [OK  ] [event] Descuento por horario: apagado
+13:47:31.145 [OK  ] [event] Encantar +20: apagado
+13:47:31.195 [OK  ] [world] World listo (ServerId=1)
+13:47:31.198 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+13:48:45.709 [INFO] [client] [1] conectado de 127.0.0.1
+13:48:46.122 [INFO] [login] [1] login verifyMode=0
+13:48:46.128 [WARN] [integrity] [1] huella v925 no aprobada: F5015:04:42.661 [OK  ] [web] login OK user=1
+15:05:48.607 [OK  ] [web] login OK user=1
+te cerrará al seleccionar personaje. Si editaste tu XFS: .\servidor.ps1 aprobar-huella
+13:48:46.258 [INFO] [shop] [1] Power User ativado durante la sesión
+13:48:46.283 [INFO] [shop] [1] PU ATIVO -> bônus xp×1.5 gold×1
+13:48:46.647 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+13:48:46.655 [OK  ] [login] [1] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2123 box=19 (+21 no-gear ocultos)
+13:48:46.780 [OK  ] [login] [1] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+13:48:46.811 [INFO] [character] [1] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+13:48:46.815 [INFO] [login] [1] bloque 0x0D 117B se enviará a los 500 ms
+13:48:46.831 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+13:48:46.845 [OK  ] [event] aviso del evento en el lobby apagado
+13:48:46.848 [OK  ] [event] Asistencia: apagado
+13:48:46.857 [OK  ] [event] Devolución de cash: apagado
+13:48:46.862 [OK  ] [event] Creature Combo: criaturas 8000/8012/8014, regalo 'combo-nak-2' (1 objeto(s))
+13:48:46.867 [OK  ] [event] Premium Pack: apagado
+13:48:46.877 [OK  ] [login] [1] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+13:48:46.881 [INFO] [login] [1] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+13:48:46.889 [INFO] [login] [1] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+13:48:46.904 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+13:48:46.906 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+13:48:46.918 [INFO] [login] [1] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+13:48:46.958 [OK  ] [event] anuncios del lobby apagados: 3 anuncio(s), 0 min
+13:48:47.334 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+13:48:47.335 [OK  ] [login] [1] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+13:48:47.366 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+13:48:47.374 [OK  ] [login] [1] confirmación de ingreso v925 enviada (retardo 0 ms)
+13:48:47.379 [OK  ] [login] [1] endpoints v925 registrados; confirmación de ingreso programada
+13:48:48.208 [OK  ] [login] [1] confirmación UDP v925 enviada
+13:48:50.069 [INFO] [client] [1] salida voluntaria hacia selección de servidor
+13:48:50.104 [WARN] [client] [1] la recepción devolvió 0 (el cliente cerró la conexión)
+13:48:50.118 [INFO] [world] [1] sesión cerrada ('1') — 0/500 online
+13:48:53.372 [INFO] [client] [2] conectado de 127.0.0.1
+13:48:53.565 [INFO] [login] [2] login verifyMode=0
+13:48:53.585 [INFO] [shop] [2] PU ATIVO -> bônus xp×1.5 gold×1
+13:48:53.741 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+13:48:53.742 [OK  ] [login] [2] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2123 box=19 (+21 no-gear ocultos)
+13:48:53.761 [OK  ] [login] [2] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+13:48:53.763 [INFO] [character] [2] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+13:48:53.763 [INFO] [login] [2] bloque 0x0D 117B se enviará a los 500 ms
+13:48:53.764 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+13:48:53.767 [OK  ] [login] [2] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+13:48:53.768 [INFO] [login] [2] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+13:48:53.771 [INFO] [event] [2] estado de letras: puntos 19423, letras 0x0
+13:48:53.772 [INFO] [login] [2] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+13:48:53.775 [INFO] [event] [2] estado de letras: puntos 19423, letras 0x0
+13:48:53.780 [INFO] [login] [2] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+13:48:54.277 [INFO] [event] [2] estado de letras: puntos 19423, letras 0x0
+13:48:54.277 [OK  ] [login] [2] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+13:48:54.282 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+13:48:54.287 [OK  ] [login] [2] confirmación de ingreso v925 enviada (retardo 0 ms)
+13:48:54.288 [OK  ] [login] [2] endpoints v925 registrados; confirmación de ingreso programada
+13:48:54.744 [OK  ] [login] [2] confirmación UDP v925 enviada
+13:48:56.949 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+13:48:56.968 [OK  ] [character] [2] seleccionó el personaje 'AmyRose' id=1 class=4 lvl=35 objetos=2123 box=40
+13:48:56.983 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+13:48:56.984 [INFO] [login] [2] active-sync flashless v3.1: cartera=ok, caja 0xE7=ok, equipo activo=ok — vestido al entrar
+13:48:56.994 [INFO] [channel] [2] entró al canal 0, slot local 0
+13:48:56.996 [INFO] [event] [2] estado de letras: puntos 19423, letras 0x0
+13:48:56.997 [INFO] [shop] [2] zona activa v925: repintado programado en 900 ms
+13:48:57.000 [INFO] [shop] [2] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+13:48:57.505 [INFO] [room] [2] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+13:49:02.841 [INFO] [room] [2] crear sala v925: payload=272B hex=49742773207468652067616D65206F662074686520796561720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045010001B004000163010301000001000000000000
+13:49:02.851 [INFO] [room] [2] entrou na sala 1 seat=0 master=True
+13:49:02.851 [INFO] [field] [2] creó la sala 1 'It's the game of the year' (map=69 mode=0 cap=1)
+13:49:02.864 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0002 (cabecera 00000102000000000034416D)
+13:49:02.866 [INFO] [room] [2] 0x37 sala 1: 274B cabecera=0100000149742773207468652067616D65206F6620746865
+13:49:02.883 [INFO] [kills] [2] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+13:49:02.883 [OK  ] [room] [2] entrou na sala 1 seat=0
+13:49:02.883 [OK  ] [room] [2] creó una sala de stage field=1 stage=69 cap=1
+13:49:03.877 [OK  ] [room] [2] inició sala 1 con 1 jugador(es)
+13:49:16.299 [OK  ] [field] field 1 round 1 iniciado (dur=1200s mode=0)
+13:49:16.310 [OK  ] [field] [2] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+13:49:16.311 [INFO] [lobby] [2] 0x48 cliente listo (field=1, seat=0)
+13:49:16.314 [OK  ] [stage] [2] run 8f8b913f5e784e97acc70d0bd91cf68f iniciado: stage=69 players=1 duration=1200s goal=butchery
+13:49:16.315 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+13:49:16.316 [INFO] [field] [2] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+13:49:16.316 [OK  ] [field] [2] sala aplicada al field 1: mode=0 map=69 dur=1200s rounds=1
+13:49:16.317 [OK  ] [field] [2] spawn -> motor de la partida (field 1, seat 0, mode 0)
+13:49:16.317 [OK  ] [lobby] [2] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+13:49:16.501 [WARN] [client] [2] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (F50896C4F653C32FD91220E7FDE01379)
+13:49:29.572 [INFO] [potion] [2] 0x6e autorizado: slot=19 item=12292 mode=0
+13:49:29.590 [OK  ] [potion] poción consumida (uid=1, char=1, slot=19, objeto=12292, restante=1086)
+13:49:30.965 [INFO] [potion] [2] 0x6e autorizado: slot=19 item=12292 mode=0
+13:49:30.972 [OK  ] [potion] poción consumida (uid=1, char=1, slot=19, objeto=12292, restante=1085)
+13:49:32.524 [INFO] [potion] [2] 0x6e autorizado: slot=19 item=12292 mode=0
+13:49:32.529 [OK  ] [potion] poción consumida (uid=1, char=1, slot=19, objeto=12292, restante=1084)
+13:49:41.421 [INFO] [potion] [2] 0x6e autorizado: slot=19 item=12292 mode=0
+13:49:41.425 [OK  ] [potion] poción consumida (uid=1, char=1, slot=19, objeto=12292, restante=1083)
+13:49:45.334 [OK  ] [field] field 1 MATCH OVER (motivo=0)
+13:49:45.335 [OK  ] [lobby] [2] 0x46 salida del stage -> game room (status=2)
+13:49:46.856 [INFO] [field] field 1 'It's the game of the year' liberado (vacío)
+13:49:46.857 [OK  ] [lobby] [2] 0x3A FieldExit -> lista de games (Status=2)
+13:49:47.051 [INFO] [room] [2] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+13:50:02.055 [INFO] [room] [2] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+13:50:06.320 [INFO] [room] [2] crear sala v925: payload=272B hex=49742773207468652067616D65206F6620746865207965617200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000560100012C01000163000301000001000000000000
+13:50:06.321 [INFO] [room] [2] entrou na sala 1 seat=0 master=True
+13:50:06.321 [INFO] [field] [2] creó la sala 1 'It's the game of the year' (map=86 mode=0 cap=1)
+13:50:06.322 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0002 (cabecera 00000102000000000034416D)
+13:50:06.323 [INFO] [room] [2] 0x37 sala 1: 274B cabecera=0100000149742773207468652067616D65206F6620746865
+13:50:06.327 [OK  ] [room] [2] entrou na sala 1 seat=0
+13:50:06.328 [OK  ] [room] [2] creó una sala de stage field=1 stage=86 cap=1
+13:50:06.329 [INFO] [kills] [2] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+13:50:07.372 [OK  ] [room] [2] inició sala 1 con 1 jugador(es)
+13:50:17.122 [OK  ] [field] field 1 round 1 iniciado (dur=300s mode=0)
+13:50:17.125 [OK  ] [field] [2] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+13:50:17.125 [INFO] [lobby] [2] 0x48 cliente listo (field=1, seat=0)
+13:50:17.125 [OK  ] [stage] [2] run e1810d11399e4a9085796ea7331008fa iniciado: stage=86 players=1 duration=300s goal=butchery
+13:50:17.126 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+13:50:17.126 [INFO] [field] [2] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+13:50:17.126 [OK  ] [field] [2] sala aplicada al field 1: mode=0 map=86 dur=300s rounds=1
+13:50:17.127 [OK  ] [field] [2] spawn -> motor de la partida (field 1, seat 0, mode 0)
+13:50:17.127 [OK  ] [lobby] [2] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+13:50:17.295 [WARN] [client] [2] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (F50896C4F653C32FD91220E7FDE01379)
+13:50:20.440 [OK  ] [field] field 1 MATCH OVER (motivo=0)
+13:50:20.441 [OK  ] [lobby] [2] 0x46 salida del stage -> game room (status=2)
+13:50:21.899 [INFO] [field] field 1 'It's the game of the year' liberado (vacío)
+13:50:21.900 [OK  ] [lobby] [2] 0x3A FieldExit -> lista de games (Status=2)
+13:50:22.095 [INFO] [room] [2] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+13:50:26.399 [INFO] [room] [2] crear sala v925: payload=272B hex=436F6D6520616E6420506C617900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000340100015802002363000301000001000000000000
+13:50:26.401 [INFO] [room] [2] entrou na sala 1 seat=0 master=True
+13:50:26.401 [INFO] [field] [2] creó la sala 1 'Come and Play' (map=52 mode=0 cap=2)
+13:50:26.402 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0002 (cabecera 00000102000000000034416D)
+13:50:26.403 [INFO] [room] [2] 0x37 sala 1: 274B cabecera=01000001436F6D6520616E6420506C617900000000000000
+13:50:26.405 [OK  ] [room] [2] entrou na sala 1 seat=0
+13:50:26.405 [OK  ] [room] [2] creó una sala de stage field=1 stage=52 cap=2
+13:50:26.406 [INFO] [kills] [2] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+13:50:27.191 [OK  ] [room] [2] inició sala 1 con 1 jugador(es)
+13:50:37.828 [OK  ] [field] field 1 round 1 iniciado (dur=600s mode=0)
+13:50:37.830 [OK  ] [field] [2] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+13:50:37.831 [INFO] [lobby] [2] 0x48 cliente listo (field=1, seat=0)
+13:50:37.831 [OK  ] [stage] [2] run 0dc16cdb515a46e5878935edc251d100 iniciado: stage=52 players=1 duration=600s goal=time attack
+13:50:37.831 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+13:50:37.832 [INFO] [field] [2] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+13:50:37.832 [OK  ] [field] [2] sala aplicada al field 1: mode=0 map=52 dur=600s rounds=1
+13:50:37.832 [OK  ] [field] [2] spawn -> motor de la partida (field 1, seat 0, mode 0)
+13:50:37.833 [OK  ] [lobby] [2] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+13:50:38.000 [WARN] [client] [2] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (F50896C4F653C32FD91220E7FDE01379)
+13:51:38.454 [INFO] [client] [2] salida voluntaria hacia selección de servidor
+13:51:38.710 [INFO] [field] field 1 'Come and Play' liberado (vacío)
+13:51:38.712 [INFO] [channel] [2] salió del canal 0, slot local 0
+13:51:38.716 [INFO] [world] [2] sesión cerrada ('1') — 0/500 online
+15:05:27.132 [INFO] [client] [3] conectado de 127.0.0.1
+15:05:27.346 [INFO] [login] [3] login verifyMode=0
+15:05:27.351 [WARN] [integrity] [3] huella v925 no aprobada: 255779BD9B4CBDBAEC45111EAA77AAD8 (configurada 0073B6E498F8F715B1EFF010DEFA8CCF); el cliente cerrará al seleccionar personaje. Si editaste tu XFS: .\servidor.ps1 aprobar-huella
+15:05:27.384 [INFO] [shop] [3] PU ATIVO -> bônus xp×1.5 gold×1
+15:05:27.599 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:05:27.604 [OK  ] [login] [3] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2119 box=19 (+21 no-gear ocultos)
+15:05:27.637 [OK  ] [login] [3] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+15:05:27.639 [INFO] [character] [3] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+15:05:27.639 [INFO] [login] [3] bloque 0x0D 117B se enviará a los 500 ms
+15:05:27.642 [INFO] [shop] [3] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:05:27.649 [OK  ] [login] [3] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+15:05:27.653 [INFO] [login] [3] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+15:05:27.653 [INFO] [login] [3] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+15:05:27.655 [INFO] [event] [3] estado de letras: puntos 19423, letras 0x0
+15:05:27.657 [INFO] [event] [3] estado de letras: puntos 19423, letras 0x0
+15:05:27.661 [INFO] [login] [3] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+15:05:28.144 [INFO] [event] [3] estado de letras: puntos 19423, letras 0x0
+15:05:28.145 [OK  ] [login] [3] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+15:05:28.169 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+15:05:28.171 [OK  ] [login] [3] confirmación de ingreso v925 enviada (retardo 0 ms)
+15:05:28.172 [OK  ] [login] [3] endpoints v925 registrados; confirmación de ingreso programada
+15:05:28.715 [OK  ] [login] [3] confirmación UDP v925 enviada
+15:05:34.333 [INFO] [client] [3] salida voluntaria hacia selección de servidor
+15:05:34.351 [WARN] [client] [3] la recepción devolvió 0 (el cliente cerró la conexión)
+15:05:34.358 [INFO] [world] [3] sesión cerrada ('1') — 0/500 online
+15:05:35.140 [INFO] [client] [4] conectado de 127.0.0.1
+15:05:35.323 [INFO] [login] [4] login verifyMode=0
+15:05:35.337 [INFO] [shop] [4] PU ATIVO -> bônus xp×1.5 gold×1
+15:05:35.483 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:05:35.484 [OK  ] [login] [4] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2119 box=19 (+21 no-gear ocultos)
+15:05:35.519 [OK  ] [login] [4] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+15:05:35.520 [INFO] [character] [4] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+15:05:35.521 [INFO] [login] [4] bloque 0x0D 117B se enviará a los 500 ms
+15:05:35.522 [INFO] [shop] [4] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:05:35.525 [OK  ] [login] [4] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+15:05:35.526 [INFO] [login] [4] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+15:05:35.526 [INFO] [login] [4] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+15:05:35.527 [INFO] [login] [4] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+15:05:35.528 [INFO] [event] [4] estado de letras: puntos 19423, letras 0x0
+15:05:35.529 [INFO] [event] [4] estado de letras: puntos 19423, letras 0x0
+15:05:35.772 [WARN] [client] [4] secuencia no válida (recibida 0, esperado 6) -> DISC 2
+15:05:35.774 [WARN] [client] [0004] DISC 002
+15:05:35.783 [INFO] [world] [4] sesión cerrada ('1') — 0/500 online
+15:06:25.663 [INFO] [client] [5] conectado de 127.0.0.1
+15:06:25.847 [INFO] [login] [5] login verifyMode=0
+15:06:25.861 [INFO] [shop] [5] PU ATIVO -> bônus xp×1.5 gold×1
+15:06:26.004 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:06:26.005 [OK  ] [login] [5] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2119 box=19 (+21 no-gear ocultos)
+15:06:26.025 [OK  ] [login] [5] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+15:06:26.026 [INFO] [character] [5] P925 char=1 slot=0: set/armas=6, joyeria=4, esfera/disfraz=1, criaturas=3, pociones=4
+15:06:26.027 [INFO] [login] [5] bloque 0x0D 117B se enviará a los 500 ms
+15:06:26.030 [OK  ] [login] [5] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+15:06:26.031 [INFO] [login] [5] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+15:06:26.032 [INFO] [login] [5] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+15:06:26.038 [INFO] [login] [5] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+15:06:26.041 [INFO] [shop] [5] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:06:26.043 [INFO] [event] [5] estado de letras: puntos 19423, letras 0x0
+15:06:26.046 [INFO] [event] [5] estado de letras: puntos 19423, letras 0x0
+15:06:26.543 [INFO] [event] [5] estado de letras: puntos 19423, letras 0x0
+15:06:26.544 [OK  ] [login] [5] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+15:06:26.567 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+15:06:26.573 [OK  ] [login] [5] confirmación de ingreso v925 enviada (retardo 0 ms)
+15:06:26.574 [OK  ] [login] [5] endpoints v925 registrados; confirmación de ingreso programada
+15:06:27.070 [OK  ] [login] [5] confirmación UDP v925 enviada
+15:06:29.166 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:06:29.186 [OK  ] [character] [5] seleccionó el personaje 'AmyRose' id=1 class=4 lvl=35 objetos=2119 box=40
+15:06:29.190 [INFO] [login] [5] active-sync flashless v3.1: cartera=ok, caja 0xE7=ok, equipo activo=ok — vestido al entrar
+15:06:29.190 [INFO] [shop] [5] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:06:29.191 [INFO] [channel] [5] entró al canal 0, slot local 0
+15:06:29.192 [INFO] [shop] [5] zona activa v925: repintado programado en 900 ms
+15:06:29.195 [INFO] [event] [5] estado de letras: puntos 19423, letras 0x0
+15:06:29.196 [INFO] [shop] [5] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:06:29.718 [INFO] [room] [5] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+15:06:34.231 [INFO] [room] [5] crear sala v925: payload=272B hex=436F6D6520616E6420506C6179000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004A0100015802001F3C000301000001000000000000
+15:06:34.235 [INFO] [room] [5] entrou na sala 1 seat=0 master=True
+15:06:34.235 [INFO] [field] [5] creó la sala 1 'Come and Play' (map=74 mode=0 cap=3)
+15:06:34.236 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0005 (cabecera 00000105000000000034416D)
+15:06:34.236 [INFO] [room] [5] 0x37 sala 1: 274B cabecera=01000001436F6D6520616E6420506C617900000000000000
+15:06:34.238 [OK  ] [room] [5] entrou na sala 1 seat=0
+15:06:34.238 [OK  ] [room] [5] creó una sala de stage field=1 stage=74 cap=3
+15:06:34.239 [INFO] [kills] [5] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+15:06:35.302 [OK  ] [room] [5] inició sala 1 con 1 jugador(es)
+15:06:46.564 [OK  ] [field] field 1 round 1 iniciado (dur=600s mode=0)
+15:06:46.567 [OK  ] [field] [5] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+15:06:46.568 [INFO] [lobby] [5] 0x48 cliente listo (field=1, seat=0)
+15:06:46.568 [OK  ] [stage] [5] run 1a7f838ce187415782bd91b744f96909 iniciado: stage=74 players=1 duration=600s goal=time attack
+15:06:46.569 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+15:06:46.569 [INFO] [field] [5] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+15:06:46.569 [OK  ] [field] [5] sala aplicada al field 1: mode=0 map=74 dur=600s rounds=1
+15:06:46.570 [OK  ] [field] [5] spawn -> motor de la partida (field 1, seat 0, mode 0)
+15:06:46.570 [OK  ] [lobby] [5] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+15:06:46.758 [WARN] [client] [5] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (255779BD9B4CBDBAEC45111EAA77AAD8)
+15:06:53.695 [OK  ] [field] field 1 MATCH OVER (motivo=0)
+15:06:53.696 [OK  ] [lobby] [5] 0x46 salida del stage -> game room (status=2)
+15:06:54.705 [INFO] [field] field 1 'Come and Play' liberado (vacío)
+15:06:54.706 [OK  ] [lobby] [5] 0x3A FieldExit -> lista de games (Status=2)
+15:06:54.906 [INFO] [room] [5] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+15:06:54.937 [INFO] [channel] [5] salió del canal 0, slot local 0
+15:06:57.490 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:06:57.509 [OK  ] [character] [5] seleccionó el personaje 'AmyRose' id=1 class=4 lvl=35 objetos=2119 box=40
+15:06:57.514 [INFO] [login] [5] active-sync flashless v3.1: cartera=ok, caja 0xE7=ok, equipo activo=ok — vestido al entrar
+15:06:57.514 [INFO] [shop] [5] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:06:57.516 [INFO] [channel] [5] entró al canal 0, slot local 0
+15:06:57.517 [INFO] [shop] [5] zona activa v925: repintado programado en 900 ms
+15:06:57.518 [INFO] [event] [5] estado de letras: puntos 19423, letras 0x0
+15:06:57.519 [INFO] [shop] [5] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:06:57.701 [INFO] [room] [5] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+15:07:04.211 [INFO] [room] [5] crear sala v925: payload=272B hex=47697665206D6520796F757220626573742073686F740000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045010001B004000163010301000001000000000000
+15:07:04.212 [INFO] [room] [5] entrou na sala 1 seat=0 master=True
+15:07:04.213 [INFO] [field] [5] creó la sala 1 'Give me your best shot' (map=69 mode=0 cap=1)
+15:07:04.214 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0005 (cabecera 00000105000000000034416D)
+15:07:04.214 [INFO] [room] [5] 0x37 sala 1: 274B cabecera=0100000147697665206D6520796F75722062657374207368
+15:07:04.216 [OK  ] [room] [5] entrou na sala 1 seat=0
+15:07:04.217 [OK  ] [room] [5] creó una sala de stage field=1 stage=69 cap=1
+15:07:04.218 [INFO] [kills] [5] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+15:07:05.013 [OK  ] [room] [5] inició sala 1 con 1 jugador(es)
+15:07:15.719 [OK  ] [field] field 1 round 1 iniciado (dur=1200s mode=0)
+15:07:15.722 [OK  ] [field] [5] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+15:07:15.722 [INFO] [lobby] [5] 0x48 cliente listo (field=1, seat=0)
+15:07:15.723 [OK  ] [stage] [5] run 131d23a4ec2c4ae589a85d311cb64227 iniciado: stage=69 players=1 duration=1200s goal=butchery
+15:07:15.723 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+15:07:15.724 [INFO] [field] [5] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+15:07:15.724 [OK  ] [field] [5] sala aplicada al field 1: mode=0 map=69 dur=1200s rounds=1
+15:07:15.724 [OK  ] [field] [5] spawn -> motor de la partida (field 1, seat 0, mode 0)
+15:07:15.725 [OK  ] [lobby] [5] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+15:07:15.921 [WARN] [client] [5] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (255779BD9B4CBDBAEC45111EAA77AAD8)
+15:07:34.130 [INFO] [client] [5] salida voluntaria hacia selección de servidor
+15:07:34.391 [INFO] [field] field 1 'Give me your best shot' liberado (vacío)
+15:07:34.392 [INFO] [channel] [5] salió del canal 0, slot local 0
+15:07:34.395 [INFO] [world] [5] sesión cerrada ('1') — 0/500 online
+15:42:32.892 [INFO] [boot] ==================================================
+15:42:32.933 [INFO] [boot]  Rakion World Server (.NET) — reconstruido del exe
+15:42:32.933 [INFO] [boot] ==================================================
+15:42:32.934 [INFO] [boot] config: C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\worldserver.ini
+15:42:32.962 [INFO] [config] ServerId=1 MaxUser=500 MaxField=2000 TCP=40708 UDP=40708/40709
+15:42:32.962 [INFO] [config] Broker=127.0.0.1:40706  DB=rixgames@127.0.0.1:3306/rakion  Auth.Type=0 GM=on
+15:42:32.962 [INFO] [config] Chat moderation=on burst=5/5s abuse='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\abusestring.txt'
+15:42:32.963 [INFO] [config] Clan=on members=99 treeChildren=7
+15:42:32.963 [INFO] [config] Gacha: Draw 1500 cash, Redraw 2000 cash, Preview 3000 oro
+15:42:32.963 [INFO] [config] Character delete pickup=off folder='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\mail-pickup'
+15:42:32.963 [INFO] [config] Bot Engine=on maxBots=4 pruebas925=off
+15:42:32.963 [INFO] [config] GameplayClock tick=auto interval=150ms heartbeat48=1000ms
+15:42:33.001 [INFO] [language] game text: original (us-ascii)
+15:42:33.026 [OK  ] [crypto] AES self-test OK (clave/IV del worldserv.exe, canal lobby cifrado)
+15:42:33.037 [OK  ] [chat] moderación activa con 29 regla(s)
+15:42:33.080 [OK  ] [world] Conexión TCP del juego disponible en 0.0.0.0:40708
+15:42:33.081 [OK  ] [broker] IPC UDP disponible en el puerto 40708
+15:42:33.092 [OK  ] [udp] gameplay UDP Escuchando en el puerto 40709; relay compatible=True
+15:42:33.094 [OK  ] [field] motor de la partida (FieldEngine) iniciado
+15:42:33.404 [OK  ] [db] conectado — 129 tablas en la base de datos
+15:42:33.789 [OK  ] [db] base de datos verificada (inventario, economía, chat, launcher y liquidaciones)
+15:42:33.800 [OK  ] [shop] pu_config: precio=8000/6000 bonificación=5 30d  xp×1.5 gold×1
+15:42:33.809 [OK  ] [enchant] config: 10 catalizador(es)  evento×1 PU×1
+15:42:33.879 [OK  ] [shop] Catálogo v925: precios, moneda, clase y nivel adaptados para 4575 objetos; 0 importados del catálogo
+15:42:34.056 [OK  ] [shop] iteminfo: catálogo v925 sincronizado (4946 operaciones)
+15:42:34.105 [OK  ] [shop] iteminfo: composición de 221 set(s) actualizada desde el catálogo v925
+15:42:34.105 [OK  ] [shop] catálogo de objetos cargado: 4946 definiciones
+15:42:34.112 [OK  ] [level] tabla de niveles cargada: 594 entradas (classlevelinfo)
+15:42:34.126 [OK  ] [gacha] catálogo de la ruleta: 1573 objetos (1220 en el grupo 0)
+15:42:34.151 [OK  ] [refine] tabla de Decomposition: 20 filas, recetas de Develop: 253
+15:42:34.152 [OK  ] [level] subida de nivel de personajes: curva del cliente (players.dat, 588 entradas)
+15:42:34.169 [OK  ] [level] tabla de niveles de criaturas cargada: 16000 entradas (creatures.dat del cliente), límite de nivel 99=169785
+15:42:34.304 [OK  ] [stage] catálogo cargado: 83 stages (stageinfo + LevelData v925)
+15:42:34.305 [INFO] [stage] datos originales del cliente v925, sin efecto en el servidor: 2 stages con umbrales de clasificación atípicos, 25 con referencias de flujo sin destino, 20 con nombres de flujo repetidos
+15:42:34.417 [OK  ] [quest] catálogo v925 cargado: 300 misiones, 8 tutoriales, 3 recompensas tutoriales
+15:42:34.502 [OK  ] [event] catálogo v925 cargado: 11 mapas con recompensas, 25 efectos de equipo, 17 descuentos
+15:42:34.577 [OK  ] [achievement] catálogo v925 cargado: 141 logros, 11 sublogros, 30 efectos
+15:42:34.588 [OK  ] [shop] venta limitada cargada: 2026-11-01 23:17 → 2026-12-20 23:59, 1 objeto(s)
+15:42:34.597 [OK  ] [event] Hot Time: apagado
+15:42:34.621 [OK  ] [event] eventos-porcentajes.xml cargado
+15:42:34.639 [OK  ] [event] evento de letras ACTIVO: 12 letra(s), 3 palabra(s), 1 punto(s) por caja (2 con Power User)
+15:42:34.644 [OK  ] [event] horario de eventos apagado: 0 ventana(s)
+15:42:34.655 [OK  ] [event] evento de criatura de temporada apagado: criatura 97, 1 marcador(es), 3 regalo(s)
+15:42:34.662 [OK  ] [event] evento de criatura en ronda 'Valentines Day' apagado: 1 criatura(s), 1 marcador(es), 3 regalo(s)
+15:42:34.674 [OK  ] [event] 1+1: apagado
+15:42:34.679 [OK  ] [event] bono por recomendador: apagado
+15:42:34.681 [OK  ] [event] Kill count: apagado
+15:42:34.682 [OK  ] [event] Event ticket: apagado
+15:42:34.684 [OK  ] [event] Super Mode: apagado
+15:42:34.687 [OK  ] [event] Play reward: apagado
+15:42:34.690 [OK  ] [event] Descuento especial: apagado
+15:42:34.694 [OK  ] [event] Descuento por horario: apagado
+15:42:34.697 [OK  ] [event] Encantar +20: apagado
+15:42:34.741 [OK  ] [world] World listo (ServerId=1)
+15:42:34.748 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+15:44:14.142 [INFO] [client] [1] conectado de 127.0.0.1
+15:44:14.346 [INFO] [login] [1] login verifyMode=0
+15:44:14.412 [INFO] [shop] [1] PU ATIVO -> bônus xp×1.5 gold×1
+15:44:14.614 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:44:14.620 [OK  ] [login] [1] personaje activo='AmyRose' id=1 class=4 lvl=35 objetos=2119 box=19 (+21 no-gear ocultos)
+15:44:14.691 [OK  ] [login] [1] '1' autenticado (char='AmyRose', gold=98017, cash=158200) — 1/500 online
+15:44:14.707 [INFO] [character] [1] P925 char=1 slot=0: set/armas=6, joyeria=4, esfer15:44:15.250 [INFO] [buddy] [127.0.0.1] conectado en :8600
+15:44:15.300 [OK  ] [buddy] [127.0.0.1] login account='1' autenticado
+15:44:15.780 [INFO] [buddy-presence] account='1' UDP observado en 127.0.0.1:52458 via :8600
+15:44:57.317 [INFO] [buddy] [127.0.0.1] desconectado account='1'
+:14.731 [OK  ] [event] Asistencia: apagado
+15:44:14.739 [OK  ] [event] Devolución de cash: apagado
+15:44:14.741 [OK  ] [event] Creature Combo: criaturas 8000/8012/8014, regalo 'combo-nak-2' (1 objeto(s))
+15:44:14.749 [OK  ] [event] Premium Pack: apagado
+15:44:14.756 [OK  ] [login] [1] datos de ingreso enviados: 0x0C 411B (1 personajes), 0x0D 117B
+15:44:14.759 [INFO] [login] [1] priming de inventario desactivado (RAKION_V925_CHARSEL_PRIME_MS)
+15:44:14.760 [INFO] [login] [1] vestido del char-select omitido (RAKION_V925_CHARSEL_DRESS_MS desactivado)
+15:44:14.772 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+15:44:14.772 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+15:44:14.787 [INFO] [login] [1] active-sync de login (flashless): caja 0xE7=ok, equipo activo=ok — personaje activo vestido en el char-select
+15:44:14.798 [OK  ] [event] anuncios del lobby apagados: 3 anuncio(s), 0 min
+15:44:15.223 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+15:44:15.224 [OK  ] [login] [1] bloque 0x0D 117B enviado a los 500 ms (char-select ya creado)
+15:44:15.250 [INFO] [udp] sonda de conexión v925 respondida a 127.0.0.1:2304
+15:44:15.257 [OK  ] [login] [1] confirmación de ingreso v925 enviada (retardo 0 ms)
+15:44:15.258 [OK  ] [login] [1] endpoints v925 registrados; confirmación de ingreso programada
+15:44:15.770 [OK  ] [login] [1] confirmación UDP v925 enviada
+15:44:17.405 [OK  ] [shop] distribución de inventario guardada (uid=1, char=1)
+15:44:17.425 [OK  ] [character] [1] seleccionó el personaje 'AmyRose' id=1 class=4 lvl=35 objetos=2119 box=40
+15:44:17.436 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:44:17.441 [INFO] [login] [1] active-sync flashless v3.1: cartera=ok, caja 0xE7=ok, equipo activo=ok — vestido al entrar
+15:44:17.453 [INFO] [channel] [1] entró al canal 0, slot local 0
+15:44:17.455 [INFO] [event] [1] estado de letras: puntos 19423, letras 0x0
+15:44:17.456 [INFO] [shop] [1] zona activa v925: repintado programado en 900 ms
+15:44:17.459 [INFO] [shop] [1] cartera v925 enviada: 0xE3 oro=98017 + 0xF4 oro=98017 cash=158200 rcash=0
+15:44:17.968 [INFO] [room] [1] lista cursor=512 dir=next max=0 modos=0x1f available=False -> 0 sala(s)
+15:44:30.157 [INFO] [room] [1] crear sala v925: payload=272B hex=47697665206D6520796F757220626573742073686F740000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045010001B004000163010301000001000000000000
+15:44:30.167 [INFO] [room] [1] entrou na sala 1 seat=0 master=True
+15:44:30.167 [INFO] [field] [1] creó la sala 1 'Give me your best shot' (map=69 mode=0 cap=1)
+15:44:30.180 [INFO] [room] 0x38 a los demás de la sala 1: asiento=0 estado=1 palabra=0001 (cabecera 00000101000000000034416D)
+15:44:30.182 [INFO] [room] [1] 0x37 sala 1: 274B cabecera=0100000147697665206D6520796F75722062657374207368
+15:44:30.190 [INFO] [kills] [1] char=1: 0 kills (puesto 0), hoy 0, récord diario 0 (puesto 0)
+15:44:30.190 [OK  ] [room] [1] entrou na sala 1 seat=0
+15:44:30.190 [OK  ] [room] [1] creó una sala de stage field=1 stage=69 cap=1
+15:44:31.624 [OK  ] [room] [1] inició sala 1 con 1 jugador(es)
+15:44:41.752 [OK  ] [field] field 1 round 1 iniciado (dur=1200s mode=0)
+15:44:41.762 [OK  ] [field] [1] partida iniciada no field 1 (0x48 a 1 player(s), replay 0x4B=0)
+15:44:41.762 [INFO] [lobby] [1] 0x48 cliente listo (field=1, seat=0)
+15:44:41.766 [OK  ] [stage] [1] run 9e93d05b135045d588d76e575af2a299 iniciado: stage=69 players=1 duration=1200s goal=butchery
+15:44:41.768 [OK  ] [field] spawn OK (field 1 seat 0 team 0)
+15:44:41.769 [INFO] [field] [1] entrada no stage sincronizou 0 spawn(s) e 0 movimento(s) de peer
+15:44:41.770 [OK  ] [field] [1] sala aplicada al field 1: mode=0 map=69 dur=1200s rounds=1
+15:44:41.770 [OK  ] [field] [1] spawn -> motor de la partida (field 1, seat 0, mode 0)
+15:44:41.770 [OK  ] [lobby] [1] 0x4b (spawn) -> STAGE; relógio iniciado e payload segue para o relay canônico (udp=127.0.0.1:2304)
+15:44:41.976 [WARN] [client] [1] huella v925 informada (235621D5465D02F053E2704AF214D960) != huella configurada (255779BD9B4CBDBAEC45111EAA77AAD8)
+15:44:57.295 [WARN] [client] [1] socket: Se ha forzado la interrupción de una conexión existente por el host remoto. (ConnectionReset)
+15:44:57.315 [INFO] [field] field 1 'Give me your best shot' liberado (vacío)
+15:44:57.319 [INFO] [channel] [1] salió del canal 0, slot local 0
+15:44:57.331 [INFO] [world] [1] sesión cerrada ('1') — 0/500 online
+15:45:27.082 [INFO] [boot] ==================================================
+15:45:27.110 [INFO] [boot]  Rakion World Server (.NET) — reconstruido del exe
+15:45:27.111 [INFO] [boot] ==================================================
+15:45:27.112 [INFO] [boot] config: C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\worldserver.ini
+15:45:27.140 [INFO] [config] ServerId=1 MaxUser=500 MaxField=2000 TCP=40708 UDP=40708/40709
+15:45:27.140 [INFO] [config] Broker=127.0.0.1:40706  DB=rixgames@127.0.0.1:3306/rakion  Auth.Type=0 GM=on
+15:45:27.140 [INFO] [config] Chat moderation=on burst=5/5s abuse='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\abusestring.txt'
+15:45:27.141 [INFO] [config] Clan=on members=99 treeChildren=7
+15:45:27.141 [INFO] [config] Gacha: Draw 1500 cash, Redraw 2000 cash, Preview 3000 oro
+15:45:27.141 [INFO] [config] Character delete pickup=off folder='C:\Users\AM\Desktop\Server de rakion privado\Serverfiles RiXGames V925\config\mail-pickup'
+15:45:27.142 [INFO] [config] Bot Engine=on maxBots=4 pruebas925=off
+15:45:27.142 [INFO] [config] GameplayClock tick=auto interval=150ms heartbeat48=1000ms
+15:45:27.168 [INFO] [language] game text: original (us-ascii)
+15:45:27.176 [OK  ] [crypto] AES self-test OK (clave/IV del worldserv.exe, canal lobby cifrado)
+15:45:27.191 [OK  ] [chat] moderación activa con 29 regla(s)
+15:45:27.218 [OK  ] [world] Conexión TCP del juego disponible en 0.0.0.0:40708
+15:45:27.219 [OK  ] [broker] IPC UDP disponible en el puerto 40708
+15:45:27.227 [OK  ] [udp] gameplay UDP Escuchando en el puerto 40709; relay compatible=True
+15:45:27.232 [OK  ] [field] motor de la partida (FieldEngine) iniciado
+15:45:27.350 [OK  ] [db] conectado — 129 tablas en la base de datos
+15:45:27.677 [OK  ] [db] base de datos verificada (inventario, economía, chat, launcher y liquidaciones)
+15:45:27.691 [OK  ] [shop] pu_config: precio=8000/6000 bonificación=5 30d  xp×1.5 gold×1
+15:45:27.701 [OK  ] [enchant] config: 10 catalizador(es)  evento×1 PU×1
+15:45:27.785 [OK  ] [shop] Catálogo v925: precios, moneda, clase y nivel adaptados para 4575 objetos; 0 importados del catálogo
+15:45:27.977 [OK  ] [shop] iteminfo: catálogo v925 sincronizado (4946 operaciones)
+15:45:28.022 [OK  ] [shop] iteminfo: composición de 221 set(s) actualizada desde el catálogo v925
+15:45:28.022 [OK  ] [shop] catálogo de objetos cargado: 4946 definiciones
+15:45:28.029 [OK  ] [level] tabla de niveles cargada: 594 entradas (classlevelinfo)
+15:45:28.039 [OK  ] [gacha] catálogo de la ruleta: 1573 objetos (1220 en el grupo 0)
+15:45:28.060 [OK  ] [refine] tabla de Decomposition: 20 filas, recetas de Develop: 253
+15:45:28.061 [OK  ] [level] subida de nivel de personajes: curva del cliente (players.dat, 588 entradas)
+15:45:28.077 [OK  ] [level] tabla de niveles de criaturas cargada: 16000 entradas (creatures.dat del cliente), límite de nivel 99=169785
+15:45:28.161 [OK  ] [stage] catálogo cargado: 83 stages (stageinfo + LevelData v925)
+15:45:28.162 [INFO] [stage] datos originales del cliente v925, sin efecto en el servidor: 2 stages con umbrales de clasificación atípicos, 25 con referencias de flujo sin destino, 20 con nombres de flujo repetidos
+15:45:28.260 [OK  ] [quest] catálogo v925 cargado: 300 misiones, 8 tutoriales, 3 recompensas tutoriales
+15:45:28.344 [OK  ] [event] catálogo v925 cargado: 11 mapas con recompensas, 25 efectos de equipo, 17 descuentos
+15:45:28.419 [OK  ] [achievement] catálogo v925 cargado: 141 logros, 11 sublogros, 30 efectos
+15:45:28.428 [OK  ] [shop] venta limitada cargada: 2026-11-01 23:17 → 2026-12-20 23:59, 1 objeto(s)
+15:45:28.436 [OK  ] [event] Hot Time: apagado
+15:45:28.445 [OK  ] [event] eventos-porcentajes.xml cargado
+15:45:28.456 [OK  ] [event] evento de letras ACTIVO: 12 letra(s), 3 palabra(s), 1 punto(s) por caja (2 con Power User)
+15:45:28.458 [OK  ] [event] horario de eventos apagado: 0 ventana(s)
+15:45:28.463 [OK  ] [event] evento de criatura de temporada apagado: criatura 97, 1 marcador(es), 3 regalo(s)
+15:45:28.467 [OK  ] [event] evento de criatura en ronda 'Valentines Day' apagado: 1 criatura(s), 1 marcador(es), 3 regalo(s)
+15:45:28.473 [OK  ] [event] 1+1: apagado
+15:45:28.475 [OK  ] [event] bono por recomendador: apagado
+15:45:28.476 [OK  ] [event] Kill count: apagado
+15:45:28.477 [OK  ] [event] Event ticket: apagado
+15:45:28.478 [OK  ] [event] Super Mode: apagado
+15:45:28.481 [OK  ] [event] Play reward: apagado
+15:45:28.482 [OK  ] [event] Descuento especial: apagado
+15:45:28.484 [OK  ] [event] Descuento por horario: apagado
+15:45:28.485 [OK  ] [event] Encantar +20: apagado
+15:45:28.503 [OK  ] [world] World listo (ServerId=1)
+15:45:28.504 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+15:45:28.906 [INFO] [boot] ================================================
+15:45:28.925 [INFO] [boot]  Rakion Buddy Server (.NET) — reconstruido del DLL
+15:45:28.925 [INFO] [boot] ================================================
+15:45:29.176 [OK  ] [buddy] Escuchando en 0.0.0.0:8600
+15:45:29.177 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8600
+15:45:29.177 [OK  ] [buddy] Escuchando en 0.0.0.0:8604
+15:45:29.178 [OK  ] [buddy] Escuchando conexiones UDP en el puerto 8604
+15:45:29.178 [INFO] [boot] En funcionamiento. Presiona Ctrl+C para detenerlo.
+15:45:31.086 [OK  ] [web] LauncherWeb en http://127.0.0.1:18080/; legado=True; auth ticket=True; actualizaciones assinados=False
+15:45:32.962 [OK  ] [admin] Panel de administración iniciado: operador=admin, rol=Owner
