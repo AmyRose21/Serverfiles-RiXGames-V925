@@ -1,0 +1,109 @@
+================================================================================
+LEEME-RiXGM — INSTALACIÓN DEL DLL "MODO GM" (FASE 1)
+RiXGames — Rakion v925 — Sesión S82 — 2026-12-07
+================================================================================
+
+QUÉ ES ESTO
+------------
+RiXGM es el DLL de "Modo GM" del cliente. Se mete en el juego por el slot
+Buddy2.dll (un import ESTÁTICO de rix.exe: se carga solo, sin inyector
+externo, y NO está tocado por Raiber). Esta FASE 1 es el esqueleto:
+carga, engancha el chat in-game, escribe log y responde una tecla de prueba.
+
+QUÉ NO HACE (todavía): cells, criaturas, restricciones de sala, basic/super.
+Eso viene en FASES 2-4 (ver LEEME-S80-FASE0-CLIENTE.txt).
+
+QUÉ NECESITAS PARA COMPILAR
+----------------------------
+- 0) NADA QUE ABRIR (recomendado desde S82): doble clic en build.bat de
+  esta carpeta. Encuentra tu Visual Studio (2026/2022/2019/BuildTools)
+  solo, prepara el entorno x86, compila y muestra el MD5. Detalle en
+  LEEME-VS2026-COMPILAR.txt. Sale: build\Release\Buddy2.dll.
+- C) O el IDE: Visual Studio 2026 — abre RiXGM.sln, elige Release + Win32,
+  Compilar solucion.
+- B) O MinGW-w64 de 32 bits (i686) en el PATH: build-mingw.bat.
+- Nada más. El código solo usa kernel32/user32 (sin librerías extra).
+
+COMPILAR (elige uno)
+--------------------
+0) build.bat (recomendado, 1 doble clic — S82):
+   Doble clic en build.bat (o ejecutalo en cualquier consola).
+   El solo localiza tu VS, compila Release|Win32 y deja
+   build\Release\Buddy2.dll con su MD5 en pantalla.
+   Variantes: build.bat debug / build.bat clean / build.bat mingw.
+
+C) Visual Studio 2026 (IDE, modo thunk):
+   Abre RiXGM.sln -> Release + Win32 -> Compilar solucion.
+   Sale: build\Release\Buddy2.dll
+   (guia paso a paso en LEEME-VS2026-COMPILAR.txt)
+
+A) MSVC por linea de comandos (modo thunk):
+   build-msvc.bat (desde S82 redirige a build.bat: ya NO hace falta abrir
+   el "x86 Native Tools Command Prompt" antes; si lo haces, tambien vale)
+
+B) MinGW-w64 i686 (modo forwarder):
+   Con i686-w64-mingw32-g++ en el PATH:
+      build-mingw.bat
+   Sale: Buddy2.dll (enlazado por forwarder: requiere Buddy2_orig.dll
+   presente o el juego NO arranca — revisa la instalación dos veces).
+
+INSTALAR EN EL CLIENTE (2 pasos, 1 copia)
+-----------------------------------------
+1. En el Bin\ del cliente, renombra el original:
+      Buddy2.dll  ->  Buddy2_orig.dll
+   (¡GUARDA EL ORIGINAL! es tu rollback).
+2. Copia a Bin\:
+      Buddy2.dll   (el que acabas de compilar)
+      RiXGM.ini    (la configuración, en work/s80/RiXGM/RiXGM.ini)
+
+CÓMO SE QUE ESTÁ VIVO (la prueba de FASE 1)
+-------------------------------------------
+1. Arranca el cliente normal (con Raiber, como siempre).
+2. Abre Bin\RiXGM.log. Debe decir:
+      ---- RiXGM 1.0-fase1 loading (buddy2 slot) ----
+      buddy_orig loaded: CreateBuddy2=0x....
+      host rix.exe base=0x00400000 ...
+      api ?SendChatDataInGame@CNet@@... -> OK
+      hook OK: SendChatDataInGame IAT 0x5FE094 -> ...
+      RiXGM 1.0-fase1 ready. ...
+3. Entra a una PARTIDA (room jugado, no el lobby) y escribe algo en el chat:
+   en RiXGM.log aparece la línea "ingame-chat ...". Eso prueba TODO el
+   circuito: proxy -> hook IAT -> convención de llamada -> original.
+4. (Opcional) Pulsa F7 dentro de la partida: sale "[RiXGM] modo GM activo"
+   al chat de la sala (tecla configurable en RiXGM.ini).
+
+SI ALGO SALE MAL
+-----------------
+- El juego NO arranca: casi seguro usaste el build MinGW forwarder sin
+  Buddy2_orig.dll en Bin\. Vuelve al build MSVC (thunk) o repasa el paso 1.
+- El juego arranca pero no hay RiXGM.log: revisa que Buddy2.dll (nuestro)
+  esté en Bin\ y que el exe sea rix.exe (el de MD5 BAE5928C...; si tu exe
+  es otro, los VAs del IAT cambian y el log dirá "hook SKIPPED").
+- El chat de amigos (buddy) muere: falta/renombra mal Buddy2_orig.dll.
+- Raiber (sombras/borderless/idioma) dejó de funcionar: NO debería pasar
+  (no compartimos módulo con Raiber; buddy2 no está en su lista de parches).
+  Si pasara, borra nuestro Buddy2.dll y reporta: registro exacto en el log.
+
+ROLLBACK (vuelve al cliente anterior en 10 segundos)
+----------------------------------------------------
+1. Cierra el juego.
+2. Borra de Bin\: Buddy2.dll (nuestro), RiXGM.ini, RiXGM.log.
+3. Renombra Buddy2_orig.dll -> Buddy2.dll.
+Listo: cliente 100% original. (La huella MD5 nunca cambió — el sistema de
+huellas solo mide archivos XFS, no el Bin\ — verificado S80.)
+
+NOTAS TÉCNICAS PARA EL QUE SIGA EL CÓDIGO
+-----------------------------------------
+- El proxy está en el slot 15 del import table de rix.exe (Buddy2.dll,
+  1 solo export: CreateBuddy2, firma de 1 argumento verificada en
+  rix.exe:0x4907B9).
+- El hook FASE 1 parchea el IAT de rix.exe (VA 0x5FE094, import de
+  CNet::SendChatDataInGame desde engine.dll) — mismo mecanismo que usa
+  Raiber (VirtualProtect + FlushInstructionCache), jamás toca disco.
+- CNet está embebido a +0x119C dentro de CNetworkLibrary (verificado en
+  rix.exe:0x59739C); la instancia sale del global exportado _pNetwork.
+- Todo lo que se resuelve de engine.dll es POR NOMBRE (GetProcAddress):
+  si RiX actualiza engine.dll, los símbolos sobreviven aunque cambien
+  posiciones. El único dato "por dirección" es el slot IAT 0x5FE094,
+  y tiene compuerta de verificación antes de escribir (IAT->engine.dll).
+================================================================================

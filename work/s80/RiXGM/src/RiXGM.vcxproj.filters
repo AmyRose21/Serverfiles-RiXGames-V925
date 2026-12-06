@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Config">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>ini;txt;def;bat</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="rixgm.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="RiXGM.def">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="RiXGM-fwd.def">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="..\RiXGM.ini">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="..\build.bat">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="..\build-msvc.bat">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="..\build-mingw.bat">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="..\LEEME-RiXGM-INSTALAR.txt">
+      <Filter>Config</Filter>
+    </None>
+  </ItemGroup>
+</Project>

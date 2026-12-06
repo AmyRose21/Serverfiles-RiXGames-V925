@@ -1,0 +1,146 @@
+DICCIONARIO DE PROTOCOLO V925 (lobby TCP + gameplay UDP) — extracted from
+work/s17/decomp (RiX V925 world server decompiled C#) + openrakion
+PacketCrypto.cs, session S81. English per rules. This is FASE 3/4 raw
+material: everything needed to READ and WRITE wire-level frames from the
+client side (RiXGM.dll) without touching entitiesmp.dll.
+
+=== SOURCES (decomp paths under work/s17/decomp/RakionServer/World/) ===
+- Network/ClientSession.cs  (recv loop 1057-1155, DispatchAsync 1166-1218,
+  EncodeOutbound 1229, SendLobby 1244, BuildFieldFrame 1280, Disconnect 1306)
+- Network/WorldHandlers.cs   (opcode table Build() lines 458-577, GM ops,
+  chat ops, /command parser 878-960)
+- Network/Engine925Datagram.cs (UDP seal: crypto + len + CRC16)
+- Network/WorldCompression925.cs (server->client Huffman)
+- Domain/GmAuthorization.cs / GmPermission.cs / GmOperationPolicy.cs
+- openrakion/server/RakionServer/src/RakionServer.Common/PacketCrypto.cs
+  (AES scheme + key/IV, RE'd from worldserv.exe FUN_00401670/00403c10)
+
+=== LOBBY TCP CRYPTO (PacketCrypto: AES-128, ECB per block, NO chaining) ===
+- Scheme: plaintext split in 12-byte chunks; each chunk -> one AES block of
+  16 bytes: [4B IV (u32 LE, CONSTANT per session)][12B plaintext chunk
+  (zero-padded)]. So ciphertext len = 16 * ceil(plainLen/12).
+- Decrypt: AES-decrypt each 16B block; VERIFY LE32(block[0:4]) == IV (this
+  is the wire validity check — wrong key fails it); take 12B per block.
+- V925 world server session key (hardcoded, ClientSession.cs:1040):
+    159  42 165  18 107 190 174   2 252 193 232 126 118  36 213 125
+    (9F 2A A5 12 6B BE AE 02 FC C1 E8 7E 76 24 D5 7D), IV = 50303 (0xC47F).
+  (The client uses the same key — it must, to talk to this server.)
+- openrakion "WorldKey" (v258 worldserv.exe, different era): E1 3A 7E F5
+  37 2C 10 4D 4E CE B3 0C 56 26 A4 8E, IV = 0xC47F (same IV!).
+- Plaintext (client->server) after decrypt: [u16 LE opcode][u16 LE seq]
+  [data...]. Server handlers read ctx.P = PacketReader(data) (data starts
+  AFTER the 4-byte op+seq header).
+- Server->client plaintext = [u16 LE code][body]; body is Huffman-compressed
+  by WorldCompression925.EncodeMessage (message[0:2] kept plain, rest
+  compressed; compressed header = [u16 origLen][u16 numSymbols*3][u16
+  bitLen] + per-symbol [u8 sym][u16 LE count] + MSB-first bitstream padded
+  to (bitLen+7)/8+1). Huffman codes assigned Push(tree) order (see .cs).
+
+=== FRAME LAYOUT ON THE WIRE (TCP) ===
+- Client->server frame: [u16 LE totalLen][u8 H3][payload]
+    payload = cipher if (payloadLen >= 16 && payloadLen % 16 == 0) else
+    PLAINTEXT (server accepts non-16-aligned payloads as plain — quirk).
+    totalLen = 3 + payloadLen; minimum valid totalLen = 7.
+    H3 = 3rd header byte, purpose undocumented in decomp (server skips it);
+    learn its value from capture before crafting frames.
+- Server->client frame: [u16 LE totalLen][cipher]  (totalLen = 2 + cipherLen;
+    NO H3 byte, NO seq field).
+
+=== SEQUENCE RULE (client->server, per frame) ===
+- Server keeps _clientSeq; for every opcode EXCEPT 12 and 15 it expects
+  seq == advance(last) and updates _clientSeq = seq; else DISC 2.
+  advance(s) = (u16)(s + 3); if result > 65000 -> 0 (saturate-to-0, NOT mod).
+- op 12 (Login): no check; sets _clientSeq = frame's own seq.
+- op 15 (KeepAlive): NO seq check, NO update (seq-neutral).
+- op 127 with seq==0 and data == 8 zero bytes: resets _clientSeq = 0
+  ("v925 sequence reset", pre-login only).
+- INJECTION CONSEQUENCE: an injected frame consumes a slot in the server's
+  sequence; the game's own next frame must be rewritten (seq := expected)
+  inside the send hook, or the stream desyncs -> DISC 2.
+
+=== OPCODES (client->server, ushort LE; from WorldHandlers.Build()) ===
+GM family (require DB user.Authority + server ini [GM] Enabled=1 and, for
+op 100, remote IP in [GM] AllowedIps):
+- 3   GmServerOpenClose    [u8 0=open/1=lock]  Authority>=3 (ServerLock)
+- 5   AdminNotice          [u8 scope][CString text] Authority>=2; scope from
+                           AdminNoticeAudience (world/channel/target)
+- 8   GmSetVars            [u16 count]{[i32 id][i32 val]} Authority>=2;
+                           ids < 512 write World.GmVars[512] scratchpad
+- 9   GmQueryEntry         [u16 fieldId] Authority>=1 + Status==5; reply
+                           GmFieldEntryFrames: Free/Full/Success(+room name,
+                           creator) — GM "can I enter room X" probe
+- 10  GmGetVars            [u16 count]{[i32 id]} Authority>=1; reply ops
+- 11  GmSetClientMd5       [CString md5][CString md5] Authority>=3
+- 100 GmOperation          IP-gated (subStatus must be 0x34 = 52 AND IP in
+                           whitelist, else disconnect; reason 185 wrong
+                           substatus). Payload free-form (misc GM ops).
+Chat/social:
+- 71  FieldChat            data = [CString text] (max 128B); server parses
+                           "/" commands: /observer /observador /spectator,
+                           /avanzar, /aviso(>=2), /servidor(>=3),
+                           /roominfo <id>, /addbot [n][facil]; requires
+                           InField && FieldSecondary else DISC 126
+- 34  ChannelChat          lobby channel chat
+- 22  CharacterWhisper      [CString targetName][CString text]
+- 15  KeepAlive            seq-neutral, no payload
+- 12  Login                credentials (redacted in server logs)
+Rooms/field: 54 FieldList, 56 FieldEnter, 57 FieldQuickEnter, 58 FieldExit,
+  59 FieldCreate, 61 weapon change, 62 change team, 63 close, 64 kick,
+  65 change rule, 66 slot status, 67 game start, 69 game enter, 70 game
+  exit, 72 round start, 74 round end, 75/76 add player, 77 master golem,
+  79 die player, 83 stage point, 86/87 tunneling, 89/90 ping, 91 force
+  change team, 93/94 votes, 96 boss target, 110 potion, 114 invitation.
+Inventory: 44 enter, 45 leave, 46 buy, 47 sell, 49 move, 50 buy bag,
+  51 allocation point, 52 power user, 53 char slot, 111 potion slot,
+  112 stage rank clear, 113 stage level free, 115 stack potion, 178 arrange.
+925 extras: 155-233 (post/present/class change 189/ItemChange 190/item use
+  214/ladder/quest 220-224/megaphone 233/pars hammer 289/compose 285/
+  dye 300/achievements 307+).
+
+=== GM AUTHORITY (server DB + config) ===
+- user.Authority: 0 player, >=1 moderator (IsGm), >=2 GM, 3 admin
+  (GmAuthorization: VariablesRead/QueryEntry >=1, VariablesWrite >=2,
+  ServerLock/ClientHashWrite >=3; GmEnabled flag must be on).
+- On login the server sets the SESSION SubStatus = 0x34 (52) when
+  Authority > 0 (WorldServer.cs:4212) — the "GM flag" the client sees in
+  presence lists; lobby status byte 5 = special/GM channel view
+  (GmAuthorization.LobbyStatus).
+- Server ini [GM]: Enabled=1, AllowedIps (list) + [UDP] Port1/Port2.
+
+=== GAMEPLAY UDP (Engine925Datagram + GameplayPeerDatagramCodec) ===
+- Static key (ALL engine datagrams): 128 123 12 221 195 135 210 87 29 31
+  26 208 82 144 46 153 (80 7B 0C DD C3 87 D2 57 1D 1F 1A D0 52 90 2E 99),
+  IV = 108489 decimal (= 0x1A7C9) as u32 LE block prefix, same AES-12->16
+  scheme as lobby.
+- Datagram on the wire = AES( [u16 type][u32 seq][u8 seat][body...] ) +
+  [u16 LE plainLen][u16 BE CRC16(cipher+plainLen, seed 62)]. CRC16 =
+  poly 0x8005, MSB-first table, init 62, no reflection/xorout.
+- UDP handshake (client->server, 23 bytes): type 513 (port1) / 514 (port2);
+  slot u16 @7, sessionKey u32 @9, advertised endpoint (6B: u32 ip + u16
+  port) @13, echo u32 @19; server replies echo built from 513.
+- Defaults: UdpPort1=40708, UdpPort2=40709 (ini [UDP] Port1/Port2).
+- NPC creation datagram types (from client, relayed by UdpGameplay):
+    33543 General NpcCreation, 33544 MasterGolem, 33545 Map
+    NpcCreation message: [u16 type][u32 seq][u8 srcSeat][u8 ownerSeat]
+      [u8 npcIdx][u16 entityField][placement 11B: X,Y,Z,heading,...]
+      + init blob from offset 35 (variable length)
+    33552 MapNpcCreateRequest: [u16 33552][u32 seq][u8 srcSeat]
+      [u8 tgtSeat][u8 entityKind][u8 mapIndex]  (10 bytes)
+  => "spawn creatures in map" primitive = send 33552/33543 datagrams on the
+  game's UDP socket (or call CreateEventCreature@CSessionState by name,
+  FASE 4 path — already exported by engine.dll).
+- Relay cipher (server<->server, Blowfish925): key = NativeRelay925.
+  Key(IPAddress, UdpPort2) — not needed client-side.
+
+=== SERVER->CLIENT NOTE ===
+Server frames' bodies are Huffman-compressed (WorldCompression925). For
+capture/log purposes: the first [u16 code] is always readable plain;
+implement Huffman decode if full frame dumps are needed (FASE 3).
+
+=== FASE 3 SNIPPET (inject a lobby frame from RiXGM.dll) ===
+1. capture the client's last op-12/non-15 seq (learn _clientSeq mirror);
+2. frame := [u16 LE total=3+cipherLen][H3 observed][cipher] where
+   plain = [u16 op][u16 nextSeq][data], cipher = AES-12to16(V925 key);
+3. send() it on the game's TCP socket from our thread;
+4. REWRITE the game's next frames' seq to keep the +3 chain intact.
+UDP: seal as above with the static UDP key; sendto from the game socket.

@@ -1,0 +1,73 @@
+================================================================================
+LEEME-S82 — BUILD.BAT: COMPILACION AUTOMATICA DE 1 CLIC
+RiXGames — Rakion v925 — Sesion S82 — 2026-12-07
+================================================================================
+
+QUE AÑADE ESTE PAQUETE (SOBRE S80+S81)
+----------------------------------------
+Descomprime este zip ENCIMA de la misma carpeta donde ya tienes el proyecto
+(sobre el contenido de RiXGames-GMDLL-FASE0-S80.zip y
+RiXGames-GMDLL-VS2026-S81.zip). Solo trae archivos NUEVOS o MODIFICADOS:
+
+  NUEVO     work/s80/RiXGM/build.bat        <- lo que pediste
+  MODIF.    work/s80/RiXGM/build-msvc.bat   (ahora redirige a build.bat)
+  MODIF.    work/s80/RiXGM/LEEME-VS2026-COMPILAR.txt
+  MODIF.    work/s80/RiXGM/LEEME-RiXGM-INSTALAR.txt
+  MODIF.    work/s80/RiXGM/src/RiXGM.vcxproj        (muestra build.bat en el IDE)
+  MODIF.    work/s80/RiXGM/src/RiXGM.vcxproj.filters
+  MODIF.    work/s80/RiXGM/build-mingw.bat  (higiene: CRLF + ASCII puro,
+            era LF con guiones largos UTF-8; logica intacta)
+  MODIF.    memory/CACHE.md, memory/LEARNING.md, memory/WORKLOG.md
+
+  SIN CAMBIOS: src/rixgm.cpp (byte a byte igual), RiXGM.sln, RiXGM.ini,
+  def files. Ningun archivo del juego ni del repo se toca.
+
+EL BUILD.BAT (tu pedido)
+------------------------
+Doble clic (o ejecutalo en cualquier consola) sobre:
+
+    work/s80/RiXGM/build.bat
+
+Hace TODO el operativo de compilacion sin que abras nada:
+
+  1. Encuentra tu Visual Studio (2026 / 2022 / 2019 / BuildTools, la
+     edicion que tengas, con vswhere y con rutas estandar de respaldo).
+  2. Prepara el entorno x86 (vcvarsall x86) — Win32 siempre, porque
+     rix.exe es un proceso de 32 bits.
+  3. Compila RiXGM.sln con MSBuild: Release | Win32.
+  4. Verifica el DLL y te muestra tamano + MD5.
+
+  Resultado:  work/s80/RiXGM/build/Release/Buddy2.dll
+             (el mismo DLL que produce el IDE, mismo rixgm.cpp)
+
+Argumentos:  build.bat debug   -> Debug|Win32 (para depurar)
+             build.bat clean   -> borra build\
+             build.bat mingw   -> compila con MinGW en su lugar
+
+Robustez incluida:
+  - Corriendo ya dentro de un "x86 Native Tools Prompt"? lo detecta y no
+    busca nada.
+  - Tu VS 2026 no tiene v145? reintenta solo con v143 y luego v142.
+  - Falta el workload de C++? te dice el nombre exacto a instalar.
+  - Lanzado con doble clic: pausa al final para que leas el MD5; desde
+    una consola normal, no pausa.
+  - Todo queda en build\msbuild-Release.log si algo sale mal.
+
+DESPUES DE COMPILAR (instalacion FASE 1, sin cambios)
+------------------------------------------------------
+1. En el Bin\ del cliente: renombra Buddy2.dll -> Buddy2_orig.dll
+2. Copia alli build\Release\Buddy2.dll y RiXGM.ini
+3. Arranca el cliente y abre Bin\RiXGM.log (prueba de aceptacion en
+   LEEME-RiXGM-INSTALAR.txt: "RiXGM 1.0-fase1 ready", linea "ingame-chat"
+   al escribir en una partida, F7 manda "[RiXGM] modo GM activo").
+
+VERIFICACION HECHA EN SANDBOX (regla 5)
+----------------------------------------
+- bat: ASCII puro + finales CRLF, etiquetas goto/call 100% resueltas,
+  sin bloques entre parentesis peligrosos (estilo lineal con goto).
+- vcxproj/filters/sln: XML bien formado, GUIDs consistentes, solo Win32.
+- rixgm.cpp: verificado byte a byte identico al de S80 (sin regresiones).
+- Limitacion honesta: este sandbox NO tiene Windows/MSVC (S80 lo
+  establecio), asi que la ejecucion real del bat ocurre en tu VS 2026;
+  el codigo que compila (rixgm.cpp) ya compila con la misma receta MSVC.
+================================================================================

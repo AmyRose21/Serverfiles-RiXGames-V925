@@ -66,14 +66,66 @@
   attack not come out — verified-findings entry #3); Energy 385 / Attack 65 / AtkSpeed 1.2→0.5 /
   AtkSpd(d) 1.5→0.5 / SpeedDist 3.0 all kept. Ran without failures inside the verified v41 test (#5).
 
-**PENDING TASKS**:
-  1. User in-game test of v42 (see WORKLOG S73): boss anim x1.35 visible + retail angels/wolf retail +
-     slow combines + stability. On confirmation -> verified entry #6.
-  2. OPTIONAL: attack-anim speed stat-driven per level (formula in the cave reading [npc+0x588],
-     normalized by retail curve) — if the user wants the anim to follow the s8 stat instead of flat.
-  3. Optional (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
-  4. v37 side-checks not explicitly confirmed (no failure report either): normal NPCs stagger retail,
-     poison cloud + sword rain unchanged vs v36 (ran fine inside the v41 test).
+
+## 4b. CURRENT STATE ADDENDUM (S79 — 2026-12-07 — GM RESEARCH SESSION)
+
+- **No game files modified this session.** Research + design only.
+- **version.dll (client Bin) = "Raiber"**, RiXGames's own UPX-packed proxy
+  platform, FULLY unpacked and documented (memory/DICCIONARIO-RAIBER.txt):
+  graphics/borderless/language/P925-UI/multi-client mods + KeyHook Alt+Tab
+  unlock + IAT hooks on Engine/EngineGUI/GameMP/UIToolKit. It is the
+  PROVEN injection vehicle of the client — version.dll slot is TAKEN.
+- **GM system fully mapped** (memory/DICCIONARIO-GM-COMANDOS.txt): authority
+  matrix, 6 chat commands, 6 protocol ops, class-advance flow, observer,
+  IP-gated GmOperation. v925 server == openrakion lineage (opcode 0x4283A0
+  matches openrakion Ghidra).
+- **GM DLL ("RiXGM.dll") design delivered** (LEEME-S79-GMDLL-INVESTIGACION.txt):
+  3-layer architecture (local patches / lobby frame injection / P2P in-room
+  power), feature matrix with feasibility per user wishlist item, MD5
+  fingerprint risk assessed (memory-only injection stays invisible),
+  phased plan. PENDING DATA for build start: client rakion.exe import
+  table (or Raiber source for chain-load) + client Bin DLLs.
+
+## 4c. CURRENT STATE ADDENDUM (S80 — 2026-12-07 — FASE 0 CLIENT + FASE 1 SOURCE)
+
+- **User delivered FASE 0 data**: rix.exe + Bin.rar (32 client DLLs) + loose
+  keyhook/shaders/uitoolkit/version. Work copies: repo-root rix.exe (identical
+  MD5) + sandbox workspace/client-bin/ (Bin.rar extraction, uploads untouched).
+- **Client Bin == repo DLLs byte-identical** (entitiesmp = v48 AAAE85AA): every
+  entitiesmp RE offset from s65-s78 is valid for the client. CAPA-A recipes reuse.
+- **rix.exe identity**: rakion.bin lineage, CUSTOM v925 build (PDB "Src_patch\
+  Scavenger\Release_RIS", vs2010, .raib section appended by Raiber). NOT v258:
+  openrakion RVAs verified NOT to transfer — semantics only.
+- **VEHICLE DECIDED**: Buddy2.dll proxy slot (import #15 of rix.exe, 1 export
+  CreateBuddy2 1-arg, Raiber untouched). Install = rename original to
+  Buddy2_orig.dll + drop our Buddy2.dll + RiXGM.ini in Bin\.
+- **Fingerprint = XFS files only** (client CMD5CheckSum + MD5.ini; server just
+  string-matches huellas-v925.txt): Bin\ DLL changes do NOT touch the
+  fingerprint. No re-approval needed.
+- **FASE 1 delivered as source** (sandbox has no Windows compiler): work/s80/
+  RiXGM/ — rixgm.cpp (proxy + init thread + ini + log + IAT chat hook + F7
+  announce + version gate), .def thunk/forwarder, build-msvc.bat,
+  build-mingw.bat, LEEME-RiXGM-INSTALAR.txt (install/acceptance/rollback).
+- **Client API documented by NAME** (memory/DICCIONARIO-CLIENTE-RIX.txt):
+  CreateEventCreature@CSessionState (creature throwing), SendChat/
+  SendChatDataInGame, CTString ctor/dtor, singletons _pNetwork / g_Field_Info /
+  _pRakionBrokerNet, spawn event family in entitiesmp (7053 exports), CNet
+  embedded at +0x119C in CNetworkLibrary (verified), IAT slot table.
+- **GM-relevant client gates**: 'ReportUseInvalidCreature' (RVA 0x20070A;
+  NPC1-3 slot/level validation — FASE 4 target), lobby/room UI inside rix.exe
+  (FASE 3 RE target), GameGuard dead.
+
+**PENDING TASKS** (updated S80):
+  0. **FASE 1 acceptance (user)**: compile with build-msvc.bat, install per
+     LEEME-RiXGM-INSTALAR.txt, run client, check Bin\RiXGM.log for "fase1
+     ready" + a logged in-match chat line + F7 announce visible in-room.
+  1. User in-game test of v42 (see WORKLOG S73): boss anim x1.35 visible + retail
+     angels/wolf retail + slow combines + stability. On confirmation -> verified
+     entry #6.
+  2. FASE 2-4 build-out on the RiXGM skeleton (features: HUD, imparable/speed
+     runtime recipes, lobby GM hotkeys after rix.exe lobby-chat RE, creature
+     spawn + ReportUseInvalidCreature neutralization).
+  3. OPTIONAL (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
 
 ## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
 
@@ -181,3 +233,17 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
 - S77 (2026-12-06): user's v46-beta test CONFIRMED the ETimer governs the attack state end (swing cut exactly at half with BETA=2.0) — and exposed the v44/v45 flaw: clock==anim exactly + frame quantization = 1-3 frame dead window (state committed, anim done) = the "traba". Built v47 = v46 with only the BETA dword changed (2.0→1.10f, 4 bytes): clock at 90.9% of the anim (~3 frames margin). Answered the attack-speed question: no per-stat scaling needed (clock already ∝ per-swing length + MULT); [0x814] slow-effects the only desync edge case. Static 13/13 + unicorn 10/10. If chaining still limited after v47 → investigate AI-side cadence (think timer/cooldowns), not anim/clock.
 
 - S78 (2026-12-06): v47 user test SUCCESSFUL ("exitoso, funciona a la perfección") — entry #10 CONFIRMED: the clock-margin strategy (state clock dies ~9% before the anim) is THE fix for the chaining traba. Built v48 = the same 63B recipe applied to the BerserkerWolf (CAVE_TIMER_WOLF, gate 0x6A, timer = len/(1.25×BETA_WOLF), new BETA_WOLF dword @0x6EF650 = 1.10f; paladin untouched). Static 18/18 + unicorn 12/12. Pending the wolf's in-game test (entry #11). Per-creature tuning map: paladin MULT 0x6EF268 + BETA 0x6EF450; wolf MULT animA+timer 0x6EF05C + animD 0x6EF09D + BETA_WOLF 0x6EF650.
+
+- S79 (2026-12-07): GM SYSTEM RESEARCH + Raiber version.dll unpacked (unicorn
+  UPX recipe) + GM DLL design (LEEME-S79 + DICCIONARIO-RAIBER +
+  DICCIONARIO-GM-COMANDOS). No game files touched. Next: rakion.exe imports
+  or Raiber source to pick the GM DLL vehicle.
+
+- S80 (2026-12-07): FASE 0 executed on the user's uploads (rix.exe + Bin.rar):
+  client Bin == repo DLLs (entitiesmp v48 shared!), rix.exe = custom v925
+  rakion.bin lineage (NOT v258 — openrakion RVAs empirically rejected), proxy
+  vehicle DECIDED (Buddy2.dll slot, Raiber-clean), fingerprint = XFS-only
+  (Bin\ free real estate), full client API by NAME + IAT slots + CNet +0x119C
+  geometry documented (DICCIONARIO-CLIENTE-RIX.txt). FASE 1 skeleton delivered
+  as reviewed SOURCE (work/s80/RiXGM/, no Windows compiler in sandbox).
+  New dictionary + LEEME-S80-FASE0-CLIENTE.txt. No game files modified.

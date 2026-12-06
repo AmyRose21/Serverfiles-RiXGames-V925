@@ -1,0 +1,7 @@
+; RiXGM-fwd.def — forwarder mode (any linker: MSVC link, GNU ld, dlltool).
+; The loader binds rix.exe's CreateBuddy2 import DIRECTLY to Buddy2_orig.dll.
+; Zero code involved. Note: if Buddy2_orig.dll is missing the game will NOT
+; start at all (import resolution fails) — use only with a verified install.
+LIBRARY RiXGM
+EXPORTS
+    CreateBuddy2=Buddy2_orig.CreateBuddy2

@@ -1,0 +1,162 @@
+DICCIONARIO-CLIENTE-RIX — the v925 client binary map (session S80, 2026-12-07)
+===============================================================================
+Source material: user uploads rix.exe (MD5 BAE5928C657CC4BC2A41E88FFC85C94F,
+same file also committed at repo root) + Bin.rar (32 DLLs, extracted to
+sandbox workspace/client-bin) + loose keyhook/shaders/uitoolkit/version DLLs.
+
+0. IDENTITY / LINEAGE
+----------------------
+- rix.exe IS the game module ("rakion.bin" lineage): 32-bit, 3,703,296 B,
+  base 0x00400000, entry RVA 0x1CAA55, timestamp 2016-06-29, sections
+  .text 0x1000 (0x1FCD8A) / .rdata 0x1FE000 / .data 0x26F000 / .tls /
+  .rsrc 0x2AE000 / .reloc 0x35B000 / .raib 0x388000 (0x200 — Raiber boot
+  stub appended).
+- PDB path leaked in the binary: "C:\Rakion\vs2010\Src_patch\Scavenger\
+  Release_RIS\Rakion.pdb" => custom v925-era rebuild owned by RiXGames,
+  built with VS2010. The namespace "Scavenger" matches engine.dll export
+  IScavengerBrokerNet.
+- NOT the openrakion v258 family: disassembled rix.exe at the documented
+  v258 anchors 0x4124A0 (CNet::RecvData pump) and 0x411760 (field
+  dispatcher) — code does NOT match the documented semantics. openrakion
+  docs transfer as PROTOCOL SEMANTICS only, never as RVAs. (Their own doc
+  warns: old rakion.bin is "incompatible with the v258 RVAs".)
+- rix.exe imports 18 DLLs, load order:
+  WS2_32, WINMM, KeyHook, libtcmalloc_minimal, KERNEL32, USER32, GDI32,
+  ADVAPI32, SHELL32, EntitiesMP (253 imports), GameMP (3), Engine (385),
+  MSVCP100, UIToolKit (179), IMM32, Buddy2 (1!), MSVCR100, VERSION (3).
+  => Buddy2.dll loads at slot 15, BEFORE version.dll (Raiber, slot 17).
+
+1. CLIENT BIN == REPO BIN (critical reuse)
+------------------------------------------
+engine AE5791BC, enginegui 206CF8F9, entitiesmp AAAE85AA (= repo v48
+patched!), gameguimp CD09E691, gamemp 4705A6F8, version EED91097 (Raiber).
+ALL byte-identical to the repo-root DLLs. Every entitiesmp offset/recipe
+from sessions s65-s78 is valid for the CLIENT's entitiesmp.dll.
+
+2. PROXY SLOT DECISION (FASE 1 vehicle)
+---------------------------------------
+- WINNER: Buddy2.dll. Only 1 export (CreateBuddy2), imports only
+  WS2_32/KERNEL32/USER32 (self-contained), base 0x10000000, and Raiber
+  does NOT touch it (its module list: KeyHook, EntitiesMP, d3d9,
+  d3dcompiler_47, d3d8 import, user32, Engine, EngineGUI, GameMP,
+  UIToolKit).
+- CreateBuddy2 call site rix.exe:0x4907B9: "push esi; call thunk;
+  mov [esi+1Ch], eax" => ONE argument, result stored. Naked thunk
+  forwarding preserves any convention (MSVC); .def forwarder
+  "CreateBuddy2=Buddy2_orig.CreateBuddy2" for any linker (hard-fails if
+  Buddy2_orig.dll missing — thunk mode preferred).
+- Discarded: keyhook (Raiber patches +0x108D/+0x1090 and signature-checks
+  it), entitiesmp (banned by user), engine (385 imports, core), gamemp +
+  uitoolkit (Raiber IAT hooks / P925 patches), libtcmalloc (is the heap).
+
+3. rix.exe IAT SLOTS (absolute VA, base 0x400000; RVA = VA-0x400000)
+---------------------------------------------------------------------
+  CreateBuddy2              0x5FE010
+  RecvData@CNet             0x5FE060   (FASE 3 RX logger)
+  SendChatDataInGame@CNet   0x5FE094   (FASE 1 hook — implemented)
+  CreateEventCreature@CSessionState 0x5FE4E8
+  SendToOtherClientReliable 0x5FE4EC
+  IsObserver@FieldInfo      0x5FE5A0
+  _pNetwork DATA import     0x5FE57C
+  IsObserver@CPlayer (entitiesmp import) 0x5FE7F8
+
+4. engine.dll EXPORTS = the client API (resolve BY NAME, version-safe)
+----------------------------------------------------------------------
+Chat: SendChatDataInGame@CNet (void thiscall (char*,int)) — in-match room
+  chat; SendChat@CNetworkLibrary (ulong,ulong,CTString&) — lobby chat
+  (FASE 3); PrintChatMessage@CSessionState; CTString ctor(char*) /
+  dtor — all four confirmed present.
+Creatures/entities: CreateEventCreature@CSessionState(CPlacement3D&,
+  CTString)->CEntity*  ("throw creatures in maps"); CreateEventCreature_t@
+  CWorld(placement, CTFileName); CreateEntity_t@CWorld; CreateMasterGolem@_
+  CSessionState; GetLocalPlayer@FieldInfo->CEntity*; GetPlayer@EntityBy.
+  Name/ByIndex; CreateEntity@CWorld(placement, class, flags).
+State: g_Field_Info@@3VFieldInfo@@A (global VAR exported), IsObserver@
+  FieldInfo(uchar), IsMasterSlot, GetGameType, GetLocalCharacterInfo,
+  GetBossSlotNumber, SetMaxRound/SetMaxRoundTime, GetGlobalFieldInfo().
+Network: _pNetwork@@3PAVCNetworkLibrary@@A (CNetworkLibrary* global),
+  _pRakionBrokerNet@@3PAVIScavengerBrokerNet@@A, _cmiComm (CCommunication-
+  Interface), SendToOtherClientReliable@CNet(ushort, CNetMessage&),
+  Client_Send_Reliable/Unreliable, SendData/SendData_Unreliable, RecvData.
+UI/graphics: _pGfx, _pTimer, _pInput, _pShell, _pSound, _pConsole,
+  _pfdDisplayFont, CreateWindowCanvas@CGfxLibrary, DrawTexture@CDrawPort,
+  SetFont@CDrawPort (HUD TextOutW path), _fScreen_Width_Rate /
+  _fScreen_Height_Rate (from uitoolkit, Raiber uses these for scaling).
+entitiesmp.dll: 7053 exports; spawn family EMapItemSpawnMapNpc,
+  ENetSpawnEntity, ESpawnNpc, ESpawnQstNpc, ELaunchProjectile,
+  ELaunchCannonBall, ELaunchLarvaOffspring, EMasterNpcRespawn, ENpcHP,
+  ESpawnDropBoxItem, ESpawnEventItem, CNpcWatcher/CEnemyBase...
+
+5. INSTANCE GEOMETRY (verified by disassembly)
+-----------------------------------------------
+- CNet is embedded at +0x119C inside CNetworkLibrary (call site
+  rix.exe:0x59739C: "mov edx,[0x5FE57C]; mov ecx,[edx]; add ecx,0x119C;
+  call [SendChatDataInGame]").
+- CSessionState instance: reach via CNetworkLibrary (FASE 4 work) or hook
+  CreateEventCreature's own IAT slot and capture 'this' from real calls.
+
+6. FINGERPRINT SYSTEM (client side — why Bin\ is free real estate)
+------------------------------------------------------------------
+- rix.exe contains class CMD5CheckSum ('CMD5CheckSum XFS : %s',
+  'GetFileEncode XFS : %s', 'GetFileEncode FILE : %s', reads MD5.ini,
+  writes CMD5CheckSum.log). The hashed set = XFS archives
+  (classes.xfs, datasetup.xfs, ... per MD5.ini). Bin\ DLLs are NOT hashed.
+- Server side (decomp): Fingerprint925Policy.Resolve compares the reported
+  string against config/huellas-v925.txt (71 approved MD5s, re-read per
+  login). It never verifies which files were hashed.
+=> Installing/replacing DLLs in Bin\ does NOT change the fingerprint.
+   No re-approval needed for the GM DLL.
+
+7. ANTI-CHEAT / INTEGRITY RESIDUE (client)
+------------------------------------------
+- 'ReportUseInvalidCreature - NPC1 LV %d, NPC2 LV %d, NPC3 LV %d'
+  (string @ rix.exe RVA 0x20070A): the client validates creature slots +
+  levels on summon and reports violations to the world. FASE 4 must NOP
+  the report call (find xref to that string) or grant server-side
+  entitlements. This is the creature-use gate for the cells feature.
+- 'Quit Rakion due to program damage. (0x00400000/0x00400001)' and
+  'CODE:1121' — self-integrity messages in the exe. In practice the user
+  runs Raiber + v48-patched entitiesmp in memory with no triggers seen.
+- GameGuard strings remain ('Game or GameGuard is modified') but the
+  service is dead; openrakion documented the removal; no practical guard.
+
+8. LOBBY UI IS INSIDE rix.exe (room restrictions live here)
+-----------------------------------------------------------
+RTTI strings in the exe: CRakionChatBox, CRakionWorldNet, CRakionListCtrl,
+CRakionMsgInputBox, iBuddyFrame/iBuddyBox/iBuddyChatBox (namespace
+"Insane"), CRakionCharInventory, CRakionSkaCharViewer...
+Textures: 'TexturesSV\UI\Lobby\img_RakionLogo.tex', img_Rakion_BG.tex.
+=> room-creation locks (min level, password, slots) are UI checks in
+   rix.exe code (FASE 2/3 RE target; not in gameguimp/gamemp — those have
+   no chat/observer exports at all; chat/network surface is engine.dll +
+   rix.exe internals).
+
+9. OTHER NOTABLE rix.exe STRINGS
+--------------------------------
+'Bin\Buddy2.dll' (explicit path reference), 'Bin\KeyHook.dll', ... (full
+Bin\ path list — the exe knows its own module set);
+'classes.xfs' / 'datasetup.xfs'; 'MD5.ini'; 'BuddyIP' / 'BuddyPort'
+(buddy2 config); 'RakionWorld Connect Success'; 'CMD5CheckSum.log'.
+
+10. S80 CODE ARTIFACTS
+-----------------------
+- work/s80/RiXGM/ = FASE 1 skeleton source (see LEEME-S80-FASE0-CLIENTE
+  Part 5): rixgm.cpp (455 lines, all facts above baked in), RiXGM.def
+  (thunk), RiXGM-fwd.def (forwarder), RiXGM.ini, build-msvc.bat,
+  build-mingw.bat, LEEME-RiXGM-INSTALAR.txt.
+- scripts/s80_analyze_pe.py in the sandbox = the PE/import/IAT analysis
+  tool used this session (reusable for a future rebuilt rix.exe).
+
+11. OPEN ITEMS FOR NEXT SESSIONS
+--------------------------------
+- FASE 1 acceptance: user compiles (build-msvc.bat), runs, checks
+  Bin\RiXGM.log, in-match chat line + F7 announce.
+- FASE 3: RE CRakionChatBox -> CRakionWorldNet send path in rix.exe for
+  lobby chat hotkeys (/observer /avanzar /aviso /roominfo /addbot) and GM
+  opcode crafting (GmQueryEntry 0x41F5C0 etc. over the broker/world
+  channel, cf. DICCIONARIO-GM-COMANDOS).
+- FASE 4: xref to 'ReportUseInvalidCreature' string (RVA 0x20070A) to
+  locate the summon validation call and NOP the report; then
+  CreateEventCreature-based creature throwing.
+- If the user ever shares the rix.exe sources (vs2010 "Src_patch\Scavenger"
+  tree): compile GM support natively, skip the DLL for lobby features.

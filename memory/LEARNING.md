@@ -353,3 +353,105 @@
    the animA+timer MULT (1.25) — so clock==anim had the same race there;
    the same 9% margin applies. The wolf's strike D-plays use a separate
    animD MULT and are NOT touched by the clock margin.
+
+---
+
+## S79 — version.dll/Raiber: the unicorn UPX unpack, the proxy architecture, and the GM bridge
+
+1. **A UPX-packed DLL can be fully unpacked with unicorn without any upx binary.** The recipe: (a) map the image at ImageBase, write UPX1/.rsrc raw data at their VAs; (b) build a REAL DllMain stack frame ([esp]=ret sentinel, [esp+4]=hinst, [esp+8]=reason=1, [esp+12]=reserved) — the stub checks `cmp byte ptr [esp+8], 1` and SKIPS decompression if not DLL_PROCESS_ATTACH; (c) fake the stub's 5 runtime imports by pre-filling its IAT slots with sentinel addresses; (d) OEP = first executed block inside the UPX0 destination range (UC_HOOK_BLOCK).
+2. **Unicorn quirk that cost one debugging round: sentinel APIs must be int3 pages + UC_HOOK_INTR, never unmapped fetch targets while UC_HOOK_CODE is registered** — with a code hook installed, an unmapped fetch surfaces as UC_ERR_MAP during block translation and the UC_HOOK_MEM_FETCH_UNMAPPED handler never fires. (First attempt died at 4 instructions for this + the missing stack reason.)
+3. **The API fake is also an import-recovery instrument**: logging the stub's LoadLibraryA/GetProcAddress calls recovers the ORIGINAL import list of the packed DLL (144 functions, MSVC CRT + GDI32 TextOutW family + USER32 window family).
+4. **version.dll in the user's client is not a plain proxy — it's "Raiber", RiXGames's own platform** (graphics INIs, D3D9 post-process shaders, sharp upscale, borderless, language, P925 UI expansion, multi-client). The GM DLL must NOT replace it — version.dll slot is taken; the integration must be a chain-load or a different import slot.
+5. **Raiber's init pattern is the injection blueprint**: DllMain -> CreateThread -> poll GetModuleHandleW until Engine.dll/EntitiesMP.dll are up -> VirtualProtect -> write -> FlushInstructionCache -> VirtualProtect restore. Byte target proven in-binary: KeyHook.dll+0x1090 := 0xEB.
+6. **The GM system is protocol-documented in our own decompiled server** (commands, permissions, opcodes) and the opcodes MATCH openrakion's v258 Ghidra addresses (0x4283A0 GmOperation) — v925 RiX server is the openrakion lineage; every openrakion protocol doc applies (op names may differ).
+7. **"GM mode" DLL = three layers, not one**: local client patches (entitiesmp recipes already proven in-game), lobby-frame injection (hotkeys for /avanzar /observer /addbot GmQueryEntry...), and in-room P2P client-authoritative datagrams (movement 0x030A / combat 0x0311 — the cheat-grade layer). The user owns the server, so rule relaxation complements it.
+8. **Client fingerprint (Rakion.xfs MD5) does not detect injected DLLs** — it hashes FILES. A memory-only GM DLL keeps the fingerprint clean; only file patches (v32-v48 style) would change it (and the panel can approve them anyway via GmSetClientMd5/0x41F480).
+
+## S80 — FASE 0 lands: verify the binary family before borrowing RVAs; name-exports beat addresses; the fingerprint hashes what the CLIENT decides
+1. **HIT: "one repo, one binary set" — verify before designing.** The user's
+   client Bin\ DLLs are byte-identical to the repo's (entitiesmp = v48).
+   Hours of RE "for the server" became instantly valid "for the client".
+   Always MD5-cross-check shared-named binaries across server/client before
+   assuming they differ.
+2. **HIT: disassemble the documented anchor before trusting it.** openrakion
+   documents rakion.bin:0x4124A0 as the RecvData pump; rix.exe at that VA
+   is unrelated code. One 30-instruction check prevented a whole session of
+   wrong-offset porting. Lineage claims (renamed rakion.bin) do NOT imply
+   address compatibility across eras (v258 vs v925).
+3. **HIT: prefer exported NAMES over RVAs for client hooks.** engine.dll
+   exports the singletons as DATA symbols (?_pNetwork@@3...A), chat
+   senders, and even CreateEventCreature. GetProcAddress-by-mangled-name
+   survives rebuilds; only the IAT VAs are build-locked, and those get a
+   runtime gate (slot must point into engine.dll) before any write.
+4. **HIT: read the CLIENT's own checksum code before fearing it.** The
+   fingerprint is computed by rix.exe over XFS files (MD5.ini), not by the
+   server over Bin\ — so a Bin\-resident proxy DLL changes nothing the
+   server can see. Knowing WHO computes the hash settles the risk in one
+   step (server policy just string-matches the report).
+5. **HIT: choose the second proxy slot by what the FIRST payload ignores.**
+   Raiber touches KeyHook/EntitiesMP/d3d9/Engine/EngineGUI/GameMP/UIToolKit;
+   Buddy2.dll is the only game-DLL import outside that blast radius, with a
+   single 1-arg export — minimal forwarding surface.
+6. **MISS (infra): sandbox has no Windows compiler.** mingw/wine absent,
+   apt needs sudo. Deliver Windows payloads as reviewed SOURCE + build
+   scripts until a compiler is available; state it plainly in the report
+   instead of shipping an untested binary (golden rule: no untested code).
+
+## S81 — wrap delivered payloads in the user's ACTUAL toolchain; decomp wire-crypto is a goldmine for client-side tools
+1. **HIT: ask which compiler the user owns before shipping build scripts.**
+   S80 shipped .bat files for a generic MSVC; the user actually owns
+   Visual Studio 2026 (v145, sln "Version 18"). A minimal .sln + .vcxproj
+   (Win32-only, static CRT, def-file export) converted a command-line
+   chore into a 3-click build. Deliver the project file the user's IDE
+   natively opens, not instructions to open a prompt.
+2. **HIT: the decompiled SERVER is the protocol spec for client tools.**
+   Every wire detail the GM DLL needs (AES key + 12B->16B block layout,
+   seq rule, opcode table, GM authority gates, UDP seal + CRC, NPC-create
+   datagram layouts) sat in work/s17/decomp as plain C#. Read the server's
+   frame loop before designing any client-side packet layer.
+3. **HIT: sequence-numbered streams make naive injection self-destructive.**
+   The +3-saturating seq rule means an injected frame desyncs the game's
+   own frames -> server DISC 2. Any injector must rewrite the game's next
+   frames' seq inside its send hook (mirror _clientSeq). Design the fix
+   before the feature.
+4. **MISS: protocol dumps should land in memory dictionaries immediately.**
+   The S81 protocol extraction was half-forgotten minutes after reading;
+   writing DICCIONARIO-PROTOCOLO-V925.txt while reading the decomp cost
+   ~nothing and preserves it for FASE 3/4. Capture findings to memory in
+   the same session they are found, not "later".
+5. **HIT: vcxproj portability = the 6 knobs that matter.** Win32-only
+   configs, PlatformToolset (v145; older toolsets also compile the code),
+   TargetName=Buddy2 (the file name the game imports), ModuleDefinitionFile,
+   static RuntimeLibrary (no VCRedist next to the game), and
+   WindowsTargetPlatformVersion=10.0 (auto-latest SDK). Everything else is
+   default-safe. 19-point static checklist caught GUID/config mismatches
+   without a Windows compiler.
+6. **HIT: author .bat files like code — lint them.** The failure modes a
+   10-line lint catches (bare-LF endings, non-ASCII em-dashes garbling in
+   cp850 consoles, goto/call targets without labels) are exactly what
+   "works on my machine" hides. ASCII + CRLF + label resolution is now a
+   delivery gate for every .bat (s82_verify.py pattern).
+7. **HIT: build automation = chaining documented interfaces, not guessing.**
+   vswhere (component ID Microsoft.VisualStudio.Component.VC.Tools.x86.x64)
+   -> vcvarsall x86 -> msbuild ON THE .SLN (so $(SolutionDir) resolves and
+   OutDir lands in build\<cfg>\) with /p: overrides. Key trap: run msbuild
+   on the vcxproj alone and $(SolutionDir) misbehaves. Second key:
+   PlatformToolset is a GLOBAL property overridable from the command line,
+   so "project says v145, machine has v143" is fixed WITHOUT touching the
+   vcxproj (/p:PlatformToolset=v143), gated on findstr of the build log.
+8. **HIT: cmd paren blocks are a footgun; linear goto style is the fix.**
+   %VAR% set inside an if/for block reads stale at parse time; `if a==b
+   cmd1 & cmd2` runs cmd2 unconditionally; echo parens need carets inside
+   blocks. One-statement-per-line + goto labels removes the whole bug class
+   at zero cost; `if defined` and `if errorlevel` evaluate live and are the
+   safe in-block primitives.
+9. **HIT: double-click UX for .bat = pause only when launched by Explorer.**
+   `echo %cmdcmdline% | find /i "/c"` detects the `cmd /c` invocation
+   Explorer uses; interactive shells don't match. One line, no extra
+   keypresses for terminal users, no vanishing window for double-clickers.
+10. **HIT: sandbox recycles wipe staging dirs; delivered zips are the
+   memory-of-record.** The S82 session found work/ gone but download/
+   *.zip intact: the newest memory lived INSIDE the S81 zip. Rebuild
+   staging by overlaying zips in DELIVERY ORDER (S80 then S81 memory/),
+   else older memory clobbers newer. Extract-order discipline = data
+   integrity for free.

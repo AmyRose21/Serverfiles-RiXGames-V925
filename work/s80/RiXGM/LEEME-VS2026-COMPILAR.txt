@@ -1,0 +1,148 @@
+================================================================================
+LEEME-VS2026 — COMPILAR RiXGM (DLL MODO GM) CON VISUAL STUDIO 2026
+RiXGames — Rakion v925 — Sesion S82 — 2026-12-07
+================================================================================
+
+QUE ES ESTO
+------------
+El DLL "Modo GM" FASE 1 (work/s80/RiXGM/src/rixgm.cpp, proxy por el slot
+Buddy2.dll + hook de chat in-game) con DOS formas de compilarlo:
+
+  METODO 1 (recomendado): build.bat — UN DOBLE CLIC, SIN ABRIR EL IDE
+  METODO 2: abrir RiXGM.sln en Visual Studio 2026 y pulsar Compilar
+
+El codigo no cambia entre ambos: es el mismo rixgm.cpp byte a byte.
+
+--------------------------------------------------------------------------------
+METODO 1 — build.bat (el mas facil: automatiza todo)
+--------------------------------------------------------------------------------
+Doble clic en:
+
+      work/s80/RiXGM/build.bat
+
+(y vale tambien escribirlo en cualquier consola). El bat hace SOLO:
+
+  1. Localiza tu Visual Studio (2026/2022/2019/BuildTools, cualquier
+     edicion con C++) mediante vswhere; si no existe vswhere, prueba las
+     rutas estandar de instalacion.
+  2. Prepara el entorno de compilador x86 (vcvarsall x86) — el cliente
+     rix.exe es de 32 bits: se compila SIEMPRE en Win32.
+  3. Compila RiXGM.sln con MSBuild (configuracion Release, plataforma
+     Win32) dejando el detalle en build\msbuild-Release.log.
+  4. Verifica que existe el DLL y muestra su tamano y su MD5.
+
+Resultado (identico al del IDE):
+
+      work/s80/RiXGM/build/Release/Buddy2.dll
+
+Variantes (se pasan como argumento):
+
+      build.bat debug    Debug|Win32 (solo para depurar con VS adjunto)
+      build.bat clean    borra la carpeta build\
+      build.bat mingw    compila con MinGW (llama a build-mingw.bat)
+
+Detalles que el bat maneja por ti:
+  - Si ya lo ejecutas dentro de un "x86 Native Tools Command Prompt",
+    detecta el entorno y no busca nada.
+  - Si tu VS 2026 no tiene el toolset v145, reintenta automaticamente
+    con v143 y v142 (el proyecto solo necesita MSVC cualquiera).
+  - Si falta la carga de C++, te lo dice con el nombre exacto del
+    workload a instalar ("Desarrollo de escritorio con C++").
+  - Compilado con doble clic: al final hace pausa para que puedas leer
+    el resultado (MD5 incluido); desde una consola normal no pausa.
+
+--------------------------------------------------------------------------------
+METODO 2 — Visual Studio 2026 (IDE)
+--------------------------------------------------------------------------------
+1. Abre (doble clic):      work/s80/RiXGM/RiXGM.sln
+   Visual Studio 2026 lo carga. (Si pide "retarget/upgrade", acepta:
+   son las referencias al SDK de Windows, el codigo no cambia.)
+2. Arriba, en la barra de herramientas, elige:      Release  +  x86 (Win32)
+   (Win32 ya es la unica plataforma del proyecto; NUNCA anadas x64.)
+3. Menu Compilar -> Compilar solucion (o Ctrl+Shift+B, o F7).
+4. El DLL queda en:      work/s80/RiXGM/build/Release/Buddy2.dll
+   (VS genera tambien .pdb/.lib/.exp ahi: el unico archivo que se instala
+   en el juego es Buddy2.dll.)
+
+QUE NECESITA TU VISUAL STUDIO 2026
+----------------------------------
+- Workload "Desarrollo de escritorio con C++" instalada.
+- Toolset v145 (viene de serie en VS 2026) y un SDK de Windows 10/11
+  (tambien de serie). No hace falta nada mas: el proyecto solo usa
+  kernel32/user32 y el CRT estatico (/MT, sin dependencia de VCRedist).
+- Si tu VS 2026 fuera una instalacion personalizada SIN v145:
+  clic derecho sobre el proyecto RiXGM -> Propiedades -> General ->
+  "Conjunto de herramientas de plataformas" -> elige el que tengas
+  (v143/v142 tambien compila este codigo tal cual). Aplicar, recompilar.
+
+INSTALAR EN EL CLIENTE (igual para ambos metodos)
+-------------------------------------------------
+1. En el Bin\ del cliente renombra el original:
+      Buddy2.dll  ->  Buddy2_orig.dll     (guardalo: es tu rollback)
+2. Copia a Bin\:
+      build\Release\Buddy2.dll
+      RiXGM.ini                       (work/s80/RiXGM/RiXGM.ini)
+3. Arranca el cliente y mira Bin\RiXGM.log. Prueba de aceptacion:
+   - log: "RiXGM 1.0-fase1 ready"
+   - dentro de una partida, escribe algo en el chat -> linea "ingame-chat"
+   - pulsa F7 -> sale "[RiXGM] modo GM activo" al chat de la sala
+   (detalle completo y rollback en LEEME-RiXGM-INSTALAR.txt)
+
+MODO DEBUG (opcional)
+---------------------
+Debug|Win32 (build.bat debug, o la barra de VS) compila el mismo DLL con
+simbolos (/MTd). Sirve para abrir el juego bajo el depurador de VS
+(Debug -> Adjuntar al proceso -> rix.exe) y poner puntos de ruptura en
+Hook_SendChatDataInGame. Para instalar usa SIEMPRE Release (menos ruido,
+CRT estatico).
+
+ALTERNATIVA AVANZADA: MODO FORWARDER
+------------------------------------
+El proyecto viene en modo "thunk" (RiXGM.def: exportamos un salto al
+Buddy2_orig.dll cargado en runtime; si falta el original, el juego vive).
+Si prefieres el forwarder de cargador (cero codigo, pero si falta
+Buddy2_orig.dll el juego NO arranca):
+   clic derecho RiXGM -> Propiedades -> Vinculador -> Entrada ->
+   "Archivo de definicion de modulos" -> cambia RiXGM.def por
+   RiXGM-fwd.def -> recompila. (Explicado en LEEME-RiXGM-INSTALAR.txt.)
+
+SI ALGO SALE MAL (build.bat)
+-----------------------------
+- "No encuentro Visual Studio con herramientas de C++": tu instalacion
+  es atipica; abre el "x86 Native Tools Command Prompt" de tu VS,
+  cd a la carpeta RiXGM y ejecuta build.bat ahi.
+- "no tiene las herramientas de C++ x86": el VS encontrado no tiene el
+  workload de C++; instalalo desde el Instalador de Visual Studio.
+- La compilacion falla: mira build\msbuild-Release.log (lineas "error"
+  volcadas en pantalla) y la guia siguiente.
+- Carpeta del proyecto con caracteres raros o muy profunda: copia toda
+  la carpeta RiXGM a C:\RiXGM y reintenta (rutas cortas = menos problemas).
+
+SI ALGO SALE MAL AL COMPILAR (IDE)
+-----------------------------
+- "no se encuentra el conjunto de herramientas v145": ver arriba
+  (elige otro toolset o instala el componente con el Instalador de VS).
+- Error de "MSB8008 / plataforma no admitida": asegurate de compilar
+  Win32 y no x64.
+- Error del .def ("no se puede resolver CreateBuddy2"): significa que se
+  cambio el modo de def o se edito src/RiXGM.def; restaura
+  "RiXGM.def" en Vinculador -> Entrada.
+- Lo demas (instalacion, juego no arranca, buddy muerto, rollback):
+  ver la seccion "SI ALGO SALE MAL" de LEEME-RiXGM-INSTALAR.txt.
+
+ESTRUCTURA (para el que siga el proyecto)
+-----------------------------------------
+RiXGM.sln                     solucion VS 2026 (Format 12.00 / Version 18)
+build.bat                     COMPILACION AUTOMATICA 1 clic (S82):
+                              vswhere -> vcvarsall x86 -> MSBuild -> DLL+MD5
+build-msvc.bat                compatibilidad: redirige a build.bat (S82)
+build-mingw.bat               ruta alternativa con MinGW-w64 i686
+src/RiXGM.vcxproj              proyecto Win32, toolset v145, /MT, /W4,
+                              ModuleDefinitionFile=src\RiXGM.def
+src/RiXGM.vcxproj.filters      agrupacion en el Explorador de soluciones
+src/rixgm.cpp                 FUENTE FASE 1 (sin cambios vs S80)
+src/RiXGM.def                 export CreateBuddy2 (modo thunk)
+src/RiXGM-fwd.def             export forwarder (alternativo)
+RiXGM.ini / LEEME-RiXGM-INSTALAR.txt   configuracion y guia de instalacion
+build\                         salida (Buddy2.dll + pdb/lib/exp + msbuild log)
+================================================================================

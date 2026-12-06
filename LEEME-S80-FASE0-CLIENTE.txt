@@ -1,0 +1,229 @@
+================================================================================
+LEEME-S80 — FASE 0 EJECUTADA: ANÁLISIS COMPLETO DEL CLIENTE + FASE 1 LISTA
+RiXGames — Rakion v925 — Sesión S80 — 2026-12-07
+================================================================================
+
+QUÉ SUBISTE Y QUÉ HICE CON ESO
+-------------------------------
+Subiste rix.exe, Bin.rar (los 32 DLL del cliente), y sueltos version.dll
+(Raiber), keyhook.dll, shaders.dll, uitoolkit.dll. "Eso son todos los DLL
+que hay" — perfecto: era EXACTAMENTE lo que pedía la FASE 0 del plan S79.
+Además hice fetch de los 3 repos (regla #1) y tu repo traía un commit nuevo
+("aqui no!"): lo integré. Trae config/huellas-v925.txt (71 huellas
+aprobadas), logs reales de tu servidor corriendo, y tu version.dll en la
+raíz del repo (mismo MD5 que el del cliente: EED91097...).
+
+--------------------------------------------------------------------------------
+PARTE 1 — EL DESCUBRIMIENTO MÁS GRANDE DE LA SESIÓN
+--------------------------------------------------------------------------------
+Los DLL de tu cliente Bin\ y los del repo son BYTE-IDÉNTICOS:
+
+    engine.dll ......... AE5791BC  IGUAL
+    enginegui.dll ...... 206CF8F9  IGUAL
+    entitiesmp.dll ..... AAAE85AA  IGUAL  <- ES LA v48 PARCHEADA
+    gameguimp.dll ...... CD09E691  IGUAL
+    gamemp.dll ......... 4705A6F8  IGUAL
+    version.dll ........ EED91097  IGUAL (Raiber)
+
+TRADUCCIÓN: TODO el mapa de offsets de las sesiones s65-s78 (los caves del
+timer, los flags de spawn/parent/physics del CACHE §2.3, las tablas de
+animación y velocidad) ES VÁLIDO PARA EL CLIENTE. No hay "dos binarios":
+tú distribuyes el mismo entitiesmp.dll al server y al cliente. La Capa A
+del DLL GM (parches en memoria) arranca con décadas de RE ya hecha.
+
+--------------------------------------------------------------------------------
+PARTE 2 — RIX.EXE: QUÉ ES (y qué NO es)
+--------------------------------------------------------------------------------
+MD5 BAE5928C657CC4BC2A41E88FFC85C94F, 32 bits, 3.7 MB, base 0x400000,
+timestamp 2016-06-29, PDB: "C:\Rakion\vs2010\Src_patch\Scavenger\Release_RIS".
+Trae una sección extra .raib (0x388000, código de arranque de Raiber).
+
+- Es un build CUSTOM de tu propiedad (Src_patch\Scavenger): rix.exe ES el
+  "rakion.bin" renombrado y reconstruido — el módulo de juego completo
+  (importa 385 funciones de engine.dll, 253 de entitiesmp.dll). El PDB
+  filtrado confirma que TU tienes las fuentes de este exe (vs2010) — si
+  algún día quieres, desde ahí se puede compilar directamente con soporte
+  GM nativo. NO lo pedí: el plan del DLL funciona sin él.
+- NO es la familia v258 de openrakion: verifiqué empíricamente que sus
+  direcciones rakion.bin:0x4124A0/0x411760 NO corresponden a tu exe.
+  CONCLUSIÓN: la documentación de openrakion se usa por SEMÁNTICA (opcodes,
+  formatos de paquete, protocolo) — NUNCA por dirección en tu cliente.
+- Importa 18 DLLs. Orden de carga: WS2_32, WINMM, KeyHook,
+  libtcmalloc, KERNEL32, USER32, GDI32, ADVAPI32, SHELL32, EntitiesMP,
+  GameMP, Engine, MSVCP100, UIToolKit, IMM32, **Buddy2**, MSVCR100,
+  VERSION.
+- El sistema de huella del cliente (clase CMD5CheckSum del exe) mide
+  archivos XFS ('CMD5CheckSum XFS : %s', lista en MD5.ini): NO toca el
+  Bin\. Tu servidor (Fingerprint925Policy) solo compara el string que
+  el cliente reporta contra huellas-v925.txt.
+  ==> AÑADIR/REEMPLAZAR DLLs EN Bin\ NO CAMBIA LA HUELLA. Cero
+  re-aprovaciones por el DLL GM.
+- Anti-cheat residual: GameGuard está muerto (strings quedan, el servicio
+  está offline) y hay strings "Quit Rakion due to program damage"
+  (integridad propia del exe). En la práctica TU cliente ya corre con
+  Raiber + entitiesmp v48 parcheado en memoria: no hay guardián real.
+- 'ReportUseInvalidCreature - NPC1 LV %d, NPC2 LV %d, NPC3 LV %d'
+  (string en el exe, RVA 0x20070A): el CLIENTE valida las criaturas que
+  invocas (slots NPC1-3 y sus niveles) y lo reporta al servidor. Es LA
+  verificación que la feature "cells/criaturas" (FASE 4) debe neutralizar
+  localmente (nop del reporte) o legitimar (entitlements en tu BD).
+- El lobby (UI de canal/sala, lista de salas, chat de canal) vive DENTRO
+  de rix.exe (classes CRakionChatBox, CRakionWorldNet, iBuddy* y las
+  texturas UI\Lobby\img_Rakion_BG.tex). Los locks de creación de sala
+  (nivel mínimo, etc.) están ahí — FASE 2/3 los ataca ahí.
+
+--------------------------------------------------------------------------------
+PARTE 3 — EL VEHÍCULO DEL DLL GM: RESUELTO (slot Buddy2.dll)
+--------------------------------------------------------------------------------
+Menú de slots (imports de rix.exe que viven en Bin\):
+  version.dll .... OCUPADO por Raiber (además Raiber VERIFICA firma de
+                   KeyHook.dll antes de parcharlo: no usar ni keyhook).
+  keyhook.dll .... Raiber lo toca (+0x108D/+0x1090) — descartado.
+  entitiesmp.dll . 253 imports — prohibido por ti — descartado.
+  engine.dll ..... 385 imports, núcleo — descartado.
+  gamemp.dll ..... 3 imports — Raiber engancha su IAT — descartado.
+  uitoolkit.dll .. 179 imports — Raiber engancha su IAT + parchea P925 —
+                   descartado.
+  libtcmalloc .... es el HEAP del exe — descartado.
+  BUDDY2.DLL ..... 1 SOLO IMPORT (CreateBuddy2), 189 KB, self-contained
+                   (WS2_32/KERNEL32/USER32), y Raiber NO lo toca (no está
+                   en su lista de módulos). GANADOR.
+
+Diseño del proxy (idéntico al patrón Raiber/openrakion, aplicado al slot
+nuevo):
+  Bin\Buddy2.dll       = RiXGM compilado (nuestro GM DLL)
+  Bin\Buddy2_orig.dll  = el original renombrado (se carga por LoadLibrary
+                         y se le redirige CreateBuddy2; sin él, el buddy
+                         muere pero el juego y el GM siguen vivos).
+  Load order: Buddy2 (slot 15) carga ANTES que version.dll (slot 17):
+  ambos lanzan hilo-espera de módulos, sin carrera.
+
+--------------------------------------------------------------------------------
+PARTE 4 — LA API DEL CLIENTE, DESCUBIERTA Y POR NOMBRE (inmune a versiones)
+--------------------------------------------------------------------------------
+engine.dll EXPONE (GetProcAddress por nombre — sobrevive a rebuilds):
+  Chat:
+    ?SendChatDataInGame@CNet@@QAEXPADH@Z    chat dentro de la partida
+    ?SendChat@CNetworkLibrary@@QAEXKK...    chat de lobby (FASE 3)
+    ?PrintChatMessage@CSessionState@@...     pintar chat recibido
+    ??0CTString@@QAE@PBD@Z / ??1CTString... construir/destruir CTString
+  Criaturas/entidades (FASE 4):
+    ?CreateEventCreature@CSessionState@@... (CPlacement3D&, CTString)
+                                            -> CEntity*  ¡LA función para
+                                            "tirar criaturas en el mapa"!
+    ?CreateEntity_t@CWorld@@... (por nombre de archivo .ecc)
+    ?CreateMasterGolem@CSessionState@@...
+    ?GetLocalPlayer@FieldInfo@@QAEPAVCEntity@@XZ
+  Estado de sala:
+    ?g_Field_Info@@3VFieldInfo@@A            (global exportado)
+    ?IsObserver@FieldInfo@@QAEHE@Z            (el cliente YA sabe observar)
+    ?IsMasterSlot / GetGameType / GetLocalCharacterInfo...
+  Red:
+    ?_pNetwork@@3PAVCNetworkLibrary@@A        (singleton exportado)
+    ?_pRakionBrokerNet@@...                   (conexión broker/mundo)
+    ?SendToOtherClientReliable@CNet@@...      (P2P fiable)
+    ?Client_Send_Reliable@CCommunicationInterface@@...
+entitiesmp.dll (7053 exports): EMapItemSpawnMapNpc, ENetSpawnEntity,
+ESpawnNpc, ESpawnQstNpc, ELaunchProjectile, ELaunchCannonBall,
+EMasterNpcRespawn, ENpcHP... toda la familia de eventos de spawn está
+disponible.
+
+HECHOS VERIFICADOS POR DESCOMPILO DEL PROPIO rix.exe:
+  * CNet está embebido a +0x119C dentro de CNetworkLibrary (call site
+    0x59739C: ecx = *(_pNetwork) + 0x119C; llamada SendChatDataInGame).
+  * CreateBuddy2 se llama con 1 argumento (0x4907B9: push esi; call; el
+    resultado se guarda en [esi+0x1C]).
+  * IAT de rix.exe (VAs absolutas, base 0x400000):
+      CreateBuddy2           0x5FE010
+      RecvData@CNet          0x5FE060   (hook FASE 3: ver todos los paquetes)
+      SendChatDataInGame     0x5FE094   (hook FASE 1 — ya implementado)
+      CreateEventCreature    0x5FE4E8
+      SendToOtherClientReliable 0x5FE4EC
+      IsObserver@FieldInfo  0x5FE5A0
+      _pNetwork (import de DATO) 0x5FE57C
+
+--------------------------------------------------------------------------------
+PARTE 5 — FASE 1 ENTREGADA: EL CÓDIGO FUENTE DEL ESQUELETO RiXGM
+--------------------------------------------------------------------------------
+work/s80/RiXGM/ contiene el esqueleto COMPLETO y compilable:
+
+  src/rixgm.cpp ....... ~455 líneas comentadas: proxy CreateBuddy2 (naked
+                        thunk MSVC / fallback), hilo de init con espera de
+                        módulos (patrón Raiber), lector de RiXGM.ini,
+                        log RiXGM.log, resolución de la API por NOMBRE con
+                        verificación de existencia (se loguea OK/MISSING),
+                        hook IAT del chat in-game (pass-through + captura
+                        del CNet), tecla F7 de anuncio (prueba E2E del
+                        circuito completo), compuerta de seguridad del IAT
+                        (si el exe no es el mapeado: SKIPPED, no rompe nada).
+  src/RiXGM.def ...... export thunk (MSVC)
+  src/RiXGM-fwd.def .. export forwarder puro (MinGW)
+  RiXGM.ini ........... configuración (enabled/log/hook/tecla/texto)
+  build-msvc.bat ...... compilación VS x86 (1 comando)
+  build-mingw.bat ...... compilación MinGW i686 (alternativa)
+  LEEME-RiXGM-INSTALAR.txt ... instalación de 2 pasos, prueba de
+                        aceptación, diagnóstico de fallos y rollback.
+
+POR QUÉ NO TE MANDO EL DLL COMPILADO: este sandbox no tiene compilador de
+Windows (lo intenté; sin mingw/wine y sin permiso de instalar). El código
+está verificado estáticamente (balance, exports cotejados 7/7 contra
+engine.dll real, firmas confirmadas en descompilo). TÚ tienes el entorno:
+compilaste Raiber (vs2010 según el PDB). build-msvc.bat es un comando.
+
+CRITERIO DE ACEPTACIÓN FASE 1 (lo que decidirá si pasamos a FASE 2):
+  1. El juego arranca normal, Raiber sigue funcionando (sombras, borderless).
+  2. Bin\RiXGM.log aparece con "fase1 ready".
+  3. Chateas dentro de una partida -> el chat sale Y se loguea.
+  4. F7 manda el texto de anuncio a la sala.
+  Con eso: TODO el circuito proxy->hook->llamada original está probado.
+
+--------------------------------------------------------------------------------
+PARTE 6 — PLAN ACTUALIZADO (FASES 2-4) CON LO APRENDIDO HOY
+--------------------------------------------------------------------------------
+FASE 2 (locales sobre entitiesmp CLIENTE — el mapa YA existe):
+  HUD/menú TextOutW (patrón Raiber), imparable/speed/timer-sync recetas
+  v32-v48 aplicadas EN MEMORIA al cargar. Nota: como cliente==repo, cada
+  parche puede probarse aquí en sandbox contra el archivo real.
+FASE 3 (lobby = rix.exe interno):
+  RE del chat de canal (CRakionChatBox->CRakionWorldNet) para los hotkeys
+  GM: /observer /avanzar /aviso /roominfo /addbot + GmQueryEntry
+  (0x41F5C0) y GmOperation (0x4283A0, subStatus 0x34 + IP) — armamos los
+  opcodes con tu propio servidor de destino (es tuyo: sin puerta de IP o
+  con tu IP en GmOperationAllowedIps).
+  Además: hook RecvData (0x5FE060) para LOG de opcodes entrantes = mapa
+  rápido de todo el protocolo que falte.
+FASE 4 (in-room): cells/criaturas
+  CreateEventCreature + eventos ESpawn* (entitiesmp) con neutralización
+  de ReportUseInvalidCreature (string RVA 0x20070A: encontrar el call site
+  y nop del reporte) + entitlements DB-side si quieres cells "propias".
+
+RIESGOS VIGENTES (controlados):
+  - El .raib de rix.exe y Raiber siguen intactos: no compartimos nada.
+  - Actualizar TU rix.exe (rebuild) mueve los VAs de IAT: la compuerta
+    lo detecta (SKIPPED) y se re-mapea en una sesión — los símbolos por
+    nombre sobreviven solos.
+
+--------------------------------------------------------------------------------
+PARTE 7 — LO QUE NO HICE Y POR QUÉ
+--------------------------------------------------------------------------------
+- No modifiqué NINGÚN binario del juego (regla tuya: el DLL es aditivo).
+- No tocé entitiesmp.dll (ni el del repo ni el del cliente).
+- No recompilé nada: sin compilador Windows en sandbox.
+- El commit nuevo de tu repo se integró completo (logs/huellas/version.dll)
+  sin conflicto con memoria restaurada S79.
+
+--------------------------------------------------------------------------------
+CONTENIDO DEL ZIP (regla de oro #2: SOLO archivos nuevos de esta sesión)
+--------------------------------------------------------------------------------
+  LEEME-S80-FASE0-CLIENTE.txt ........ este archivo
+  work/s80/RiXGM/ .................... proyecto FASE 1 completo (7 archivos)
+  memory/DICCIONARIO-CLIENTE-RIX.txt . NUEVO diccionario RE del cliente
+  memory/CACHE.md .................... + sección 12 (S80)
+  memory/LEARNING.md ................. + lecciones S80
+  memory/WORKLOG.md .................. + entrada S80
+  memory/PROJECT_MEMORY.md ........... estado actualizado (S80)
+
+Tu Bin.rar y rix.exe quedaron analizados en el sandbox (workspace/
+client-bin) para las próximas sesiones; nada de eso va en el zip porque
+son TUS archivos sin modificar.
+================================================================================

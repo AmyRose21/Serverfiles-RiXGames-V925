@@ -795,3 +795,216 @@ slot 0x67 passthrough por AMBOS caves; ghostfix v45 vivo; 6 corridas).
 sin trabarse como el paladin? Nota: el lobo tiene 2 estados de ataque (2
 sites de timer) y su MULT de animA (1.25) es compartido anim+timer — el
 margen BETA solo afecta el clock (el anim queda a 1.25).
+
+---
+
+## S79 — 2026-12-07 — GM SYSTEM RESEARCH + version.dll (Raiber) UNPACKED + GM DLL DESIGN
+**User request**: investigate how GM commands work + feasibility of an additional
+"GM mode" DLL (auto-inject, give cells, remove room restrictions, spawn
+creatures, basic<->super mode switch, everything server commands can't do).
+Uploaded: client Bin\version.dll (UPX-packed proxy).
+
+**Fetches (Golden Rule #1)**: V925 repo (2.7 GB, 34,047 files, full serverfiles
+pack), openrakion (reference), Serious-Engine API-checked (not cloned; 93 MB,
+read-only dictionary already distilled in PROJECT_MEMORY §9).
+
+**version.dll UNPACKED (the big unlock of this session)**:
+- It is NOT a stock proxy: it is "Raiber" — RiXGames LLC's own client
+  enhancement platform (UPX 3.9x, MSVC 14.44), full sheet in
+  memory/DICCIONARIO-RAIBER.txt.
+- Unpacked via unicorn emulation (scripts/upx_unpack3.py recipe): the stub
+  checks DLL_PROCESS_ATTACH ([esp+8]==1) BEFORE decompressing; API fakes =
+  int3 pages + UC_HOOK_INTR; OEP = first block in UPX0. 829,417 blocks.
+  The LoadLibrary/GetProcAddress log recovered the original imports (144).
+- Raiber architecture (the vehicle the GM DLL will copy): proxy exports ->
+  CreateThread(init @0x9120) -> waits for modules -> patches
+  KeyHook.dll+0x1090=0xEB (Alt+Tab unlock) -> IAT hooks on Engine.dll/
+  EngineGUI.dll/GameMP.dll/UIToolKit.dll + d3d9/d3d8 + reads its INIs
+  (RaiberGraficos.ini, RaiberPantalla.ini, RiXLanguage.ini, RiXData.on,
+  Filtros\*.hlsl) + P925 UI expansion (23 equipment rows, K925 panel) +
+  RAIBER_SEGUNDO_CLIENTE multi-client.
+- Cross-validated against openrakion's client-compat doc (same
+  version.dll 17-export proxy pattern + KeyHook neutralization).
+
+**GM SYSTEM FULLY MAPPED (server, decompiled source work/s17/decomp)**:
+- Authority 1/2/3 in table `user`; GmPermission matrix; chat commands
+  /observer, /avanzar (class advance = the basic->super mechanism),
+  /aviso, /servidor, /roominfo, /addbot; protocol ops 0x41F060 ServerOpenClose,
+  0x429030 SetVars, 0x41F5C0 QueryEntry (room entry bypass, needs Status 5),
+  0x429140 GetVars, 0x41F480 SetClientMd5, 0x4283A0 GmOperation (IP-gated,
+  subStatus 0x34). Dictionary: memory/DICCIONARIO-GM-COMANDOS.txt.
+- Opcode 0x4283A0 matches openrakion's Ghidra ENTRY 0x004283A0 exactly
+  (v925 server == openrakion lineage confirmed at protocol level).
+
+**GM DLL DESIGN (LEEME-S79-GMDLL-INVESTIGACION.txt, full blueprint)**:
+- Vehicle options: (A) chain-load from Raiber (user may have its source),
+  (B) second proxy slot — needs rakion.exe import table (PENDING: user must
+  upload rakion.exe/rakion.bin), (C) loader stub.
+- Feature matrix mapped to: local client patches (proven v32-v48 entitiesmp
+  recipes apply at runtime via VirtualProtect, keeping files/fingerprint
+  clean), lobby frame injection (hotkeys for every GM command), in-room
+  client-authoritative P2P power (movement/combat/summon datagrams), and
+  server-side relaxations (user owns the server).
+- MD5 fingerprint risk assessed: file-hash system only -> process-memory
+  DLL injection is invisible to it.
+
+**No game files were modified this session. Deliverable = research +
+design + dictionaries + memory updates only.**
+
+## S80 — 2026-12-07 — FASE 0 (client) EXECUTED + FASE 1 SOURCE DELIVERED
+**User**: delivered the FASE 0 data requested in S79 ("eso son todos los dll
+que hay"): rix.exe, Bin.rar (32 DLLs), loose keyhook/shaders/uitoolkit/
+version.dll. Repo fetch (rule #1) pulled a new user commit ("aqui no!"):
+config/huellas-v925.txt (71 approved fingerprints), live server logs,
+version.dll at repo root (same MD5 as client's).
+**Restoration**: S79 memory state restored from the S79 zip into repo memory/
+(the previous session's zip was newer than the repo copy; CACHE 470L,
+WORKLOG 852L) before any new work.
+**FASE 0 findings** (full detail: memory/DICCIONARIO-CLIENTE-RIX.txt):
+1. Client Bin DLLs == repo-root DLLs BYTE-IDENTICAL (entitiesmp = v48
+   AAAE85AA = current patched) => all s65-s78 entitiesmp offsets valid
+   client-side; CAPA-A recipes directly reusable.
+2. rix.exe = custom v925 "rakion.bin" lineage (PDB C:\Rakion\vs2010\
+   Src_patch\Scavenger\Release_RIS\Rakion.pdb; .raib section = Raiber boot
+   stub; entry 0x1CAA55; base 0x400000). NOT v258: disassembled the
+   openrakion-documented anchors 0x4124A0/0x411760 — code mismatches their
+   semantics => openrakion docs transfer as protocol semantics ONLY.
+3. 18 imported DLLs; load order ... EntitiesMP(253), GameMP(3), Engine(385),
+   MSVCP100, UIToolKit(179), IMM32, Buddy2(1), MSVCR100, VERSION(3).
+   PROXY VEHICLE DECIDED: Buddy2.dll (only import slot in Bin\ that Raiber
+   never touches; CreateBuddy2 = single export, 1-arg call verified at
+   rix.exe:0x4907B9). Install: Buddy2.dll->Buddy2_orig.dll + ours in place.
+4. Fingerprint system settled: client's own CMD5CheckSum hashes XFS files
+   (per MD5.ini; strings 'CMD5CheckSum XFS : %s'); server Fingerprint925-
+   Policy just string-matches the report. => Bin\ DLL changes DO NOT change
+   the fingerprint (no re-approval, no client rejection risk).
+5. Client API by NAME (engine.dll exports, version-safe): SendChatDataInGame
+   (void thiscall (char*,int)) in-match chat; SendChat@CNetworkLibrary
+   (lobby, FASE 3); CTString ctor/dtor; CreateEventCreature@CSessionState
+   (CPlacement3D&, CTString)->CEntity* = the "throw creatures in maps"
+   primitive; CreateMasterGolem; g_Field_Info & _pNetwork & _pRakionBrokerNet
+   DATA symbols; IsObserver@FieldInfo; entitiesmp 7053 exports (ESpawnNpc/
+   EMapItemSpawnMapNpc/ENetSpawnEntity/ELaunchProjectile family).
+   CNet embedded at +0x119C inside CNetworkLibrary (verified at call site
+   rix.exe:0x59739C). IAT slots (abs VA): CreateBuddy2 0x5FE010, RecvData
+   0x5FE060, SendChatDataInGame 0x5FE094, CreateEventCreature 0x5FE4E8,
+   SendToOtherClientReliable 0x5FE4EC, IsObserver@FieldInfo 0x5FE5A0,
+   _pNetwork data slot 0x5FE57C.
+6. Client-side gates for the GM features: 'ReportUseInvalidCreature'
+   (string RVA 0x20070A — creature slot/level validation, FASE 4 must NOP
+   the report or use server entitlements); lobby UI/room locks inside
+   rix.exe (CRakionChatBox/CRakionWorldNet RTTI — FASE 3 RE target);
+   GameGuard dead; 'Quit Rakion due to program damage' self-check strings
+   inert in practice (Raiber + v48 run fine).
+**FASE 1 delivered as SOURCE** (sandbox has no Windows compiler — verified:
+no mingw/wine, no sudo): work/s80/RiXGM/ = rixgm.cpp (455L: buddy2 naked
+thunk + null stub, init thread w/ module wait (Raiber pattern), RiXGM.ini
+reader, RiXGM.log, name-resolved API table w/ OK/MISSING logging, IAT chat
+hook w/ engine.dll-range version gate + CNet capture, F7 announce hotkey
+= E2E test of the whole chain, unhook on detach), RiXGM.def (thunk) +
+RiXGM-fwd.def (loader forwarder), RiXGM.ini, build-msvc.bat, build-mingw.bat,
+LEEME-RiXGM-INSTALAR.txt (2-step install, acceptance criteria, failure
+diagnosis, 10-second rollback). Static verification: brace/paren balance,
+7/7 baked export names checked against engine.dll, both call-site signatures
+disassembly-confirmed, forwarder/thunk dual-build paths documented.
+**Delivery**: RiXGames-GMDLL-FASE0-S80.zip (LEEME-S80-FASE0-CLIENTE.txt +
+work/s80/RiXGM/* + memory updates). NO game files modified.
+**Pendiente**: FASE 1 acceptance test by the user (compile -> install ->
+RiXGM.log "fase1 ready" -> in-match chat line logged -> F7 announce visible).
+Then FASE 2 (HUD + runtime recipes) / FASE 3 (lobby chat RE in rix.exe +
+RecvData opcode logger) / FASE 4 (creature spawn + ReportUseInvalidCreature
+neutralization).
+
+---
+## S81 — VS 2026 PROJECT FOR RiXGM + PROTOCOL DICT (2026-12-07)
+**User request**: "tengo el visual studio 2026... puedes hacer una que use
+eso?" — deliver the GM DLL as a VS 2026 IDE project (build by pressing F7,
+not by .bat). Repos fetched (rule #1; only local CACHE.md dirty pre-work).
+**Verified VS 2026 facts** (web): ships v145 platform toolset = MSVC Build
+Tools 14.50+, solution header "# Visual Studio Version 18" (Format 12.00).
+**Delivered** (FASE 1 source untouched, byte-identical rixgm.cpp):
+- work/s80/RiXGM/RiXGM.sln (VS 18 format, single project, Win32 configs).
+- work/s80/RiXGM/src/RiXGM.vcxproj (+ .filters): DynamicLibrary, Win32
+  ONLY (game is x86), PlatformToolset v145, /W4, /EHsc, static CRT
+  (/MT Release, /MTd Debug), MultiByte, TargetName=Buddy2,
+  ModuleDefinitionFile=src\RiXGM.def (thunk mode; fwd.def switchable via
+  Linker->Input property, documented), deps only kernel32+user32,
+  OutDir=$(SolutionDir)build\<cfg>\, .gitignore build/.
+- work/s80/RiXGM/LEEME-VS2026-COMPILAR.txt (Spanish: open sln -> Release
+  + Win32 -> Ctrl+Shift+B -> build\Release\Buddy2.dll; requirements,
+  v143/v142 fallback if v145 missing, Debug attach notes, troubleshooting).
+- LEEME-RiXGM-INSTALAR.txt updated: compile options now C) VS2026 sln
+  (recommended) / A) MSVC bat / B) MinGW bat.
+**Static validation (19/19 PASS)**: XML well-formed x2, sln<->vcxproj GUID
+match, only-Debug/Release-Win32 configs, v145 both cfgs, TargetName=Buddy2,
+ModuleDefinitionFile both cfgs, DynamicLibrary, static CRT, def exports
+CreateBuddy2 = naked thunk present in source, MSVC-version guards in code
+(snprintf + naked x86) fine for v145.
+**Knowledge bonus** (this session's decomp dive, FASE 3/4 fuel): full V925
+wire protocol extracted from work/s17/decomp + openrakion PacketCrypto ->
+new memory/DICCIONARIO-PROTOCOLO-V925.txt (lobby AES key/IV + 12->16 block
+layout, client/server frame layouts, seq rule, full opcode table with GM
+ops 3/5/8/9/10/11/100 + Authority gates, chat/whisper formats + "/" command
+list, UDP static key + CRC16_8005 seal, NPC-create datagram types 33543/44/45
++ MapNpcCreateRequest 33552 layout, UDP handshake 513/514, Huffman on
+S->C bodies). Sandbox still has NO Windows compiler (S80 finding stands) —
+user compiles in their VS 2026.
+**Delivery**: RiXGames-GMDLL-VS2026-S81.zip (sln/vcxproj/filters + LEEME
+VS2026 + updated INSTALAR + .gitignore + DICCIONARIO-PROTOCOLO-V925.txt +
+CACHE/WORKLOG/LEARNING updates).
+**Pendiente**: FASE 1 acceptance on user's machine (now buildable via VS
+2026 in 3 clicks); then FASE 2 HUD / FASE 3 lobby chat+frames (dict ready) /
+FASE 4 creature spawn (CreateEventCreature by name + 33552 datagram).
+
+---
+
+## S82 — 2026-12-07 — build.bat: ONE-CLICK FULL BUILD AUTOMATION
+**User**: "y si pones un bat que haga todo ese operativo de compilacion?..."
+— the whole compile operation (find VS -> prepare env -> MSBuild -> DLL) in
+one double-clicked .bat; nothing to open, no prompt to launch first.
+**Repos fetched (rule #1)**: both clean, no new commits. Memory restored
+from the S81 zip (the sandbox recycle wiped work/s80/s81 staging; latest
+memory lived inside the delivered zips — extraction order matters: overlay
+S80 FIRST, then S81 memory/, else S80's older memory clobbers S81's).
+**Delivered**: work/s80/RiXGM/build.bat (NEW, ~180 lines, ASCII+CRLF):
+- Flow: arg parse (default Release|Win32; debug | clean | mingw) -> project
+  presence check -> env detect (cl+msbuild in PATH = Developer Prompt, skip
+  discovery) -> vswhere (component VC.Tools.x86.x64, then any product) ->
+  hardcoded scan (folders 18/2026/17/2022/16/2019 x Community/Professional/
+  Enterprise/BuildTools/Preview x both ProgramFiles) -> vcvarsall x86 ->
+  MSBuild ON RiXGM.sln (never the bare vcxproj: $(SolutionDir) drives
+  OutDir=build\<cfg>\) /t:Rebuild /p:Configuration=%CFG% /p:Platform=Win32
+  /m /v:m /flp:LogFile=build\msbuild-<cfg>.log -> verify Buddy2.dll ->
+  size + MD5 (certutil) -> install hints -> pause only when double-clicked
+  (cmdcmdline "/c" probe) -> exit /b RC.
+- Toolset resilience: pass 1 = project default v145; on toolset-ish failure
+  (findstr gate "toolset"/MSB8036/MSB8022 in the log) auto-retry v143 then
+  v142 -> VS 2019-2026 all build WITHOUT editing the vcxproj.
+- cmd hygiene: linear goto style (no paren blocks around var sets — parse
+  time expansion footgun), set "VAR=val", pushd (UNC-safe), no pipes/parens
+  in echo text, `if defined`/`if errorlevel` (live-eval) as the only in-
+  block predicates.
+- build-msvc.bat -> thin redirector to build.bat (old docs keep working);
+  build-mingw.bat hygiene-fixed (was LF + UTF-8 em-dashes in rem; now CRLF
+  + ASCII; logic untouched).
+- Docs: LEEME-VS2026-COMPILAR.txt rewritten around METODO 1 = build.bat
+  (METODO 2 = IDE unchanged); LEEME-RiXGM-INSTALAR.txt compile options now
+  0) build.bat / C) IDE / A) redirector / B) MinGW; vcxproj + filters list
+  ..\build.bat (visible in Solution Explorer).
+**Verification (28/28 PASS, scripts/s82_verify.py)**: ASCII+CRLF on all 3
+bats; goto/call label resolution (18 labels / 33 gotos / 8 calls); XML
+well-formed vcxproj+filters; sln<->vcxproj GUID match; Win32-only configs;
+v145/TargetName=Buddy2/def/MT assertions; msbuild-on-sln; rixgm.cpp byte-
+identical to S80 (md5 9836acc5437d6fc213f1354f73143633). Sandbox still has
+NO cmd.exe/MSVC (S80 finding stands): the bat's runtime behavior lands on
+the user's VS 2026; every interface it chains (vswhere/vcvarsall/msbuild
+switches) is documented-stable, and the code it compiles is the same
+rixgm.cpp the S80 static analysis validated.
+**Delivery**: RiXGames-GMDLL-BUILD-BAT-S82.zip (LEEME-S82 + build.bat +
+build-msvc.bat + build-mingw.bat + 2 LEEME + vcxproj/filters + memory
+updates; new/modified files only). NO game files touched; rixgm.cpp
+untouched.
+**Pendiente**: user acceptance — double-click build.bat on their VS 2026 ->
+build\Release\Buddy2.dll + MD5 on screen; then FASE 1 install test
+(RiXGM.log "fase1 ready" -> in-match chat line -> F7 announce); then
+FASE 2 HUD / FASE 3 lobby chat+frames / FASE 4 creature spawn per S81 plan.

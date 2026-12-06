@@ -425,3 +425,120 @@ SetSkaModel(<model id>)
   anims, 1.25f) + BETA_WOLF 0x6EF650 (1.10f). Per-creature BETA dwords keep
   the margins independently tunable. BETA=1.0 on either = pre-margin
   behavior exactly.
+
+---
+
+## 9. S79 — RAIBER (client version.dll) QUICK MAP
+> Full sheet: memory/DICCIONARIO-RAIBER.txt. Unpacked dump:
+> rakion/uploads-s79/version_unpacked.bin (linear image, offset==RVA, base 0x10000000).
+
+| Item | Address / fact |
+|---|---|
+| OEP (original DllMain) | RVA 0xaf17 — cmp [ebp+0xc],1 -> call 0xaf8c |
+| Init thread proc | 0x9120 (spawned via CreateThread @ 0xa70c) |
+| KeyHook Alt+Tab unlock | KeyHook.dll+0x1090 := 0xEB (sig check [0x10030b34]) |
+| Module-name table | RVA 0x30904: L"Engine.dll", L"EngineGUI.dll", L"GameMP.dll" |
+| Raiber API table | 0x10028000..0x10028200 (runtime-resolved) |
+| Export forwarders | RVA 0xa460..0xa560 -> ptr table 0x100363f0 |
+| Config INIs | RaiberGraficos.ini / RaiberPantalla.ini / RiXLanguage.ini / RiXData.on / Filtros\*.hlsl |
+| P925 UI expansion | char-select 23 equipment rows, K925 kills/rank panel |
+| Second client | env RAIBER_SEGUNDO_CLIENTE (writes `xor eax,eax; ret` neuter) |
+
+UPX unpack recipe (works on any UPX PE32 DLL): scripts/upx_unpack3.py —
+DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
+
+## 10. S79 — GM SYSTEM QUICK MAP (server RiX v925)
+> Full sheet: memory/DICCIONARIO-GM-COMANDOS.txt.
+
+| Item | Fact |
+|---|---|
+| Authority | user.Authority 0/1/2/3; IsGm > 0; [GM]Name tag in rooms |
+| Chat commands | /observer /observador /spectator, /avanzar (class advance), /aviso (>=2), /servidor (>=3), /roominfo <id>, /addbot [n][facil] |
+| Protocol ops | 0x41F060 ServerOpenClose, 0x429030 SetVars, 0x41F5C0 QueryEntry (Status==5 required), 0x429140 GetVars, 0x41F480 SetClientMd5, 0x4283A0 GmOperation (IP gate, subStatus 0x34) |
+| Class advance | /avanzar -> CharClass<5 && Advance==0 -> DB -> 0xCF ClassAdvanced frame |
+| GmVars | uint[512] scratchpad, no consumers (legacy debug channel) |
+| Observer | toggle BEFORE joining; next room; no Ladder |
+| In-room authority | CLIENT (P2P replicated): movement 0x030A, combat 0x0311/0x030F, death 0x4F |
+
+## 11. S79 — GM DLL DESIGN PENDING DATA (next session)
+- rakion.exe + rakion.bin (client) import tables -> pick the 2nd proxy slot
+  (version.dll taken by Raiber). Candidates: winmm/dinput8/dsound/ddraw/dbghelp.
+- OR Raiber's source (RiXGames LLC property) -> add chain-load of RiXGM.dll.
+- Client Bin's entitiesmp.dll (to confirm == server v48 lineage before
+  applying the runtime cave recipes from the GM DLL).
+- Client net layer RE (chat-send + CNet send functions in engine.dll) for
+  the lobby-frame injection layer.
+
+## 12. S80 — CLIENT (rix.exe + Bin.rar) QUICK MAP
+- rix.exe = rakion.bin lineage, CUSTOM v925 build (PDB Src_patch\Scavenger\
+  Release_RIS, vs2010). NOT v258: openrakion RVAs do NOT transfer (verified
+  at 0x4124A0/0x411760). Their docs = semantics only.
+- Client Bin DLLs byte-identical to repo root (entitiesmp = v48 AAAE85AA!)
+  => all s65-s78 entitiesmp offsets valid client-side. CAPA-A recipes reuse.
+- PROXY SLOT: Buddy2.dll (import #15, 1 export CreateBuddy2, 1-arg call
+  @0x4907B9, Raiber untouched). version/keyhook/engine/gamemp/uitoolkit/
+  entitiesmp all occupied or banned. Install: Buddy2.dll->Buddy2_orig.dll.
+- rix.exe IAT: CreateBuddy2 0x5FE010, RecvData 0x5FE060, SendChatDataInGame
+  0x5FE094, CreateEventCreature 0x5FE4E8, SendToOtherClientReliable
+  0x5FE4EC, IsObserver@FieldInfo 0x5FE5A0, _pNetwork data-slot 0x5FE57C.
+- CNet = *(_pNetwork)+0x119C (embedded in CNetworkLibrary, verified @
+  0x59739C). engine.dll NAME exports: SendChatDataInGame, SendChat,
+  CTString ctor/dtor, CreateEventCreature@CSessionState, g_Field_Info,
+  _pNetwork, _pRakionBrokerNet, GetLocalPlayer, IsObserver.
+- FINGERPRINT: client CMD5CheckSum hashes XFS files (MD5.ini list) only;
+  server (Fingerprint925Policy) just string-matches huellas-v925.txt.
+  => Bin\ DLL adds/replaces do NOT change the fingerprint. Zero approvals.
+- Anti-cheat residue: 'ReportUseInvalidCreature' (RVA 0x20070A) = client
+  creature-slot validation (FASE 4 must NOP the report or use server
+  entitlements). GameGuard dead. Self-integrity strings exist, inert.
+- Lobby UI/room locks live INSIDE rix.exe (CRakionChatBox/CRakionWorldNet
+  RTTI, UI\Lobby textures) — FASE 3 RE target.
+- FASE 1 delivered as source: work/s80/RiXGM/ (rixgm.cpp 455L + def/ini/
+  build/install docs). Sandbox has no Windows compiler — user builds with
+  build-msvc.bat (has VS per Raiber's own vs2010 PDB).
+- Full detail: memory/DICCIONARIO-CLIENTE-RIX.txt (new).
+
+## 13. S81 — VS 2026 PROJECT + V925 PROTOCOL DICT
+- USER HAS Visual Studio 2026 (v145 toolset = MSVC 14.50+, sln header
+  "# Visual Studio Version 18"). Delivered RiXGM as an IDE project:
+  work/s80/RiXGM/RiXGM.sln + src/RiXGM.vcxproj (Win32 ONLY, v145, /MT,
+  /W4, TargetName=Buddy2, ModuleDefinitionFile=src\RiXGM.def thunk mode,
+  output build\Release\Buddy2.dll, .gitignore for build/).
+  rixgm.cpp unchanged from S80 (verified: naked thunk + snprintf guard +
+  thiscall macro all v145-compatible).
+- NEW memory/DICCIONARIO-PROTOCOLO-V925.txt — full wire protocol from
+  work/s17/decomp + openrakion PacketCrypto:
+  * Lobby AES-128 ECB-per-block [IV 4B LE][12B plain], V925 session key
+    9F 2A A5 12 6B BE AE 02 FC C1 E8 7E 76 24 D5 7D, IV 0xC47F (openrakion
+    v258 key E1 3A 7E F5 ... same IV).
+  * Client frame [u16 len][u8 H3][cipher|plain], plain=[u16 op][u16 seq]
+    [data]; server frame [u16 len][cipher], plain=[u16 code][huffman body].
+  * Seq rule +3 saturate-0-at-65000; op 12 sets, op 15 neutral, op 127
+    seq0/8-zeros resets. Injection => rewrite the game's next frames' seq.
+  * GM ops 3/5/8/9/10/11/100 (+Authority gates, [GM]Enabled/AllowedIps);
+    chat op 71 CString + /command list; whisper op 22.
+  * UDP: static key 80 7B 0C DD C3 87 D2 57 1D 1F 1A D0 52 90 2E 99 IV
+    108489; wire = AES + [u16 LE len][u16 BE crc16_8005(seed62)]; msg
+    [u16 type][u32 seq][u8 seat][body]; NPC create types 33543/44/45,
+    MapNpcCreateRequest 33552 (10B); handshake 513/514 (23B, sessionKey@9);
+    UdpPort1/2 default 40708/40709.
+  * Server->client bodies Huffman (WorldCompression925) — code[0:2] plain.
+- Server chat commands verified in decomp: /observer /observador
+  /spectator, /avanzar, /aviso, /servidor, /roominfo <id>, /addbot.
+- S82 build.bat (work/s80/RiXGM/build.bat) — ONE-CLICK build: vswhere
+  (component VC.Tools.x86.x64; fallback any product; fallback hardcoded
+  folders 18/2026/17/2022/16/2019 x 5 editions x both ProgramFiles) ->
+  vcvarsall x86 -> msbuild RiXGM.sln /t:Rebuild /p:Configuration=%CFG%
+  /p:Platform=Win32 [optional /p:PlatformToolset=v143|v142] /m /v:m
+  /flp:LogFile=build\msbuild-<cfg>.log;Verbosity=normal -> verifies
+  build\<cfg>\Buddy2.dll + certutil MD5 + install hints; pause only when
+  double-clicked (cmdcmdline "/c" probe). Args: none=Release | debug |
+  clean | mingw (delegates to build-mingw.bat). build-msvc.bat = redirector
+  to build.bat since S82. RULE: msbuild must run on the SLN, never the
+  vcxproj alone ($(SolutionDir) drives OutDir). Toolset retry gate =
+  findstr /c:"toolset" /c:"MSB8036" /c:"MSB8022" on the log. All 3 bats:
+  ASCII-only + CRLF + labels resolved (scripts/s82_verify.py, 28/28).
+  rixgm.cpp untouched since S80 (md5 9836acc5437d6fc213f1354f73143633).
+  Sandbox recycle note: staging dirs die with the sandbox; latest memory
+  is inside the newest delivered zip (S81 zip memory/ > S80 zip memory/);
+  overlay zips in delivery order when rebuilding staging.
