@@ -1,0 +1,137 @@
+================================================================================
+v43 — GRAND PALADIN ANGEL: FIX DEL "CONGELADO" POST-ATAQUE (SYNC DEL TIMER)
+RiXGames — Rakion v925 — EntitiesMP.dll — 2026-12-06 (S74)
+================================================================================
+
+QUE PROBLEMA REPORTASTE (y que era)
+------------------------------------
+"Cuando el angel termina su ataque/combo queda ~medio segundo quieto en el
+ultimo frame de la animacion antes de reaccionar."
+
+DIAGNOSTICO (indagado en el binario, evidencia en work/s74):
+  Cada estado de ataque de la familia angel arma su temporizador asi:
+    Attack_01 (evento 0x045F0008, fn 0x35158540) y Attack_02 (evento
+    0x045F000B, fn 0x35158670) ->  SetTimerAfter( GetAnimLength("Attack_0X") )
+  * GetAnimLength (Engine) devuelve la duracion RETAIL de la animacion.
+  * v42 acelero SOLO lo VISUAL (x1.35). El modelo termina en dur/1.35 pero
+    la maquina de estados espera el 'dur' RETAIL completo -> queda congelado
+    en el ultimo frame dur x (1 - 1/1.35) = dur x 0.26 ~ medio segundo para
+    una anim de ~2s. EXACTAMENTE lo que veias.
+  NO ERA el Recovery Time: s15 (Recovery) del boss = 3.0 retail, NUNCA
+    tocado (es la espera del ciclo de agrecion — otra FSM: la tabla de
+    estados y la cadena 0x5650002/3). Tu recuerdo "antes 1.0, luego 1.5"
+    era la edicion v33 de s10 — que segun el mapa calibrado del panel es
+    "Speed (distance)" (hoy 0.5 flat desde v35), no el recovery.
+  NO ERA falta de Attack Speed: s8 = 1.1111 y s12 = 1.667->0.556 retail
+    (solo escalan el delay del siguiente GOLPE, no este congelado).
+
+QUE HACE v43
+------------
+Divide el temporizador de LOS 2 ESTADOS DE ATAQUE por el MISMO 1.35, solo
+para el boss (mismo gate [npc+0x38ac]==0x9C ya probado desde v32). Ahora el
+estado termina EXACTAMENTE cuando termina la animacion visual:
+  * El congelado post-ataque desaparece: reacciona al instante.
+  * El combo entero corre x1.35: la cadencia ahora SI sigue a la visual —
+    el aumento de velocidad de ataque pasa a ser REAL (mas ataques/minuto).
+  * Los efectos de golpe (marcadores de la anim: HIT_Flag/FIRE_Flag) ya
+    venian escalados con la anim por el engine -> todo queda sincronizado.
+
+QUE SE TOCO EXACTAMENTE (todo lo demas queda byte-identico a tu v42)
+--------------------------------------------------------------------
+1. CAVE_TIMER (37 bytes, 100% position-independent: CERO direcciones
+   absolutas — respeta la regla del proyecto de que .exp2 no tiene relocs)
+   en la cola extendida de .exp2 @ VA 0x359BB800 (file 0x6EF400):
+   si el NPC es el boss (slot 156) divide la duracion por el MISMO MULT del
+   CAVE_ANGEL (leido con truco EIP-relativo: call $+5 / pop eax / fdiv
+   [eax-0x1A9] — asi el UNICO punto de tuneo 0x6EF268 controla anim y timer
+   a la vez) y salta al import thunk de .text (0x353FD4FA -> jmp [IAT]
+   SetTimerAfter); si es cualquier otra criatura: duracion retail exacta.
+2. Los 2 UNICOS sites de SetTimerAfter de ATAQUE redirigidos al cave:
+   0x35158623 (Attack_01) y 0x35158AEA (Attack_02).
+3. Header .exp2: VirtualSize/SizeOfRawData 0x12800 -> 0x12A00.
+
+QUE NO SE TOCO (a proposito)
+----------------------------
+* Los SetTimerAfter de OTROS estados (spawn 0x35157371, ciclo/recovery
+  0x35157502, Rise_Front 0x35157684): sus anims NO estan aceleradas;
+  tocarlas crearia el bug INVERSO (estado termina antes que la anim).
+* Recovery Time (s15 = 3.0): retail. Leccion del lobo (v39): es un stat
+  acoplado a la FSM, NO se toca.
+* Lobo: su anim x1.25 (v41) SIGUE intacta — nota: el lobo conserva SU
+  pequeña pausa retail-post-anim de siempre (~20% de su anim); si la
+  quieres sincronizada igual que el angel, pidelo (mismo fix, ~10 min).
+* Angel knight (8103), Black angel (8115), Archangel (8151): anim Y timers
+  retail exactos (el gate los excluye).
+* Angel: imparable (v37), lluvia de espadas (v32), veneno — intactos.
+* creatures.dat: SIN CAMBIOS (sigue siendo tu v39, MD5 6b176e86...).
+
+TUNEO DEL MULTIPLICADOR (hex, sin recompilar) — UN SOLO PUNTO
+-------------------------------------------------------------
+El MISMO punto de tuneo de v42 ahora controla ANIMACION Y TIMER a la vez:
+  entitiesmp.dll @ offset 0x6EF268 (4 bytes, little-endian float):
+    x1.25 = 3F A0 00 00   x1.30 = 3F A6 66 66   x1.35 = 3F AC CC CD (actual)
+    x1.40 = 3F B3 33 33   x1.50 = 3F C0 00 00   x1.60 = 3F CC CC CD
+  (cambia SOLO esos 4 bytes: anim y cadencia quedan sincronizados solos.)
+
+INSTALACION
+-----------
+1. Reemplaza TU entitiesmp.dll por el "entitiesmp.dll" de este zip
+   (el de la raiz = v43, MD5 faf7e3b897f75d315e087c127aaef6da).
+2. NO toques creatures.dat ni ningun otro archivo.
+
+ESCALON DE PRUEBAS RECOMENDADO
+------------------------------
+Paso 1 (diagnostico, opcional): instala "entitiesmp-v43-CTRL-1_0.dll"
+   (MD5 30d60234f289bf72de3044e2ae9dc4f6) = misma arquitectura pero MULT
+   1.0 => anim y timers retail => todo debe verse EXACTAMENTE como antes
+   de v42. Valida la arquitectura por si algo raro apareciera.
+Paso 2 (entrega): instala "entitiesmp.dll" (v43, MD5
+   faf7e3b897f75d315e087c127aaef6da) y verifica:
+   [ ] El boss ya NO se congela al terminar el ataque/combo de cerca:
+       reacciona al instante (esta era la queja)
+   [ ] El combo se encadena visiblemente mas rapido (cadencia x1.35:
+       ahora pega mas veces por minuto — efecto buscado)
+   [ ] Idle/caminar/morir del boss retail
+   [ ] Lluvia de espadas + veneno + imparable igual que siempre
+   [ ] Angel knight (8103), Black angel (8115) y Archangel (8151)
+       invocables: TODO retail (anim y cadencia)
+   [ ] El lobo sigue con su anim x1.25 (regresion)
+   [ ] Estabilidad (sin cuelgues ni cierres)
+Paso 3 (si algo sale mal): ROLLBACK inmediato =
+   "entitiesmp-v42-ROLLBACK.dll" (MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6 =
+   tu v42 actual ya verificado en juego).
+
+VERIFICACION REALIZADA (antes de entregarte)
+---------------------------------------------
+- Estatica 88/88 (v43 + ctrl): diff v42 -> v43 == EXACTAMENTE 2 sites +
+  2 dwords de header + cola nueva (14 bytes distintos); cave decodifica
+  lineal (cmp/jne/call $+5/pop/fld/fdiv/fstp/jmp rel32 al thunk), sin int3,
+  CERO direcciones absolutas (position-independent, .exp2 sin relocs); el
+  fdiv lee el MULT del CAVE_ANGEL via EIP-relativo; timers de
+  spawn/ciclo/Rise_Front intactos; caves del lobo, CAVE_ANGEL, stubs v37,
+  sitios de anim -> CAVE_ANGEL intactos; thunk 0x353FD4FA intacto; PE OK.
+  (Se atrapo y corrigio en verificacion un bug de codificacion: D8 /7
+  fdivr en vez de D8 /6 fdiv — quedo D8 35... y luego el rediseno EIP-
+  relativo D8 B0 [eax-0x1A9] para eliminar toda direccion absoluta.)
+- Emulacion (unicorn) 83/83 — ruta completa cave -> thunk -> [IAT]:
+  BOSS dur 2.0/1.5/0.7 -> 1.481/1.111/0.519; retail 103/115/151 y slot
+  arbitrario -> duracion retail EXACTA; MULT retuneado 1.25/1.50/1.0 ->
+  1.6/1.0/2.0; ctrl10 = retail; ecx/esp/ret/esi/edi/ebx/edx/ebp
+  preservados (eax se consume a proposito para el truco EIP); pila x87
+  balanceada; 0 excepciones FPU; 16 corridas estables.
+
+CONTENIDO DEL ZIP
+-----------------
+- entitiesmp.dll ...................... v43 ENTREGA (boss x1.35 sync)
+- entitiesmp-v43-CTRL-1_0.dll ......... control diagnostico (MULT 1.0)
+- entitiesmp-v42-ROLLBACK.dll ......... tu v42 verificado (rollback)
+- LEEME (este archivo) + MANIFEST-MD5-v43.txt
+- memory/ + scripts/ + work/s74 (evidencia de la indagacion y verificacion)
+
+MD5
+---
+entitiesmp.dll                  faf7e3b897f75d315e087c127aaef6da  (v43)
+entitiesmp-v43-CTRL-1_0.dll     30d60234f289bf72de3044e2ae9dc4f6  (ctrl x1.0)
+entitiesmp-v42-ROLLBACK.dll     9ecc346c7bb4f3cba1f739d3a2b3a3f6  (v42, verificado)
+creatures.dat (SIN CAMBIOS)     6b176e86ebcb497b2d75e1fe4fc6e0d5  (tu v39 actual)
+================================================================================

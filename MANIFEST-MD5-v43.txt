@@ -1,0 +1,19 @@
+MANIFEST-MD5-v43 — RiXGames Grand Paladin Angel FIX PAUSA (TIMERSYNC) — S74
+Linaje: v41 (19d20ecf860eb0d827c22f3c6e7fb51d) -> v42 (9ecc346c7bb4f3cba1f739d3a2b3a3f6)
+         -> v43 (ESTA, faf7e3b897f75d315e087c127aaef6da)
+creatures.dat: SIN CAMBIOS (v39 = 6b176e86ebcb497b2d75e1fe4fc6e0d5)
+
+faf7e3b897f75d315e087c127aaef6da  entitiesmp.dll (v43 ENTREGA: boss anim x1.35 + timer sync x1.35)
+30d60234f289bf72de3044e2ae9dc4f6  entitiesmp-v43-CTRL-1_0.dll (arquitectura v43, MULT=1.0)
+9ecc346c7bb4f3cba1f739d3a2b3a3f6  entitiesmp-v42-ROLLBACK.dll (tu v42 verificado en juego)
+
+CAMBIOS v42 -> v43 (14 bytes + cola nueva de 0x200):
+  0x290/0x298  .exp2 VirtualSize/SizeOfRawData 0x12800 -> 0x12A00
+  0x157A23     site SetTimerAfter Attack_01 (VA 0x35158623): call [IAT] -> call CAVE_TIMER + nop
+  0x157AEA     site SetTimerAfter Attack_02 (VA 0x35158AEA): call [IAT] -> call CAVE_TIMER + nop
+  0x6EF400     CAVE_TIMER (37 bytes, 0 direcciones absolutas):
+                  gate [ecx+0x38ac]==0x9C -> dur /= MULT (CAVE_ANGEL, via EIP-relativo);
+                  tail jmp rel32 al import thunk 0x353FD4FA (jmp [IAT SetTimerAfter])
+  TUNEO UNICO: offset 0x6EF268 (MULT) controla anim Y timer simultaneamente.
+
+VERIFICACION: estatica 88/88 + emulacion unicorn 83/83 (evidencia en work/s74/).

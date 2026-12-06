@@ -1,0 +1,95 @@
+
+===== v43 (entitiesmp_v43.dll) =====
+  [PASS] EOF 0x6EF600 (= v42 + 0x200)
+  [PASS] .exp2 VirtualSize 0x12800 -> 0x12A00
+  [PASS] .exp2 SizeOfRawData 0x12800 -> 0x12A00
+  [PASS] ImageBase 0x35000000
+  [PASS] SizeOfImage cubre la cola extendida
+  [PASS] header seccion .exp2 coherente
+  [PASS] cave: 8 instrucciones, sin bytes de sobra
+  [PASS] cave ins0: cmp dword ptr [ecx + 0x38ac], 0x9c
+  [PASS] cave ins1: jne 0x359bb820
+  [PASS] cave ins2: call 0x359bb811
+  [PASS] cave ins3: pop eax
+  [PASS] cave ins4: fld dword ptr [esp + 4]
+  [PASS] cave ins5: fdiv dword ptr [eax - 0x1a9]
+  [PASS] cave ins6: fstp dword ptr [esp + 4]
+  [PASS] cave ins7: jmp 0x353fd4fa
+  [PASS] cave: sin int3
+  [PASS] fdiv MULT via eax-0x1A9 (EIP-relativo, 0 absolutos)
+  [PASS] tail jmp rel32 al import thunk 0x353FD4FA
+  [PASS] thunk .text 0x353FD4FA intacto: jmp [IAT SetTimerAfter]
+  [PASS] cave: CERO direcciones absolutas 0x35xxxxxx (position-independent)
+  [PASS] MULT dword @0x6EF268 = 1.35f (0x3FACCCCD)
+  [PASS] MULT decodifica a 1.350000023841858
+  [PASS] site 0x35158623: E8 call rel32
+  [PASS] site 0x35158623: -> 0x359BB800 == CAVE_TIMER
+  [PASS] site 0x35158623: byte 6 = NOP (padding)
+  [PASS] site 0x35158623: original v42 == call [SetTimerAfter IAT]
+  [PASS] site 0x35158623: bytes siguientes intactos
+  [PASS] site 0x35158AEA: E8 call rel32
+  [PASS] site 0x35158AEA: -> 0x359BB800 == CAVE_TIMER
+  [PASS] site 0x35158AEA: byte 6 = NOP (padding)
+  [PASS] site 0x35158AEA: original v42 == call [SetTimerAfter IAT]
+  [PASS] site 0x35158AEA: bytes siguientes intactos
+  [PASS] timer NO-ataque 0x35157371 intacto (call [IAT] retail)
+  [PASS] timer NO-ataque 0x35157502 intacto (call [IAT] retail)
+  [PASS] timer NO-ataque 0x35157684 intacto (call [IAT] retail)
+  [PASS] anim site 0x351585A7 sigue -> CAVE_ANGEL 0x359BB600
+  [PASS] anim site 0x351586F4 sigue -> CAVE_ANGEL 0x359BB600
+  [PASS] caves del lobo (x1.25) intactos
+  [PASS] CAVE_ANGEL intacto (salvo MULT en ctrl)
+  [PASS] pool/stubs v37 intactos
+  [PASS] headers PE intactos hasta secciones
+  [PASS] todo .text/.rdata/.data intacto salvo las ventanas de los 2 sites (bytes inesperados: 0)
+  [PASS] diff v42->v43 == solo 2 sites + 2 dwords header + MULT(ctrl) + cola nueva (total bytes distintos: 14)
+  [PASS] cola nueva: cave 37B + resto zeros
+
+
+===== ctrl10 (entitiesmp_v43_ctrl10.dll) =====
+  [PASS] EOF 0x6EF600 (= v42 + 0x200)
+  [PASS] .exp2 VirtualSize 0x12800 -> 0x12A00
+  [PASS] .exp2 SizeOfRawData 0x12800 -> 0x12A00
+  [PASS] ImageBase 0x35000000
+  [PASS] SizeOfImage cubre la cola extendida
+  [PASS] header seccion .exp2 coherente
+  [PASS] cave: 8 instrucciones, sin bytes de sobra
+  [PASS] cave ins0: cmp dword ptr [ecx + 0x38ac], 0x9c
+  [PASS] cave ins1: jne 0x359bb820
+  [PASS] cave ins2: call 0x359bb811
+  [PASS] cave ins3: pop eax
+  [PASS] cave ins4: fld dword ptr [esp + 4]
+  [PASS] cave ins5: fdiv dword ptr [eax - 0x1a9]
+  [PASS] cave ins6: fstp dword ptr [esp + 4]
+  [PASS] cave ins7: jmp 0x353fd4fa
+  [PASS] cave: sin int3
+  [PASS] fdiv MULT via eax-0x1A9 (EIP-relativo, 0 absolutos)
+  [PASS] tail jmp rel32 al import thunk 0x353FD4FA
+  [PASS] thunk .text 0x353FD4FA intacto: jmp [IAT SetTimerAfter]
+  [PASS] cave: CERO direcciones absolutas 0x35xxxxxx (position-independent)
+  [PASS] MULT dword @0x6EF268 = 1.0f (0x3F800000)
+  [PASS] MULT decodifica a 1.0
+  [PASS] site 0x35158623: E8 call rel32
+  [PASS] site 0x35158623: -> 0x359BB800 == CAVE_TIMER
+  [PASS] site 0x35158623: byte 6 = NOP (padding)
+  [PASS] site 0x35158623: original v42 == call [SetTimerAfter IAT]
+  [PASS] site 0x35158623: bytes siguientes intactos
+  [PASS] site 0x35158AEA: E8 call rel32
+  [PASS] site 0x35158AEA: -> 0x359BB800 == CAVE_TIMER
+  [PASS] site 0x35158AEA: byte 6 = NOP (padding)
+  [PASS] site 0x35158AEA: original v42 == call [SetTimerAfter IAT]
+  [PASS] site 0x35158AEA: bytes siguientes intactos
+  [PASS] timer NO-ataque 0x35157371 intacto (call [IAT] retail)
+  [PASS] timer NO-ataque 0x35157502 intacto (call [IAT] retail)
+  [PASS] timer NO-ataque 0x35157684 intacto (call [IAT] retail)
+  [PASS] anim site 0x351585A7 sigue -> CAVE_ANGEL 0x359BB600
+  [PASS] anim site 0x351586F4 sigue -> CAVE_ANGEL 0x359BB600
+  [PASS] caves del lobo (x1.25) intactos
+  [PASS] CAVE_ANGEL intacto (salvo MULT en ctrl)
+  [PASS] pool/stubs v37 intactos
+  [PASS] headers PE intactos hasta secciones
+  [PASS] todo .text/.rdata/.data intacto salvo las ventanas de los 2 sites (bytes inesperados: 0)
+  [PASS] diff v42->ctrl10 == solo 2 sites + 2 dwords header + MULT(ctrl) + cola nueva (total bytes distintos: 17)
+  [PASS] cola nueva: cave 37B + resto zeros
+
+===== BATERIA ESTATICA COMPLETA: 88 PASS, 0 FALLOS =====

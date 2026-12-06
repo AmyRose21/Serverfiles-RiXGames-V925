@@ -530,3 +530,85 @@ mas rapida (x1.35), idle/walk del boss retail, espadas/lluvia + veneno igual que
 siempre; (2) retail angel knights (8103/8115) y archangel 8151 RETAIL (anim normal);
 (3) lobo sigue x1.25 (regresion); (4) slow de icewind al boss se combina
 (0.5x1.35=0.675); (5) estabilidad. On confirmation -> verified entry #6.
+
+## S74 — 2026-12-06 — v43 TIMERSYNC: FIX del congelado post-ataque del angel
+**User report (opening message, after confirming v42 works)**: "ok fue exitoso
+ahora el tema es el siguiente. Cuando el angel hace su movimiento al terminar este
+queda por unos segundos en el final de su animacion... creo que es por el
+recovery... antes estaba en 1.0 luego a 1.5 o es que es xq le falta velocidad de
+ataque? puedes indagar eso?... termina una habilidad o un combo de cerca y queda
+unos instantes quieto antes de reaccionar (medio seg mas o menos)."
+
+**v42 verified in-game** (recorded as verified finding #6). New bug report above.
+
+### Investigation (all verified statically + emulation on the real v42 binary):
+1. **Mechanism of the freeze**: every attack state of the angel family arms its
+   FSM timer with the RETAIL anim duration: Attack_01 handler (event 0x045F0008,
+   fn 0x35158540) and Attack_02 (event 0x045F000B, fn 0x35158670) both do
+   `SetTimerAfter(GetAnimLength(anim))` — IAT thunks resolved:
+   [0x354be278] = Engine!CRationalEntity::SetTimerAfter(M),
+   [0x354be96c/0x354be2a8] = CAnimObject/CModelInstance::GetAnimLength(J),
+   [0x354be050] = CRationalEntity::Jump(ev, ev, int, CEntityEvent&).
+   v42 scaled ONLY the visual (AddAnimation time_scale=1/speed) => model finishes
+   at dur/1.35, FSM waits 'dur' => hold on last frame dur x (1-1/1.35)=dur x 0.259
+   (~0.5s for ~2s anims) — matches the user's "medio seg" exactly.
+2. **Angel family FSM fully mapped** (state table @.data 0x356339C0-0x35633B10,
+   21 events 0x45f0000-0x45f0014; see work/s74 scripts s74_fsm5.py):
+   ev0 spawn, ev4 Rise_Front, ev8 Attack_01 ("Attack_01" anim 0x354C6E90),
+   ev9 post-attack timer receiver (switches on engine events 0x50004/0x50003/
+   0x17, calls UnsetTimer [0x354be2a4]), ev10 target-search ([0x354be28c]/be288),
+   ev11 Attack_02 (sword spawn loop inside, then SetTimerAfter), ev12 R_WEAPON
+   sword throw (no anim change), ev17 HIT_Flag, ev20 FIRE_Flag.
+   SetTimerAfter sites in family region: spawn 0x35157371, ev2-recovery 0x35157502
+   (arg=[0x7e0] s15!), Rise 0x35157684, Attack_01 0x35158623, Attack_02 0x35158AEA.
+3. **Stats clarified for the user**: boss block 156 current = v38==v39 byte-identical:
+   s8=1.1111 flat, s12=1.667->0.556 curve, s15 (Recovery Time)=3.0 flat (RETAIL,
+   never touched), s10=0.5 flat (the user's remembered "recovery 1.0->1.5" was the
+   v33 s10 edit = panel "Speed (distance)" per calibrated map; v35 set 0.5).
+   => the freeze is NOT recovery, NOT attack speed; recovery 3.0 is a DIFFERENT
+   wait (aggression cycle, other FSM 0x5650002/3 chain @0x3519D643).
+
+### v43 build (timer sync):
+- CAVE_TIMER @ .exp2 extended tail VA 0x359BB800 (file 0x6EF400), 37 bytes,
+  100% position-independent (ZERO absolute addresses — respects the project rule:
+  .exp2 has NO reloc coverage, DYNAMIC_BASE=ON):
+  gate cmp [ecx+0x38ac],0x9C; boss => `call $+5 / pop eax / fld [esp+4] /
+  fdiv [eax-0x1A9]` (EIP-relative read of the SAME MULT @CAVE_ANGEL+0x68 =
+  file 0x6EF268 = SINGLE tuning point) / fstp [esp+4]; tail `jmp rel32` to the
+  import THUNK @.text 0x353FD4FA (jmp [IAT SetTimerAfter]) — thunks reachable
+  rel32 from caves, no relocs ever (CACHE §8 note applied).
+- 2 attack-state SetTimerAfter sites E8-retargeted: 0x35158623 (Attack_01),
+  0x35158AEA (Attack_02) — each was `FF 15 78 E2 4B 35` -> `E8 rel32 + 90`.
+  NON-attack timers (spawn/recovery/Rise) deliberately untouched.
+- Header .exp2 VirtSize/RawSize 0x12800->0x12A00. Base = v42.
+- Effect: state ends when the accelerated visual ends => no freeze, AND the
+  whole attack cycle now runs x1.35 (cadence follows the visual = REAL attack
+  speed increase). Recovery s15 (3.0s aggression-cycle wait) stays retail
+  (berserker lesson: FSM-coupled stat, do not touch).
+- NOTE for the wolf (v41): same freeze exists (~20% of its anim, less visible);
+  wolf timer NOT synced (user hasn't asked; ~10min if wanted — same recipe).
+
+**Bug caught by verification**: first cave draft encoded fdiv as D8 /7 (FDIVR:
+MULT/dur, inverted!) — capstone decode check exposed it; fixed to D8 /6, then
+redesigned to D8 B0 [eax-0x1A9] (EIP-relative) for reloc-freedom. LESSON: always
+assert capstone's decoded mnemonic+operands against intent, not just raw bytes.
+
+**Build**: scripts/v43_build.py + v43_static_verify.py + v43_unicorn_battery.py
+(+ s74_inquiry/fsm2..7/thunk research scripts) -> work/s74/entitiesmp_v43.dll
+MD5 faf7e3b897f75d315e087c127aaef6da + entitiesmp_v43_ctrl10.dll MD5
+30d60234f289bf72de3044e2ae9dc4f6 (MULT=1.0 control).
+**Verification**: static 88/88 x2 builds (diff v42->v43 == EXACTLY 2 sites + 2
+header dwords + new tail = 14 bytes; cave linear decode; zero absolute VAs in
+cave; non-attack timers retail; wolf/angel/v37 regressions; thunk intact; PE OK)
++ unicorn 83/83 (full chain cave->thunk->[IAT]->sentinel; BOSS 2.0/1.5/0.7 ->
+1.481/1.111/0.519; retail 103/115/151 + arbitrary slot -> exact retail; retuned
+MULT 1.25/1.50/1.0 -> 1.6/1.0/2.0; ctrl retail; ecx/esp/ret/esi/edi/ebx/edx/ebp
+preserved — eax intentionally consumed by the EIP trick; x87 balanced; 0 FPU
+exceptions; 16 stable runs).
+**Delivery**: RiXGames-GrandPaladinAngel-FIX-PAUSA-v43-TIMERSYNC.zip (v43 + ctrl +
+rollback v42 + LEEME + MANIFEST + memory + scripts + work/s74).
+**Install**: entitiesmp.dll = v43; creatures.dat INTACTO v39.
+**Pendiente**: test in-game: (1) boss no freeze post-attack/combo/skill;
+(2) cadence visibly x1.35; (3) retail family retail; (4) wolf x1.25 unchanged;
+(5) espadas/veneno/imparable igual; (6) estabilidad. On confirmation ->
+verified entry #7.

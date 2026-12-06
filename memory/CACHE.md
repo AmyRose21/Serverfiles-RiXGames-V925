@@ -280,3 +280,35 @@ SetSkaModel(<model id>)
   (RVA 0x913000 size 0x95d0e, covers up to RVA 0x9a8d0e — .exp2 NOT covered => NO absolute
   addresses in .exp2 code, thunks/rel32 only). PE checksum = 0 (nothing validates it). FileAlign
   0x200 / SectAlign 0x1000. Reloc blocks do NOT point into the cave hole (verified).
+
+### 6i. V43 PATCH GEOMETRY — TIMER SYNC POST-ATAQUE ANGEL (S74; CURRENT, pending in-game test)
+- v42 IN-GAME VERIFIED (entry #6). New user report: ~0.5s freeze at the end of
+  boss attack anims => diagnosed: attack states arm the FSM timer with the RETAIL
+  anim length: SetTimerAfter(GetAnimLength(anim)) via IAT [0x354be278]; visual
+  x1.35 finishes early => hold = dur x (1-1/1.35) = dur x 0.259 (~0.5s @ ~2s anim).
+- IAT resolution (s74_iat.py): [0x354be278]=Engine!CRationalEntity::SetTimerAfter,
+  [0x354be96c]=CAnimObject::GetAnimLength, [0x354be2a8]=CModelInstance::GetAnimLength,
+  [0x354be050]=CRationalEntity::Jump, [0x354be2a4]=UnsetTimer, [0x354be264]=
+  CSoundObject::Set3DParameters, [0x354be524]=CEntity::PlaySoundA, [0x354be44c]=
+  pwRandF, [0x354be9d0]=RangeRand, [0x354be274]=EBegin::EBegin, [0x354be26c]=
+  EInternal::EInternal, [0x354be560]=ska_StringToID, [0x354be55c]=
+  CModelInstance::FindAnimationByID, [0x354be04c]=CEntity::GetModelInstance,
+  [0x354be3d0]=CEntity::GetModelObject.
+- ANGEL FSM (tabla estados @0x356339C0, 21 evs 0x45f0000-14): ev0 spawn, ev2
+  recovery-wait (SetTimerAfter [0x7e0]=s15!), ev4 Rise_Front, ev8 Attack_01,
+  ev9 timer-receiver, ev10 target search, ev11 Attack_02 (swords inside),
+  ev12 R_WEAPON throw, ev17 HIT_Flag, ev20 FIRE_Flag. Attack timer sites:
+  0x35158623 (Attack_01) + 0x35158AEA (Attack_02). NON-attack timer sites
+  (DO NOT TOUCH): 0x35157371 spawn, 0x35157502 recovery-cycle, 0x35157684 rise.
+- IMPORT THUNK TRICK: .text has thunks jmp [IAT] (e.g. SetTimerAfter @0x353FD4FA);
+  caves in .exp2 reach ANY import via `jmp rel32 thunk` — fully position-
+  independent (thunk table ~0x353fd1fa-0x354bxxxx, see CACHE §8).
+- EIP-TRICK for reading CAVE_ANGEL's MULT from CAVE_TIMER without absolute
+  addresses: call $+5 / pop eax / fdiv [eax+disp32]. SINGLE tuning point
+  0x6EF268 now controls anim AND timer.
+- v43: CAVE_TIMER @0x359BB800 (file 0x6EF400) 37B; 2 sites E8+NOP; header
+  0x12800->0x12A00; base v42. MD5 v43 faf7e3b897f75d315e087c127aaef6da, ctrl
+  30d60234f289bf72de3044e2ae9dc4f6. Static 88/88 + unicorn 83/83 (evidence
+  work/s74/). Wolf NOT timer-synced (its ~20% freeze remains retail-post-anim).
+- ENCODING TRAP: D8 /7 = FDIVR (m32/st0!) vs D8 /6 = FDIV (st0/m32). Capstone
+  decode-check of every cave instruction is MANDATORY (caught a real inversion).

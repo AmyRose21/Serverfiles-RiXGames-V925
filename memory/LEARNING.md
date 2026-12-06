@@ -226,3 +226,33 @@
    Rise_Front...). El censo completo de sites (variante A + wrapper por nombre
    0x35172220 + variantes B/C/D) en la region de la familia identifica TODAS las
    rutas de anim; solo 2 son de ataque para el boss.
+
+### S74 (2026-12-06 — v43 timersync: the state-timer mechanism; two encoding lessons)
+1. **HIT (mechanism, verified by analysis): the FSM state duration is armed from the
+   RETAIL anim length.** Every attack state does SetTimerAfter(GetAnimLength(anim));
+   the engine's ETimer then advances the FSM. Visual-only haste (v41/v42) therefore
+   exposes a freeze = dur x (1-1/MULT) at the last frame. ANY anim-speed mod must
+   decide: accept the freeze, or sync the state timer by the same factor (only for
+   the states whose anims were accelerated). RULE: state timers, like stats, are
+   FSM-coupled — sync only what you accelerated, never the others (inverse bug).
+2. **HIT (technique): two reloc-free tricks for .exp2 caves.** (a) Import thunks
+   in .text (jmp [IAT]) are reachable with a plain rel32 tail-jmp — no absolute
+   IAT references ever. (b) EIP-relative data reads: `call $+5; pop eax` then
+   `fdiv [eax+disp32]` — lets one cave read another cave's constant without any
+   absolute address (single tuning point). eax is a legitimate scratch register
+   at those call sites (verified the callers ignore eax; callee may clobber it).
+3. **HIT (process): decode-check every cave instruction with capstone against the
+   INTENDED mnemonic+operands — not just byte equality.** A real inversion bug
+   (D8 /7 FDIVR = m32/st0 instead of D8 /6 FDIV = st0/m32) was caught ONLY by
+   capstone's decoded op_str. Byte-level asserts would have passed it silently.
+4. **HIT (RE completeness): IAT resolution upgraded the model massively.** One
+   pefile import-table pass named 20+ engine functions used by NPC handlers
+   (SetTimerAfter/GetAnimLength/Jump/UnsetTimer/PlaySoundA/pwRandF/RangeRand/
+   GetModelInstance/FindAnimationByID/ska_StringToID...) — turning behavioral
+   guesses into identified Serious-Engine semantics. RULE: resolve the IAT FIRST
+   when analyzing any new handler region.
+5. **NOTE: user stat memory vs data reality.** The user's "recovery era 1.0 luego
+   1.5" mapped to s10 edits (v33 1.5 -> v35 0.5; actually Speed (distance)),
+   while true Recovery Time (s15) is 3.0 retail untouched. When the user cites
+   stat history, cross-check BOTH candidate series before answering which knob
+   a symptom belongs to.

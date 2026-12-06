@@ -215,3 +215,26 @@ V42 APLICADO (entitiesmp.dll v41 -> v42, MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6):
     labels calcula bien los saltos; los checks manuales "10 bytes" fallaban).
   - Pendiente: test in-game (boss x1.35 visible; retail angels retail; lobo
     1.25; slow 0.675; estabilidad) -> verified entry #6.
+
+=== S74 (2026-12-06) — TIMER DE ESTADO vs ANIMACION VISUAL (la pausa post-ataque) ===
+MECANISMO (verificado, familia angel — generico a toda criatura):
+  Handler de estado de ataque: ChangeAnimation(anim, 8) [VISUAL] +
+  SetTimerAfter(GetAnimLength(anim)) [FSM: cuanto dura el ESTADO].
+  - GetAnimLength = Engine, devuelve la duracion RETAIL (no escala con [0x814]).
+  - Al expirar el timer llega ETimer -> handler del estado siguiente (ev9 en
+    angel) decide (target search / siguiente ataque / recovery).
+  => Si aceleras SOLO la visual (v41/v42), el modelo termina en dur/MULT y se
+  queda en el ULTIMO FRAME hasta que vence el timer retail:
+     congelado = dur x (1 - 1/MULT)   (x1.25 = 20%, x1.35 = 26%, x1.5 = 33%).
+  => FIX (v43): dividir el argumento de SetTimerAfter por el MISMO MULT en los
+  sites de ATAQUE unicamente (spawn/rise/recovery quedan retail: sus anims no
+  estan aceleradas; tocarlos daria el bug INVERSO: estado termina antes que
+  la anim).
+SITES SetTimerAfter familia angel: Attack_01 0x35158623, Attack_02 0x35158AEA
+(redirigidos en v43 a CAVE_TIMER 0x359BB800); spawn 0x35157371, recovery-ciclo
+0x35157502 (arg = [0x7e0] = s15 Recovery Time), Rise_Front 0x35157684 (retail).
+IAT: [0x354be278] = CRationalEntity::SetTimerAfter(M) (__thiscall, arg stack).
+THUNK .text 0x353FD4FA = jmp [0x354be278] — alcanzable rel32 desde caves .exp2.
+TRUCO EIP (leer datos del cave sin direccion absoluta):
+  call $+5 / pop eax / fdiv [eax+disp32]   (eax = VA de la instruccion pop).
+ENCODING: fdiv m32 = D8 /6 (D8 35 abs / D8 B0 [eax+disp32]); /7 = FDIVR (¡al reves!).
