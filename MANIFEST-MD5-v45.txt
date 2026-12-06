@@ -1,0 +1,20 @@
+MANIFEST-MD5-v45 — RiXGames — Rakion v925 — entitiesmp.dll (S75 GHOSTFIX)
+=========================================================================
+entitiesmp.dll (v45 ENTREGA: ghostfix lobo+paladin)  f8a548a862e61599242dd724db34818e
+entitiesmp-v44-ROLLBACK.dll (tu v44 timersync)       ca2a2d8e9a85cfe8078586474273f408
+creatures.dat — SIN CAMBIOS (v39)                     6b176e86ebcb497b2d75e1fe4fc6e0d5
+
+CAMBIOS v44 -> v45 (todo lo demas BYTE-IDENTICO):
+  + CAVE_C_NDEDUP @ VA 0x359BBC00 (file 0x6EF800, 160B) — variante C sin el
+    chequeo IsAnimationPlaying (el fantasma); locks freeze/stun conservados
+  + CAVE_D_ANGEL @ VA 0x359BBE00 (file 0x6EFA00, ~108B) — gate [esi+0x38ac]==0x9C;
+    boss => speed=[0x814]x1.35 (dword compartido 0x6EF268 via truco EIP) + C_NDEDUP;
+    no-boss => wrapper D retail (byte-exacto, con pop esi/pop ebp antes del jmp)
+  ~ CAVE_D (lobo): call interno a C (VA 0x359BB4CC) -> CAVE_C_NDEDUP
+  ~ 2 sites del boss: 0x351A96C7 + 0x351A9940 (E8, mismo tamano) -> CAVE_D_ANGEL
+  ~ .exp2 header VirtualSize/SizeOfRawData 0x12C00 -> 0x13000
+
+VERIFICACION: estatica 38/38 + emulacion unicorn 14/14 (incluida la prueba
+  A/B: con la anim "playing", C RETAIL descarta el play [reproduce el bug] y
+  C_NDEDUP lo ejecuta [el fix]; locks freeze/stun intactos; velocidades
+  1.25/1.35; retune live; regresion v44 2.0->1.4815/1.6; estabilidad)

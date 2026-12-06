@@ -1,0 +1,88 @@
+================================================================================
+v48 — ESTRATEGIA CONFIRMADA APLICADA AL BERSERKER WOLF (BETA_WOLF = 1.10)
+RiXGames — Rakion v925 — EntitiesMP.dll — 2026-12-06 (S78)
+================================================================================
+
+ESTADO DE LA ESTRATEGIA (para que quede claro)
+----------------------------------------------
+Tu test del v47 (paladin): "exitoso, funciona a la perfeccion" — el margen
+del clock QUEDA CONFIRMADO como la solucion del encadenado:
+
+    clock del estado = 91% del anim (muere ~3 frames antes del fin del swing)
+    => sin ventana muerta => la IA encadena el siguiente golpe apenas
+    termina el swing, sin trabarse.
+
+ESTE BUILD hace EXACTAMENTE lo mismo para el BERSERKER WOLF:
+
+    ANTES (v47): clock lobo = anim exacto     (mismo defecto de carrera)
+    AHORA (v48): clock lobo = len/(1.25 x 1.10) = 90.9% del anim x1.25
+
+El anim del lobo NO cambia (sigue a x1.25 como siempre) — solo su clock de
+seguridad se acorta con el mismo margen confirmado del paladin.
+EL PALADIN QUEDA EXACTAMENTE COMO LO CONFIRMASTE (BETA 1.10, sin cambios).
+
+EL KNOB DEL LOBO (BETA_WOLF @ offset 0x6EF650, float LE) — sin rebuild
+-----------------------------------------------------------------------
+  1.00 -> "00 00 80 3F"  = lobo como en v47 (clock = anim exacto)
+  1.05 -> "66 66 86 3F"  = margen minimo (~2 frames antes)
+  1.10 -> "CD CC 8C 3F"  = DEFAULT v48 (~3 frames antes)  <- instalado
+  1.25 -> "00 00 A0 3F"  = margen amplio (~7 frames antes)
+
+(El knob del paladin sigue en 0x6EF450, no lo toques — esta confirmado.)
+NO pongas 0 ni negativo en ninguno de los dos.
+
+MAPA COMPLETO DE TUNEO (offsets del archivo, float LE, editar + reiniciar)
+-------------------------------------------------------------------------
+  PALADIN: MULT anim+timer 0x6EF268 (1.35f) | BETA clock 0x6EF450 (1.10f)
+  LOBO:    MULT animA+timer 0x6EF05C (1.25f) | MULT animD strikes
+           0x6EF09D (1.25f) | BETA_WOLF clock 0x6EF650 (1.10f)
+
+QUE SE TOCO (todo lo demas = byte-identico a tu v47)
+----------------------------------------------------
+SOLO el cave de timer del lobo se reescribio in place (misma direccion,
+42B -> 63B, la misma receta del paladin con su gate 0x6A propio) + el dword
+BETA_WOLF nuevo. Ni el header ni el tamanio del archivo cambian. El ghostfix
+v45, las velocidades de anim, los retail knights: todo identico.
+
+ESCALON DE PRUEBA (lobo)
+------------------------
+Paso 1: instala "entitiesmp.dll" (v48) y pelea contra el BerserkerWolf
+dejandolo atacar seguido:
+  [ ] Encadena golpes sin trabarse (como quedo el paladin)?
+  [ ] Estabilidad (sin cuelgues / sin quedarse clavado)
+
+Interpretacion:
+  - SI encadena fluido => estrategia estandarizada para ambos; la damos por
+    cerrada y cualquier criatura futura que se trabe usa esta misma receta.
+  - SI algo se ve raro => ajusta BETA_WOLF (1.05 sutil / 1.25 amplio) y me
+    dices.
+
+Paso 2 (si algo sale mal): ROLLBACK =
+  "entitiesmp-v47-ROLLBACK.dll" (MD5 c78a19bc86da49e7d1f4f6ed01073d1e =
+  el v47 que acabas de confirmar).
+
+VERIFICACION REALIZADA
+----------------------
+- Estatica 18/18: el diff v47->v48 es EXACTAMENTE el bloque del cave del
+  lobo + el dword BETA_WOLF (nada mas); los 2 deltas EIP resuelven exacto
+  (1.25f y 1.10f); el cave del paladin byte-identico (BETA angel 1.10
+  confirmado); caves v45 / 6 sites / header sin tocar; 0 relocs.
+- Emulacion 12/12: lobo baked 1.10: 2.0 -> 1.4545 (= 90.9% del anim);
+  BETA_WOLF=1.0 -> 1.6 EXACTO (= v47 ancla); retunes 1.05/1.25; MULT lobo
+  2.0 + BETA 2.0 -> 0.5 (ambos live-tuneables); paladin regression 1.3468
+  sin cambios; slot no-lobo/no-angel pasa su timer intacto; el ghostfix v45
+  sigue vivo; 6 corridas estables.
+
+CONTENIDO DEL ZIP
+-----------------
+- entitiesmp.dll .................. v48 (BETA paladin 1.10 + BETA_WOLF 1.10)
+- entitiesmp-v47-ROLLBACK.dll ...... tu v47 confirmado
+- LEEME (este archivo) + MANIFEST-MD5-v48.txt
+- memory/ + scripts/ (s78_*, v48_*) + work/s78 (evidencia)
+
+MD5
+---
+entitiesmp.dll               aaae85aa3b820bea6f2dee361bf915b5  (v48)
+entitiesmp-v47-ROLLBACK.dll  c78a19bc86da49e7d1f6ed01073d1e  (v47 = confirmado)
+creatures.dat (SIN CAMBIOS)  6b176e86ebcb497b2d75e1fe4fc6e0d5
+================================================================================

@@ -227,32 +227,129 @@
    0x35172220 + variantes B/C/D) en la region de la familia identifica TODAS las
    rutas de anim; solo 2 son de ataque para el boss.
 
-### S74 (2026-12-06 — v43 timersync: the state-timer mechanism; two encoding lessons)
-1. **HIT (mechanism, verified by analysis): the FSM state duration is armed from the
-   RETAIL anim length.** Every attack state does SetTimerAfter(GetAnimLength(anim));
-   the engine's ETimer then advances the FSM. Visual-only haste (v41/v42) therefore
-   exposes a freeze = dur x (1-1/MULT) at the last frame. ANY anim-speed mod must
-   decide: accept the freeze, or sync the state timer by the same factor (only for
-   the states whose anims were accelerated). RULE: state timers, like stats, are
-   FSM-coupled — sync only what you accelerated, never the others (inverse bug).
-2. **HIT (technique): two reloc-free tricks for .exp2 caves.** (a) Import thunks
-   in .text (jmp [IAT]) are reachable with a plain rel32 tail-jmp — no absolute
-   IAT references ever. (b) EIP-relative data reads: `call $+5; pop eax` then
-   `fdiv [eax+disp32]` — lets one cave read another cave's constant without any
-   absolute address (single tuning point). eax is a legitimate scratch register
-   at those call sites (verified the callers ignore eax; callee may clobber it).
-3. **HIT (process): decode-check every cave instruction with capstone against the
-   INTENDED mnemonic+operands — not just byte equality.** A real inversion bug
-   (D8 /7 FDIVR = m32/st0 instead of D8 /6 FDIV = st0/m32) was caught ONLY by
-   capstone's decoded op_str. Byte-level asserts would have passed it silently.
-4. **HIT (RE completeness): IAT resolution upgraded the model massively.** One
-   pefile import-table pass named 20+ engine functions used by NPC handlers
-   (SetTimerAfter/GetAnimLength/Jump/UnsetTimer/PlaySoundA/pwRandF/RangeRand/
-   GetModelInstance/FindAnimationByID/ska_StringToID...) — turning behavioral
-   guesses into identified Serious-Engine semantics. RULE: resolve the IAT FIRST
-   when analyzing any new handler region.
-5. **NOTE: user stat memory vs data reality.** The user's "recovery era 1.0 luego
-   1.5" mapped to s10 edits (v33 1.5 -> v35 0.5; actually Speed (distance)),
-   while true Recovery Time (s15) is 3.0 retail untouched. When the user cites
-   stat history, cross-check BOTH candidate series before answering which knob
-   a symptom belongs to.
+## S74 — TimerSync (v44): the state timer, the FSUB trap, thiscall accounting
+
+1. **HIT: attack states are timer-driven, not anim-driven.** `SetTimerAfter(GetAnimLength(anim))`
+   (IAT 0x354be278; wrapper 0x3515f8b0) schedules the END of every NPC attack state; the
+   visual anim speed never feeds it. Speeding only the anim (v41/v42) leaves the model frozen
+   at the last frame for len×(1−1/MULT). The one-cave fix: divide the duration by the SAME
+   MULT dword the anim cave reads → single tuning point controls both, cadence becomes truly
+   ×MULT. Recipe recorded in CACHE §6g.
+2. **MISS (4th x87 trap of the saga): `D8 24 24` is FSUB [esp], not FDIV.** x87 D8 group:
+   /0 FADD, /1 FMUL, /4 FSUB, /5 FSUBR, /6 FDIV, /7 FDIVR. With [esp] (SIB) addressing,
+   FDIV = reg 110 → ModRM `0x34` → `D8 34 24`. My battery's expected-sequence check caught
+   it ('fsub' decoded where 'fdiv' was expected) BEFORE delivery — the cave would have
+   SUBTRACTED the multiplier instead of dividing. Every previous build had an x87
+   mis-encoding caught the same way. RULE: the opcode-sequence check is not optional.
+3. **HIT: hooking an IAT import call in 6 bytes.** Replace `FF 15 <IAT>` (6B) with
+   `E8 rel32 + 90` (call cave + nop): the cave tail-jumps to a .text thunk
+   (`jmp [IAT]`, e.g. SetTimerAfter 0x353FD4FA), which returns straight to site+5 (the
+   nop) — the original caller contract is preserved exactly, zero relocs.
+4. **MISS: thiscall emulation accounting.** SetTimerAfter is callee-clean (`ret 4`). In
+   from-site emulation, after the sentinel's ret 4, esp must equal TOP (the caller's arg
+   slot is CONSUMED) — I first asserted TOP−4 and failed. Model the ABI on paper before
+   writing the assertion, then let a failing assertion prove you wrong.
+5. **HIT: reading a shared constant reloc-free (the EIP trick).** `call $+5; pop eax`
+   gives the absolute VA; `mov eax,[eax+delta]` with delta = target−label reads any
+   in-image dword without relocations — perfect for sharing ONE tuning dword between an
+   anim cave and a timer cave (negative deltas are fine, it's just a disp32). The retune
+   test (patch the dword at runtime, verify the division follows) proves the read is live.
+6. **HIT: classify state handlers by their ANIM STRING, not by fn shape.** The push feeding
+   `call [0x354be074]` before GetAnimID carries the CTString name ('Attack_01', 'Rise_Front'...)
+   — that string identifies the state unambiguously even when fn shapes look identical
+   (Attack_01 vs Attack_02 handlers are byte-similar). Census → classify → hook only Attack.
+7. **NOTE: chat-delivered work can be lost.** v43 existed only in a chat zip, never pushed
+   to the repo; the repo ended at v42. Reconstructing from the documented recipe worked
+   (emulation reproduced the v43-documented result 2.0→1.4815 exactly). ALWAYS push/commit
+   delivered DLLs to the repo (golden rule #11), or the next session rebuilds from prose.
+
+## S75 — Ghost attack: the dedup bail, the tail-jmp stack, the mock overlaps
+
+1. **HIT: the ghost-attack root cause was a DEDUP, not a timer.** Variant C (the
+   by-NAME ChangeAnimation) skips the whole play when `IsAnimationPlaying(animID)`
+   says the same anim is already in the set. Strike blocks request the attack anim
+   BY NAME and run their SOUND + hit timers unconditionally → sound-without-anim.
+   Fix = clone C without the dedup for the attack paths only. The freeze/stun
+   locks (hopping props) stay: statuses must still block anims.
+2. **MISS: a tail-jmp must restore your own prologue first.** CAVE_D_ANGEL's
+   gate-fail branch jumped to the retail wrapper with my ebp+esi still pushed →
+   the retail's `ret 0xc` popped garbage. Rule: before delegating via tail-jmp,
+   undo every push your cave made (pop esi; pop ebp; jmp target).
+3. **MISS: patching a bytes object through a throwaway copy.** `resolve_eip_delta(
+   bytearray(blob2), ...)` patched the COPY and the file got the placeholder —
+   the static battery caught it (disp32=0). Rule: mutate the real object
+   (`blob2 = bytearray(blob2); patch; blob2 = bytes(blob2)`).
+4. **MISS (battery infra): mock placement must respect mock SIZE.** IAT mocks at
+   0x10 spacing overlapped twice (ISANIM 23B overwrote GETA; CTDTOR overwrote
+   CTCOPY's last byte turning `ret 4` into `ret 0xFF04` — the stack exploded by
+   +0x100 mid-flow and the failure only surfaced 3 layers deeper as zeroed frame
+   args). Rule: 0x20 spacing for hand-written mocks, and hexdump the mock page
+   after setup in a debug run.
+5. **HIT: mock the IAT convention exactly (callee-clean counts!).**
+   xHoppingMemory::get(xIndexer&) is thiscall 1 arg → mock must `ret 4`; a plain
+   ret left the arg on the stack and hopGet's own ret returned INTO the property
+   object. Get the cleanup right from the mangled import name before writing any
+   mock.
+6. **NOTE: unicorn 2.1 has no working FS_BASE.** `mov eax, fs:[0]` reads linear
+   address 0 — map a null page with a 0xFFFFFFFF SEH-chain terminator and retail
+   SEH frames run unmodified.
+7. **NOTE: linear capstone sweeps over mixed code/data desync.** A
+   [reg+0x39d0] census by linear disasm found NOTHING; a raw disp32 byte scan
+   found 6 refs in seconds. Use byte-pattern scans for field censuses, then
+   disasm around each hit.
+
+## S76 — A negative test result is still a result; page-aligned mem_map; slot hygiene
+
+1. **HIT: the v45 in-game test narrowed the ghost.** The no-dedup clone did not
+   cure it — so the sound likely comes from other sites or the hopping locks
+   [0x3920]/[0x3948] engage mid-combat. Write the negative result DOWN (WORKLOG
+   + CACHE lineage) — it steers the next experiment instead of re-proving the
+   same hypothesis.
+2. **HIT: build the user's hypothesis as a TUNABLE, not a constant.** The beta
+   clock = len/(MULT×BETA) with BETA as a live-editable dword (1.0 = previous
+   behavior = the regression anchor). One build serves the whole experiment
+   range; the user tunes with a hex editor.
+3. **MISS (infra): unicorn mem_map requires page alignment.** mem_map(0x359BBC00,
+   0x400) → UC_ERR_ARG. Map the containing page (0x359BB000, 0x1000) once.
+4. **MISS (infra): reset ALL setup state between battery cases.** The wolf
+   timer test inherited slot 0x67 from the previous case and the gate failed →
+   "regression broken" false alarm. Each case must set its own slot/gate/mock
+   values explicitly.
+
+## S77 — One confirmed in-game datum can explain the whole bug; margins must exceed frame quantization
+
+1. **HIT: the user's half-cut observation was the datum.** "El ataque termina
+   a mitad" with BETA=2.0 = experimental proof that the ETimer (not the anim)
+   governs the attack state end. From that single observation: (a) the clock
+   is the state governor, (b) clock==anim (v44/v45) invites a frame-
+   quantization race where the timer outlives the anim by 1-3 frames = the
+   dead window the user perceives as "traba". Their fix direction (clock
+   strictly < anim) is now the design.
+2. **HIT: choose margins > 1 frame.** A 2% margin ≈ 1 frame at 30fps — jitter
+   eats it. 5-10% (2-3 frames) is the minimum robust "un poquitín antes";
+   v47 default = 10% (BETA=1.10), tunable down to 1.05.
+3. **HIT: answer stat-scaling questions with what the code already does.**
+   The clock already scales with each swing's length + the anim MULT; only a
+   constant margin was missing. Before proposing new dynamic machinery,
+   check what's already proportional.
+4. **MISS (infra): compact batteries drop pages that full batteries mapped.**
+   The compact v47 unicorn battery omitted hopGet/GetAnimID/retail-C pages
+   and crashed FETCH_UNMAPPED on the ghostfix regression. When trimming a
+   battery, keep ALL mapped pages of the paths under test.
+
+## S78 — The arc closed: hypothesis → probe → mechanism → margin → confirmed; replicate per creature
+
+1. **HIT: the full diagnostic arc worked and is now the template.** Ghost
+   (v45 negative test) → tunable probe (v46-beta BETA=2.0: state died exactly
+   at half = the ETimer governs) → mechanism (frame-quantization dead window
+   when clock==anim) → minimal margin (v47 BETA=1.10) → user CONFIRMED.
+   When a mysterious behavior resists fixing, build the user's hypothesis as
+   a TUNABLE probe first — its failure mode is itself the datum.
+2. **HIT: replicate a confirmed recipe per creature with per-creature dwords.**
+   v48 = the wolf's timer cave with the identical 63B recipe but its own
+   MULT (shared animA+timer) and its OWN BETA dword — margins stay
+   independently tunable per creature (paladin 0x6EF450, wolf 0x6EF650).
+3. Note: the wolf's attack-state anims go through variant A (family FSM) with
+   the animA+timer MULT (1.25) — so clock==anim had the same race there;
+   the same 9% margin applies. The wolf's strike D-plays use a separate
+   animD MULT and are NOT touched by the clock margin.

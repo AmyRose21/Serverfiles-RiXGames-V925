@@ -1,0 +1,21 @@
+== 1. LOBO DEFAULT BAKED (BETA_WOLF=1.10) ==
+  [PASS] lobo baked 1.10: 2.0 -> 1.4545 (= 2.0/1.375 — clock muere al 90.9% del anim x1.25)
+== 2. ANCLA BETA_WOLF=1.0 ==
+  [PASS] BETA_WOLF=1.0: 1.6000 (= 1.6 = v45/v46/v47 EXACTO)
+== 3. RETUNE LOBO EN VIVO ==
+  [PASS] BETA_WOLF=1.05: 1.5238 (margen minimo)
+  [PASS] BETA_WOLF=1.25: 1.2800 (margen amplio)
+  [PASS] MULT lobo=2.0 + BETA=2.0: 0.5000 (ambos live-tuneables)
+== 4. PALADIN (regresion — BETA angel intacto) ==
+  [PASS] paladin baked 1.10: 1.3468 (= 1.3468 — sin cambios vs v47)
+  [PASS] BETA angel=1.0: 1.4815 (= v45 exacto, ancla)
+== 5. NO-LOBO/NO-ANGEL (slot 0x67) — arg INTACTO por ambos caves ==
+  [PASS] slot 0x67: angel 2.0000 / lobo 2.0000 — retail SIN tocar
+== 6. REGRESION GHOSTFIX v45 ==
+  [PASS] CAVE_D lobo sin dedup, speed 1.25 (v45 vivo)
+  [PASS] CAVE_D_ANGEL boss speed 1.35 (v45 vivo)
+  [PASS] no-boss: D retail + dedup retail
+== 7. Estabilidad ==
+  [PASS] 6 corridas BETA_WOLF 1.00..1.25: formula exacta
+
+===== TOTAL: 12 PASS / 0 FAIL =====

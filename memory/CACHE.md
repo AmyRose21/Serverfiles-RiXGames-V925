@@ -28,6 +28,12 @@
 | v40 | ANIM-ATAQUE-x1.5 | 4 attack ChangeAnimation call sites -> clones parked at the node pool | CRASHED in-game (#4) |
 | v41 | ANIM-ATAQUE-x1.25 CRASHFIX | same clones relocated to the .exp2 EXTENDED TAIL (VA 0x359BB400/490, header 0x12400→0x12600) | **WORKING in-game — user VERIFIED 2026-12-06 (entry #5)** |
 | v42 | ANGEL ANIM-ATAQUE x1.35 BOSS-ONLY | CAVE_ANGEL @0x359BB600 (variant-A clone + gate [0x38ac]==0x9C); 2 angel attack sites retargeted; wolf ×1.25 coexists | delivered 2026-12-06 (S73), pending in-game test |
+| v43 | ANGEL FIX-PAUSA TIMERSYNC | CAVE_TIMER @0x359BB800 divides attack-state timer by the same MULT (0x6EF268 controls anim+timer); SetTimerAfter sites 0x35158623/0x35158AEA retargeted | delivered 2026-12-06 in chat d5d77ecb (zip NOT pushed to repo; RECONSTRUCTED in S74 as part of v44) |
+| v44 | TIMERSYNC LOBO+PALADIN | state timer = GetAnimLength/MULT via CAVE_TIMER caves; attack cadence truly x1.25/x1.35 | delivered 2026-12-05 (S74); user reported GHOST ATTACK (S75) |
+| v45 | GHOSTFIX LOBO+PALADIN | user-tested 2026-12-06: ghost NOT fixed — dedup wasn't the (only) cause; see S76 |
+| v46-beta | BETA CLOCK PALADIN (user-tested: state ends EXACTLY at half anim with BETA=2.0 — CONFIRMED the ETimer governs state exit, FSM does NOT wait for anim; also cut the swing at half) |
+| v47 | BETA 1.10 "poquitín antes" (user-CONFIRMED 2026-12-06: "exitoso, funciona a la perfección" — the clock-margin strategy IS the fix; entry #10 verified) |
+| v48 | BETA_WOLF applied | v47 + CAVE_TIMER_WOLF rewritten (42B→63B, same recipe): wolf timer = len/(1.25×BETA_WOLF), new BETA_WOLF dword @0x6EF650 (default 1.10f = same confirmed ~3-frame margin); paladin untouched | delivered 2026-12-06 (S78), pending user test | | v46 + BETA dword only (4 bytes: 2.0→1.10f): clock = 90.9% of the ×1.35 anim (~3 frames early) — kills the frame-quantization dead window (state alive with anim already done) that likely caused the retail/v44/v45 'traba' | delivered 2026-12-06 (S77), pending user test | | CAVE_TIMER_ANGEL rewritten: timer = len/(MULT×BETA); new BETA_CLOCK dword @0x6EF450 (2.0 = clock at half the ×1.35 anim; 1.0 = v45 exactly) — tests the user's clock hypothesis, paladin only | delivered 2026-12-06 (S76), pending user test | CAVE_C_NDEDUP @0x359BBC00 (variant C minus IsAnimationPlaying dedup; freeze/stun locks kept) + CAVE_D internal retarget + CAVE_D_ANGEL @0x359BBE00 (gate 0x9C, speed [0x814]×angel MULT, retail tail-jmp); boss D-sites 0x351A96C7/0x351A9940 | delivered 2026-12-05 (S75), pending in-game test | v43 reconstruction + CAVE_TIMER_WOLF @0x359BBA00 (gate ==0x6A, timer ÷ wolf CAVE_A MULT @0x6EF05C); wolf sites 0x3517d6a8/0x3517e06d; ONE tuning point per creature (angel 0x6EF268 anim+timer; wolf 0x6EF05C animA+timer + 0x6EF09D animD) | delivered 2026-12-05 (S74), pending in-game test |
 
 In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32, #2 v37, #3 recovery bug, #4 v40 crash, #5 v41 verified, #6 v42 pending).
 
@@ -41,7 +47,7 @@ In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1
 | 0x352d4360 | projectile Main / event handler dispatcher (switch [edi+4], events 0x50003..0x50011) |
 | 0x353fe000 | thunk zone (jmp [IAT]) |
 | 0x354be000-0x354bf030 | IAT Engine.dll (1036 imports, all named) |
-| .exp2 @ RVA 0x9a9a60 | free zone for stubs (v37 stubs live 0x9a9a61-0x9a9aee — ALL proven in-game). ⚠ 0x9a9b00-0x9aa000 = RUNTIME NODE POOL (zeros at rest, game writes nodes stride 0x18; .text refs 0x359A9B00/B18/B30 — v40 parked caves HERE and CRASHED; see verified #4). Code goes in the EXTENDED TAIL: VA 0x359bb400+ (v41 wolf caves, header 0x12400→0x12600) and VA 0x359bb600+ (v42 angel cave, header 0x12600→0x12800) — extended-tail geometry VERIFIED in-game (entry #5) |
+| .exp2 @ RVA 0x9a9a60 | free zone for stubs (v37 stubs live 0x9a9a61-0x9a9aee — ALL proven in-game). ⚠ 0x9a9b00-0x9aa000 = RUNTIME NODE POOL (zeros at rest, game writes nodes stride 0x18; .text refs 0x359A9B00/B18/B30 — v40 parked caves HERE and CRASHED; see verified #4). Code goes in the EXTENDED TAIL: VA 0x359bb400+ (v41 wolf caves), 0x359bb600+ (v42 angel cave), 0x359bb800+ (v44 CAVE_TIMER_ANGEL), 0x359bba00+ (v44 CAVE_TIMER_WOLF) — header now 0x12C00 (v44); extended-tail geometry VERIFIED in-game (entry #5) |
 
 ### 2.2 Key functions (VA → RVA where used)
 | Function | VA / RVA | Role |
@@ -281,34 +287,141 @@ SetSkaModel(<model id>)
   addresses in .exp2 code, thunks/rel32 only). PE checksum = 0 (nothing validates it). FileAlign
   0x200 / SectAlign 0x1000. Reloc blocks do NOT point into the cave hole (verified).
 
-### 6i. V43 PATCH GEOMETRY — TIMER SYNC POST-ATAQUE ANGEL (S74; CURRENT, pending in-game test)
-- v42 IN-GAME VERIFIED (entry #6). New user report: ~0.5s freeze at the end of
-  boss attack anims => diagnosed: attack states arm the FSM timer with the RETAIL
-  anim length: SetTimerAfter(GetAnimLength(anim)) via IAT [0x354be278]; visual
-  x1.35 finishes early => hold = dur x (1-1/1.35) = dur x 0.259 (~0.5s @ ~2s anim).
-- IAT resolution (s74_iat.py): [0x354be278]=Engine!CRationalEntity::SetTimerAfter,
-  [0x354be96c]=CAnimObject::GetAnimLength, [0x354be2a8]=CModelInstance::GetAnimLength,
-  [0x354be050]=CRationalEntity::Jump, [0x354be2a4]=UnsetTimer, [0x354be264]=
-  CSoundObject::Set3DParameters, [0x354be524]=CEntity::PlaySoundA, [0x354be44c]=
-  pwRandF, [0x354be9d0]=RangeRand, [0x354be274]=EBegin::EBegin, [0x354be26c]=
-  EInternal::EInternal, [0x354be560]=ska_StringToID, [0x354be55c]=
-  CModelInstance::FindAnimationByID, [0x354be04c]=CEntity::GetModelInstance,
-  [0x354be3d0]=CEntity::GetModelObject.
-- ANGEL FSM (tabla estados @0x356339C0, 21 evs 0x45f0000-14): ev0 spawn, ev2
-  recovery-wait (SetTimerAfter [0x7e0]=s15!), ev4 Rise_Front, ev8 Attack_01,
-  ev9 timer-receiver, ev10 target search, ev11 Attack_02 (swords inside),
-  ev12 R_WEAPON throw, ev17 HIT_Flag, ev20 FIRE_Flag. Attack timer sites:
-  0x35158623 (Attack_01) + 0x35158AEA (Attack_02). NON-attack timer sites
-  (DO NOT TOUCH): 0x35157371 spawn, 0x35157502 recovery-cycle, 0x35157684 rise.
-- IMPORT THUNK TRICK: .text has thunks jmp [IAT] (e.g. SetTimerAfter @0x353FD4FA);
-  caves in .exp2 reach ANY import via `jmp rel32 thunk` — fully position-
-  independent (thunk table ~0x353fd1fa-0x354bxxxx, see CACHE §8).
-- EIP-TRICK for reading CAVE_ANGEL's MULT from CAVE_TIMER without absolute
-  addresses: call $+5 / pop eax / fdiv [eax+disp32]. SINGLE tuning point
-  0x6EF268 now controls anim AND timer.
-- v43: CAVE_TIMER @0x359BB800 (file 0x6EF400) 37B; 2 sites E8+NOP; header
-  0x12800->0x12A00; base v42. MD5 v43 faf7e3b897f75d315e087c127aaef6da, ctrl
-  30d60234f289bf72de3044e2ae9dc4f6. Static 88/88 + unicorn 83/83 (evidence
-  work/s74/). Wolf NOT timer-synced (its ~20% freeze remains retail-post-anim).
-- ENCODING TRAP: D8 /7 = FDIVR (m32/st0!) vs D8 /6 = FDIV (st0/m32). Capstone
-  decode-check of every cave instruction is MANDATORY (caught a real inversion).
+### 6g. TIMER-SYNC ARCHITECTURE (S74 — the "why the freeze at the end of attacks" answer)
+
+- **Attack states end by TIMER, not by anim**: every NPC attack-state entry handler runs
+  `SetTimerAfter(GetAnimLength(anim))` (CRationalEntity::SetTimerAfter(float), thiscall
+  callee-clean `ret 4`, IAT 0x354be278; GetAnimLength wrapper 0x3515f8b0 returns the RETAIL
+  duration) and then Jumps to the "attack in progress" state. When the timer expires
+  (ETimer) the FSM leaves the attack state. The visual anim speed ([npc+0x814]) is NOT
+  part of this timer → anim ×MULT finishes early → model freezes at the last frame for
+  len×(1−1/MULT) (~20% wolf ×1.25, ~26% angel ×1.35). Timer-sync cave divides the
+  duration by the same MULT → state ends exactly when the anim ends AND real attack
+  cadence becomes ×MULT.
+- **THE 4 HOOKED SITES (v44)**: angel 0x35158623 (Attack_01, event 0x045F0009, fn
+  0x35158540) + 0x35158AEA (Attack_02, event 0x045F000C, fn 0x35158670 — this handler
+  ALSO spawns the 10 sword-rain children before scheduling); wolf 0x3517d6a8
+  (Attack_01, event 0x052C000B, fn 0x3517d5d0) + 0x3517e06d (Attack_02, event
+  0x052C0008, fn 0x3517df80). Pattern at every site: `fld [ebp-X]; push ecx; mov
+  ecx,esi; fstp [esp]; call [0x354be278]` (ecx=this, 1 float stack arg).
+- **CAVE_TIMER recipe (42B, reloc-free, ASLR-safe)**: `cmp [ecx+0x38ac],<slot>; jne
+  retail; call $+5; pop eax; mov eax,[eax+delta]` (delta → the creature's ANIM MULT
+  dword — the tuning point is SHARED: anim AND timer follow the same dword) →
+  `fld [esp+4]; push eax; fdiv dword [esp] (D8 34 24 — NOT D8 24 24=fsub!); fstp
+  [esp+8]; pop eax; retail: jmp 0x353FD4FA` (thunk jmp [IAT], tail-jump preserves the
+  thiscall contract). EAX is the only clobber (volatile; verified no caller reads it).
+- **SetTimerAfter census (wolf region 0x3517c000-0x35184000 / angel family
+  0x35150000-0x35164000)**: 6 sites wolf / 14 sites angel-region. NOT hooked (stay
+  retail): wolf 0x3517cf81 (Struck [0x644] replay — anim forced 1.0, timer must stay
+  retail), 0x3517d112, 0x3517d294 (Rise_Front), 0x3518046b; angel 0x35157371/0x35157502/
+  0x35157684 (idle/rise), 0x351598e1+0x35159a72+0x35159bf4+0x3515b3d7 ('Attack_01'!)+
+  0x3515c0f6 ('Attack_0%d') + 0x351600bd + 0x35161ba2 — the Attack_* looking ones
+  0x3515b2e0/0x3515bfc0 belong to TABLE B = ARCHANGEL (events 0x056A000X), not the
+  boss. .exp2 has ZERO SetTimerAfter calls (boss clone fns included).
+- **Wolf state table** @.data 0x35635090+, record = {event @+0, next @+4, fn @+8, tag
+  0x354C0EA0 @+0xc}, stride 0x10 (wolf-family events 0x052C0000-0x052C001D). Angel
+  tabla A @0x356339C8 record = {fn, tag, event, next} (fn FIRST — S73 format), tabla B
+  (archangel) @0x35633C18 same format. ALWAYS dump the record layout, never assume.
+
+### 6h. THE GHOST ATTACK (S75) — why attacks play sound but no animation
+
+- **Attack anims are requested BY NAME** through the shared D wrapper (0x35172190,
+  the ONLY caller of variant C 0x3516ab20; 64 call sites across ALL NPC families —
+  census S75). Variant C bails silently when `CEntity::IsAnimationPlaying(animID,-1)`
+  returns non-zero (plus the two hopping-property locks [0x3920]/[0x3948] = freeze/
+  stun, and animID==-1). The strike blocks (wolf giant-Main 0x3517fd80/0x3517fec0;
+  boss Exp AI 0x351a96c7/0x351a9940) play 'Attack_01/02' by name + PlaySoundA +
+  hit timers ([0x39ac] tick, [0x39d0]/[0x39cc] length) — **the sound and timers run
+  even when the anim play is skipped** => "ghost attack" (walks, sounds, no swing).
+- **The trigger**: a back-to-back strike landing while the PREVIOUS instance of the
+  same anim is still in the engine's "playing" set (no chase frame in between to
+  replace it with 'Run'). v44's tighter state timers + fast aggression timers (s8/s12
+  /1.8 from v38) make this frequent. NOT the recovery time — s15/[0x7e0] (cycleDelay,
+  set at 0x3517efba) only paces WHEN the next attack decision comes.
+- **THE FIX (v45)**: CAVE_C_NDEDUP = variant C clone WITHOUT the IsAnimationPlaying
+  check (locks kept, so stun/freeze still blocks anims); wolf reaches it via CAVE_D's
+  internal C-call (retargeted); boss via CAVE_D_ANGEL (gate 0x9C; boss: speed =
+  [0x814]×the shared 1.35f tuning dword via the EIP trick; non-boss: pop esi; pop
+  ebp; tail-jmp to the retail D wrapper — restore your pushes before a tail-jmp!).
+  Attack anims now ALWAYS restart fresh (NewClearState + add = the engine's own
+  restart path, the same thing C does when it doesn't bail).
+- **Wolf giant-Main map** (0x3517eae0-0x351812xx, one fn): event switch 0x44D000X
+  (jump table 0x351811D4) → RUNFN 0x35180a00 ('Run' via RETAIL D + IsOfClass
+  "Player" on target) / STRIKE1 0x3517fd80 / STRIKE2 0x3517fec0 / struck ('Struck_*'
+  + sounds) / idle; [0x39a8] = action id (0/2=chase-ish, 3=strike1, 4=strike2,
+  5=struck, 6=idle2); [0x7c4] = combo index; damage delivered in the chase/idle
+  blocks when tick ≥ [0x39ac]+[0x39d0] (0x3518087a/0x3518094f: the "pending hit"
+  deadline — [0x39d0] = RETAIL GetAnimLength, so hits land ~20% late vs the ×1.25
+  visual since v41 — 6 refs, 2 readers untraced: POSSIBLE FOLLOW-UP).
+- **Boss Exp-region D sites** (S75 census): 0x351a9605 Idle00, **0x351a96c7
+  Attack_01**, 0x351a9807 King_Attack_01, **0x351a9940 Attack_02**, 0x351a9a05
+  King_Attack_02, 0x351a9b31 Idle00, 0x351aab61/0x351b60a5 Run; retail knight
+  family equivalents at 0x351dc135-0x351dd111 (King_Attack_01/02 = boss-exp-only
+  anims). Boss strike stores its own length at [0x39cc] (17 refs — NOT synced,
+  out of scope).
+
+### 6i. S76 — the v45 test result + the BETA_CLOCK experiment
+
+- **v45 in-game test (user): the ghost attack PERSISTS.** The no-dedup fix on
+  the strike D-plays (wolf CAVE_D internal + boss sites 0x351A96C7/0x351A9940)
+  did NOT cure it. Consequences: (a) the sound the user hears may NOT come from
+  those Exp sites (needs a PlaySoundA census of 0x351a9xxx), (b) the remaining
+  variant-C/A guards — the hopping-property locks [npc+0x3920]/[npc+0x3948]
+  (which v45 intentionally KEPT as retail stun/freeze locks) — may be getting
+  set mid-combat (e.g., an attack-in-progress or "busy" lock) and blocking ALL
+  anim plays during the ghost window while Run keeps playing and the sound
+  runs, or (c) something else entirely (state machine).
+- **v46-beta (BETA_CLOCK)**: the user's own hypothesis — the attack-state clock
+  is the chaining blocker. CAVE_TIMER_ANGEL now computes timer = len/(MULT ×
+  BETA) with a NEW live-tunable dword BETA_CLOCK @ file 0x6EF450 (VA 0x359BB850,
+  default 2.0f = clock dies at half the ×1.35 anim). 1.0 = v45 exactly. If the
+  ghost dies when the clock dies early → the state window was the blocker; if
+  not → the hopping locks / sound-origin are next.
+- Tuning offsets (file): paladin MULT 0x6EF268 (1.35f, anim+timer), BETA_CLOCK
+  0x6EF450 (clock only), wolf 0x6EF05C/0x6EF09D. BETA values: 1.5 = 00 00 C0 3F,
+  2.0 = 00 00 00 40, 3.0 = 00 00 40 40 (little-endian float, edit+restart).
+
+### 6j. S77 — CONFIRMED: the ETimer governs the attack state end; frame-quantization dead window
+
+- **User's v46-beta test (BETA=2.0): "el ataque termina a mitad del ataque"**
+  — the attack state ended at exactly half the anim. This CONFIRMS in-game:
+  the FSM attack state exits when the SetTimerAfter ETimer fires; it does NOT
+  wait for anim completion. The clock is the governor.
+- **Mechanism for the retail/v44/v45 'traba' (strong hypothesis)**: with
+  clock == anim exactly (both len/1.35), frame quantization (discrete anim
+  frames vs continuous timer seconds) can leave the timer alive 1-3 frames
+  past the anim's actual completion → dead window: the state is still
+  committed with nothing to show → the boss idles/walks in place → perceived
+  as "trabarse". v47 (BETA=1.10 → clock at 90.9% of the anim) removes the
+  race: the state frees ~3 frames BEFORE the anim completes, so the next
+  decision happens immediately.
+- **Attack-speed question (user's)**: no per-stat scaling needed — the clock
+  is already proportional to each swing's real length (len read per attack
+  from the model) and to the MULT anim speedup; BETA is a constant margin.
+  Only edge case: the slow/haste property [0x814] (a slowed boss: anim
+  lengthens, clock doesn't) — if that ever matters on the server, make the
+  timer cave read [this+0x814] and fold it in. With the clock non-binding,
+  cadence control passes to the game's own AI logic/attack speed — which is
+  the desired end state.
+- **If chaining is STILL limited after v47**: the limiter is AI-side cadence
+  (think-timer interval, attack cooldown, creatures.dat stats) — separate
+  investigation, don't touch the anim/clock again first.
+
+### 6k. S78 — CONFIRMED strategy extended to the wolf; per-creature BETA dwords
+
+- **v47 user test: SUCCESSFUL ("exitoso, funciona a la perfección").** The
+  clock-margin strategy (state clock dies ~9% before the anim completes) is
+  THE verified fix for the chaining 'traba'. Entry #10 CONFIRMED. Full arc:
+  ghost → v45 no-dedup didn't cure → user's clock hypothesis → v46-beta
+  BETA=2.0 proved the ETimer governs state exit → frame-quantization dead
+  window identified → v47 margin (BETA=1.10) confirmed.
+- **v48 extends it to the BerserkerWolf**: CAVE_TIMER_WOLF rewritten with the
+  same 63B recipe (gate 0x6A; timer = len/(1.25×BETA_WOLF); EIP reads → the
+  wolf's shared animA+timer MULT @0x359BB45C/file 0x6EF05C + the NEW
+  BETA_WOLF dword @0x359BBA50/file 0x6EF650, default 1.10f).
+- **Tuning map now (file offsets, float LE, edit+restart):**
+  paladin: MULT anim+timer 0x6EF268 (1.35f) + BETA_CLOCK 0x6EF450 (1.10f);
+  wolf: MULT animA+timer 0x6EF05C (1.25f) + MULT animD 0x6EF09D (strike
+  anims, 1.25f) + BETA_WOLF 0x6EF650 (1.10f). Per-creature BETA dwords keep
+  the margins independently tunable. BETA=1.0 on either = pre-margin
+  behavior exactly.

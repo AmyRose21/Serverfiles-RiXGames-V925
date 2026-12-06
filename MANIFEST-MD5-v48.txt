@@ -1,0 +1,21 @@
+MANIFEST-MD5-v48 — RiXGames — Rakion v925 — entitiesmp.dll (S78)
+================================================================
+entitiesmp.dll (v48: estrategia confirmada aplicada al LOBO)  aaae85aa3b820bea6f2dee361bf915b5
+entitiesmp-v47-ROLLBACK.dll (v47 confirmado por el usuario)     c78a19bc86da49e7d1f4f6ed01073d1e
+creatures.dat — SIN CAMBIOS (v39)                6b176e86ebcb497b2d75e1fe4fc6e0d5
+
+ESTRATEGIA CONFIRMADA (entry #10, test del usuario del v47 paladin):
+"exitoso, funciona a la perfeccion" — el margen del clock (muere ~3 frames
+antes de que acabe el swing) es la solucion del encadenado.
+
+CAMBIOS v47 -> v48 (todo lo demas BYTE-IDENTICO — mismo tamanio):
+  ~ CAVE_TIMER_WOLF @ VA 0x359BBA00 (file 0x6EF600) reescrito in place
+    (42B -> 63B, receta v46/v47, gate 0x6A): timer lobo = len/(MULT x BETA)
+  + dword NUEVO BETA_WOLF @ file 0x6EF650 (VA 0x359BBA50) = 1.10f
+    (1.0 = v47 exacto para el lobo; 1.10 = clock al 90.9% del anim x1.25)
+  El diff total = SOLO 0x6EF60B..0x6EF63F + el dword BETA_WOLF.
+  PALADIN SIN CAMBIOS (BETA angel 1.10 confirmado @ 0x6EF450 intacto).
+
+VERIFICACION: estatica 18/18 + unicorn 12/12 (lobo baked 1.10: 2.0->1.4545;
+BETA_W=1.0->1.6=v47 EXACTO; retunes; paladin regression 1.3468 intacto;
+passthrough; ghostfix vivo; estabilidad).

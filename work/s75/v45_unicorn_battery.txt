@@ -1,0 +1,23 @@
+== 1. PRUEBA A/B DEL FANTASMA (IsAnimationPlaying=1) ==
+  [PASS] A: C RETAIL con anim 'playing' => vt NO alcanzado (dedup retail = el fantasma) (IsAnimPlaying consultada x1)
+  [PASS] B: CAVE_C_NDEDUP con anim 'playing' => vt ALCANZADO (EL FIX) — el anim siempre arranca
+  [PASS] B: NewClearState llamado (clear+add = restart limpio del engine)
+== 2. locks freeze/stun conservados (hopGet=1) ==
+  [PASS] NDEDUP con propiedad locked => vt NO alcanzado (lock intacto)
+  [PASS] C retail con propiedad locked => vt NO alcanzado (retail igual)
+== 3. CAVE_D lobo (path completo real, con retarget interno) ==
+  [PASS] CAVE_D->C_NDEDUP: [0x814]=1.0 => velocidad 1.2500 (=1.0x1.25 MULT lobo) y vt alcanzado
+== 4. CAVE_D_ANGEL (gate) ==
+  [PASS] slot 0x9c BOSS: vt alcanzado + velocidad 1.3500 (=1.0x1.35) — fix aplicado
+  [PASS] slot 0x67: D RETAIL + dedup retail intacto (vt NO alcanzado, IsAnimPlaying consultada x1)
+  [PASS] slot 0x6a: D RETAIL + dedup retail intacto (vt NO alcanzado, IsAnimPlaying consultada x1)
+  [PASS] slot 0x97: D RETAIL + dedup retail intacto (vt NO alcanzado, IsAnimPlaying consultada x1)
+== 5. retune LIVE del dword MULT angel ==
+  [PASS] MULT=2.0 => velocidad 2.0000 (truco EIP lee el dword vivo)
+== 6. regresion v44: timer caves ==
+  [PASS] timer cave angel: 2.0 -> 1.4815 (=2.0/1.35)
+  [PASS] timer cave lobo: 2.0 -> 1.6000 (=2.0/1.25)
+== 7. estabilidad (8 corridas mixtas) ==
+  [PASS] 8 corridas CAVE_D_ANGEL boss estables
+
+===== TOTAL: 14 PASS / 0 FAIL =====

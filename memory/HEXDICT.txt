@@ -398,3 +398,85 @@ s10 -1.0 whole curve (4.0->3.0/12.8), s15 flat 1.9. Dragon slot 9 reference dump
 s4=260 s8=8 const s9=100 const s10=6 s12=6 s20=400. Golden 137 nv1: s2=60 s4=270 s10=8
 s15=20 s16=1.5; White 138 similar (s24=0). Non-root repo copies = a3b179b4 (stale angel
 reaccion 1.5); v38 root-based, install in all 4 paths.
+
+; ===== V44 TIMERSYNC (S74) — hex map =====
+; CAVE_TIMER_ANGEL @ file 0x6EF400 (VA 0x359BB800), 42B:
+;   81 B9 AC 38 00 00 9C 00 00 00   cmp [ecx+0x38ac], 0x9C (gate boss 156)
+;   75 19 E8 00 00 00 00 58         jne +0x19; call $+5; pop eax
+;   8B 80 5F FD FF FF               mov eax,[eax-0x1A9] -> MULT dword @0x359BB668 (file 0x6EF268, 1.35f)
+;   D9 44 24 04 50 D8 34 24         fld [esp+4]; push eax; fdiv [esp] (D8 34 24 = FDIV; 24 24 = FSUB trap!)
+;   D9 5C 24 08 58                  fstp [esp+8]; pop eax
+;   E9 .. (jmp 0x353FD4FA thunk jmp [0x354be278 SetTimerAfter])
+; CAVE_TIMER_WOLF @ file 0x6EF600 (VA 0x359BBA00), 42B: identico, gate 6A 00 00 00,
+;   disp32 = 4B FA FF FF (-0x5B5) -> MULT dword @0x359BB45C (file 0x6EF05C, 1.25f wolf CAVE_A)
+; Sites (E8 rel32 + 90, 6B, reemplazan FF 15 78 E2 4B 35):
+;   0x35158623 ANGEL Attack_01 -> 0x359BB800 | 0x35158AEA ANGEL Attack_02 -> 0x359BB800
+;   0x3517D6A8 LOBO Attack_01 -> 0x359BBA00 | 0x3517E06D LOBO Attack_02 -> 0x359BBA00
+; Tuning dwords (anim+timer together): angel 0x6EF268 | wolf 0x6EF05C (animA+timer) + 0x6EF09D (animD)
+; v44 MD5 ca2a2d8e9a85cfe8078586474273f408 | ctrl x1.0 18474e14387de391b895f5c2284694b0
+; SetTimerAfter: IAT 0x354BE278, thunk 0x353FD4FA, wrapper GetAnimLength 0x3515F8B0 (thiscall ret 4)
+
+; ===== V45 GHOSTFIX (S75) — hex map =====
+; CAUSE: variant C (0x3516AB20, by-NAME path, ONLY caller = D wrapper 0x35172190, 64 sites)
+;   bails on IsAnimationPlaying(animID,-1) [IAT 0x354BE5C4, thunk 0x353FD9BC] => ghost attacks
+; CAVE_C_NDEDUP @ file 0x6EF800 (VA 0x359BBC00, 160B): variant C clone, NO IsAnimationPlaying
+;   call, locks hopGet(npc+0x3920/0x3948) KEPT; thunks: CTString-copy 0x353FD5CC,
+;   NewClearState 0x353FD9B6, CTString-dtor 0x354BD8B5; 0.05f = push 0x3D4CCCCD; ret 0x14
+; CAVE_D_ANGEL @ file 0x6EFA00 (VA 0x359BBE00, ~108B): 81 BE AC 38 00 00 9C 00 00 00 (gate);
+;   EIP trick reads MULT @0x359BB668 (file 0x6EF268, 1.35f); retail path: 5E 5D (pop esi;pop ebp)
+;   E9 -> 0x35172190; ret 0xc
+; CAVE_D internal C-call @ VA 0x359BB4CC (file 0x6EF0CC): e8 -> CAVE_C_NDEDUP
+; Boss sites (E8 5B, same size): 0x351A96C7 'Attack_01' + 0x351A9940 'Attack_02' -> CAVE_D_ANGEL
+; Boss Exp-region D sites census: 0x351a9605 Idle00, 0x351a96c7 Attack_01, 0x351a9807 King_Attack_01,
+;   0x351a9940 Attack_02, 0x351a9a05 King_Attack_02, 0x351a9b31 Idle00, 0x351aab61 Run, 0x351b60a5 Run;
+;   retail knights: 0x351dc135-0x351dd111 (+ King_Attack_01/02 = exp-only anims)
+; Wolf giant-Main: 0x3517eae0-0x351812xx, events 0x44D000X, jump table 0x351811D4/0x351811F8;
+;   STRIKE1 0x3517fd80 (Attack_01, [0x39a8]=3, [0x39d0] store 0x3517fdfc), STRIKE2 0x3517fec0
+;   (Attack_02, [0x39a8]=4, store 0x3517ff34), RUNFN 0x35180a00; hit deadline 0x3518087a/0x3518094f
+;   (tick >= [0x39ac]+[0x39d0]); [0x39d0] refs: 0x3517fb1a(r), 0x3517fdfe(w), 0x3517ff36(w),
+;   0x3518087c(r), 0x35180951(r), 0x351818a4(r) — hit-timing sync = possible follow-up
+; v45 MD5 f8a548a862e61599242dd724db34818e | base v44 ca2a2d8e9a85cfe8078586474273f408
+; .exp2 header 0x13000 @0x290/0x298 | EOF 0x6EFC00 | creatures.dat SIN CAMBIOS 6b176e86
+
+; ===== V46-BETA CLOCK (S76) — hex map =====
+; CAVE_TIMER_ANGEL @ file 0x6EF400 (VA 0x359BB800) rewritten 42B -> 63B:
+;   81 B9 AC 38 00 00 9C 00 00 00  (gate boss-only)
+;   75 xx  D9 44 24 04             (jne retail; fld [esp+4])
+;   E8 00000000 58 8B 80 <deltaM=-0x1AD>  (EIP read MULT @ VA 0x359BB668)
+;   50 D8 34 24 83 C4 04           (push; fdiv [esp]; add esp,4)
+;   E8 00000000 58 8B 80 <deltaB=+0x28>    (EIP read BETA @ VA 0x359BB850)
+;   50 D8 34 24 83 C4 04           (push; fdiv [esp]; add esp,4)
+;   D9 5C 24 04                    (fstp [esp+4] — overwrite arg)
+;   E9 -> thunk SetTimerAfter 0x353FD4FA
+; BETA_CLOCK dword @ file 0x6EF450 (VA 0x359BB850) = 2.0f (00 00 00 40)
+;   1.0 = 00 00 80 3F (= v45 exacto) | 1.5 = 00 00 C0 3F | 3.0 = 00 00 40 40
+; v46 MD5 24f591da46a078e756bf39bf862e600a | base v45 f8a548a862e61599242dd724db34818e
+; diff v45->v46: solo 0x6EF40B..0x6EF43F + el byte 0x6EF453 (dword BETA). Header/cero sites.
+
+; ===== V47 (S77) — hex map =====
+; v46 -> v47: SOLO el dword BETA_CLOCK @ file 0x6EF450: 2.0f (00 00 00 40)
+;   -> 1.10f (CD CC 8C 3F). 4 bytes. Todo lo demas byte-identico a v46.
+; Tabla completa BETA_CLOCK (float LE @ 0x6EF450, editar + reiniciar):
+;   1.00 = 00 00 80 3F (v45 exacto) | 1.05 = 66 66 86 3F (margen 4.8%)
+;   1.10 = CD CC 8C 3F (DEFAULT v47, margen 9.1% ~ 3 frames a 30fps)
+;   1.25 = 00 00 A0 3F (20%) | 1.50 = 00 00 C0 3F (33%) | 2.00 = 00 00 00 40 (mitad)
+; v47 MD5 c78a19bc86da49e7d1f4f6ed01073d1e | base v46 24f591da46a078e756bf39bf862e600a
+; DATO: con BETA=2.0 el usuario vio el swing cortarse justo a la mitad
+;   (confirmado: el ETimer gobierna el fin del estado, no el anim).
+
+; ===== V48 (S78) — hex map =====
+; v47 -> v48: CAVE_TIMER_WOLF @ file 0x6EF600 (VA 0x359BBA00) reescrito
+;   42B -> 63B (misma receta v46/v47, gate 0x6A):
+;   81 B9 AC 38 00 00 6A 00 00 00  (gate solo BerserkerWolves)
+;   75 xx  D9 44 24 04             (jne retail; fld [esp+4])
+;   E8 00000000 58 8B 80 <deltaM>  (EIP read MULT lobo @ VA 0x359BB45C, -0x1465)
+;   50 D8 34 24 83 C4 04           (push; fdiv [esp]; add esp,4)
+;   E8 00000000 58 8B 80 <deltaB>  (EIP read BETA_WOLF @ VA 0x359BBA50)
+;   50 D8 34 24 83 C4 04           (push; fdiv [esp]; add esp,4)
+;   D9 5C 24 04  E9 -> thunk SetTimerAfter 0x353FD4FA
+; BETA_WOLF dword @ file 0x6EF650 (VA 0x359BBA50) = 1.10f (CD CC 8C 3F)
+; Mapa de tuneo COMPLETO (float LE): paladin MULT 0x6EF268 (1.35f) + BETA
+;   0x6EF450 (1.10f) | lobo MULT animA+timer 0x6EF05C (1.25f) + MULT animD
+;   0x6EF09D (1.25f) + BETA_WOLF 0x6EF650 (1.10f)
+; v48 MD5 aaae85aa3b820bea6f2dee361bf915b5 | base v47 c78a19bc86da49e7d1f4f6ed01073d1e
+; diff v47->v48: solo 0x6EF60B..0x6EF63F + 0x6EF650..0x6EF654. Header/cero sites.

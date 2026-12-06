@@ -1,0 +1,22 @@
+v47 MD5 c78a19bc86da49e7d1f4f6ed01073d1e | v48 MD5 aaae85aa3b820bea6f2dee361bf915b5
+  [PASS] A mismo tamanio 0x6EFC00
+  [PASS] A header intacto (.exp2 0x13000)
+  diff regions: [('0x6ef60b', '0x6ef63f'), ('0x6ef650', '0x6ef654')]
+  [PASS] B diff == solo cave de timer del LOBO + dword BETA_WOLF
+  [PASS] C1 decodifica lineal: 17 insns, 2 fdiv
+  [PASS] C1 gate [ecx+0x38ac]==0x6A (solo BerserkerWolves)
+  [PASS] C1 tail-jmp al thunk SetTimerAfter
+  [PASS] C2 dos lecturas EIP (pop eax + mov eax,[eax+d])
+  [PASS] C3 deltas EIP #1 -> 0x359BB45C (MULT lobo) y #2 -> 0x359BBA50 (BETA_WOLF) EXACTOS
+  [PASS] C3 MULT lobo sigue = 1.25
+  [PASS] C3 BETA_WOLF = 1.100000023841858 (clock lobo = 90.9% del anim)
+  [PASS] C 0 absolutos ([])
+  [PASS] D1 cave de timer del ANGEL byte-identico (BETA angel intacto)
+  [PASS] D1 BETA angel sigue 1.10 (confirmado por el usuario)
+  [PASS] D2 CAVE_C_NDEDUP + CAVE_D_ANGEL byte-identicos
+  [PASS] D3 los 6 sites (2 strike boss + 2 timer angel + 2 timer lobo) intactos -> sus caves
+  [PASS] D4 0 relocs en el rango cambiado (0)
+  [PASS] E zona tras el cave del lobo, antes de BETA_WOLF, en ceros
+  [PASS] E tras el dword BETA_WOLF todo igual que v47
+
+===== TOTAL: 18 PASS / 0 FAIL =====

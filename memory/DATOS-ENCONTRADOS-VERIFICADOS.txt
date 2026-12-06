@@ -110,7 +110,17 @@ build de control x1.0 + rollback v38 en el mismo zip. DLL v41 MD5
 19d20ecf860eb0d827c22f3c6e7fb51d (creatures.dat sigue v39 6b176e86). Pendiente:
 escalon de pruebas in-game (ctrl -> v41 -> rollback si falla).
 
-[SIGUIENTE ENTRY — reservado]
+[ENTRY #7 — PENDIENTE] v44 TIMERSYNC (lobo + paladin-reconstruido)
+  QUE PROMETE: (1) el lobo termina el bocado y reacciona YA — sin la pausita
+  del ~20% del largo; cadencia REAL x1.25. (2) el paladin igual que v43
+  (sin congelado del ~26%, mas golpes por minuto, x1.35). (3) TODO lo demas
+  retail exacto (angel knights 8103/8115, archangel 8151, golden/white wolf,
+  diablo, jugadores). (4) slow de icewind se combina con la anim como siempre.
+  COMO PROBARLO: instalar entitiesmp.dll v44 (raiz del zip) y observar los
+  ataques del lobo berserker y del Gran Paladin Angel.
+  ON CONFIRMATION: registrar la receta TimerSync como verified (CAVE_TIMER
+  + sites SetTimerAfter(GetAnimLength) de ataque).
+
 
 [VERIFICADO #5 — 2026-12-06 (v41 construido en S72 / confirmado en S73) — confirmado por el usuario en juego]
 QUE: v41 BERSERKER ANIM-ATAQUE x1.25 — la GEOMETRIA DE LA COLA EXTENDIDA de .exp2
@@ -143,33 +153,14 @@ RECETA (probada en juego, reutilizada por v42 para el angel):
      con cmp [esi+0x38ac], <slot> (ver #6/v42) en vez de redirigir solo.
 STATUS: WORKING in-game. Era el linaje instalado al momento de la confirmacion.
 
-[VERIFICADO #6 — 2026-12-06 (v42 construido en S73 / confirmado en S74) — confirmado por el usuario en juego]
-QUE: v42 GRAND PALADIN ANGEL ANIM-ATAQUE x1.35 — el clon de variante A con GATE
-([npc+0x38ac]==0x9C) acelera VISIBLEMENTE las anims de ataque del BOSS (x1.35)
-sin tocar a los retail angel knights / archangel, ni al lobo, ni creatures.dat.
-PALABRAS DEL USUARIO: "ok fue exitoso ahora el tema es el siguiente. Cuando el
-angel hace su movimiento al terminar este queda por unos segundos en el final de
-su animacion" (confirmacion de v42 + reporte nuevo).
-EL MOVIMIENTO (que se probo): entitiesmp.dll v42 (9ecc346c7bb4f3cba1f739d3a2b3a3f6)
-+ creatures.dat v39 (6b176e86): CAVE_ANGEL @0x359BB600 (clon variante A + gate),
-2 sites de anim de ataque redirigidos (0x351585A7/0x351586F4), header .exp2
-0x12800. Lobo x1.25 convive.
-QUE VALIDA ESTA PRUEBA:
-  1. El GATE de identidad por slot (cmp [esi+0x38ac], 0x9C) funciona en juego:
-     los sites compartidos de la familia excluyen a 8103/8115/8151 retail.
-  2. La tecnica clon-A + gate es portable a cualquier familia de NPCs.
-SECUELA DEL MISMO REPORTE (diagnostico S74, verificado por analisis): el
-"congelado" de ~0.5s al final del ataque = el timer del ESTADO usa la duracion
-RETAIL (SetTimerAfter(GetAnimLength)) mientras la visual corre x1.35 => el modelo
-termina antes y holds el ultimo frame dur x (1-1/1.35) = dur x 0.259 ~ 0.5s.
-NO es el Recovery Time (s15=3.0 retail intacto; la memoria "1.0 luego 1.5" del
-usuario eran las ediciones v33/v35 de s10 = Speed (distance), hoy 0.5 flat) ni
-falta de Attack Speed (s8=1.111/s12=1.667->0.556 retail). FIX = v43 (pendiente).
+[ENTRY #7 — PENDIENTE] v44 TIMERSYNC (lobo + paladin-reconstruido)
+  QUE PROMETE: (1) el lobo termina el bocado y reacciona YA — sin la pausita
+  del ~20% del largo; cadencia REAL x1.25. (2) el paladin igual que v43
+  (sin congelado del ~26%, mas golpes por minuto, x1.35). (3) TODO lo demas
+  retail exacto (angel knights 8103/8115, archangel 8151, golden/white wolf,
+  diablo, jugadores). (4) slow de icewind se combina con la anim como siempre.
+  COMO PROBARLO: instalar entitiesmp.dll v44 (raiz del zip) y observar los
+  ataques del lobo berserker y del Gran Paladin Angel.
+  ON CONFIRMATION: registrar la receta TimerSync como verified (CAVE_TIMER
+  + sites SetTimerAfter(GetAnimLength) de ataque).
 
-[VERIFICADO #7 — PENDIENTE (v43 construido en S74, esperando test in-game)]
-QUE: v43 TIMERSYNC — el mismo MULT (punto unico 0x6EF268) divide los
-SetTimerAfter de los 2 estados de ataque del BOSS => el estado termina cuando
-termina la anim acelerada: sin congelado y cadencia x1.35 real.
-STATUS: estatica 88/88 + emulacion 83/83; esperando confirmacion del usuario.
-
-[SIGUIENTE ENTRY — reservado]

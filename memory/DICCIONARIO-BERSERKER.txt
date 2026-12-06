@@ -98,3 +98,15 @@ Speed (distance) 6.0 / Attack Speed (d.) 6.0 / Recovery 0.15)]
   work/s68/berserker_new_rd.txt (New, ctor, RD stub, thunks) |
   work/s69/creatures_v39.dat (dat v39 final) |
   work/s68/*.txt (ver zip v38)
+
+[V44 — TIMERSYNC DEL LOBO (S74)]
+  Estado del ataque termina con SetTimerAfter(GetAnimLength) retail = pausa
+  del (1-1/1.25) = 20% del largo tras cada bocado. Fix: CAVE_TIMER_WOLF
+  @ VA 0x359BBA00 divide la duracion por el MISMO MULT 1.25 del CAVE_A
+  (truco EIP). Sites: 0x3517d6a8 (Attack_01, ev 0x052C000B, fn 0x3517d5d0)
+  + 0x3517e06d (Attack_02, ev 0x052C0008, fn 0x3517df80) — E8+90 (6B).
+  Gate [ecx+0x38ac]==0x6A (slots retail 0x67/0x73/0x97/0x9C pasan retail).
+  Wolf state table 0x35635090+ record = {event,next,fn,tag} stride 0x10.
+  Tuneo: 0x6EF05C (animA+timer) + 0x6EF09D (animD) — AMBOS juntos.
+  Otros timers del lobo SIN tocar (retail): 0x3517cf81 (Struck-replay),
+  0x3517d112, 0x3517d294 (Rise_Front), 0x3518046b.

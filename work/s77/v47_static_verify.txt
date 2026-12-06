@@ -1,0 +1,16 @@
+v46 MD5 24f591da46a078e756bf39bf862e600a | v47 MD5 c78a19bc86da49e7d1f4f6ed01073d1e
+  [PASS] A mismo tamanio 0x6EFC00
+  [PASS] A header intacto
+  [PASS] B diff == exactamente el dword BETA (4 bytes)
+  [PASS] C BETA_CLOCK = 1.100000023841858 (clock = len/(1.35x1.10) = 90.9% del anim)
+  [PASS] C MULT sigue 1.35
+  [PASS] C cave intacto: 17 insns, 2 fdiv
+  [PASS] C gate [ecx+0x38ac]==0x9C intacto
+  [PASS] C tail-jmp al thunk SetTimerAfter intacto
+  [PASS] C deltas EIP intactos: -> 0x359BB668 (MULT) y 0x359BB850 (BETA)
+  [PASS] D cave de timer del LOBO byte-identico
+  [PASS] D CAVE_C_NDEDUP + CAVE_D_ANGEL byte-identicos
+  [PASS] D los 4 sites (2 strike boss + 2 timer angel) intactos -> sus caves
+  [PASS] D 0 relocs en el rango (0)
+
+===== TOTAL: 13 PASS / 0 FAIL =====

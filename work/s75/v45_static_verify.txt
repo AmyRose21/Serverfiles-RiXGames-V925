@@ -1,0 +1,44 @@
+base v44 MD5 ca2a2d8e9a85cfe8078586474273f408 size 0x6ef800
+v45   MD5 f8a548a862e61599242dd724db34818e size 0x6efc00
+  [PASS] A1 base = v44
+  [PASS] A1 file 0x6EFC00 (0x6efc00)
+  [PASS] A2 .exp2 0x13000
+  [PASS] A2 SizeOfImage cubre (0x359bc000)
+  [PASS] A3 loader view
+  CAVE_C_NDEDUP: 160B, 60 insns
+  [PASS] B cola tras CAVE_C en ceros
+  [PASS] B SIN IsAnimationPlaying ni C retail: ['0x35029af0', '0x35029af0', '0x353fd5cc', '0x3515ef30', '0x353fd9b6', '0x354bd8b5']
+  [PASS] B los 3 thunks correctos
+  [PASS] B hopGet x2 (locks freeze/stun conservados)
+  [PASS] B GetAnimID presente
+  [PASS] B ret 0x14 (firma thiscall identica)
+  [PASS] B constante 0.05f como inmediato
+  [PASS] B 0 absolutos ([])
+  [PASS] B sin int3 (como instruccion)
+  CAVE_D_ANGEL: 103B, 35 insns
+  [PASS] C gate [esi+0x38ac]==0x9C
+  [PASS] C tail-jmp al wrapper D retail (0x35172190)
+  [PASS] C delta EIP -1973 resuelve EXACTO al dword MULT 0x359BB668
+  [PASS] C dword MULT = 1.350000023841858
+  [PASS] C calls -> CAVE_C_NDEDUP + thunks
+  [PASS] C ret 0xc (firma D identica)
+  [PASS] C 0 absolutos ([])
+  [PASS] C cola tras el jmp retail en ceros
+  [PASS] D site 0x351a96c7 -> 0x359bbe00 (CAVE_D_ANGEL)
+  [PASS] D 0x351a96c7 contexto intacto
+  [PASS] D site 0x351a9940 -> 0x359bbe00 (CAVE_D_ANGEL)
+  [PASS] D 0x351a9940 contexto intacto
+  [PASS] D los otros 20 sites D (King/Idle/Run/knights/lobo) intactos -> retail D
+  [PASS] E CAVE_D interno -> CAVE_C_NDEDUP (0x359bbc00)
+  [PASS] E CAVE_D solo el rel32 interno ([])
+  [PASS] F stores [0x39d0] del golpe del lobo INTACTOS (fuera de alcance)
+  [PASS] G caves v41/v42/timers v44 byte-identicos (salvo el E8 interno de CAVE_D)
+  [PASS] G pool+stubs intactos
+  [PASS] H 0 relocs en caves/sites (295395 parseadas)
+  [PASS] H dir .reloc sin cambios
+  [PASS] I 0 dwords absolutos -> cola nueva (0)
+  [PASS] J thunk CTString-copy real (ff2508e34b35)
+  [PASS] J thunk NewClearState real (ff25c0e54b35)
+  [PASS] J thunk CTString-dtor real (ff2548e24b35)
+
+===== TOTAL: 38 PASS / 0 FAIL =====

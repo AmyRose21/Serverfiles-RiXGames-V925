@@ -1,0 +1,18 @@
+== 1. DEFAULT BAKED (BETA=1.10, sin retunear) ==
+  [PASS] baked 1.10: 2.0 -> 1.3468 (= 2.0/1.485 — clock muere al 90.9% del anim)
+== 2-3. ANCLA + RETUNE EN VIVO ==
+  [PASS] BETA=1.0: 1.4815 (= v45 EXACTO)
+  [PASS] BETA=1.05: 1.4109 (margen minimo)
+  [PASS] BETA=1.25: 1.1852 (margen amplio)
+== 4. RETAIL KNIGHT (slot 0x67) ==
+  [PASS] arg retail SIN tocar (2.0)
+== 5. LOBO (regresion) ==
+  [PASS] lobo: 1.6000 (= 1.6)
+== 6. REGRESION GHOSTFIX v45 ==
+  [PASS] CAVE_D lobo sin dedup, speed 1.25 (v45 vivo)
+  [PASS] CAVE_D_ANGEL boss speed 1.35 (v45 vivo)
+  [PASS] no-boss: D retail + dedup retail
+== 7. Estabilidad ==
+  [PASS] 6 corridas BETA 1.00..1.25: formula exacta
+
+===== TOTAL: 10 PASS / 0 FAIL =====

@@ -216,25 +216,99 @@ V42 APLICADO (entitiesmp.dll v41 -> v42, MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6):
   - Pendiente: test in-game (boss x1.35 visible; retail angels retail; lobo
     1.25; slow 0.675; estabilidad) -> verified entry #6.
 
-=== S74 (2026-12-06) — TIMER DE ESTADO vs ANIMACION VISUAL (la pausa post-ataque) ===
-MECANISMO (verificado, familia angel — generico a toda criatura):
-  Handler de estado de ataque: ChangeAnimation(anim, 8) [VISUAL] +
-  SetTimerAfter(GetAnimLength(anim)) [FSM: cuanto dura el ESTADO].
-  - GetAnimLength = Engine, devuelve la duracion RETAIL (no escala con [0x814]).
-  - Al expirar el timer llega ETimer -> handler del estado siguiente (ev9 en
-    angel) decide (target search / siguiente ataque / recovery).
-  => Si aceleras SOLO la visual (v41/v42), el modelo termina en dur/MULT y se
-  queda en el ULTIMO FRAME hasta que vence el timer retail:
-     congelado = dur x (1 - 1/MULT)   (x1.25 = 20%, x1.35 = 26%, x1.5 = 33%).
-  => FIX (v43): dividir el argumento de SetTimerAfter por el MISMO MULT en los
-  sites de ATAQUE unicamente (spawn/rise/recovery quedan retail: sus anims no
-  estan aceleradas; tocarlos daria el bug INVERSO: estado termina antes que
-  la anim).
-SITES SetTimerAfter familia angel: Attack_01 0x35158623, Attack_02 0x35158AEA
-(redirigidos en v43 a CAVE_TIMER 0x359BB800); spawn 0x35157371, recovery-ciclo
-0x35157502 (arg = [0x7e0] = s15 Recovery Time), Rise_Front 0x35157684 (retail).
-IAT: [0x354be278] = CRationalEntity::SetTimerAfter(M) (__thiscall, arg stack).
-THUNK .text 0x353FD4FA = jmp [0x354be278] — alcanzable rel32 desde caves .exp2.
-TRUCO EIP (leer datos del cave sin direccion absoluta):
-  call $+5 / pop eax / fdiv [eax+disp32]   (eax = VA de la instruccion pop).
-ENCODING: fdiv m32 = D8 /6 (D8 35 abs / D8 B0 [eax+disp32]); /7 = FDIVR (¡al reves!).
+V44 APLICADO (entitiesmp.dll v42 -> v44, MD5 ca2a2d8e9a85cfe8078586474273f408):
+TIMERSYNC — el fin de los estados de ataque se sincroniza con la anim acelerada.
+  - Los handlers de entrada de ataque agendan el fin del estado con
+    SetTimerAfter(GetAnimLength(anim)): duracion RETAIL (0x3515f8b0 = wrapper
+    GetAnimLength; IAT 0x354be278 = CRationalEntity::SetTimerAfter(float),
+    thiscall ret 4; thunk .text 0x353FD4FA = jmp [IAT]). Con anim xMULT el
+    modelo termina el gesto antes y queda CONGELADO el (1-1/MULT) del largo.
+  - CAVE_TIMER_ANGEL @ VA 0x359BB800 (file 0x6EF400, 42B): gate
+    [ecx+0x38ac]==0x9C; dur /= MULT leido del MISMO dword del CAVE_ANGEL
+    (VA 0x359BB668 = file 0x6EF268) via truco EIP (call $+5/pop eax +
+    mov eax,[eax-0x1A9]); fdiv [esp] = D8 34 24 (ojo: D8 24 24 = FSUB);
+    tail-jmp al thunk. Sites: 0x35158623 (Attack_01) + 0x35158AEA (Attack_02,
+    el mismo handler que lanza las 10 espadas). = reconstruccion del v43.
+  - CAVE_TIMER_WOLF @ VA 0x359BBA00 (file 0x6EF600, 42B): igual, gate ==0x6A,
+    MULT <- dword del CAVE_A del lobo (VA 0x359BB45C = file 0x6EF05C).
+    Sites: 0x3517d6a8 (Attack_01, evento 0x052C000B) + 0x3517e06d (Attack_02,
+    evento 0x052C0008).
+  - Sites = E8 rel32 + 90 (6B, mismo footprint del FF 15 IAT). El estado
+    termina justo con la anim: sin congelado y cadencia REAL x1.25/x1.35.
+  - Puntos de tuneo (hex, 4B LE float) — anim Y timer a la vez:
+      angel: file 0x6EF268 (1.35f = 3F AC CC CD)
+      lobo:  file 0x6EF05C (anim A + timer) + 0x6EF09D (anim D) (1.25f = 3F A0 00 00)
+  - NO tocados (retail): wolf 0x3517cf81 (Struck-replay), 0x3517d112,
+    0x3517d294 (Rise_Front), 0x3518046b; angel 0x35157371/0x35157502/0x35157684/
+    0x351598e1/0x35159a72/0x35159bf4/0x3515b3d7/0x3515c0f6/0x351600bd/0x35161ba2
+    (los fns 'Attack_01'/'Attack_0%d' en 0x3515b2e0/0x3515bfc0 son del
+    ARCHANGEL — tabla B eventos 0x056A000X — NO del boss).
+  - Verificado: estatica 97/97 x2 + unicorn 28/28 (boss 2.0->1.4815 = el valor
+    documentado del v43; lobo 2.0->1.6; retail sin cambios; retune live;
+    x87 TOP balanceado; 16 corridas). Bug FSUB/FDIV atrapado por la bateria.
+  - Pendiente: test in-game (lobo sin pausita + paladin como v43 + retail
+    retail + slow combinable + estabilidad) -> verified entry #7.
+
+V45 APLICADO (entitiesmp.dll v44 -> v45, MD5 f8a548a862e61599242dd724db34818e):
+GHOSTFIX — el pedido de anim de ATAQUE ya nunca se descarta por dedup.
+  CAUSA DEL FANTASMA: la variante C (0x3516ab20, ruta by-NAME via wrapper D
+  0x35172190, 64 sites en todas las familias) hace IsAnimationPlaying(animID,-1)
+  != 0 => BAIL silencioso. Los bloques de golpe (lobo 0x3517fd80/0x3517fec0,
+  boss 0x351a96c7/0x351a9940) piden 'Attack_01/02' por nombre + PlaySoundA +
+  timers => si la anim previa sigue "playing", suena y NO se ve (y el golpe
+  llega tarde/raro via [0x39ac]+[0x39d0]).
+  - CAVE_C_NDEDUP @ VA 0x359BBC00 (file 0x6EF800, 160B) = clon de C SIN el
+    chequeo IsAnimationPlaying (locks freeze/stun hopGet CONSERVADOS; SEH
+    omitido; thunks 0x353FD5CC/0x353FD9B6/0x354BD8B5; 0.05f inmediato).
+  - CAVE_D del lobo: call interno (VA 0x359BB4CC) retarget -> C_NDEDUP.
+  - CAVE_D_ANGEL @ VA 0x359BBE00 (file 0x6EFA00): gate [esi+0x38ac]==0x9C;
+    boss => speed=[0x814]x1.35 (dword compartido 0x6EF268 via truco EIP) +
+    C_NDEDUP; no-boss => pop esi; pop ebp; jmp 0x35172190 (retail exacto).
+  - Sites del boss retarget: 0x351A96C7 ('Attack_01') + 0x351A9940 ('Attack_02').
+  - .exp2 0x12C00 -> 0x13000; EOF 0x6EFC00.
+  - INTACTOS: King_Attack del boss (0x351a9807/0x351a9a05), Idle/Run de todos,
+    los 20 sites D de knights/resto del zoo, [0x39d0]/[0x39cc] (deadlines de
+    golpe — follow-up posible), creatures.dat.
+  - Verificado: estatica 38/38 + unicorn 14/14 (prueba A/B: C retail con anim
+    'playing' NO llega al vt [el bug]; C_NDEDUP SI [el fix]; locks intactos;
+    velocidades 1.25/1.35; retune live; regresion v44 2.0->1.4815/1.6).
+  - Pendiente: test in-game (sin fantasmas, back-to-back visibles, retail
+    intacto, stun/freeze sigue bloqueando) -> verified entry #8.
+
+V46-BETA APLICADO (v45 -> v46, MD5 24f591da46a078e756bf39bf862e600a, mismo
+tamano — solo reescritura del CAVE_TIMER_ANGEL + dword nuevo):
+  BETA CLOCK del PALADIN (test del usuario): timer de estado = len/(1.35xBETA)
+  con BETA_CLOCK = dword nuevo @ file 0x6EF450 (VA 0x359BB850) = 2.0f =>
+  el clock de seguridad muere a la MITAD del anim x1.35 (37% del retail).
+  BETA=1.0 = exactamente v45. Editable con hex editor (float LE) + reinicio.
+  Lobo sin cambios (len/1.25). Retail knights sin cambios (gate 0x9C).
+  NOTA: v45 (no-dedup) NO curo el fantasma segun el test del usuario — ver
+  S76/6i para los siguientes sospechosos (origen del sonido, locks hopping).
+
+V47 APLICADO (v46 -> v47, MD5 c78a19bc86da49e7d1f4f6ed01073d1e, diff = 4
+bytes: solo BETA_CLOCK @ 0x6EF450 de 2.0f a 1.10f):
+  CONFIRMADO IN-GAME (test del usuario con v46 BETA=2.0): el estado de ataque
+  muere cuando muere el ETimer — la FSM NO espera el fin del anim (el swing
+  se corto justo a la mitad). => clock == anim exacto (v44/v45) deja una
+  carrera de cuantizacion: el timer puede sobrevivir 1-3 frames al anim ya
+  completado = ventana muerta = "traba" percibida.
+  v47: clock = len/(1.35 x 1.10) = 90.9% del anim (margen ~3 frames).
+  Tabla float LE @0x6EF450: 1.00=00 00 80 3F (v45) | 1.05=66 66 86 3F |
+  1.10=CD CC 8C 3F (default) | 1.25=00 00 A0 3F | 2.00=00 00 00 40.
+  Respuesta a la pregunta de vel de ataque: el clock YA escala con la
+  duracion real de cada swing + el MULT de anim; no requiere escalar por
+  stat. Borde unico: slow/haste [0x814] (si el boss es ralentizado, el anim
+  se alarga y el clock no lo sigue — hacer que el cave lea [0x814] si llega
+  a importar). Con el clock no-bindante, la cadencia la controla el juego.
+
+V48 APLICADO (v47 -> v48, MD5 aaae85aa3b820bea6f2dee361bf915b5, mismo tamano
+— solo reescritura del cave de timer del LOBO + dword nuevo):
+  ESTRATEGIA CONFIRMADA (paladin, entry #10) EXTENDIDA AL BERSERKER WOLF:
+  timer de estado del lobo = len/(1.25 x BETA_WOLF) con BETA_WOLF = dword
+  nuevo @ file 0x6EF650 (VA 0x359BBA50) = 1.10f => el clock del lobo muere
+  al 90.9% del anim x1.25 (~3 frames antes, el mismo margen confirmado).
+  BETA_WOLF=1.0 = v47 exacto para el lobo. El anim del lobo NO cambia
+  (sigue a x1.25; el MULT animD de strikes 0x6EF09D intacto).
+  PALADIN SIN CAMBIOS (BETA angel 1.10 confirmado @ 0x6EF450).
+  Tabla float LE @0x6EF650: 1.00=00 00 80 3F | 1.05=66 66 86 3F |
+  1.10=CD CC 8C 3F (default) | 1.25=00 00 A0 3F.
