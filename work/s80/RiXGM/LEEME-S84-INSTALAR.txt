@@ -1,0 +1,172 @@
+================================================================================
+LEEME-S84 — POR QUÉ SE CERRABA EL JUEGO Y CÓMO QUEDÓ ARREGLADO
+RiXGames — Rakion v925 — Sesión S84 — 2026-12-07
+================================================================================
+
+RESPUESTA CORTA
+----------------
+Tu DLL estaba BIEN compilada y bien instalada. El que cerraba el juego era
+el PROPIO rix.exe: trae un sistema de integridad que calcula el MD5 de los
+DLL del Bin\ (Buddy2.dll incluido) y si no coinciden con su lista interna
+llama a exit(1) SILENCIOSAMENTE — sin ventana de error, sin nada. Por eso
+"se cerraba de una". Esta sesión lo descompuse completo y el DLL nuevo
+trae el antídoto (guard de integridad).
+
+--------------------------------------------------------------------------------
+PARTE 1 — QUÉ DESCUBRÍ DENTRO DE TU RIX.EXE (todo verificado por descompilo)
+--------------------------------------------------------------------------------
+rix.exe (el de MD5 BAE5928C...) tiene un sistema de auto-verificación
+(clase CMD5CheckSum, herencia del Rakion retail) que hace:
+
+1. Una tabla interna con el MD5 "esperado" de 17 DLL de soporte, entre
+   ellos Bin\Buddy2.dll (esperado A03A9A44...). Los 9 DLL "moddeables"
+   (Engine, EntitiesMP, GameMP, UIToolKit, KeyHook, Shaders, ...) están
+   en otra lista SIN hash: por eso Raiber y tu entitiesmp v48 parchado
+   nunca molestaron. Buddy2.dll NO está en esa lista libre -> está en la
+   lista PROTEGIDA. Al reemplazarlo por nuestro DLL: chequeo falla ->
+   exit(1) silencioso -> juego cerrado.
+
+2. El chequeo corre en 6 puntos: 2 al arrancar (init) y 4 al conectar al
+   broker/login. El "kill" es literalmente:
+       push 1; call [MSVCR100!exit]
+   ...sin MessageBox. Cierre instantáneo y mudo. Eso es EXACTAMENTE lo
+   que viste.
+
+3. Los strings "IAT Check - 0x00400000" que encontré de paso NO son
+   anti-hook: son chequeos de existencia de Classes\save.dat y rakion.bin
+   (con MessageBox; si te apareciera es OTRO problema). No hay ningún
+   chequeo anti-hook de IAT: Raiber redirige una llamada dentro del propio
+   rix.exe (sección .raib) y el juego lo tolera. Nuestro hook del chat
+   NUNCA fue el problema.
+
+4. Tu DLL compilada estaba perfecta a nivel de cargador: rix.exe importa
+   CreateBuddy2 POR NOMBRE (slot 0x5FE010), el original lo exporta por
+   nombre y ordinal 1, nuestro DLL exporta lo mismo, la convención de
+   llamada es cdecl de 1 argumento (el llamador limpia la pila en
+   0x4907D2: add esp,4) y NADIE más importa Buddy2.dll. Cero errores
+   nuestros en esa capa — lo decimos para que no dudes del FASE 1.
+
+--------------------------------------------------------------------------------
+PARTE 2 — EL ARREGLO (FASE 1.5: "integrity exit-guard")
+--------------------------------------------------------------------------------
+El DLL nuevo intercepta exit(1)/_exit(1) de rix.exe ANTES de que el juego
+arranque (se instala en DllMain, que corre garantizado antes del punto de
+entrada del exe — el mismo truco de orden que usa el cargador de Windows):
+
+- Si el sistema de integridad intenta matar el juego: RiXGM lo DETIENE,
+  anota en RiXGM.log la línea "integrity-guard: exit(1) intercepted,
+  caller 0x........" (el 0x... te dice QUÉ chequeo fue) y el juego
+  CONTINUA por el camino del éxito.
+- El cierre NORMAL del juego (exit(0)) se respeta: se apaga limpio como
+  siempre.
+- Seguridad del parche: solo se instala si el slot del IAT contiene
+  exactamente MSVCR100!exit de TU build (GetProcAddress comparado byte a
+  byte). Si tu rix.exe fuera otro, el guard se auto-desactiva y lo dice
+  en el log. Mismo principio de "compuerta" que el hook del chat.
+- Interruptor: RiXGM.ini -> [integrity] exit_guard=1 (pon 0 para
+  desactivarlo y comparar con el comportamiento de antes).
+
+NOTA SERVIDOR: si al LOGUEAR te rechaza con un error de huella/fingerprint,
+es porque cambiar Buddy2.dll también puede cambiar la huella que reporta tu
+cliente. Es TU servidor: aprueba la nueva con
+    .\servidor.ps1 approve-fingerprint <MD5-que-aparece-en-el-log-del-World>
+(el archivo config\huellas-v925.txt se relee en cada login; ya tienes 71
+huellas aprobadas de tus iteraciones anteriores — es el mismo flujo de
+siempre).
+
+--------------------------------------------------------------------------------
+PARTE 3 — TU PREGUNTA: ¿LOS COMANDOS GM VIVEN EN EL CLIENTE?
+--------------------------------------------------------------------------------
+Casi todos viven en el SERVIDOR, y sí — como /observer — el servidor
+valida quién los puede usar:
+
+- El cliente SOLO manda texto de chat. El GameServer ve el "/" y decide si
+  tu cuenta tiene autoridad (columna Authority de la tabla user en la BD +
+  [GM] Enabled=1 en el ini del servidor + GmOperationAllowedIps para los
+  comandos remotos).
+- Comandos ya presentes en TU servidor (verificados en el decomp, lista
+  completa en memory/DICCIONARIO-PROTOCOLO-V925.txt):
+    /observer  /observador  /spectator   (modo observador)
+    /avanzar   (avanzar ronda)  /aviso  (anuncio global)
+    /servidor  /roominfo <id>   /addbot
+  ESOS FUNCIONAN HOY SIN NINGÚN DLL: sube el Authority de tu cuenta en la
+  BD, activa [GM] en el ini del servidor, reinicia, y escríbelos en el chat.
+- Lo que el DLL le agrega (FASE 2, /rix): teclado corto (teclas Fx que
+  envían esos comandos por ti), menú, automatismos y cosas puramente
+  visuales del cliente. NO puede inventar poderes que el servidor no
+  acepte — y eso es bueno: significa que tu DLL no puede ser usado por
+  otro jugador para conseguir poderes.
+
+O sea: "más comandos de GM" = (a) activar los del servidor HOY (BD + ini),
+y (b) la capa de comodidad del DLL cuando llegue la FASE 2.
+
+--------------------------------------------------------------------------------
+PARTE 4 — RECOMPILAR Y REINSTALAR (2 minutos)
+--------------------------------------------------------------------------------
+1. Recompila igual que antes: doble clic en build.bat (o abres
+   RiXGM.sln -> Release + Win32 -> Compilar). Sale build\Release\Buddy2.dll
+   (el MD5 será distinto al de S83 — es lo esperado).
+2. Copia a Bin\ del cliente:
+       Buddy2.dll    (el recién compilado)
+       RiXGM.ini     (el actualizado: trae la sección [integrity])
+   (Buddy2_orig.dll ya lo tienes renombrado de la vez pasada — déjalo.)
+3. Arranca el juego.
+
+--------------------------------------------------------------------------------
+PARTE 5 — PRUEBA DE ACEPTACIÓN (qué debe pasar ahora)
+--------------------------------------------------------------------------------
+1. El juego ARRANCA y llega a la pantalla de login.   <- el arreglo
+2. Abre Bin\RiXGM.log. Debe decir:
+       ---- RiXGM 1.0-fase1 loading (buddy2 slot) ----
+       exit-guard ON: exit=1 _exit=1 (integrity self-checks neutralized)
+       buddy_orig loaded: CreateBuddy2=0x....
+       host rix.exe base=0x00400000 ...
+       api ?SendChatDataInGame@CNet@@... -> OK
+       hook OK: SendChatDataInGame IAT 0x5FE094 -> ...
+       RiXGM 1.0-fase1 ready. ...
+   Y si el sistema de integridad intentó matar el juego, verás además:
+       integrity-guard: exit(1) intercepted, caller 0x........
+   (cada línea de esas es PROF de la diagnosis: 0x426A91 etc. = chequeo
+   de login; 0x589xxx/0x59Exxx = chequeo de arranque; tabla en el código).
+3. Si el login te rechaza por huella: apruébala en el servidor
+   (Parte 2, nota servidor) y vuelve a loguear.
+4. Entra a una PARTIDA y chatea: aparece la línea "ingame-chat ..." en
+   RiXGM.log (el chat sigue funcionando igual — el hook reenvía todo).
+5. F7 dentro de la partida manda "[RiXGM] modo GM activo".
+
+Con 1-5 verdes: FASE 1 aprobada y arrancamos FASE 2 (parser /rix + teclas
+GM que disparan los comandos del servidor).
+
+SI ALGO SALE MAL
+----------------
+- El juego se cierra OTRA VEZ de una: abre Bin\RiXGM.log y míralo:
+  * No existe el log -> el DLL ni siquiera cargó (revisa que Buddy2.dll
+    nuevo esté en el MISMO Bin\ del rix.exe).
+  * El log existe y llega a "exit-guard ON" pero luego nada -> mándame
+    las últimas 10 líneas.
+  * El log tiene "integrity-guard: exit(1) intercepted" a montones y aún
+    así se cierra -> mándame el log completo (sería un kill distinto —
+    p.ej. TerminateProcess — y lo neutralizo igual).
+- El chat de amigos (buddy) muere: falta/renombrado Buddy2_orig.dll.
+- Raiber deja de funcionar: no debería (no compartimos nada); si pasara,
+  borra nuestro Buddy2.dll y mándame el RiXGM.log.
+
+ROLLBACK (10 segundos)
+----------------------
+Borra Buddy2.dll (el nuestro) + RiXGM.ini + RiXGM.log, renombra
+Buddy2_orig.dll -> Buddy2.dll. Cliente 100% original. (La huella MD5 del
+sistema de huellas solo mide archivos XFS + lo que el chequeo decida
+reportar — y el guard ni toca disco.)
+
+QUÉ ARCHIVOS CAMBIARON EN ESTA SESIÓN (para tu registro)
+--------------------------------------------------------
+  work/s80/RiXGM/src/rixgm.cpp ...... +guard de integridad (DllMain) y
+                                       logging de detach (~160 líneas)
+  work/s80/RiXGM/RiXGM.ini .......... sección [integrity] exit_guard
+  memory/CACHE.md ................... §15 S84
+  memory/LEARNING.md ................ lecciones S84
+  memory/WORKLOG.md ................. entrada S84
+  memory/DICCIONARIO-CLIENTE-RIX.txt  §12 mapa COMPLETO del sistema de
+                                       integridad (todas las direcciones)
+  scripts/s84_verify.py ............. verificador 23/23
+================================================================================

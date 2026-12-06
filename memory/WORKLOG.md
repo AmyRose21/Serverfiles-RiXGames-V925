@@ -1008,3 +1008,212 @@ untouched.
 build\Release\Buddy2.dll + MD5 on screen; then FASE 1 install test
 (RiXGM.log "fase1 ready" -> in-match chat line -> F7 announce); then
 FASE 2 HUD / FASE 3 lobby chat+frames / FASE 4 creature spawn per S81 plan.
+
+---
+
+## S83 — 2026-12-07 — C3865 FIX: MSVC refuses __thiscall on free functions
+**User**: build.bat on their VS 2026 failed: rixgm.cpp(224,26) error C3865
+"'__thiscall': solamente se puede utilizar en funciones miembro nativas".
+First REAL-compiler run of the S80 source (S80-S82 were static-verified
+only — the oracle finally spoke).
+**Root cause**: Hook_SendChatDataInGame was declared `static void
+RIX_THISCALL ...(...)` — a FREE function. MSVC allows __thiscall ONLY on
+native member functions; on FUNCTION POINTER types it is legal since
+VS2015 (proof: the line-91 typedef produced no error, only line 224 did).
+**Fix (+29/-3 lines, 4 surgical hunks, nothing else touched)**:
+1. Hook redeclared with the canonical thiscall-hook trampoline:
+   RIX_HOOKCC = __fastcall (MSVC) / __attribute__((fastcall)) (MinGW)
+   + dummy 2nd parameter (void* /*edx*/). ABI identical to the thiscall
+   slot the game calls: ECX=self (fastcall arg 1), EDX=scratch (arg 2,
+   thiscall callers never set it), text/flag on stack, callee-cleans
+   both conventions ("ret 8"). Works on MSVC AND MinGW x86.
+2. RIX_THISCALL macro now documented as FUNCTION-POINTER-TYPES-ONLY
+   (long comment: the C3865 rule + why line 91 is legal).
+3. #define _CRT_SECURE_NO_WARNINGS 1 before includes (fopen/strncpy
+   C4996 noise at /W4 silenced; no /WX in the vcxproj — never an error).
+4. Header comment "Fix S83" note.
+**Verification**: scripts/s83_verify.py 25/25 (brace/paren balance, ZERO
+__thiscall-on-free-function left, exact trampoline signature, pass-through
+call (self,text,flag) intact, diff-vs-S80 removals == exactly the 3
+replaced lines, 7/7 engine.dll symbol names, thunk/stub/SEH/IAT constants
+intact). NEW capability: g++ -fsyntax-only + scripts/winstub/windows.h +
+sed-transform of __try/__except = real-compiler parse on Linux (exit 0,
+-Wall -Wextra clean apart from expected x86-attribute-ignored warnings on
+x64). Still NO MSVC in the sandbox — the user's VS 2026 is the oracle.
+**Known limitation registered**: the MinGW path CANNOT compile rixgm.cpp
+as-is: GCC has no MS SEH (__try/__except in SendInGameChat, S80 legacy;
+the naked thunk is already _MSC_VER-guarded). User is on MSVC v145, so
+the fallback stays dormant — guard it with #if defined(_MSC_VER) before
+ever relying on build-mingw.bat.
+**Delivery**: RiXGames-GMDLL-C3865FIX-S83.zip (src/rixgm.cpp + 2-line fix
+in LEEME-VS2026-COMPILAR.txt + LEEME-S83-C3865-FIX.txt + scripts/
+s83_verify.py + scripts/winstub/windows.h + memory updates). NO game
+files touched; .sln/.vcxproj/.def/.ini/build.bat untouched.
+**Pendiente**: user re-runs build.bat -> build\Release\Buddy2.dll (MD5 on
+screen) -> FASE 1 acceptance (RiXGM.log "fase1 ready" -> in-match chat
+line logged -> F7 announce visible) -> then FASE 2 HUD / FASE 3 lobby
+chat + frames (protocol dict ready) / FASE 4 creature spawn.
+
+---
+
+## S83b — 2026-12-07 — USER BUILD VERIFIED + DLL identity (no code changes)
+**User**: uploaded 2 DLLs asking "con el buddy2 ya tengo los comandos gm?"
+  upload/Buddy2.dll  130560 B md5 7fe149cd17a3a4f7b03294d22cd5b251
+  upload/buddy2.dll  189440 B md5 30aa9ac4468cc32f756593470a5d4a5c
+**Identification (pefile, scripts/s83b_identify.py)**:
+- Buddy2.dll (UPPERCASE) = THE USER'S RiXGM BUILD: link time 2026-12-06
+  21:41 UTC (one minute after the S83 zip landed), x86, exports
+  CreateBuddy2 BY NAME, imports ONLY kernel32(82)+user32(1) exactly per
+  the S81 vcxproj, sections .text/.rdata/.data/.fptable/.rsrc/.reloc,
+  ALL FASE-1 markers present (RiXGM.log/.ini, Buddy2_orig.dll,
+  "[RiXGM] modo GM activo", "fase1 ready", "ingame-chat",
+  "buddy_orig loaded").  => C3865 FIX CONFIRMED WORKING: FASE 1 IS
+  COMPILED. S83 acceptance step 1/4 DONE (compile).
+- buddy2.dll (lowercase) = the ORIGINAL game DLL (link 2012-11-07,
+  WS2_32 x23 imports = buddy chat networking, zero RiXGM strings).
+**Answer given**: NO GM commands in FASE 1 — it is the FOUNDATION (chat
+hook + logging + CNet capture + F7 announce hotkey). GM commands =
+FASE 2 ("/rix ..." command parser on the working hook), FASE 3 (lobby
+chat/frames), FASE 4 (creature spawn). Quick-win told to user: the
+server already parses "/" chat commands with NO dll needed (/observer
+/observador /spectator /avanzar /aviso /servidor /roominfo /addbot) —
+requires DB user.Authority + server ini [GM] Enabled=1 (dict lines
+77-82, 100-108).
+**Pendiente**: FASE 1 in-game acceptance steps 2-4 (install: original ->
+Buddy2_orig.dll + build Buddy2.dll + RiXGM.ini in Bin\; RiXGM.log
+"fase1 ready"; in-match chat line logged; F7 announce visible). Then
+FASE 2 command parser.
+**Delivery**: RiXGames-GMDLL-BUILDOK-S83b.zip (memory only — no code,
+no game files).
+
+---
+
+## S83c — 2026-12-07 — user fear "I lose the chat?" -> doc gap fixed (no code)
+**User**: "espera!! pero si el buddy chat... eso es el chat del juego. Si eso
+lo descompone no podre usar el chat no?" — fear that the Buddy2 proxy kills
+the game chat. Answered NO with the S80 design facts; the doubt revealed a
+documentation gap: LEEME-RiXGM-INSTALAR.txt explained the mechanics but not
+the TWO-CHAT distinction upfront.
+**Fix**: new section "NO PIERDES NINGUN CHAT - POR QUE" at the TOP of
+LEEME-RiXGM-INSTALAR.txt (right after QUE ES ESTO): proxy vs destructive
+replacement, jmp pass-through to Buddy2_orig.dll, the two chats (buddy
+social -> Buddy2.dll proxy; MATCH chat -> CNet::SendChatDataInGame in
+engine.dll, NOT Buddy2 at all — hook is pass-through observe+forward),
+safety nets (missing orig => only buddy window dies, 10-s rollback,
+zero disk modifications). No code changed.
+**Lesson**: install docs for game-modding tools must preempt the #1 fear
+("will this break my game?") BEFORE the steps; mechanics sections alone
+do not reassure.
+**Delivery**: RiXGames-GMDLL-CHAT-DOC-S83c.zip (LEEME-RiXGM-INSTALAR.txt +
+memory). NO code, NO game files.
+
+## S84 — FASE 1 CRASH SOLVED: rix.exe self-integrity exit-guard
+**User report**: installed the compiled Buddy2.dll (+ original renamed to
+Buddy2_orig.dll) -> "se cierra de una el juego" (instant close, no dialog).
+Also asked whether GM commands live client-side with server validation.
+
+**Root cause (100% static-RE verified, no Windows needed)**:
+rix.exe has a live CMD5CheckSum self-integrity system: checker fn 0x43EA10
+MD5s Bin\ DLLs + XFS files against a baked .rdata table (Bin\Buddy2.dll ->
+expected MD5 A03A9A44...); six call sites (0x426A4D/0x4273E3/0x42A0EC/
+0x42A6FF broker-login + 0x589866/0x59E8C3 startup-init) compare the result
+and kill with SILENT MSVCR100!exit(1) (0x426A8B-91; second gate 0x426AA6 via
+0x43F2B0). Replacing Buddy2.dll trips it. The "IAT Check - 0x00400000/1"
+strings turned out to be save.dat/rakion.bin EXISTENCE checks (MessageBox +
+exit), not anti-hook; NO anti-IAT-hook check exists (Raiber's .raib call
+redirect survives). FASE-1 loader mechanics were perfect: rix.exe imports
+CreateBuddy2 BY NAME (IAT 0x5FE010), original exports ordinal 1 by name,
+call site 0x4907B9 is cdecl 1-arg (caller cleans at 0x4907D2), nobody else
+imports Buddy2.dll, original has no self-load strings xrefs.
+
+**Fix delivered (S84)**: integrity exit-guard in rixgm.cpp — installed in
+DllMain (guaranteed before any check runs): rix.exe IAT slots 0x5FEE98
+(exit) / 0x5FED04 (_exit) -> Guard_exit/Guard_uexit; non-zero code = log
+caller VA + RETURN (the check's success path continues); zero = forward to
+the real CRT (normal shutdown intact). Install is build-verified (slot must
+equal GetProcAddress(crt,"exit")) and has an ini kill-switch
+([integrity] exit_guard). RiXGM.ini gained the [integrity] section.
+Verification: scripts/s84_verify.py 23/23 (guard + full S80-S83 regression
++ g++ -fsyntax-only; winstub extended with GetModuleHandleExA).
+RE toolkit saved: scripts/s84_client_scan.py + s84b/c/d/e/f/g.py.
+Memory: DICCIONARIO-CLIENTE-RIX.txt §12 (full integrity map), CACHE.md §15,
+LEARNING.md S84.
+
+**Also answered**: GM commands are SERVER-side (user.Authority in DB +
+[GM] ini + GmOperationAllowedIps); like /observer, the client just sends
+chat text. The DLL (FASE 2 /rix) will be a command launcher/QoL, not a
+power source; server-side "/" commands work TODAY without any DLL.
+
+**Next**: user rebuilds (build.bat), reinstalls, expects either a clean
+start or RiXGM.log lines "integrity-guard: exit(1) intercepted, caller
+0x...". If login is rejected by the fingerprint policy ->
+.\servidor.ps1 approve-fingerprint <md5>. THEN FASE 1 acceptance steps
+2-4 (chat log line + F7) -> FASE 2 (/rix parser on the existing hook).
+
+## S85 — 2026-12-07 — "me saco apenas entre a la seleccion" SOLVED (3 root causes)
+**User report**: S84 build installed, game reaches the server/character
+selection and closes. RiXGM.log (uploaded) shows: FASE-1 init perfect in
+every run, exit-guard ON, exit(1) intercepted at caller 0x426AAE (kill #2,
+once, exactly at selection time), and — the smoking gun —
+"buddy_orig MISSING / buddy_orig=0x00000000" in EVERY run.
+
+**Root causes (all verified by fresh static RE, scripts s85*.py)**:
+1. INTEGRITY KILL (real): the "second check" 0x43F2B0 (called at all 4
+   broker-login connect sites 0x426A9D/0x42753C/0x42A24C/0x42A857; body
+   spans 0x43F2B0..0x440B2C, plain ret, ecx=checker obj) builds 18
+   {full-path, expected} pairs from the baked .rdata table
+   (file 0x201274..0x201704) and hands them to verdict 0x43DF00.
+   0x43DF00 walks the 0x38-byte pairs: 0x43DCD0 MD5s the file on disk
+   (CreateFileA/GetFileSize/malloc/ReadFile; missing file -> empty string
+   -> also fails) and compares via 0x440BE0 strncmp + length equality.
+   ANY mismatch -> AL=0 -> caller does push 1; call [exit] (0x426AA8).
+   THE OBFUSCATION (solved live): expected = swapTuples(baked) where
+   swapTuples swaps s[i]<->s[i-2] for i=2,5,8..<32 (an INVOLUTION).
+   PROOF: swapTuples("A03A9A44CC8623C57F9567435A0A4D5C") ==
+   30AA9AC4468CC32F756593470A5D4A5C == MD5(user's original buddy2.dll).
+   So the original always passed; our compiled DLL (7FE149CD...) never.
+   (This also closes the S83b open question: the user's 2012 buddy2.dll
+   IS the expected file — the table entry was simply obfuscated.)
+2. S84 GUARD ABI BUG: the guards were __cdecl and RETURNED from a call
+   site compiled as noreturn (`push 1; call [exit]`, caller never cleans)
+   -> every swallow left ESP 4 bytes short for the rest of the connect
+   function. Guards are now __stdcall (ret 4) -> swallowed kill returns
+   with the stack exactly as the pass path expects.
+3. BUDDY_ORIG NEVER LOADED: bare-name LoadLibraryA("Buddy2_orig.dll")
+   searches the EXE dir/CWD, not necessarily our DLL's folder ->
+   CreateBuddy2 fell back to the NULL stub -> buddy object NULL ->
+   crash at the buddy UI init (selection/lobby). Now loaded by FULL PATH
+   derived from our own module (GetModuleFileName + LoadLibraryExA +
+   LOAD_WITH_ALTERED_SEARCH_PATH), with GetLastError logged, and the
+   naked thunk logs when CreateBuddy2 is invoked without the orig.
+
+**The S85 FIX (rixgm.cpp, version 1.1-fase1)**:
+- PRIMARY — honest pass: at DllMain (before any check can run) rewrite
+  the 32 baked chars at rix.exe VA 0x60136C with
+  swapTuples(MD5(our own file on disk, uppercase hex)). The embedded
+  RFC-1321 MD5 is compiled+verified against Python hashlib (44/44 checks
+  in scripts/s85_verify.py, incl. padding edges 55..65/127/128 and a
+  chunked file hash). Verified-then-written: retail baked value + the
+  "Bin\Buddy2.dll" path string at 0x601390 are content-checked first;
+  build mismatch -> SKIPPED + logged (guard still covers). Ini gate
+  [integrity] patch_buddy2_hash=0. Rebuild-proof (self-hash at runtime).
+  Memory-only: disk MD5s unchanged, huella unchanged (it hashes the 9
+  name-only DLLs + XFS, not this 18-entry table) — no server approval.
+- Guard ABI fix (above), orig path fix (above), NULL-stub logging thunk,
+  version bump, winstub extended (CreateFileA/ReadFile/LoadLibraryExA/
+  GetLastError), s85_integrity_deep/b/c/d/e/f/g/h/i.py RE toolkit saved.
+
+**Corrected S84 map (the dictionary §12 had wrong function spans)**:
+0x43EA10 = the FINGERPRINT/huella builder (9 name-only DLLs + XFS),
+span ~0x43EA10..0x43F2AF; 0x43F2B0 = the file-hash check (18 entries,
+span 0x43F2B0..0x440B2C, ends `ret`); 0x43DF00 = the verdict
+(thiscall, ret 4, resets obj+0x54=0 on the pass path); 0x43DCD0 = the
+per-file MD5; 0x43E4B0 = the swapTuples expected transform;
+0x440BE0 = strncmp helper; 0x441D20 = pair-list push (0x38 stride).
+
+**Next**: user rebuilds (build.bat), reinstalls (Buddy2_orig.dll next to
+the new Buddy2.dll), expects in RiXGM.log: "integrity-hash: ... patched"
++ "buddy_orig loaded: CreateBuddy2=0x..." and NO exit(1) at selection.
+Then FASE 1 acceptance (in-match chat line + F7 announce) -> FASE 2.
+**Delivery**: RiXGames-GMDLL-SELECTIONFIX-S85.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S85-INSTALAR.txt + WORKLOG; memory updated in repo).

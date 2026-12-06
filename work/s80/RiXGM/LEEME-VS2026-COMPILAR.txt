@@ -1,6 +1,6 @@
 ================================================================================
 LEEME-VS2026 — COMPILAR RiXGM (DLL MODO GM) CON VISUAL STUDIO 2026
-RiXGames — Rakion v925 — Sesion S82 — 2026-12-07
+RiXGames — Rakion v925 — Sesiones S82-S83 — 2026-12-07
 ================================================================================
 
 QUE ES ESTO
@@ -140,7 +140,9 @@ build-mingw.bat               ruta alternativa con MinGW-w64 i686
 src/RiXGM.vcxproj              proyecto Win32, toolset v145, /MT, /W4,
                               ModuleDefinitionFile=src\RiXGM.def
 src/RiXGM.vcxproj.filters      agrupacion en el Explorador de soluciones
-src/rixgm.cpp                 FUENTE FASE 1 (sin cambios vs S80)
+src/rixgm.cpp                 FUENTE FASE 1 (S83: fix C3865 - el hook
+                              ahora usa el trampolin __fastcall;
+                              todo lo demas igual que en S80)
 src/RiXGM.def                 export CreateBuddy2 (modo thunk)
 src/RiXGM-fwd.def             export forwarder (alternativo)
 RiXGM.ini / LEEME-RiXGM-INSTALAR.txt   configuracion y guia de instalacion

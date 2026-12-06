@@ -455,3 +455,135 @@
    staging by overlaying zips in DELIVERY ORDER (S80 then S81 memory/),
    else older memory clobbers newer. Extract-order discipline = data
    integrity for free.
+
+## S83 — MSVC calling-convention legality is context-dependent; a real compiler in the loop changes the QA game
+1. **MISS (S80): __thiscall legality depends on WHERE it appears.** MSVC
+   allows it on native member functions and — since VS2015 — on function
+   POINTER types, but NEVER on free function definitions (error C3865:
+   "can only be used on native member functions"). S80 used ONE macro
+   (RIX_THISCALL) for both contexts; the typedef compiled clean while the
+   hook definition failed. Rule: every calling-convention macro must
+   document its LEGAL contexts, and hooks (free functions by nature)
+   need their own convention macro (RIX_HOOKCC now).
+2. **HIT: the __fastcall trampoline is the canonical thiscall-hook fix.**
+   `__fastcall void Hook(void* self, void* /*edx*/, args...)` receives a
+   thiscall call site EXACTLY: ECX=self (fastcall arg 1), EDX=scratch
+   (arg 2 — thiscall callers never set it), stack args at identical
+   offsets, and BOTH conventions are callee-cleanup of stack args (same
+   "ret 8" epilogue). MSVC and MinGW GCC both accept __fastcall on free
+   functions. This is now the house pattern for EVERY future RiXGM hook
+   (FASE 3 RecvData, FASE 4 CreateEventCreature wrappers).
+3. **HIT: the user's compiler is a working oracle — treat its output as a
+   test result.** S80-S82 shipped static-verification only; the first
+   real MSVC run (S83) caught in one shot what 3 sessions of static
+   checks missed. From now on: end every source delivery asking for the
+   build log line, and turn every error the user reports into a NEW rule
+   in the static checker so it can never pass again (C3865 rule added:
+   "no __thiscall on free function definitions").
+4. **HIT: g++ -fsyntax-only + stub Windows headers = real-compiler parse
+   in the Linux sandbox.** scripts/winstub/windows.h + a sed transform
+   (__try/__except -> if/else) parses the whole Windows C++ file with
+   -Wall -Wextra at ZERO errors/warnings (only x86-attribute-ignored
+   notes on x64, expected). Not a substitute for MSVC (SEH, naked+__asm,
+   real attribute codegen untestable) but it catches brace/typo-level
+   breakage no regex checker can. Use it for every future .cpp delivery.
+5. **NOTE (S80 latent debt, now registered): MinGW cannot build rixgm.cpp
+   as-is.** GCC has no __try/__except (MS SEH) and SendInGameChat's SEH
+   guard is not _MSC_VER-wrapped. User compiles on VS 2026 v145, so
+   build-mingw.bat stays a dormant fallback. Before ANY session relies on
+   the MinGW path, wrap the SEH block in #if defined(_MSC_VER).
+
+## S83b — identify uploaded binaries before answering; record user-built MD5s in the lineage
+1. **HIT: link timestamp + import DLL set + baked strings identifies ANY
+   binary's origin in seconds.** The user's two same-name DLLs were
+   resolved instantly: 2026 link time + kernel32/user32-only + RiXGM
+   strings = their fresh RiXGM build; 2012 link time + WS2_32 = the
+   original game DLL. pefile (scripts/s83b_identify.py) is now the house
+   tool for every future "which file is this?" question. Always answer
+   identity questions with EVIDENCE (dates/sizes/MD5), never guesses.
+2. **HIT: record the MD5 of every binary the user builds.** Their compiled
+   Buddy2.dll (7fe149cd17a3a4f7b03294d22cd5b251) is now in the lineage —
+   if the game ever behaves oddly, we can tell a stale build from a fresh
+   one by hash. Also: a user build appearing 1 minute after delivery
+   means acceptance tests land FAST — keep the zip + LEEME self-contained
+   so the user never has to ask "what do I do with this".
+
+## S83c — preempt the #1 fear in install docs, not just the mechanics
+1. **HIT: user fear = documentation gap.** The user froze mid-install
+   ("espera!! perderé el chat?") even though the proxy design was safe and
+   documented in pieces. Install docs for anything that touches a game must
+   open with a plain-language "will this break my game? NO, because..."
+   section BEFORE any step: what is preserved (original renamed, not
+   deleted), what is forwarded (every call, byte-for-byte), what happens on
+   failure (game lives, 10-second rollback). Mechanics sections don't
+   reassure; guarantees do. Added to LEEME-RiXGM-INSTALAR.txt S83c.
+2. **HIT: distinguish the game's subsystems explicitly when hijacking one.**
+   "Buddy2.dll = the chat" was the user's mental model; the truth (buddy
+   SOCIAL chat only; match chat = engine.dll CNet) killed the fear
+   instantly. Always name WHICH subsystem the vehicle DLL actually serves
+   and which ones it does NOT touch.
+
+## S84 (2026-12-07) — the client was killing itself (FASE-1 crash)
+- HIT (process): "game closes instantly + no dialog + our DLL verified
+  loader-perfect" -> STOP guessing at our own code; suspect the host's
+  self-defense. Disassemble the host's exit paths FIRST.
+- HIT (tooling): the rix.exe RE recipe that cracked it: (1) scan .rdata
+  for "<path>+<32-hex>" pairs = hardcoded hash tables; (2) map every IAT
+  slot the suspicious code calls to (dll!func) with pefile; (3) find the
+  MessageBox/exit imports = the kill switch; (4) xref the strings, find
+  the callers, check the branches. capstone + pefile in sandbox = full
+  static RE of a 3.7MB exe without Windows.
+- MISS (S80, now corrected): "self-integrity strings exist, inert" was
+  WRONG — the CMD5CheckSum system is live and kills via silent exit(1).
+  LESSON: never judge a protection "inert" without decoding its callers
+  and branches; 'IAT Check' labels can be misleading (they were file
+  existence checks!). Verify what each check DOES, not what it's called.
+- HIT (fix pattern): intercept the KILL, not the CHECK. Patching
+  exit/_exit IAT slots (build-verified GetProcAddress equality) is 20
+  lines, zero risk to the game's own logic, and turns every future
+  integrity check into a log line. Swallow only abnormal codes; forward
+  exit(0) so shutdown still works.
+- RULE (proxy DLLs): before picking a replacement slot, enumerate the
+  host's file-verification table. Any DLL with a baked-in expected hash
+  is a BAD proxy candidate unless you also neutralize the check. (We got
+  lucky: Buddy2 was still the best slot and the guard covers it.)
+- MISS (S83b): I identified the user's uploaded "original" buddy2.dll by
+  markers but never diffed it against the client's hash table — its MD5
+  (30AA9AC) doesn't match the table entry (A03A9A44) either. Keep the
+  possibility open that their live Bin\Buddy2.dll is a third file. The
+  exit-guard makes the question moot for FASE 1, but for FASE 4+
+  (fingerprint stability) remember the huella may include actual MD5s.
+- TIMING RULE: protections that run from the exe entry point can be
+  pre-empted from ANY statically-imported DLL's DllMain (loader runs all
+  DllMains before the entry point). That's the guaranteed-first window —
+  use it for guards, not for heavy work (loader lock).
+
+## S85 — lessons
+- HIT (the big one): "obfuscated table hash != file MD5" was NOT proof of
+  a mismatch — the baked values are TRANSFORMED. Before concluding a file
+  fails a check, DECODE the expected side (here: swapTuples, an
+  involution: swap s[i]<->s[i-2], i=2,5,8...; swap(baked) == real MD5).
+  Proof beats theory: matching swap(baked) against the actual MD5 of the
+  user's original file closed the case in one line of Python.
+- HIT (fix philosophy upgrade): make the CHECK pass honestly instead of
+  swallowing the KILL. Runtime self-hash + rewriting the expected value
+  in memory is rebuild-proof, leaves the huella untouched (server never
+  notices), and eliminates the exit path entirely. Guards are the safety
+  net, not the fix.
+- MISS (S84, now fixed): our guard's CALLING CONVENTION was wrong. A hook
+  that RETURNS from a noreturn call site must clean the caller's pushed
+  args itself (__stdcall/ret 4 on x86). __cdecl + return = permanent
+  4-byte stack shift = "game still closes after the swallow". Lesson:
+  when you swallow a noreturn call, audit the stack, not just the flow.
+- MISS (S80..S84, now fixed): bare-name LoadLibraryA for the orig DLL
+  searches EXE-dir/CWD, NOT the proxy DLL's own folder. Every proxy-DLL
+  design must derive sibling paths from GetModuleFileName(SELF), and log
+  GetLastError on failure — "MISSING" hid three different causes across
+  sessions.
+- RULE: a NULL-stub fallback for a factory export is a delayed crash —
+  the host stores the NULL and derefs it later. Always log from the stub
+  when it fires (naked asm: pushad/call C logger/popad keeps the stack).
+- RULE: linear-sweep disassembly lies across function boundaries (a huge
+  inline checker swallowed the next function's prologue). Anchor on E8/E9
+  call targets + epilogue patterns + int3 padding to get real spans
+  before trusting any "function" analysis.

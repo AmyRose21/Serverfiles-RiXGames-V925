@@ -542,3 +542,98 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   Sandbox recycle note: staging dirs die with the sandbox; latest memory
   is inside the newest delivered zip (S81 zip memory/ > S80 zip memory/);
   overlay zips in delivery order when rebuilding staging.
+- S83 C3865 fix (work/s80/RiXGM/src/rixgm.cpp, md5 16e69533f8575c5ea8c93e324bba6500):
+  Hook_SendChatDataInGame now uses the __fastcall trampoline (new macro
+  RIX_HOOKCC + dummy void* edx param) — MSVC forbids __thiscall on free
+  functions (C3865, user's VS 2026 v145) but ALLOWS it on function
+  pointers since VS2015 (typedef line unchanged, legal). HOUSE PATTERN
+  for all future RiXGM hooks. _CRT_SECURE_NO_WARNINGS added before
+  includes. Nothing else changed (+29/-3); .sln/.vcxproj/.def/.ini/
+  build.bat untouched. Verify with scripts/s83_verify.py (25/25) +
+  g++ -fsyntax-only -I scripts/winstub (new capability: real-compiler
+  parse in sandbox; sed __try/__except -> if/else first). MinGW path
+  CANNOT compile the file (GCC has no MS SEH in SendInGameChat) —
+  dormant debt; user builds with MSVC v145 via build.bat.
+- S83b: user's RiXGM BUILD VERIFIED (their upload Buddy2.dll = compiled
+  FASE 1: 130560 B, md5 7fe149cd17a3a4f7b03294d22cd5b251, link 2026-12-06
+  21:41 UTC, CreateBuddy2 by name, imports kernel32+user32 only, all
+  FASE-1 strings). Original game DLL = their upload buddy2.dll (189440 B,
+  2012-11-07, WS2_32, no RiXGM markers). C3865 fix CONFIRMED WORKING;
+  FASE 1 acceptance step "compile" DONE. FASE 1 has NO GM commands yet
+  (chat hook + F7 announce + CNet capture only); GM commands = FASE 2
+  "/rix" parser / FASE 3 / FASE 4. Server "/" commands (/observer etc.)
+  work WITHOUT dll if DB user.Authority + [GM] Enabled=1. Identify any
+  uploaded binary with scripts/s83b_identify.py (pefile: link time +
+  imports + baked strings).
+
+## 15. S84 — FASE-1 CRASH ROOT CAUSE + INTEGRITY EXIT-GUARD
+- SYMPTOM: user installed compiled Buddy2.dll + Buddy2_orig.dll -> "se
+  cierra de una" (instant close, NO dialog). FASE-1 load mechanics were
+  never guilty: loader parity PERFECT (rix.exe imports CreateBuddy2 BY
+  NAME from Buddy2.dll, IAT 0x5FE010; original exports CreateBuddy2
+  ordinal 1 by name; our DLL exports the same; call site 0x4907B9 is
+  CDECL 1-arg with caller cleanup add esp,4 @0x4907D2 -> NullStub safe;
+  NO other module imports Buddy2.dll; Raiber has 0 buddy strings).
+- ROOT CAUSE (fully disassembled, see DICCIONARIO-CLIENTE-RIX.txt §12):
+  rix.exe self-integrity system (CMD5CheckSum) — giant checker 0x43EA10
+  MD5s the Bin\ DLLs + XFS; callers 0x426A4D/0x4273E3/0x42A0EC/0x42A6FF/
+  0x589866/0x59E8C3 compare result and call MSVCR100!exit(1) SILENTLY on
+  mismatch (kill at 0x426A8B-91, second at 0x426AA6 via 0x43F2B0).
+  Baked table lists Bin\Buddy2.dll expected MD5 A03A9A44... -> replacing
+  the file trips it. 'IAT Check' strings = save.dat/rakion.bin existence
+  checks (MessageBox+exit), NOT anti-hook. No anti-IAT-hook check exists
+  (Raiber redirects a rix.exe call into .raib and survives).
+- FIX (S84, rixgm.cpp): integrity exit-guard in DllMain (BEFORE exe
+  entry): IAT slots 0x5FEE98 exit / 0x5FED04 _exit -> Guard_exit/_uexit
+  (cdecl void(int)); code!=0 -> LogLine caller VA (RIX_RETADDR) + RETURN
+  (caller's success path continues); code==0 -> forward to real CRT
+  (normal shutdown honored). Build-verified install (slot ==
+  GetProcAddress(crt, "exit")), ini kill-switch [integrity]
+  exit_guard=1. g++ winstub extended (GetModuleHandleExA+flags).
+  Verify: scripts/s84_verify.py = 23/23 (S84 guard + S80-S83 regression
+  + g++ -fsyntax-only). Forensic scripts s84_client_scan/b/c/d/e/f/g.py
+  (pefile+capstone) = the reusable rix.exe RE toolkit.
+- SERVER SIDE NOTE: if the swap changes the client huella, the World
+  fingerprint policy (config/huellas-v925.txt, 76 lines, reread per
+  login) may reject: approve with .\servidor.ps1 approve-fingerprint
+  <MD5> (helper documented in the file header).
+- USER EXPECTATION CORRECTED: GM "/" commands live SERVER-side (DB
+  user.Authority + [GM] Enabled + GmOperationAllowedIps); the client DLL
+  (FASE 2 /rix parser) is a launcher/QoL layer on top, not a power
+  source. FASE 1 = passive only (no commands by design).
+
+## 16. S85 — SECOND CHECK (0x43F2B0) FULL DECODE + THE TRANSFORM
+- TABLE (file 0x201274..0x201720, VA 0x601274+): 9 name-only entries
+  (no hashes, feed the huella) + 18 {hash, path} entries. Entry layout:
+  32 obfuscated hex chars, 4 pad zeros, path string. Buddy2 slot:
+  baked chars @VA 0x60136C ("A03A9A44CC8623C57F9567435A0A4D5C"),
+  path "Bin\Buddy2.dll" @VA 0x601390.
+- TRANSFORM (0x43E4B0, "expected build"): swapTuples — for i in
+  2,5,8,...,29 (i<32, step 3): swap s[i] <-> s[i-2]. INVOLUTION.
+  expected = swapTuples(baked). computed = plain MD5 of the file
+  (UPPERCASE hex, 32 chars). VERIFIED: swapTuples(A03A9A44...) ==
+  30AA9AC4468CC32F756593470A5D4A5C == MD5(original buddy2.dll).
+- VERDICT 0x43DF00 (thiscall, ret 4): walk 0x38-byte pairs
+  {path(28B string), expected(28B string)}; per pair call 0x43DCD0
+  (this, &path): CreateFileA(GENERIC_READ, share, OPEN_EXISTING) ->
+  GetFileSize -> malloc(0x5C3358) -> ReadFile -> MD5 -> hex string.
+  Missing file -> computed = this->str38 (set empty) -> FAILS too.
+  Compare 0x440BE0 = strncmp(computed, expected, min(len)) + len eq.
+  MISMATCH -> 0x43E492 xor al,al -> FALSE. All pass -> 0x43E43A
+  mov al,1 (+ resets obj+0x54 = the MD5.ini flag, one-shot).
+- CALL SITES (kill #2 = `test al,al; jne ok; push 1; call [exit]`):
+  0x426A9D(+kill 0x426AA8, ret 0x426AAE), 0x42753C, 0x42A24C,
+  0x42A857 — all in the broker-login connect layer = fires when
+  entering the server selection. Kill #1 (strcmp result vs global
+  0x672720 via 0x433850) = the huella compare — passed even with our
+  DLL (Bin\ DLL swap does not change the huella).
+- FUNCTION SPANS (corrected — S84 §12 was wrong): 0x43EA10 = huella
+  builder (9 name-only + XFS), ~0x43EA10..0x43F2AF. 0x43F2B0 = the
+  file-hash check, 0x43F2B0..0x440B2C, PLAIN ret, no args, ecx=checker.
+  0x441D20 = pair push (stride 0x38, +0x38 to end). The "cmp [x],0x10"
+  groups in the body are CTString dtors (SSO threshold 16), NOT checks.
+- S85 PATCH: at DllMain, rixgm.cpp rewrites the 32 chars at 0x60136C
+  with swapTuples(MD5(own file, "%02X")) — content-verified first
+  (retail baked + path string), VirtualProtect + FlushInstructionCache,
+  ini [integrity] patch_buddy2_hash. Embedded RFC-1321 MD5 verified
+  against hashlib (s85_verify.py 44/44).

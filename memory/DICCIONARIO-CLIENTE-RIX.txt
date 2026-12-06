@@ -160,3 +160,117 @@ Bin\ path list — the exe knows its own module set);
   CreateEventCreature-based creature throwing.
 - If the user ever shares the rix.exe sources (vs2010 "Src_patch\Scavenger"
   tree): compile GM support natively, skip the DLL for lobby features.
+
+12. S84 — RIX.EXE SELF-INTEGRITY SYSTEM (CMD5CheckSum) — FULL MAP
+-----------------------------------------------------------------
+DISCOVERY: user's FASE-1 install ("game closes instantly, no dialog") was
+the client KILLING ITSELF. Root cause chain, all verified by disassembly
+of repo rix.exe (MD5 BAE5928C...):
+
+A. THE FILE HASH TABLE (.rdata, file 0x201274..0x201704, VA 0x601274+):
+   - name-only list (9, no hashes): Bin\Engine.dll EngineGUI.dll
+     GameGUIMP.dll GameMP.dll ImmWrapper.dll KeyHook.dll Shaders.dll
+     UIToolKit.dll EntitiesMP.dll  == the moddable set (their MD5s feed
+     the fingerprint string, no expected-hash compare).
+   - {hash, path} pairs (17, hash string PRECEDES path by 0x2C):
+     20065BB7.. -> Bin\amp11lib.dll;  A03A9A44CC8623C57F9567435A0A4D5C ->
+     Bin\Buddy2.dll (!); 0523EA60.. -> Bin\BugTrap.dll; 9A5F37D3.. ->
+     dbghelp.dll; 2BD29368.. -> eview3d.dll; E507BA40.. -> IFC22.dll;
+     34AAF00E.. -> libtcmalloc_minimal.dll; A40B4DF3.. -> mfc42.dll;
+     1652AFBB.. -> msvcp60.dll; E2309345.. -> msvcp71.dll; F68981EA.. ->
+     msvcp100.dll; 9B28A23E.. -> msvcr71.dll; 39C84530.. -> msvcr100.dll;
+     A2648F66.. -> MSVCRT.DLL; F9104C79.. -> ogg.dll; 89ECDC10.. ->
+     unicows.dll; 50FD3A3D.. -> vorbis.dll (vorbisfile follows).
+     => S85 CORRECTION: these baked values are NOT plain file MD5s — they
+     are swapTuples-TRANSFORMED (see B'). Verified live:
+     swapTuples(A03A9A44..) == 30AA9AC4468CC32F756593470A5D4A5C ==
+     MD5(user's original buddy2.dll) — i.e. the user's Bin\ files DO match
+     the table; that is why the vanilla client passes. (The S84 note
+     "user's files don't match them" was an artifact of the transform.)
+
+B. THE CHECKER CHAIN (rix.exe code — spans CORRECTED in S85; S84 mixed
+   the two functions up):
+   0x43CDE0  CMD5CheckSum::LoadConfig — reads MD5.ini
+             [Rakion] MD5=<0/1> (GetPrivateProfileIntA, default 0) ->
+             obj+0x54; gates only the IsCheckEncode LOGGING (0x43DF33)
+             and is RESET to 0 by the verdict on the pass path (one-shot).
+   0x43EA10  the HUELLA/fingerprint builder (prologue: GetModuleFileName
+             -> _splitpath -> set _fnmApplicationPath if empty). Body
+             ~0x43EA10..0x43F2AF: hashes the 9 name-only DLLs + XFS files,
+             writes the fingerprint string into the CALLER's buffer
+             ([ebp-0x34] at the kill site). Callers: 0x426A4D, 0x4273E3,
+             0x42A0EC, 0x42A6FF (broker/login), 0x589866, 0x59E8C3 (init).
+   0x43F2B0  THE FILE-HASH CHECK (the one that killed RiXGM). Body
+             0x43F2B0..0x440B2C (PLAIN ret, no stack args, ecx=checker
+             obj): same prologue, then builds 18 {full-path, expected}
+             pairs from the baked table — per entry: 0x43C780 joins
+             prefix+path (0x43C780/0x438820 are PATH builders, NOT hashers
+             — S84 mislabel), expected via 0x43E4B0 (swapTuples transform),
+             pair ctor 0x4416F0, push 0x441D20 (stride 0x38) — then calls
+             the verdict 0x43DF00(this, &list) and returns ITS AL.
+   0x43DF00  the VERDICT (thiscall, ret 4): per 0x38-byte pair {path,
+             expected}: 0x43DCD0(this, &path) = CreateFileA(OPEN_EXISTING)
+             + GetFileSize + malloc + ReadFile -> MD5 -> UPPERCASE hex;
+             missing file -> computed = "" -> ALSO fails. Compare =
+             0x440BE0 strncmp(computed, expected, min(len)) + length
+             equality. ANY mismatch -> 0x43E492 -> xor al,al -> FALSE;
+             all pass -> 0x43E43A mov al,1 (+ obj+0x54=0 reset).
+   0x43E4B0  the expected TRANSFORM: for i in 2,5,8,...,29 (<32, step 3)
+             swap s[i] <-> s[i-2] — an INVOLUTION (swap(swap(x))==x).
+   KILL ZONE (broker-login connect fn): kill #1 at 0x426A8B-91 =
+   strcmp(huella result, global 0x672720 via 0x433850) — passed even
+   with our DLL (Bin\ DLL swap does NOT change the huella); kill #2 at
+   0x426AA6-0x426AAE = 0x43F2B0 verdict FALSE -> push 1; call
+   [0x5FEE98] = MSVCR100!exit == SILENT exit(1). The four 0x43F2B0 call
+   sites: 0x426A9D, 0x42753C, 0x42A24C, 0x42A857 — all fire when
+   ENTERING the server selection (the user's exact symptom). The
+   continuation at 0x426AAE (also the jne target) = clean success path
+   (strcpy server addr + 0x464540 + connect 0x460280 with the huella).
+   The result string feeds the fingerprint (CMD5::GetString 0x5FE450 +
+   0x45FAE0(this)+0x13) -> the huella the server matches against
+   config/huellas-v925.txt (76 lines, approve helper:
+   .\servidor.ps1 approve-fingerprint <MD5>).
+
+B'. S85 PATCH APPLIED (rixgm.cpp 1.1-fase1): at DllMain time RiXGM
+   rewrites the 32 baked chars at VA 0x60136C with
+   swapTuples(MD5(own DLL file, %02X uppercase)) — content-verified
+   first (retail baked + path str @0x601390), ini gate
+   [integrity] patch_buddy2_hash. The 18-entry check then passes
+   honestly; huella unchanged; nothing on disk changes.
+
+C. FILE-PRESENCE QUIT PATHS ( MessageBox + exit(1) — NOT anti-hook):
+   'IAT Check - 0x00400000' @0x591260 = Classes\save.dat ExpandxFilePath
+   fail; 'IAT Check - 0x00400001' @0x5916A5 = rakion.bin read fail.
+   Both quit via CPrintF + MessageBoxA[0x5FF284] + exit[0x5FEE98].
+   (Misleading labels — they are existence checks, legacy XTrap-era.)
+   theEncryptMemory/CODE:1121 @0x5993FC = XTrap leftovers (corona.xem /
+   x3.xem UTF-16 strings at 0x201060; files absent, path dead).
+
+D. ANTI-HOOK STATUS: NO anti-IAT-hook check found. Raiber redirects a
+   rix.exe call into .raib (0x788000) and survives; our IAT patch of
+   0x5FE094 does not trip anything. The killer was ALWAYS the file
+   hash path, not the hook.
+
+E. RIX.EXE EXIT-ISH IMPORTS: exit 0x5FEE98, _exit 0x5FED04 (MSVCR100);
+   TerminateProcess 0x5FEA98 (KERNEL32); ?terminate 0x5FEF08.
+
+F. S84 FIX (rixgm.cpp): integrity exit-guard — DllMain-time IAT patch of
+   0x5FEE98/0x5FED04 -> Guard_exit/Guard_uexit (cdecl void(int)): code!=0
+   -> log + RETURN (caller's success path continues); code==0 -> forward
+   to real CRT. Install is build-verified (slot must equal
+   GetProcAddress(crt,"exit")/"_exit") and ini-gated
+   ([integrity] exit_guard=1). Verified 23/23 (scripts/s84_verify.py).
+   IF the swap changes the huella: server login may be rejected ->
+   approve it: .\servidor.ps1 approve-fingerprint <MD5 from World log>.
+
+G. ORIGINAL Buddy2.dll FORENSICS (upload buddy2.dll, 189440B, 2012-11-07):
+   - exports exactly CreateBuddy2 @ordinal 1 BY NAME (loader parity with
+     our proxy = perfect, name AND ordinal).
+   - CreateBuddy2 is __CDECL 1 arg (allocates 0x6E38-byte CBuddy2,
+     ctor 0x10001360; rix.exe call site 0x4907B9 + add esp,4 @0x4907D2).
+   - DllMain (0x13FA6): attach -> 0x10018a95 (CRT/WSA init), benign.
+   - "Buddy2.dll"+"CreateBuddy2" strings @0x1002b502/0x1002b50d have NO
+     code xrefs (debug residue — no self-load recursion).
+   - WS2_32 23 imports, KERNEL32 76, USER32 10.
+   => FASE-1 DLL loader mechanics were NEVER the problem; the crash was
+      the integrity system (F above).

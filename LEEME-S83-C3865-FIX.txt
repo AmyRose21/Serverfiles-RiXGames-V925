@@ -1,0 +1,96 @@
+================================================================================
+LEEME-S83 - CORRECCION DEL ERROR C3865 (COMPILACION DEL DLL GM EN VS 2026)
+RiXGames - Rakion v925 - Sesion S83 - 2026-12-07
+================================================================================
+
+QUE PASO
+--------
+Tu build.bat fallo con:
+
+  rixgm.cpp(224,26): error C3865: '__thiscall': solamente se puede
+  utilizar en funciones miembro nativas
+
+CAUSA (exacta)
+--------------
+La funcion Hook_SendChatDataInGame (la que intercepta el chat in-game)
+estaba declarada "__thiscall". MSVC solo acepta esa convencion en
+funciones miembro de clases - NO en funciones libres como nuestro hook.
+La prueba de que el diagnostico es exacto: la linea 91 (un PUNTERO a
+funcion thiscall) NO dio error, solo la 224. Los punteros thiscall son
+legales desde VS2015; las definiciones de funciones libres, nunca.
+
+LA CORRECCION (tecnica estandar para hooks de thiscall en x86)
+--------------------------------------------------------------
+El hook ahora usa el "trampolin __fastcall": se declara
+
+  __fastcall void Hook(void* self, void* edx, char* text, int flag)
+
+y recibe la llamada thiscall del juego EXACTAMENTE igual que antes:
+  - ECX = self   (el __fastcall manda el 1er argumento en ECX)
+  - EDX = dummy  (2o parametro que no se usa: quien llama thiscall nunca
+    pone nada util ahi)
+  - text y flag llegan igual, en la pila
+  - al volver, el hook limpia la pila igual que thiscall ("ret 8")
+Es la misma tecnica canonica que usan los hooks de metodos C++ en x86
+desde hace decadas. CERO cambio de comportamiento del hook: sigue
+siendo pass-through + log + captura de la instancia CNet.
+
+QUE ARCHIVOS CAMBIARON (regla de oro #2: solo lo modificado)
+------------------------------------------------------------
+- work/s80/RiXGM/src/rixgm.cpp   (UNICO archivo de codigo tocado:
+  +29/-3 lineas = el trampolin, el macro RIX_HOOKCC, el silenciador
+  de warnings C4996 y comentarios. NADA mas)
+  - Ni .sln, ni .vcxproj, ni .def, ni .ini, ni build.bat cambiaron.
+  - NINGUN archivo del juego.
+- work/s80/RiXGM/LEEME-VS2026-COMPILAR.txt (2 lineas: ya no decia la
+  verdad "sin cambios vs S80")
+- LEEME-S83-C3865-FIX.txt (este archivo)
+- scripts/s83_verify.py + scripts/winstub/windows.h (verificacion nueva)
+- memory/CACHE.md, memory/WORKLOG.md, memory/LEARNING.md (memoria,
+  reglas de oro #4/#5/#8 - siempre van en el zip)
+
+QUE DEBES HACER (2 minutos)
+---------------------------
+1. Descomprime este zip SOBRE tu carpeta del servidor (las rutas del
+   zip ya traen "work/s80/RiXGM/..." y "memory/...", coinciden con las
+   tuyas).
+2. Doble clic en work/s80/RiXGM/build.bat
+3. Debe terminar imprimiendo algo asi:
+       BUILD OK: build\Release\Buddy2.dll
+       tamano ...   MD5 = <hex>
+4. Instala como siempre (LEEME-RiXGM-INSTALAR.txt): en el Bin\ del
+   cliente renombra el Buddy2.dll original a Buddy2_orig.dll y copia el
+   nuevo Buddy2.dll + RiXGM.ini.
+5. Prueba de aceptacion FASE 1 (la misma pactada en S80):
+       - Bin\RiXGM.log contiene "RiXGM 1.0-fase1 ready"
+       - dentro de una partida, escribe en el chat -> aparece una linea
+         "ingame-chat" en el log
+       - pulsa F7 -> sale "[RiXGM] modo GM activo" al chat de la sala
+
+SI VOLVIERA A FALLAR
+--------------------
+- Copiame las ultimas ~20 lineas de build\msbuild-Release.log y se
+  corrige en la siguiente sesion. El C3865 ya quedo archivado en
+  memory/LEARNING.md para no repetirlo JAMAS (regla de oro #5).
+- Los demas errores comunes de compilacion estan en la seccion
+  "SI ALGO SALE MAL" de LEEME-VS2026-COMPILAR.txt.
+
+COMO SE VERIFICO ESTE FIX (regla de oro #6)
+-------------------------------------------
+- scripts/s83_verify.py: 25/25 PASA. Chequea: balance de llaves/parens,
+  CERO __thiscall en funciones libres, firma exacta del trampolin,
+  llamada pass-through intacta, diff contra S80 = exactamente los 3
+  reemplazos previstos, 7/7 simbolos de engine.dll intactos,
+  thunk/stub/SEH/constantes IAT intactos, sin TODO/XXX.
+- NUEVO: parseo con compilador REAL dentro del sandbox (g++
+  -fsyntax-only con stubs de windows.h en scripts/winstub/): 0 errores
+  y 0 warnings nuevos. No sustituye a MSVC (el SEH y el naked+__asm son
+  cosa de MSVC) pero el parseo ya no depende solo de regex.
+- La compilacion definitiva es la tuya: tu VS 2026 es el oraculo final.
+
+ROLLBACK
+--------
+No hace falta rollback de juego alguno: solo cambio el FUENTE del DLL.
+Para volver al codigo de S82 basta restaurar rixgm.cpp (esta en el repo
+y en el zip RiXGames-GMDLL-BUILD-BAT-S82.zip).
+================================================================================
