@@ -450,3 +450,110 @@ H. SERVER CHAT MODERATION (why plain-text macros "die"): WorldConfig
    chat line (channel+field+whisper) BEFORE broadcast; slash commands
    are intercepted earlier => always pass. In-match chat is also
    transmit-only for the sender (S87).
+
+16. S92 — FASE 6: THE SUMMON KEY GATE (complete map)
+---------------------------------------------------------------------
+A. THE GATE: ?ButtonsActions@CPlayer 0x3527ED70 (entitiesmp export).
+   Summon button = action bit 0x100 (test dword [player+0x271C],0x100
+   @0x3527EDE6). Gates: animator states (+0x130/140/144/148,
+   IsAttacking 0x352BA510), timers (getter 0x35029AF0 on +0x2C88/
+   +0x2C90/+0x2A54), [player+0x2C74]==0, IsLocalEntity (IAT
+   0x354BE634), keycmd[+7]!=0x34 (GetKeycmd 0x35263BB0), [player+
+   0xB9C]==0, and GetGameType()!=9 @0x3527EE7D (call 0x3526ED40; cmp
+   eax,9; je @0x3527EE85 = THE "spawn abortado"). Pass -> EChangeStart
+   (ctor 0x35261230, id 0x19A0002, vtable 0x3550A254) via SendEvent
+   (IAT 0x354BE2A0) -> FSM summon state (anim VFX 0x3501BC80; CP via
+   ReduceCP 0x3526EE90; spawn + 0x309 broadcast per S91).
+B. GAMETYPE = FieldInfo+0x131 (BYTE) = ROOM RECORD[253] = room MODE.
+   rix copy family 0x42C3D1..0x42C41A (record[251]->FI+0x12F,
+   record[253]->FI+0x131 @0x42C3EF, word+0x138=1 @0x42C3F5, [254]->
+   +0x132, [255:2]->+0x133). Getter: GetGameType@CPlayer 0x3526ED40
+   (ret 11 if editor/demo: [0x356B0964]==0 or _bWorldEditorApp; else
+   tail-jmp [0x354BE93C]) -> GetGameType@FieldInfo engine 0x36007C00
+   (movzx eax,[ecx+0x131]). Server enum GameMode.cs: Golem=1,
+   Deathmatch=2, TeamDeath=3, Boss=4, ZOMBIE=9 (the "sin criaturas"
+   mode; Field.IsZombieMode = Mode==9).
+C. ROOM RECORD options [251..265] (op 65 Record925; defaults {3,1,0,0,
+   1}): [262]="Forbid Creature" (handler+0x45A6), [263]="UsePotion"
+   (handler+0x45A7). UI-ONLY (readers 0x55A2CD/0x55A2DA/0x55BEB2/
+   0x55BF7F = MakingRoom/ChangeRule; sender 0x5568F0; strings 0x6237F8/
+   0x623870). Engine NEVER reads them; RiX server stores/echoes raw.
+D. LEGACY field-info msg (client RX codes 41/42 -> thunk 0x46FB90/9E
+   -> 0x469670): copies 274 bytes (0x44 dwords + word) -> vt[151]
+   (+0x25C) of handler [0x68B698] = 0x408470. Layout: msg[0:2]->FI+0x31,
+   msg[2]->+0x33, msg[3]->+0x138, msg[4..0x108]->FI+0x34 + handler+
+   0x44A4 (room record), msg[0x102]->setter, msg[0x103:2]->float
+   setter, msg[0x108]->+0x139..13C (RULE FLAGS; +0x13A gates the
+   potion section @0x3527EF5A), msg[0x10C]->+0x13D, msg[0x110]->+0x141,
+   msg[0x111]->+0x7954. The RiX C# server NEVER sends 41/42 (opcode
+   set: 2,3,4,14,38,55,56,62,65,66,84,132,161,164,303,336,354,65534).
+E. SPAWN API: GetCreatureStr 0x35345FA0 (slot; registry 0x358F25D0);
+   SummonCreature@CNpcBase 0x35165C30 (gates: IsRoundState(fi,1) via
+   0x353FDB60+IAT 0x354BEA6C; session pool _pNet+0x24 -> [sess+0x294C]
+   count, byte[count+0x294D]>=9 -> NULL; CreateNpc_t IAT 0x354BEB98;
+   ESpawnNpc ctor 0x3515DAE0 vtable 0x354E586C; ONLY caller = Puppeteer
+   0x3520C2F0 slot 125); SummonMapCreature 0x3515EDE0; CP family
+   GetCP 0x35263AA0/GetMaxCP 0x35263A30/AddCP 0x3526EE70/ReduceCP
+   0x3526EE90/UseCPPotion 0x3526DDB0; net-event wrapper table .data
+   0x35641500 (0x19A0002 -> 0x3526A3B0); anim-VFX dispatcher 0x3501E150
+   (jump table 0x3501E7FC; summon circle case 0x3501E2AB).
+F. UI LUA BRIDGE: .rdata 0x627C34+ name table (CPlayer, GetHP/AddHP/
+   ReduceHP/GetMaxHP, GetAP..., GetCP/AddCP/ReduceCP/GetMaxCP,
+   Send_HP_AP, UseCPPotion/UseHPPotion/UseAPPotion/..., IsDead,
+   IsHoldAttack, GetCharaType, WingPos...) + 'pLocalPlayer' 0x627E18 +
+   '__name'/'__index'/'__newindex'/'__gc' = the rix HUD calls CPlayer
+   methods BY NAME from Lua.
+G. GAMETYPE==9 census (22 sites E8->0x3526ED40 + 83F809): listed in
+   memory/DICCIONARIO-SUMMON.txt §8. Only the ButtonsActions one is
+   summon; the rest are zombie behavior (KEEP INTACT).
+H. THE S92 PATCH: entitiesmp.dll offset 0x27E285 (VA 0x3527EE85):
+   74 2D -> 90 90 = entitiesmp-v49-SUMMON.dll (07bf7d87...). Revert =
+   74 2D (aaae85aa...).
+
+17. S94 — FASE 6c: ROOM-LIMIT-3 RUNTIME PATCH (rix.exe, GM-only)
+---------------------------------------------------------------
+The rix.exe half of the RiXGM runtime patch table (DICCIONARIO-SUMMON
+§11). Room-creation dialog reset code, VA 0x55B823 (RVA 0x15B823):
+  stock 17B: 8B 15 9C A4 6A 00  mov edx,[0x6AA49C]   ; handler obj
+             88 82 A9 45 00 00  mov [edx+0x45A9],al  ; record[261]=al(0)
+             A1 9C A4 6A 00     mov eax,[0x6AA49C]   ; eax=handler
+  write 17B: 8B 15 9C A4 6A 00  mov edx,[0x6AA49C]
+             C6 82 A9 45 00 00 03 mov byte [edx+0x45A9],3 ; limit=3
+             8B C2              mov eax,edx          ; eax=handler
+             90 90              nop; nop
+Following instruction (NOT patched): C6 80 AA 45 00 00 00
+mov [eax+0x45AA],0 (record[262]). File proof: rix-v93-LIMITE3.exe
+contains exactly the write bytes; diff vs stock = the 6 bytes at
++6,+12,+13,+14,+15,+16. Host-base gated in RiXGM (embeds 0x6AA49C).
+Supersedes distributing rix-v93-LIMITE3.exe (works for anyone it is
+given to — same reason as the entitiesmp file patches).
+
+## 18. S95 — room-UI state object + op-65 parser + mode writers (rix.exe)
+* Room-UI state singleton: pointer global at VA 0x6AA49C (absolute,
+  host-base 0x400000 gated). Fields: +0x44A4 name(41B), +0x44CD
+  password(9B), +0x44D6 desc(201B), +0x459F MapId, +0x45A1 MODE,
+  +0x45A2 Rounds, +0x45A3:2 Duration, +0x45A5 MinLevel?, +0x45A6
+  ForbidCreature, +0x45A7 UsePotion, +0x45A8 flags dword (set 1),
+  +0x45A9 CREATURE LIMIT 0..3 (lang 2039/2045; create-dialog reset
+  0x55B823 writes al=0 stock — the S93/S94 patch writes 3), +0x45AA,
+  +0x45AC dword, +0x45B0.
+* op-65 room-record parser (fn 0x417B60, record=edi, FI=esi):
+  [0xFB]MapId→FI+0x12F, [0xFC]Rounds→FI+0x132, [0xFD:2]Dur→FI+0x133,
+  [0xFF]FragLimit→FI+0x135, [0x100]GAMETYPE→FI+0x131,
+  [0x101:4]flags→FI+0x139 (byte0=KIND). Record = 258B (server
+  RoomRuleOptions925: Mode@256, Kind@257 — super needs event||PU).
+* GAMETYPE writers (all pair [FI+0x131] with [FI+0x138]=1): stage
+  entry fn 0x42BBA0 @0x42BD01 (=7, also FI+0x132=1, FI+0x136 word
+  0x6301); room-join dispatcher fn 0x42C780 case0 @0x42C819 (=[edi+4],
+  mini-record [0:2]→FI+0x31, [2]→FI+0x75E6 mySlot, [3] MapId,
+  [5..] name); enter/create fn 0x42C090 @0x42C3EF (record[253-mode]
+  era → al), ChangeRule family @0x42C438 (FI+0x136/0x137 from args).
+* Mode/kind UI: kind radios at frame+0x7E8/+0x7EC/+0x7F0 via helper
+  0x5568F0 (writes 1/2/3; kind 3 friendship also forces word pairs);
+  lang 719/1498 "Basic Mode" (beginner rooms, 1499 level gate), 2008
+  "Super Mode" (PU/event), 2009 "Friendship Mode", 2047 PU-only warn,
+  2039/2045 creature limit input 0..3.
+* CENSUS: FI+0x135/0x136/0x137 byte-readers = ZERO in engine.dll +
+  entitiesmp.dll (rix.exe only writes them). GAMETYPE readers: the 22
+  S92 sites (engine GetGameType chain) + engine GetHostZombieSlot/
+  SetHostZombieSlot (cmp [ecx+0x131],9) + 0x361D8811 (cmp 7).

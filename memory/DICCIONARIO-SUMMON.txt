@@ -1,0 +1,352 @@
+# SUMMON SYSTEM DICTIONARY (S92 — FASE 6, 2026-12-07)
+# Complete RE map of the Rakion v925 client creature-summon pipeline.
+# Every offset below is BINARY-VERIFIED by scripts/s92_verify.py (53/53).
+# Binaries: entitiesmp.dll v48 (MD5 aaae85aa3b820bea6f2dee361bf915b5),
+#           rix.exe (BAE5928C family), engine.dll.
+# Conventions: VA = virtual address; entitiesmp ImageBase 0x35000000,
+# rix ImageBase 0x400000, engine ImageBase 0x36001000-based (0x36...).
+
+## 0. ONE-PAGE ANSWER (what blocks the summon)
+| Question | Answer |
+|---|---|
+| Where does the client abort the summon in "sin criaturas" rooms? | EntitiesMP.dll ?ButtonsActions@CPlayer (VA 0x3527ED70), gate at 0x3527EE7D: `call GetGameType@CPlayer; cmp eax,9; je skip` — GAMETYPE 9 = Zombie mode = the no-creature mode. |
+| Where does GAMETYPE come from? | FieldInfo+0x131 (BYTE, engine). rix.exe copies the ROOM RECORD byte [253] (the room MODE) into it at 0x42C3EF (`mov [esi+0x131], al`). Mode: 1=Golem 2=Deathmatch 3=TeamDeath 4=Boss 9=Zombie (server GameMode.cs enum). |
+| Does the server block creatures? | NO. UdpGameplay.RelayToField validates ONLY source seat + rate. MapNpcCreateRequest (UDP 33552) parse checks length+type only. The block is 100% client-side. |
+| The room-creation "Forbid Creature" checkbox? | UI-ONLY in rix.exe: room record bytes [262]=ForbidCreature [263]=UsePotion (default options {3,1,0,0,1} at [261..265]); read ONLY by the MakingRoom/ChangeRule UI (4 movzx sites 0x55A2CD/0x55A2DA/0x55BEB2/0x55BF7F). NO engine reader. The RiX server ignores [261..265] (stored/echoed raw). |
+| The S92 fix | 2-byte patch @ file offset 0x27E285 (VA 0x3527EE85): `74 2D` (je) -> `90 90` (nop nop). The summon key then ALWAYS dispatches through the engine FSM. entitiesmp-v49-SUMMON.dll MD5 07bf7d87e003af5c8ec33c8e23b9b778. |
+
+## 1. THE SUMMON KEY PIPELINE (client, in-match)
+```
+key press (summon button = action bit 0x100)
+  -> CPlayerAction pa (pa.buttons at [player+0x271C])
+  -> ?ButtonsActions@CPlayer@@QAEXABVCPlayerAction@@@Z   VA 0x3527ED70 (export)
+     [player+0x271C] & 0x100                             VA 0x3527EDE6
+        test dword [esi+0x271C], 0x100                   (f7 86 1c270000 00010000)
+     gates before dispatch:
+       a) animator attack-state checks (0x352BA510 IsAttacking;
+          animator +0x130/+0x140/+0x144/+0x148)
+       b) summon-anim timer states: 0x35029AF0 getters on
+          [player+0x2C88], [player+0x2C90], [player+0x2A54]
+       c) [player+0x2C74] == 0
+       d) IsLocalEntity(player) (engine import, IAT 0x354BE634)
+       e) keycmd[+7] != 0x34 (0x35263BB0 GetKeycmd -> 0x35263B90)
+       f) [player+0xB9C] == 0
+       g) *** GetGameType() != 9 ***                     VA 0x3527EE7D
+              call 0x3526ED40  (e8befefeff)
+              cmp eax, 9                 (83 f8 09)
+              je  0x3527EEB4              (74 2d)  <<< THE ABORT ("spawn abortado")
+     dispatch (when all pass):
+       EChangeStart evt; ctor 0x35261230                  VA 0x3527EE87
+       SendEvent(player, &evt, 1)   (engine, IAT 0x354BE2A0)
+  -> CPlayer FSM state 0x19A0002 ("ChangeStart" = summon/weapon-change state)
+       animation runs -> summon anim step (VFX fn 0x3501BC80:
+       Summon00/01.mdl circle, effect ids 0x25901/0x25904, model via
+       engine import [0x354BE4F8]) -> at anim point: CP cost
+       (ReduceCP@CPlayer 0x3526EE90; Death@CPlayer also resets CP)
+       -> creature spawn (network-replicated) -> broadcast
+```
+
+## 2. GAMETYPE (the mode word) — verified chain
+```
+server room record[253] (Mode)                  [server: GameMode.cs enum:
+      |                                          Golem=1 Deathmatch=2 TeamDeath=3
+      |  (op 65 Record925 -> client; options at [251..265], 15 bytes)
+      v                                          Boss=4 Zombie=9]
+rix.exe 0x42C3EF: mov [esi+0x131], al           (esi = FieldInfo)
+      |   companion: 0x42C3F5 mov byte [esi+0x138], 1
+      |   siblings:  record[251]->FI+0x12F, record[254]->FI+0x132,
+      |              record[255:2]->FI+0x133 (0x42C3D1..0x42C41A family)
+      v
+FieldInfo+0x131 (BYTE)  == GAMETYPE
+      |
+      v
+?GetGameType@FieldInfo (engine VA 0x36007C00, export):
+      movzx eax, byte [ecx+0x131]               (0f b6 81 31 01 00 00)
+      |
+      v
+?GetGameType@CPlayer (entitiesmp VA 0x3526ED40, export):
+      cmp [0x356B0964], 0 ; jne +6 ; mov eax,0xB ; ret     (worldeditor/demo
+      mov eax,[_bWorldEditorApp] ; cmp [eax],0 ; jne -> ret 0xB   -> 11)
+      call 0x35263B80 (GetFieldInfo@CPlayer internal) ; test ; je -> ret 0xB
+      jmp [0x354BE93C] = GetGameType@FieldInfo    (tail call)
+```
+NOTE: GetGameType@CPlayer returns 11 when _bWorldEditorApp or global
+0x356B0964 is 0 (editor/demo state), else FieldInfo+0x131.
+
+## 3. THE 274-BYTE FIELD-INFO MESSAGE (rix.exe code 41/42)
+- RX dispatch (pump 0x470EA0 -> Dispatch 0x46F850 -> case chain):
+  codes 0x29(41)/0x2A(42) -> thunk 0x46FB90/0x46FB9E -> 0x469420 / 0x469670.
+- Wrapper 0x469670: copies 0x44 dwords + 1 word = **274 bytes (0x112)**
+  from the message to a local, then calls vt[151] (+0x25C) of the
+  handler object [0x68B698] == **0x408470** (the FieldInfo initializer).
+- 0x408470 message layout (ebx = msg):
+  ```
+  msg[0x00:2]  word  -> FieldInfo+0x31
+  msg[0x02]    byte  -> FieldInfo+0x33
+  msg[0x03]    byte  -> FieldInfo+0x138 (a second mode-ish word; the
+                         PRIMARY gametype is +0x131 from the record path)
+  msg[0x04..0x108] (260B) -> FieldInfo+0x34 AND handler[0x6AA49C]+0x44A4
+                         (the 266-byte room record lives here:
+                         handler+0x459F == record[251] == options start)
+  msg[0x102]   byte  -> engine setter [0x5FE590](FieldInfo, b)
+  msg[0x103:2] word  -> float -> setter [0x5FE594]
+  msg[0x108]   dword -> FieldInfo+0x139..0x13C (room RULE FLAGS:
+                         +0x139 byte0, +0x13A byte1 = UsePotion gate in
+                         ButtonsActions potion section 0x3527EF5A,
+                         +0x13B, +0x13C) + handler+0x45A8
+  msg[0x10C]   dword -> FieldInfo+0x13D + handler+0x45AC
+  msg[0x110]   byte  -> FieldInfo+0x141 + handler+0x45B0
+  msg[0x111]   byte  -> FieldInfo+0x7954
+  ```
+- NOTE: the RiX C# server NEVER sends codes 41/42 with this payload
+  (its SendMessage opcodes: 2,3,4,14,38,55,56,62,65,66,84,132,161,164,
+  303,336,354,65534) — this is a LEGACY v925 protocol path. In RiX the
+  GAMETYPE reaches FieldInfo through the op-65 room record + the
+  0x42C3EF copy family instead.
+
+## 4. ROOM RECORD (266 bytes, op 65 = RecordOpcode)
+```
+[0..40]    name (41B)      [41..49] password (9B)   [50..250] desc (201B)
+[251] MapId  [252] roomType(2=battle,3=clanwar,8=pk)  [253] MODE (GAMETYPE!)
+[254] Rounds [255:2] DurationSec [257] FragLimit [258] MinLevel
+[259] MaxLevel [260] Kind/LevelRange(1 basic,2 super,3 friendship)
+[261..265] options tail; defaults {3,1,0,0,1};
+           [262] = "Forbid Creature" checkbox  (handler+0x45A6)
+           [263] = "UsePotion" checkbox         (handler+0x45A7)
+```
+- Room-rule change UI sender: 0x5568F0(this, &extra, &ForbidCreature,
+  &UsePotion) — MakingRoom 0x55A25C / ChangeRule 0x55A497 (strings at
+  .rdata 0x6237F8 / 0x623870: "MakingRoomOptionFrameClan - MakingRoom -
+  Forbid Creature %d, UsePotion %d, RandomObject %d").
+- Client messages: language.txt 1144 "No Cell", 1800 "Zombie Hunt",
+  2040 "No King Creature Summon", 1338 (not-a-cell-item error).
+
+## 5. SPAWN API FAMILY (entitiesmp/engine exports)
+```
+?GetCreatureStr@@YA?AVCTString@@K@Z                 0x35345FA0 (cdecl sret)
+   id = creatures.dat SLOT; wire carries item id 0x1F40+slot; registry
+   map static @0x358F25D0 (thunk 0x354752D0).
+?SummonCreature@CNpcBase(CEntityPointer&,long,CPlacement3D&,int,
+   ECellType,EEntityClassType)                      0x35165C30 (thiscall)
+   internal gates: IsRoundState(fieldinfo,1) must be TRUE
+   (via 0x353FDB60 + IAT 0x354BEA6C); session creature pool:
+   _pNetwork->**+0x24 (CSessionState); count byte [sess+0x294C];
+   if byte[count + sess+0x294D] >= 9 -> return NULL (pool full).
+   Then: CTString("pwoCurrentWorld") -> _pShell->GetINDEX (0x354BE4BC)
+   -> world obj; GetCreatureStr(&cls, ECellType arg) ->
+   CreateNpc_t(world, placement, cls, 1, -1) (IAT 0x354BEB98) ->
+   ESpawnNpc event (ctor 0x3515DAE0, vtable 0x354E586C, [evt+0xC]=long
+   arg) -> entity->Initialize(evt, 0) (vt+0x204) ... -> serialize +
+   SendToOtherClientReliable 0x309 (S91 recipe).
+   ONLY internal caller = the PUPPETEER attack step 0x3520C2F0
+   (summons its puppet: creature slot 125, bone 'puppet_position',
+   sound npcPuppeteer\Attack01.wav, stores at [npc+0x39A0], then
+   SetSummoner vt[0x1B0/4]).
+?SummonMapCreature@CNpcBase(long,CPlacement3D&,int,ECellType,
+   EEntityClassType,long)                           0x3515EDE0
+   (map-NPC variant; used when summoner class type == 3)
+?CreateEventCreature@CSessionState(CPlacement3D&,CTString)->CEntity*
+                                                    engine 0x36122180
+?CreateEventCreature@CWorld / _t variants            engine (name exports)
+?SendToOtherClientReliable@CNet(WORD,CNetMessage&)   engine 0x36117910
+CNetMessage ctor engine 0x36118970 (0x3F0 bytes, ctor zeroes +0x3EA)
+CP family on CPlayer: GetCP 0x35263AA0, GetMaxCP 0x35263A30,
+   AddCP 0x3526EE70, ReduceCP 0x3526EE90, UseCPPotion 0x3526DDB0.
+   (ReduceCP callers: the CP event dispatcher 0x3512F170 family and
+    Death@CPlayer 0x352A6A40+0x291.)
+UI symbol bridge: rix.exe .rdata 0x627C34+ table 'CPlayer','GetHP',
+   'AddHP','ReduceHP','GetMaxHP','GetAP',...,'GetCP','AddCP','ReduceCP',
+   'GetMaxCP','Send_HP_AP','UseCPPotion','UseHPPotion',... +
+   'pLocalPlayer' 0x627E18 + '__index'/'__newindex' => the rix UI is
+   LUA-driven and calls CPlayer methods BY NAME.
+```
+
+## 6. CPlayer FSM / EVENTS
+- Event ids 0x19A0001..0x19A0032; NETWORK WRAPPER table (id -> MakeCopy
+  ctor) at **.data 0x35641500** (NOT the state-handler table):
+  0x19A0001->0x3526A340, 0x19A0002->0x3526A3B0 (EChangeStart wrapper),
+  0x19A0003->0x35273A80, 0x19A0004->0x3526A420, ...
+- EChangeStart: ctor 0x35261230 (push 0x19A0002 @0x35261259; vtable
+  0x3550A254 @0x3526126F; base CEntityEvent ctor via [0x354BE23C]).
+- Exported Main-state handlers: H0x019a0049_Main_01 0x352A7CA0,
+  H0x019a004a_Main_02 0x3528FED0. Main@CPlayer 0x3529ACE0.
+- ButtonsActions@CPlayer 0x3527ED70; ActiveActions 0x352949B0;
+  AliveActions 0x352976C0; ApplyAction 0x35299B10; DeathActions
+  0x3527D690; WaitActionsZombieMode 0x3527D2F0.
+- The anim-VFX dispatcher 0x3501E150: reads [player+0x124] anim id,
+  jump table at 0x3501E7FC (ids 1..0x82); summon-circle VFX case
+  0x3501E2AB -> 0x3501BC80 (Summon00/01.mdl, ids 0x25901/0x25904).
+
+## 7. FieldInfo (engine) — offsets that matter
+```
++0x31  word  (msg[0:2])        +0x33  byte (msg[2])
++0x12F byte  MapId             +0x130 byte (==3 blocks a speed-boost path)
++0x131 byte  GAMETYPE (room MODE) <<< the summon gate reads this
++0x132 byte  Rounds            +0x133 word DurationSec
++0x135 byte                     +0x138 word (set 1 at 0x42C3F5; also
+                                  msg[3] via code-42; NOT the gate)
++0x139..13C dword room RULE FLAGS (msg[0x108]; +0x13A = UsePotion gate)
++0x13D dword (msg[0x10C])      +0x141 byte (msg[0x110])
++0x164/+0x27B/+0x2B3 per-character arrays (stride 0x5D5, base +0x142)
++0x75E6 byte  my slot          +0x772F connections array
++0x7954 byte (msg[0x111])
+ctor 0x361AB900 (word[+0x138]=1); Clear 0x361AAE10; InitGame 0x361AB210.
+GetGameType@FieldInfo 0x36007C00 = movzx eax,[ecx+0x131].
+SetGoldSwordMode 0x36007B00 -> [ecx+0x777F] (NOT gametype!).
+IsRoundState 0x36007AE0; GetMySlotNumber 0x361AB... (see exports).
+g_Field_Info export 0x36316208.
+```
+
+## 8. GAMETYPE==9 CENSUS (22 sites: call GetGameType@CPlayer; cmp eax,9)
+```
+0x35027E7B 0x350385CB 0x350B5D5C 0x35123696 0x3515220B   (animator family)
+0x352717B9(ja) 0x35272217 0x35272285    RenderResult/ChangeViewOwnerNext
+0x3527729C   IncreaseChaosPoint (chaos disabled in zombie)
+0x3527A73E 0x3527A752   RenderRadar (zombie radar)
+0x3527D31F   WaitActionsZombieMode
+0x3527EE7D   *** ButtonsActions SUMMON GATE (the ONLY one patched) ***
+0x3528195F 0x35281E11 0x35281ABF(dec/8)  StartRound
+0x3528EA95   RenderReadyMessage
+0x35295BF9 0x35295D2E   EndRound
+0x3529A71C   RespawnPlayers
+0x3529B780   Main (speed-boost flag [player+0x3034]; NOT summon:
+              +0x3034 is read by GetMoveSpeed/GetAttackSpeed)
+0x352A700C   Death
+0x3531642B   CSwordManAnimator::AnimateAttack_Weapon01
+0x353584E9   (deathmatch rank area)
+```
+All zombie-BEHAVIOR gates stay intact; only the summon-dispatch gate is
+neutered (2 bytes).
+
+## 9. THE PATCH (S92 deliverable)
+```
+file: entitiesmp.dll (v48, MD5 aaae85aa3b820bea6f2dee361bf915b5)
+offset 0x27E285 (VA 0x3527EE85, .text):  74 2D -> 90 90
+result file: entitiesmp-v49-SUMMON.dll (MD5 07bf7d87e003af5c8ec33c8e23b9b778)
+effect: the summon button always dispatches EChangeStart -> the engine's
+own summon runs (animation + CP cost + spawn + 0x309 broadcast) even in
+GAMETYPE 9 (Zombie / "sin criaturas") rooms.
+revert: write 74 2D back at 0x27E285 (restores aaae85aa... exactly).
+server impact: none (server never validated creature traffic).
+```
+
+## 10. OPEN QUESTIONS / NEXT LEADS
+- The FSM summon-state handler (post-EChangeStart, unexported) was not
+  fully disassembled; if any residual ==9 check exists inside it, the
+  symptom would be "animation plays but no spawn" — next step would be
+  tracing CPlayer::Main 0x3529ACE0 event routing for 0x19A0002.
+- ReportUseInvalidCreature fn 0x423A60 (vt[519] of CRakionWorldNet,
+  rix.exe) still has NO callers (dead anti-cheat residue) — confirmed
+  again this session (no E8/E9, no disp-0x81C call sites).
+- FieldInfo+0x130 == 3 meaning (blocks the speed-boost path in Main)
+  not yet identified.
+- Zombie host transformation ([player] zombie state) may suppress the
+  summon ANIMATION for transformed players — test in-game.
+
+## 11. FASE 6c (S94): THE RUNTIME PATCH TABLE (RiXGM v1.9-fase6c)
+GM-only in-memory application of the S92/S93 byte fixes (the file
+patches v49/v50/LIMITE3 are superseded for distribution — a patched
+file works for anyone it is given to; the runtime patches only exist
+in the client that carries RiXGM).
+
+  tag             module         RVA       sig (stock, first bytes)              write
+  summon_gate     EntitiesMP.dll 0x27EE85  74 2D 8D 4D E4 E8 A1 23 FE FF (10B)  90 90 (2B)
+                                         (VA 0x3527EE85; the je after cmp eax,9
+                                          in ButtonsActions@CPlayer 0x3527ED70)
+  stage_cellclear EntitiesMP.dll 0x2E8B90  55 8B EC 53 E8 D7 EA FF FF 8B D8(11B) C2 0C 00 (3B)
+                                         (VA 0x352E8B90; CQstTrigger 'set cell'
+                                          executor; ret 0xC = own epilogue)
+  room_limit3     rix.exe        0x15B823  8B 15 9C A4 6A 00 88 82 A9 45 00 00   8B 15 9C A4 6A 00 C6 82
+                                         A1 9C A4 6A 00 (17B)                    A9 45 00 00 03 8B C2 90 90
+                                         (VA 0x55B823; room dialog reset; embeds
+                                          absolute 0x6AA49C -> host-base gated)
+
+File-level proof of equivalence (binary truth, s94_verify.py):
+  entitiesmp.dll (v48 aaae85aa) @0x27EE85 == sig; v49 @0x27EE85 == 90 90;
+  v50 @0x2E8B90 == C2 0C 00; rix.exe @0x15B823 == sig;
+  rix-v93-LIMITE3.exe @0x15B823 == the 17B write. Diff surfaces:
+  stock->v49 exactly 2 bytes; v49->v50 exactly 3; rix->LIMITE3 the 6
+  changing bytes inside the 17 (+6,+12..+16).
+
+Decision order (RixRtApplyOne): SEH read -> already==to -> RT_ALREADY
+(file patch detected: report, DO NOT touch, advise stock files) ->
+sig!=cur -> RT_SIGSKIP (nothing touched) -> VirtualProtect +
+FlushInstructionCache write -> RT_APPLIED. Restore (detach): only
+RT_APPLIED, identity check, write sig prefix back. All three togglable
+in RiXGM.ini [runtime]; visible via /rix parches.
+
+## 12. S95 — CreateEventCreature CONVENTION + OWNERSHIP (the SEH fix) + room state
+
+### 12.1 The calling convention (WHY "spawn abortado" happened)
+`?CreateEventCreature@CSessionState@@QAEPAVCEntity@@AAVCPlacement3D@@VCTString@@@Z`
+= thiscall(this=CSessionState*, CPlacement3D& pl, CTString cls BY VALUE),
+ret 8. A by-value CTString = its single char* member pushed as ONE dword.
+```
+engine 0x36122180  push ebp; mov ebp,esp; SEH frame 0x3626B090
+  0x361221A6  mov eax,[ebp+0xc]        ; the char* VALUE
+  0x361221A9  push eax
+  0x361221B1  call ?StringDuplicate    ; temp = strdup(cls)
+  0x361221CE  mov ecx,[?_pNetwork]     ; 0x363316A8 (exported global!)
+  0x361221D5  add ecx,0x11E4           ; &CNetworkLibrary::woWorld
+  0x361221DF  call ?CreateMapNpc_t@CWorld (0x360DA140)
+              ;   -> CStock_CEntityClass::Obtain_t (0x360F83C0) THROWS
+              ;      C++ (SEH 0xE06D7363) when the .ecl name is garbage
+              ;   -> CWorld::CreateMapNpc (0x360D8C80)
+  0x361221EE  call ?StringFree (temp)
+  0x361221F3  mov ecx,[_eeVoid]        ; 0x36302A4C (const CEntityEvent)
+  0x36122201  call ?Initialize@CEntity (0x36140870)
+  0x36122206  mov edx,[ebp+0xc]; push; call ?StringFree   ; *** CONSUMES
+              ; the CALLER's string *** (this is why retail never dtors)
+  ret 8
+```
+RETAIL CALL SITES (the idiom to copy — the sret temp STAYS on the stack
+as the 3rd argument):
+```
+entitiesmp 0x3513034B  51          push ecx          (reserve 4B temp)
+             0x3513034F  8B C4       mov eax,esp
+             0x35130357  51          push ecx          (slot)
+             0x35130358  50          push eax          (sret ptr)
+             0x35130359  E8 ..       call ?GetCreatureStr (cdecl sret)
+             0x35130368  83 C4 08    add esp,8         (temp remains!)
+             0x3513036B  52          push edx=&pl
+             0x3513036F  FF 15 354BEA48  call [CreateEventCreature]
+             ; NO dtor after — the engine freed the string
+rix.exe    0x4129E9  movzx ecx,w[esi+0xF]; sub ecx,0x1F40 (item id->slot)
+             0x4129F3..0x412A16  same idiom via IAT 0x5FE99C/0x5FE4E8
+```
+StringFree (0x3602EE50): `if (p==0x362FDBC8 /*static ""*/) --refcnt;
+else { --allocs; bytes-=strlen(p); free(p); }`. ??1CTString (0x36001240)
+= StringFree(*(this)). GetCreatureStr (0x35345FA0, entitiesmp) heap-
+allocates a fresh name per call — safe to hand off per creature.
+THE BUG (S91..S94): we pushed `cls` (= &cls[0]) not `cls[0]`; strdup of
+pointer-bytes garbage -> Obtain_t throw -> SEH report; and had we got
+past it, the post-call dtor would have DOUBLE-FREED.
+
+### 12.2 FieldInfo room state (op-65 record, 258B — server ground truth)
+server RoomRuleOptions925.cs: RoundsOffset 252, DurationOffset 253,
+FragOffset 255, ModeOffset 256, KindOffset 257; KindBasic=1 KindSuper=2
+KindFriendship=3; Sanitize: Mode 1..4 only; Kind 2 needs
+SuperAllowed(event||poweruser). Client parser rix.exe 0x417B60:
+```
+record[0xFB]=251 MapId      -> FI+0x12F
+record[0xFC]=252 Rounds     -> FI+0x132
+record[0xFD:2] Duration     -> FI+0x133
+record[0xFF]=255 FragLimit  -> FI+0x135     (NOT the creature limit!)
+record[0x100]=256 GAMETYPE  -> FI+0x131     1 Golem 2 DM 3 TDM 4 Boss
+                                          7 STAGE 9 Zombie
+record[0x101:4] flags       -> FI+0x139     byte0 = KIND
+```
+GAMETYPE writers pair [FI+0x131] with [FI+0x138]=1 (stage entry
+0x42BD01/0x42BD11, join case 0x42C819/0x42C82F) — our RTOP_GAMETYPE
+writes the same pair. Room-LIST record (266B) is a DIFFERENT layout
+([253] Mode, [260] Kind, [261..265] cosmetic tail) — see §4 correction.
+
+### 12.3 The creature limit is COSMETIC (S95 census, byte-op scan)
+FI+0x135 / +0x136 (ForbidCreature) / +0x137 (UsePotion): ZERO readers
+in engine.dll + entitiesmp.dll (rix.exe only writes them from the
+create/join dialogs). Room-UI object = [rix.exe 0x6AA49C], creature
+limit byte = obj+0x45A9 (lang 2039 "Creature Limit(0~3)", create dialog
+reset 0x55B823 default 0 — the S93 patch site). Server never parses
+past record[260]. => "always 3 creatures" is delivered by the summon
+gate + stage-cellclear patches + the [creatures] max=3 cap; the limit
+byte is only honest display state (we force it to 3 anyway).

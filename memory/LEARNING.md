@@ -774,3 +774,133 @@
    prove the button dispatch works, not re-test engine display (that
    is /rix test T2, which already runs on the game thread where it
    belongs).
+## S92 lessons (2026-12-07) — FASE 6 summon engine patch
+1. **The fastest way to find a gameplay gate: follow the INPUT, not the
+   spawn.** Three dead ends this session: vtable xrefs of
+   ReportUseInvalidCreature (zero callers — dead code), SummonCreature
+   internal callers (only the Puppeteer), and ESpawnNpc ctor callers
+   (DLL wrappers). The winning path was the exported input handler
+   ButtonsActions@CPlayer -> button bit test -> GetGameType. Lesson:
+   enumerate the EXPORTED entity methods that receive CPlayerAction and
+   read the action-bit tests; the gates sit right before the dispatch.
+2. **GAMETYPE lives at FieldInfo+0x131, NOT +0x138.** The ctor writes
+   word[+0x138]=1 and the code-42 handler writes msg[3]->+0x138, which
+   misled the first pass. Always disassemble the actual GETTER
+   (GetGameType@FieldInfo = movzx eax,[ecx+0x131]) before trusting
+   constructor writes as the canonical field.
+3. **Event id 0x19A0002 (EChangeStart) is BOTH an event and a state
+   id.** Serious Engine FSM: SendEvent(EChangeStart,1) transitions the
+   player into the ChangeStart state. The .data table at 0x35641500
+   (id -> ctor wrapper) is the NETWORK-SERIALIZATION table, not the
+   state-handler table — do not confuse them.
+4. **[player+0x3034] is a SPEED-BOOST flag** (read by GetMoveSpeed/
+   GetAttackSpeed), not a summon flag. A gate writing it in Main
+   looked summon-related; the readers disproved it. ALWAYS check the
+   readers of a flag before deciding its meaning.
+5. **The "Forbid Creature" room checkbox is UI-only on RiX**: room
+   record[262], read by exactly 4 movzx sites (all MakingRoom/
+   ChangeRule UI), never by the engine; the C# server ignores
+   record[261..265] (they are stored and echoed raw). The REAL no-
+   creature enforcement is GAMETYPE 9 (Zombie Hunt mode = the mode the
+   client calls "sin criaturas").
+6. **The RiX C# server never sends client RX codes 41/42** (its opcode
+   set is 2,3,4,14,38,55,56,62,65,66,84,132,161,164,303,336,354,65534)
+   — the 274-byte field-info message is a legacy v925 path. On RiX the
+   GAMETYPE reaches the engine via the op-65 room record + the
+   0x42C3EF copy family. When a client handler exists for a code the
+   server never sends, check the alternate data path before assuming
+   the flow is dead.
+7. **Patch discipline that paid off**: sig-verify the ORIGINAL bytes at
+   the patch site before writing (the s92_patch.py gate sig), compute
+   the expected call rel32 instead of hand-copying hex (two verify
+   asserts failed on hand-written hex — the machine-computed value was
+   right), and assert the FULL diff surface (exactly 2 bytes) plus
+   revert-to-original-MD5. The 22-site census + "others untouched"
+   check guarantees the patch did not nick a zombie-behavior gate.
+8. **Patcher bug pattern**: slicing a signature with the wrong start
+   offset (GATE_OFF-10 vs GATE_OFF-8) fails the sig check even when
+   the bytes are present — align the slice to the instruction you
+   documented (call starts 8 bytes before the je: 5 call + 3 cmp).
+
+## S93 lessons (FASE 6b — backfill)
+1. **Stage scripts run at room start**: the Switch[condition=start]
+   fires once ~3 s in and its Cell1..3_Clear linktriggers execute
+   'set cell slot=N class=none' which DELETES the local player's
+   creature slots. That is why creatures "disappear" in basic stage
+   mode and easy/normal chaos, while battle rooms never clear them.
+2. **class=none is the delete primitive**: the 'set cell' executor
+   (0x352E8B90) vacates CellInfo (player+0x27D4, stride 0x1C) — name
+   emptied, level 0, class none. Neutralizing the executor (ret 0xC
+   = its own epilogue) keeps the equipped slots alive all stage; the
+   cost is that gift triggers can't gift either (accepted).
+3. **The room-creation dialog default is CODE, not data**: the reset
+   writes al(=0) to handler+0x45A9 (record[261]); changing the default
+   to 3 is a 17-byte code rewrite, not an ini/registry value.
+
+## S94 lessons (FASE 6c — runtime GM-only patches)
+1. **A patched FILE is a public hack**: anything baked into
+   entitiesmp.dll / rix.exe works for ANYONE the file is given to.
+   The GM-only vehicle is the DLL only the GM carries (RiXGM in the
+   Buddy2.dll slot). Same bytes, radically different distribution
+   semantics — the user was right to stop the file-patch line.
+2. **The cleanest "hack for GM" = runtime byte patches from the GM
+   DLL**: sig-gate (stock bytes expected), ALREADY-detection (report
+   file-level patches and leave them), VirtualProtect+FlushInstruction
+   Cache write, identity-checked restore on detach. All discipline
+   already existed for detours — the runtime patcher is just a
+   detour that writes bytes instead of a jmp.
+3. **RVA vs absolute**: entitiesmp writes carry no absolute VAs, so
+   they are rebased-safe; the rix.exe 17-byte rewrite embeds
+   0x6AA49C, so it must be host-base gated (mapped 0x400000) exactly
+   like the detours.
+4. **Memory updates are part of the deliverable**: S93 shipped files
+   but never updated WORKLOG/CACHE/LEARNING — found and backfilled in
+   S94. The memory files are the project's continuity; a session that
+   skips them loses its own record.
+
+## S95 lessons (FASE 7a — the spawn SEH + live options)
+
+1. THE BIGGEST TRAP OF THE WHOLE PROJECT: a "by value" class parameter
+   in a thiscall we call through a typedef. CTString is ONE char*
+   wide — MSVC pushes it as a single dword. When our source declares
+   `void* cls[1]` and passes `cls`, C decays the array to &cls[0] and
+   the compiler happily converts void**→void*: the engine then treated
+   a STACK ADDRESS as a char* filename. Lesson: for every engine call,
+   verify the convention against the RETAIL CALL SITE, not the
+   prototype alone — and assert the exact expression (`cls[0]`, never
+   `cls`) in the verify script (A10 checks do exactly this).
+2. CONSUME semantics exist: CreateEventCreature StringFree()s the
+   caller's CTString (both retail sites leave the sret temp on the
+   stack and never dtor). Read the WHOLE callee body before deciding
+   ownership — the StringFree at 0x36122206 on [ebp+0xc] (the arg!)
+   was visible in the first disassembly pass and would have prevented
+   the (latent) double-free too.
+3. cdecl-sret idiom for CTString returns: push dummy; mov eax,esp;
+   push args; push eax; call; add esp,8 — the 4-byte temp stays on the
+   stack and becomes the next call's by-value argument. Recognize
+   `51 / 8B C4 / 51 / 50 / E8 / 83 C4 08` on sight.
+4. The "_t" suffix in Serious Engine = THROWING function (C++ throw =
+   SEH 0xE06D7363 — our __except catches it like any fault). Any
+   failure inside Obtain_t surfaces as our generic "SEH dentro del
+   motor": log the slot/cls string BEFORE the call so the log shows
+   what name was attempted.
+5. One op queue, one runner: patching code bytes or FieldInfo from the
+   GUI thread races the game thread executing those bytes. The pump
+   detour IS the game thread — drain every mutation through it
+   (InterlockedExchange-packed ops, one per frame). The same pattern
+   now serves spawns, toggles, mode writes and the forced limit.
+6. FieldInfo has TWO record layouts: the op-65 in-room record (258B:
+   Mode@256, Kind@257) and the room-LIST record (266B: Mode@253,
+   Kind@260, cosmetic tail@261..265). The old §4 mapping mixed them.
+   Server C# decomp (RoomRuleOptions925) is the ground truth for the
+   wire; the client parser (0x417B60) is the ground truth for FI.
+7. Cosmetic vs functional: a UI field with ZERO engine readers and no
+   server modeling (creature limit, ForbidCreature, UsePotion at
+   FI+0x135/136/137) is a DISPLAY value. The census (byte-op scan for
+   [reg+disp] readers) is cheap and settles it — run it before
+   promising behavior changes.
+8. GAMETYPE is a local byte with LOCAL effects (22 gate sites): writing
+   FI+0x131 (+0x138=1) switches THIS client's behavior instantly
+   (radar, summon gates, round flow) without any server round-trip —
+   the exact "hack pero para GM" shape the user wants. The server
+   keeps its own copy for scoring; a mismatch is display-only.

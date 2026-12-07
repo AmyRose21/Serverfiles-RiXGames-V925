@@ -35,6 +35,10 @@
 | v47 | BETA 1.10 "poquitín antes" (user-CONFIRMED 2026-12-06: "exitoso, funciona a la perfección" — the clock-margin strategy IS the fix; entry #10 verified) |
 | v48 | BETA_WOLF applied | v47 + CAVE_TIMER_WOLF rewritten (42B→63B, same recipe): wolf timer = len/(1.25×BETA_WOLF), new BETA_WOLF dword @0x6EF650 (default 1.10f = same confirmed ~3-frame margin); paladin untouched | delivered 2026-12-06 (S78), pending user test | | v46 + BETA dword only (4 bytes: 2.0→1.10f): clock = 90.9% of the ×1.35 anim (~3 frames early) — kills the frame-quantization dead window (state alive with anim already done) that likely caused the retail/v44/v45 'traba' | delivered 2026-12-06 (S77), pending user test | | CAVE_TIMER_ANGEL rewritten: timer = len/(MULT×BETA); new BETA_CLOCK dword @0x6EF450 (2.0 = clock at half the ×1.35 anim; 1.0 = v45 exactly) — tests the user's clock hypothesis, paladin only | delivered 2026-12-06 (S76), pending user test | CAVE_C_NDEDUP @0x359BBC00 (variant C minus IsAnimationPlaying dedup; freeze/stun locks kept) + CAVE_D internal retarget + CAVE_D_ANGEL @0x359BBE00 (gate 0x9C, speed [0x814]×angel MULT, retail tail-jmp); boss D-sites 0x351A96C7/0x351A9940 | delivered 2026-12-05 (S75), pending in-game test | v43 reconstruction + CAVE_TIMER_WOLF @0x359BBA00 (gate ==0x6A, timer ÷ wolf CAVE_A MULT @0x6EF05C); wolf sites 0x3517d6a8/0x3517e06d; ONE tuning point per creature (angel 0x6EF268 anim+timer; wolf 0x6EF05C animA+timer + 0x6EF09D animD) | delivered 2026-12-05 (S74), pending in-game test |
 
+| v49 | SUMMON (S92 FILE patch) | entitiesmp gate 0x27EE85 74 2D→90 90: keys 1/2/3 summon in mode-9 rooms | **SUPERSEDED by S94 runtime** (a patched file works for ANYONE it is given to) — rollback/reference only |
+| v50 | STAGE (S93 FILE patch) | v49 + executor 0x2E8B90 55 8B EC→C2 0C 00 (stages can't clear cell slots); + rix-v93-LIMITE3.exe (room default limit 3) | **SUPERSEDED by S94 runtime** — rollback/reference only |
+| RiXGM 1.9-fase6c | RUNTIME GM-ONLY (S94) | the 3 S92/S93 byte patches applied IN MEMORY by RiXGM (Buddy2.dll slot) — stock client for everyone else; /rix parches; [runtime] ini | delivered 2026-12-07, pending in-game acceptance (P1..P5 in LEEME-S94) |
+
 In-game-verified findings registry: memory/DATOS-ENCONTRADOS-VERIFICADOS.txt (#1 v32, #2 v37, #3 recovery bug, #4 v40 crash, #5 v41 verified, #6 v42 pending).
 
 ## 2. DLL RE MAP — EntitiesMP.dll (v925, Rakion) [VA = preferred base 0x35000000; RVA = VA - 0x35000000]
@@ -773,3 +777,148 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   planned, now driven from the panel; or server-side moderation
   commands (kick/ban/nocell need SERVER code — the panel templates are
   ready the day they exist).
+
+---
+
+## 23. S92 — FASE 6: SUMMON IN "SIN CRIATURAS" ROOMS (engine patch, no DLL)
+- USER GOAL: "sin criaturas y permitir criaturas (sin plantilla de rix
+  gm y para invocar dentro del motor (spawn abortado)" = the game's OWN
+  summon keys must work in no-creature rooms (mode 9 = Zombie Hunt),
+  through the engine path, WITHOUT the RiXGM DLL.
+- ROOT CAUSE (fully RE'd, scripts s92a..s92ae + dictionary):
+  * The summon button = CPlayerAction bit 0x100; handler
+    ?ButtonsActions@CPlayer 0x3527ED70 (entitiesmp, export).
+  * Gate at 0x3527EE7D: call ?GetGameType@CPlayer (0x3526ED40) ; cmp
+    eax,9 ; je skip -> in GAMETYPE 9 the summon NEVER dispatches
+    EChangeStart (0x19A0002) = "spawn abortado".
+  * GAMETYPE = FieldInfo+0x131 (byte) = ROOM RECORD[253] = room MODE
+    (server GameMode.cs: Golem=1 Deathmatch=2 TeamDeath=3 Boss=4
+    ZOMBIE=9). rix.exe copy site 0x42C3EF. GetGameType@FieldInfo
+    0x36007C00 = movzx eax,[ecx+0x131].
+  * The room-creation "Forbid Creature" checkbox = record[262]
+    (handler+0x45A6) is UI-ONLY (4 readers, all in MakingRoom/
+    ChangeRule); NO engine reader; the RiX server ignores [261..265].
+  * The RiX C# server NEVER blocks creatures (RelayToField = source
+    seat + rate only; MapNpcCreateRequest 33552 parse = len+type only).
+  * Full map: memory/DICCIONARIO-SUMMON.txt (NEW, regla #10).
+- THE FIX (2 bytes, entitiesmp.dll v48 aaae85aa...):
+  file offset 0x27E285 (VA 0x3527EE85): 74 2D -> 90 90 (je->nop nop).
+  Delivered as entitiesmp-v49-SUMMON.dll (MD5 07bf7d87e003af5c8ec33c
+  8e23b9b778). All 21 other GetGameType()==9 gates (zombie behavior:
+  radar, zombie wait, respawn, death, EndRound, chaos, speed flag
+  [player+0x3034]) stay INTACT.
+- Verify: scripts/s92_verify.py 53/53 ALL PASS (patch integrity +
+  revert + PE identical + 39 binary-truth offsets + 22-site census +
+  server decomp truth).
+- Key new offsets for future sessions: EChangeStart ctor 0x35261230 /
+  vtable 0x3550A254; CPlayer net-event wrapper table .data 0x35641500;
+  rix code-42 field-info handler 0x408470 (vt[151] of CRakionWorldNet,
+  274-byte msg; layout in dictionary §3); room record options
+  [251..265] defaults {3,1,0,0,1}; SummonCreature gates (IsRoundState 1
+  + session pool [sess+0x294C] count/array>=9); puppeteer summon
+  reference 0x3520C2F0 (slot 125); UI lua bridge table 0x627C34+
+  ('GetCP' etc. by name + pLocalPlayer + __index).
+- NEXT: in-game acceptance test (P1 human summon in zombie room, P2
+  other clients see it, P3 CP reduced, P4 zombie round still ends
+  normally); optional: trace Main 0x3529ACE0 routing if the FSM has a
+  residual ==9 check (open question in dictionary §10).
+
+## 24. S93 — FASE 6b: STAGE CELL-CLEAR + LIMIT 3 (file patches) [BACKFILL]
+- Stage scripts (64 of them: all chaosdungeon, 5 eventstage, golemmode,
+  049/051/066/067/069, tutorial_dualist) run ONCE at room start (~3 s):
+  Switch[start] linktrigger Cell1..3_Clear -> 'set cell' slot 0/1/2
+  class=none = DELETE the local creature slots. Executor chain:
+  CQstTrigger 0x352E9339 -> 0x352E8B90 (writes CellInfo player+0x27D4,
+  stride 0x1C). THE answer: stage scripts DO run at room start.
+- entitiesmp v50 (MD5 4fd306a718ec183b2f4ad304d96fe059): executor
+  prologue 0x352E8B90 55 8B EC -> C2 0C 00 (ret 0xC = own epilogue).
+  Stages can never clear slots. Cumulative on v49.
+- rix-v93-LIMITE3.exe (MD5 99cd150fa0f03bf6665550ec0014e4f3): room
+  dialog reset 0x55B823, 17B rewrite, default creature limit 0->3;
+  eax=edx keeps [eax+0x45AA] store alive. Room record [261]
+  @handler+0x45A9.
+- SUPERSEDED for distribution by S94 (runtime): a patched FILE works
+  for ANYONE you give it to. Keep as rollback/reference.
+
+## 25. S94 — FASE 6c: RUNTIME GM-ONLY PATCHES (RiXGM v1.9-fase6c)
+ARCHITECTURE (user's call, correct): stock client for EVERYONE; the GM's
+client carries RiXGM (Buddy2.dll slot, static import of rix.exe, not
+touched by Raiber). The three S92/S93 byte patches are applied IN
+MEMORY at init (step 5c, after the module wait loop) and restored on
+DLL_PROCESS_DETACH behind an identity check:
+- summon_gate: EntitiesMP RVA 0x27EE85; sig 10B 74 2D 8D 4D E4 E8 A1 23
+  FE FF; write 90 90 (keys 1/2/3 summon in mode-9 rooms).
+- stage_cellclear: EntitiesMP RVA 0x2E8B90; sig 11B 55 8B EC 53 E8 D7
+  EA FF FF 8B D8; write C2 0C 00 (stages can't clear cell slots ->
+  creatures persist/reappear the whole stage).
+- room_limit3: rix.exe RVA 0x15B823; sig 17B (mov edx,[0x6AA49C]; mov
+  [edx+0x45A9],al; mov eax,[0x6AA49C]); write 17B (limit default 3;
+  mov eax,edx; nops). Host-base gated: absolute VA 0x6AA49C inside.
+Decision order in RixRtApplyOne: SEH read -> memcmp(cur,to)==0 ->
+ALREADY (file-patched v49/v50/LIMITE3 detected, untouched, log says go
+back to stock) -> memcmp(cur,sig)!=0 -> SIGSKIP (nothing touched) ->
+VirtualProtect+write+FlushInstructionCache -> RT_APPLIED. Restore
+writes the sig prefix back, only for RT_APPLIED, identity-checked.
+Surface: [runtime] ini (4 keys, default 1), /rix parches (aliases
+patches|runtime), status line "runtime: N/3", ready log rt=N/3.
+RVA arithmetic is rebased-safe for the two entitiesmp writes (no
+absolute VAs); the rix.exe rewrite needs the mapped base 0x400000.
+Verify scripts/s94_verify.py 86/86 ALL PASS (structure + safety order +
+binary truth: stock sigs at RVAs, v49/v50/LIMITE3 == our runtime bytes,
+byte-diff isolation 2/3/6 + decision sim + regressions + g++ clean).
+Portability answer (user's question): YES a patched file works for
+anyone you give it to — that is exactly why the functions must live in
+the GM-only RiXGM instead.
+
+## 26. S95 — FASE 7a: PANEL LIVE OPTIONS + SPAWN-SEH FIX (RiXGM v1.10-fase7a)
+
+USER ASK: panel Criaturas (FASE 5) reports "SEH dentro del motor (spawn
+abortado)" — fix it; separate options (room restrictions vs effects
+restrictions vs everything else); switch room mode super/basic/normal;
+always max 3 creatures per room even when the creator set 0/1/2.
+
+STATE: code COMPLETE + verified 103/103 (scripts/s95_verify.py), g++
+clean. Awaiting in-game acceptance. Supersedes nothing (S94 intact).
+
+KEY FACTS DISCOVERED (full derivations in DICCIONARIO-SUMMON §12):
+* THE SEH WAS OUR BUG (since S91): CreateEventCreature@CSessionState
+  takes CTString BY VALUE = one dword (the char*); retail leaves the
+  sret temp on the stack as arg3 (entitiesmp 0x3513034B..68, rix
+  0x4129E9..0x412A16); the callee StringDuplicate's it and
+  StringFree's OUR string at the end (CONSUME semantics — never dtor
+  after). We passed &cls[0] → garbage filename → Obtain_t C++ throw.
+* FI+0x131 GAMETYPE (op-65 record[256]; 7=STAGE proven at 0x42BD01;
+  pair with FI+0x138=1). FI+0x139 byte0 = KIND (record[257]; server
+  KindBasic=1 KindSuper=2 KindFriendship=3, SanitizeKind gates super
+  on event||PU — we bypass locally, GM-only). FI+0x135 = FragLimit
+  (record[255]) NOT a creature limit.
+* Room "Creature Limit(0~3)" = room-UI obj [0x6AA49C]+0x45A9, lang
+  2039; ZERO engine readers; server stops parsing at record[260] —
+  cosmetic end-to-end. Real "always 3" = the 3 patches + cap.
+* StringFree 0x3602EE50 (static-"" refcount or dec+strlen+free);
+  ??1CTString 0x36001240 = StringFree(*(this)); _pNetwork global =
+  0x363316A8 (exported); _eeVoid = 0x36302A4C; CWorld lives at
+  _pNetwork+0x11E4; CreateMapNpc_t@CWorld 0x360DA140 (the Obtain_t
+  thrower); CEntity::Initialize 0x36140870.
+
+NEW SURFACE (rixgm.cpp v1.10-fase7a):
+* Spawn executor: cls[0] by value, fresh GetCreatureStr per creature,
+  dtor only on pre-check paths, count capped at [creatures] max (3).
+* Op queue g_lRtOpPending drained in the pump (game thread):
+  RTOP_TOGGLE_GATE/CLEAR/LIMIT (live on/off of the 3 S94 patches,
+  sig-gated apply, identity-checked restore), RTOP_KIND(n)→FI+0x139,
+  RTOP_GAMETYPE(n)→FI+0x131+0x138=1, RTOP_FORCEL3→room-UI+0x45A9=3.
+* auto_limit3 (ini, default 1): pump re-queues FORCEL3 on the rising
+  edge of IsInMatch.
+* Panel: 57 controls, 352x632; toggles Salas/Efectos/Limite3 (live
+  captions ON|OFF|ERR), Forzar limite 3, kind buttons Normal/Basico/
+  SUPER/Amistad (2174..2177), gametype buttons Golem/DM/x2/Boss/Stage/
+  Zombie (2178..2183), live room-state line (RIXP_ID_ROOMSTATE 2184).
+* /rix: parches [tag on|off], modo sala|juego, limite3; help/status/
+  ready updated. Version string "1.10-fase7a".
+
+VERIFY: 103/103 (convention+ownership binary truth, FieldInfo mapping,
+zero-reader census re-run, wiring, S94 sigs still stock-true, g++).
+
+NEXT: in-game acceptance P1..P6 (see WORKLOG S95); then "cosas del
+personaje" (character features, user-deferred).

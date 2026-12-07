@@ -1,0 +1,142 @@
+=====================================================================
+ RiXGM v1.9-fase6c (S94) — PARCHES RUNTIME GM-ONLY
+ "Como un hack, pero para el GM": las funciones de criatura viven
+ SOLO en tu DLL. El cliente de los demas queda 100% STOCK.
+=====================================================================
+
+TU PREGUNTA, RESPUESTA DIRECTA
+------------------------------
+"Si parcheo esto y se lo paso a otro, le funciona?"
+   SI. Un entitiesmp.dll v49/v50 o un rix-v93-LIMITE3.exe parcheado
+   funciona para CUALQUIERA que reciba el archivo. Repartirlo es
+   regalar un hack publico: cualquiera podria invocar en salas sin
+   criaturas desde las teclas 1/2/3.
+
+Y por eso existe el RiXGM (tu palabra): las funciones se aplican
+"como un hack pero para GM". El GM lleva el DLL, los demas NO.
+
+QUE CAMBIA EN ESTA VERSION (v1.9-fase6c)
+----------------------------------------
+Los 3 parches binarios probados de S92/S93 ya NO van como archivos
+para repartir. Ahora el propio RiXGM los escribe EN MEMORIA al
+arrancar el juego, solo en el cliente donde esta instalado:
+
+ 1) summon_gate (S92) — EntitiesMP.dll RVA 0x27EE85
+    La compuerta "si el modo es 9 (sin criaturas), no despachar la
+    invocacion" queda neutralizada (74 2D -> 90 90). Las teclas
+    normales 1/2/3 invocan en CUALQUIER sala. Las otras 21 compuertas
+    del modo zombie quedan intactas (radar, respawn, fin de ronda...).
+    Ademas del F10 / /rix spawn / panel que ya tenias (FASE 5).
+
+ 2) stage_cellclear (S93) — EntitiesMP.dll RVA 0x2E8B90
+    El executor 'set cell class=none' de los stages (el que borra tus
+    3 slots ~3 segundos despues de empezar la sala — por eso tus
+    criaturas "desaparecian" en el modo basico y en los chaos
+    facil/normal) se vuelve no-op (55 8B EC -> C2 0C 00). Tus criaturas
+    equipadas quedan vivas TODO el stage = "reaparecen". En las salas
+    de batalla nunca las borraban (solo las opciones de sala las
+    limitan). Respuesta a tu duda: SI, el script del stage corre UNA
+    vez al inicio de la sala (~3 seg), y eso es exactamente lo que
+    este parche neutraliza.
+
+ 3) room_limit3 (S93) — rix.exe RVA 0x15B823
+    El dialogo de crear sala arranca con "Limite de criaturas" en 3
+    (antes 0). Es solo el default del dialogo: lo puedes cambiar a
+    mano en cada sala. (El limite 3 de tus invocaciones por comando
+    sigue en [creatures] max=3, FASE 5.)
+
+ Cada parche se aplica SOLO si los bytes actuales son exactamente los
+ del build mapeado (firma byte a byte). Si el cliente se actualiza o
+ es otro build: se salta y NO toca nada. Si detecta que ya tienes el
+ parche a nivel archivo (v49/v50/LIMITE3), te lo dice en el log y no
+ toca nada. Al cerrar el juego devuelve los bytes originales.
+
+QUE SIGNIFICA "GM-ONLY" EN LA PRACTICA
+---------------------------------------
+ * Tu cliente (con Buddy2.dll = RiXGM): invoca con 1/2/3 en cualquier
+   sala, tus criaturas sobreviven los stages, salas con default 3.
+ * Cualquier otro jugador (cliente stock): NADA de eso. Sus teclas
+   1/2/3 siguen abortando en salas sin criaturas, sus criaturas
+   siguen siendo borradas por los stages. Exactamente como debe ser.
+ * Las criaturas que TU invocas si se ven para todos (el servidor
+   replica el spawn sin validar — probado en S91/S92).
+ * Si le pasas tu carpeta Bin a alguien SIN el RiXGM, no se lleva
+   nada: los archivos del juego siguen originales.
+
+ROLLBACK OBLIGATORIO ANTES DE INSTALAR (si venias de S92/S93)
+--------------------------------------------------------------
+Si tienes instalados los archivos parcheados, vuelve a los ORIGINALES
+(los parches de archivo ya no son necesarios — RiXGM lo hace en
+memoria y ademas te lo advertiria en el log):
+
+ 1. EntitiesMP.dll  -> restaura el ORIGINAL (MD5 aaae85aa3b820bea
+    6f2dee361bf915b5). Borra/renombra el v49/v50.
+ 2. rix.exe         -> restaura el ORIGINAL (MD5 bae5928c657cc4bc
+    2a41e88ffc85c94f). Borra/renombra el rix-v93-LIMITE3.exe.
+ (Los rollback v44/v45/v47 del repo son el mismo original en varias
+  versiones — usa el que corresponda a tu cliente.)
+
+INSTALACION (identica a FASE 1..5, 2 pasos)
+--------------------------------------------
+ 1. Compila (doble clic en build.bat — Release + Win32). Sale
+    build\Release\Buddy2.dll.
+ 2. En el Bin\ del CLIENTE DEL GM:
+      Buddy2.dll  -> renombra el original a Buddy2_orig.dll (¡guardalo!)
+      copia el nuevo Buddy2.dll
+      copia RiXGM.ini (con la seccion [runtime] nueva)
+
+ No hay que tocar NADA mas. No se reparte ningun DLL/EXE parcheado.
+
+CONFIGURACION NUEVA — RiXGM.ini [runtime]
+------------------------------------------
+ [runtime]
+ patch_summon_gate=1      ; 0 = desactiva el parche de las teclas 1/2/3
+ patch_stage_cellclear=1  ; 0 = desactiva el parche anti-borrado stages
+ patch_room_limit3=1      ; 0 = desactiva el default 3 del dialogo
+ restore_on_detach=1      ; 1 = devuelve bytes originales al cerrar
+
+COMO VERIFICAR QUE ESTA VIVO
+----------------------------
+ * RiXGM.log (en Bin\): lineas "rt summon_gate OK ... SOLO en este
+   cliente", "rt stage_cellclear OK ...", "rt room_limit3 OK ..." y
+   "fase6c runtime: 3/3 vivos". El ready line dice "rt=3/3".
+ * En el chat del juego: /rix parches   (muestra el estado de los 3)
+ * /rix status -> linea "runtime: 3/3 parches GM-only vivos".
+
+PRUEBAS DE ACEPTACION (en juego)
+---------------------------------
+ P1 Crea una sala "sin criaturas" (Zombie Hunt) y pulsa 1/2/3 con una
+    criatura equipada: debe invocar (animacion + descuento de CP).
+ P2 Entra a un chaosdungeon/stage: a los ~3 segundos tus criaturas NO
+    desaparecen; puedes invocar durante TODO el stage.
+ P3 Abre el dialogo de crear sala: "Limite de criaturas" arranca en 3.
+ P4 CONSEJO DEL ARQUITECTO: con un SEGUNDO cliente STOCK en la misma
+    sala, ese jugador NO puede invocar con 1/2/3 en una sala sin
+    criaturas (spawn abortado normal) — asi confirmas que la funcion
+    es solo tuya.
+ P5 /rix parches muestra los 3 como "ACTIVO (memoria, GM-only)".
+
+VERIFICACION (esta sesion)
+---------------------------
+ scripts/s94_verify.py — 86/86 ALL PASS:
+  * estructura y cableado (InitThread 5c, DllMain detach, comandos)
+  * orden de seguridad: firma ANTES de escribir; restaurar SOLO lo
+    nuestro; VirtualProtect + FlushInstructionCache; SEH en lecturas
+  * VERDAD BINARIA contra los archivos del repo: el stock contiene
+    exactamente las firmas esperadas en los 3 RVA; los parches de
+    archivo v49/v50/LIMITE3 contienen EXACTAMENTE los bytes que
+    RiXGM escribe en runtime (memoria == archivo, demostrado);
+    superficie de diff aislada (2/3/6 bytes exactos)
+  * simulacion de decisiones: stock->aplica, v49/v50/LIMITE3->detecta
+    "ya activo a nivel archivo", bytes ajenos->SKIP sin tocar nada
+  * regresion S84-S93 (39 controles del panel intactos) + g++ clean
+
+ARCHIVOS DE ESTE ZIP
+--------------------
+ work/s80/RiXGM/src/rixgm.cpp   — v1.9-fase6c (parches runtime + /rix parches)
+ work/s80/RiXGM/RiXGM.ini       — nueva seccion [runtime]
+ LEEME-S94-INSTALAR.txt         — este archivo
+ scripts/s94_verify.py          — verificacion 86/86
+ memory/ (WORKLOG, CACHE, LEARNING, DICCIONARIO-SUMMON §11,
+ DICCIONARIO-CLIENTE-RIX §17)  — memoria del proyecto actualizada
+ (incluye backfill de S93 que habia quedado sin registrar)

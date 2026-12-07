@@ -362,7 +362,7 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 // Module identity
 // -----------------------------------------------------------------------------
 #define RIXGM_NAME     "RiXGM"
-#define RIXGM_VERSION  "1.8-fase5"
+#define RIXGM_VERSION  "1.10-fase7a"
 #define RIXGM_INI      "RiXGM.ini"
 #define RIXGM_LOG      "RiXGM.log"
 #define BUDDY_ORIG_DLL "Buddy2_orig.dll"
@@ -494,6 +494,26 @@ static const DWORD kCbNetMessage = 0x3F0;
 static const DWORD kNetOff_SessionState = 0x24;
 // FASE 5: my own FieldInfo slot byte (S87-proven offset of mySlot).
 static const DWORD kFieldOff_MySlot = 0x75E6;
+// S95 (fase 7a): FieldInfo room-state offsets, proven against the binaries
+// this session (see memory/DICCIONARIO-SUMMON §12 for the full derivation):
+//   +0x131 GAMETYPE  (room MODE: 1 Golem 2 DM 3 TDM 4 Boss 7 STAGE 9 Zombie;
+//                     writers rix 0x42BD01 stage / 0x42C819 join / parser
+//                     0x417BD0 record[256]; every engine writer pairs it
+//                     with [+0x138]=1)
+//   +0x139 byte 0   = room KIND (op-65 record[257], the first byte of the
+//                     flags dword; server enum RoomRuleOptions925:
+//                     1 basic, 2 super (Super Mode), 3 friendship)
+//   +0x132 Rounds   (op-65 record[252])
+static const DWORD kFieldOff_GameType = 0x131;
+static const DWORD kFieldOff_Rounds   = 0x132;
+static const DWORD kFieldOff_Kind     = 0x139;
+static const DWORD kFieldOff_FlagsHi  = 0x138;
+// S95: the room-UI state object global in rix.exe (the [0x6AA49C] singleton
+// the join/create handlers and the S93 dialog-reset site all use) and the
+// creature-limit byte inside it (dlg+0x45A9, lang 2039 "Creature Limit(0~3)").
+// Host-base gated like room_limit3 (absolute VA embedded).
+static const DWORD kRixGlobal_RoomUi  = 0x6AA49C;
+static const DWORD kRoomUiOff_Limit   = 0x45A9;
 
 // --- thiscall helpers (x86) ----------------------------------------------------
 typedef void (RIX_THISCALL *PFN_SendChatDataInGame)(void* self, char* text, int flag);
@@ -665,6 +685,19 @@ static int   cfg_creatureSlot  = 156;      // [creatures] default (slot OR item 
 static int   cfg_creatureCount= 1;        // [creatures] count (per press/button)
 static int   cfg_creatureMax   = 3;        // [creatures] max (the "limit 3")
 
+// FASE 6c (S94): RUNTIME GM-ONLY PATCHES ([runtime] in RiXGM.ini).
+// The S92/S93 binary fixes applied IN MEMORY, only in the client that has
+// RiXGM installed (the GM). Distributing patched FILES (entitiesmp v49/v50,
+// rix-v93-LIMITE3) gives the function to ANYONE you share them with -
+// a public hack. RiXGM is the "hack but only for the GM" vehicle: stock
+// files for everyone, these three patches live and die with our DLL.
+static bool  cfg_rtSummonGate = true;   // [runtime] patch_summon_gate (S92)
+static bool  cfg_rtStageClear = true;   // [runtime] patch_stage_cellclear (S93)
+static bool  cfg_rtRoomLimit3 = true;   // [runtime] patch_room_limit3 (S93)
+static bool  cfg_rtRestore    = true;   // [runtime] restore_on_detach
+static bool  cfg_rtAutoLimit3= true;   // [runtime] auto_limit3 (S95: force 3 on match enter)
+static bool  g_bWasInMatch   = false;  // S95: rising-edge detector (pump)
+
 // FASE 4 (S90): panel state (referenced from the /rix dispatcher above,
 // owned by the GUI thread). RIXP_WM_TOGGLE travels through PostMessage:
 // 0 = hide, 1 = show, 2 = toggle.
@@ -687,6 +720,23 @@ static int   cfg_creatureMax   = 3;        // [creatures] max (the "limit 3")
 #define RIXP_ID_CREATURE  2104   // EDIT: creature slot / item id (FASE 5)
 #define RIXP_BTN_SPAWN    2144   // FASE 5: invoke cfg count
 #define RIXP_BTN_SPAWN3   2145   // FASE 5: invoke cfg_creatureMax
+// S95 (fase 7a): live GM options - "todo en opciones separadas".
+// (2170+ - 2150/2151 are STATUS/CTX, 2101..2164 are taken above)
+#define RIXP_BTN_RTGATE   2170   // toggle: summon in ANY room (S92 gate)
+#define RIXP_BTN_RTCLEAR  2171   // toggle: stage effects keep cells (S93)
+#define RIXP_BTN_RTLIMIT  2172   // toggle: create-dialog default limit 3
+#define RIXP_BTN_FORCEL3  2173   // one-shot: force limit 3 on current room
+#define RIXP_BTN_KIND0    2174   // room KIND: Normal (0)
+#define RIXP_BTN_KIND1    2175   //   Basico (1)
+#define RIXP_BTN_KIND2    2176   //   SUPER "Super Mode" (2)
+#define RIXP_BTN_KIND3    2177   //   Amistad (3)
+#define RIXP_BTN_GT1      2178   // GAMETYPE: Golem (1)
+#define RIXP_BTN_GT2      2179   //   Deathmatch (2)
+#define RIXP_BTN_GT3      2180   //   Team DM (3)
+#define RIXP_BTN_GT4      2181   //   Boss (4)
+#define RIXP_BTN_GT7      2182   //   STAGE (7)
+#define RIXP_BTN_GT9      2183   //   Zombie (9)
+#define RIXP_ID_ROOMSTATE 2184   // STATIC: live mode/kind/patch readout
 #define RIXP_WM_STATUS    (WM_APP + 2)   // result text ready (polls the buffer)
 #define RIXP_BTN_CUSTOM   2140   // send the free command line
 #define RIXP_BTN_RELOAD   2141
@@ -698,6 +748,7 @@ static int   cfg_creatureMax   = 3;        // [creatures] max (the "limit 3")
 static HWND   g_hPanel        = NULL;   // the panel window (GUI thread owns)
 static HWND   g_hPanelStatus  = NULL;   // status line control
 static HWND   g_hPanelCtx     = NULL;   // context line control
+static HWND   g_hPanelRoomState = NULL; // S95: live mode/kind/patch readout
 static HFONT  g_fntPanel      = NULL;
 static HFONT  g_fntPanelTitle = NULL;
 static HBRUSH g_hbrPanelBg    = NULL;
@@ -1000,6 +1051,415 @@ static void RixRemoveDetour(RixDetour* d, const char* tag)
     // the trampoline stays allocated until process death on purpose: a
     // thread may be executing it right now during shutdown.
     LogLine("detour %s removed", tag);
+}
+
+// -----------------------------------------------------------------------------
+// FASE 6c (S94): RUNTIME GM-ONLY PATCHES - "como un hack, pero para el GM".
+//
+// WHY: the S92/S93 fixes shipped as FILE patches (entitiesmp-v49-SUMMON.dll,
+// entitiesmp-v50-STAGE.dll, rix-v93-LIMITE3.exe). A patched FILE works for
+// ANYONE you give it to - handing them out is handing out a public hack.
+// RiXGM exists precisely so these functions can be applied like a hack but
+// ONLY in the GM's client: the GM drops Buddy2.dll (us) into Bin\, everyone
+// else keeps the stock client, and the three patches below write the SAME
+// proven bytes into memory while the GM plays:
+//
+//   summon_gate (S92) - EntitiesMP.dll RVA 0x27EE85 (VA 0x3527EE85), the
+//     `je` in ?ButtonsActions@CPlayer that aborts the summon dispatch when
+//     GetGameType()==9 (the "sin criaturas" mode = the spawn-aborted bug).
+//     74 2D -> 90 90: keys 1/2/3 summon in ANY room; the other 21 zombie-mode
+//     gates stay stock (radar/respawn/round flow untouched).
+//
+//   stage_cellclear (S93) - EntitiesMP.dll RVA 0x2E8B90 (VA 0x352E8B90), the
+//     CQstTrigger 'set cell' executor (the ONLY writer the 64 stage scripts
+//     use to blank your cell slots ~3 s after the room starts; "class=none"
+//     = delete the creature of that slot). 55 8B EC -> C2 0C 00 (ret 0xC,
+//     its own epilogue contract): stages can never clear your slots, so your
+//     equipped creatures persist and "reappear" through the WHOLE stage.
+//     Battle rooms never clear cells anyway; BoxItem creature-gifts untouched.
+//
+//   room_limit3 (S93) - rix.exe RVA 0x15B823 (VA 0x55B823), the room-creation
+//     dialog reset code. 17-byte rewrite: default creature limit 0 -> 3 and
+//     eax still = the handler for the following [eax+0x45AA] store. Host-base
+//     gated (the rewrite embeds the absolute VA 0x6AA49C).
+//
+// Discipline (same as every patch in this file):
+//   * install ONLY when the live bytes equal the expected STOCK signature
+//     (client update / wrong build -> SKIPPED, nothing is touched);
+//   * if the bytes already equal the PATCHED pattern (the GM still has the
+//     v49/v50/LIMITE3 files installed) -> detected, left untouched, and the
+//     log says to go back to the stock files;
+//   * VirtualProtect + FlushInstructionCache; restore the stock bytes on
+//     DLL_PROCESS_DETACH ([runtime] restore_on_detach), only what is still
+//     ours (identity check, same as the detours);
+//   * RVA arithmetic is base-relative, so a rebased EntitiesMP.dll is still
+//     correct (our bytes carry no absolute addresses).
+// -----------------------------------------------------------------------------
+enum { RT_OFF = 0, RT_APPLIED = 1, RT_ALREADY = 2, RT_SIGSKIP = 3, RT_FAIL = 4 };
+
+typedef struct RixRtPatch {
+    const char* tag;      // log/status name
+    const char* iniKey;   // [runtime] key that toggles it
+    bool        onHost;   // true = rix.exe (host), false = EntitiesMP.dll
+    DWORD       rva;      // offset from the module base
+    const BYTE* sig;      // expected STOCK bytes (sigLen - the identity gate)
+    const BYTE* to;       // bytes we write (toLen <= sigLen)
+    BYTE        sigLen;
+    BYTE        toLen;
+    int         state;    // RT_* (0 = off/not run)
+} RixRtPatch;
+
+static const BYTE kRtSigSummonGate[10] = {
+    0x74, 0x2D, 0x8D, 0x4D, 0xE4, 0xE8, 0xA1, 0x23, 0xFE, 0xFF };
+static const BYTE kRtToSummonGate[2]  = { 0x90, 0x90 };
+
+static const BYTE kRtSigStageClear[11] = {
+    0x55, 0x8B, 0xEC, 0x53, 0xE8, 0xD7, 0xEA, 0xFF, 0xFF, 0x8B, 0xD8 };
+static const BYTE kRtToStageClear[3]  = { 0xC2, 0x0C, 0x00 };
+
+static const BYTE kRtSigRoomLimit[17] = {
+    0x8B, 0x15, 0x9C, 0xA4, 0x6A, 0x00,        // mov edx,[0x6AA49C]
+    0x88, 0x82, 0xA9, 0x45, 0x00, 0x00,        // mov [edx+0x45A9],al  (al=0)
+    0xA1, 0x9C, 0xA4, 0x6A, 0x00 };            // mov eax,[0x6AA49C]
+static const BYTE kRtToRoomLimit[17] = {
+    0x8B, 0x15, 0x9C, 0xA4, 0x6A, 0x00,        // mov edx,[0x6AA49C]
+    0xC6, 0x82, 0xA9, 0x45, 0x00, 0x00, 0x03,  // mov byte [edx+0x45A9],3
+    0x8B, 0xC2, 0x90, 0x90 };                  // mov eax,edx; nop; nop
+
+static RixRtPatch g_rtPatches[3] = {
+    { "summon_gate",    "patch_summon_gate",    false, 0x27EE85,
+      kRtSigSummonGate, kRtToSummonGate, 10,  2, RT_OFF },
+    { "stage_cellclear", "patch_stage_cellclear", false, 0x2E8B90,
+      kRtSigStageClear, kRtToStageClear, 11,  3, RT_OFF },
+    { "room_limit3",    "patch_room_limit3",    true,  0x15B823,
+      kRtSigRoomLimit,  kRtToRoomLimit,  17, 17, RT_OFF },
+};
+
+static const char* RixRtStateName(int st)
+{
+    switch (st) {
+    case RT_APPLIED: return "ACTIVO (memoria, GM-only)";
+    case RT_ALREADY: return "ya activo ARCHIVO (v49/v50/LIMITE3 - vuelve al original)";
+    case RT_SIGSKIP: return "SKIP (firma: otro build?)";
+    case RT_FAIL:    return "FALLO";
+    default:         return "off (ini)";
+    }
+}
+
+static bool RixRtApplyOne(RixRtPatch* p)
+{
+    HMODULE hMod = p->onHost ? GetModuleHandle(NULL) : g_hEntitiesDll;
+    const char* modName = p->onHost ? "rix.exe" : "EntitiesMP.dll";
+    if (!hMod) {
+        p->state = RT_FAIL;
+        LogLine("rt %s FAIL: %s no esta cargado", p->tag, modName);
+        return false;
+    }
+    if (p->onHost && (DWORD)hMod != kRixImageBase) {
+        p->state = RT_SIGSKIP;
+        LogLine("rt %s SKIP: host base 0x%08X != mapeado 0x%08X "
+                "(el rewrite lleva VA absoluta)", p->tag,
+                (DWORD)hMod, kRixImageBase);
+        return false;
+    }
+    BYTE* target = (BYTE*)hMod + p->rva;
+    BYTE cur[24];
+    __try {
+        memcpy(cur, target, p->sigLen);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        p->state = RT_FAIL;
+        LogLine("rt %s FAIL: SEH leyendo 0x%08X", p->tag, (DWORD)target);
+        return false;
+    }
+    // already patched at FILE level? (v49/v50/rix-v93-LIMITE3 still in Bin\)
+    if (memcmp(cur, p->to, p->toLen) == 0) {
+        p->state = RT_ALREADY;
+        LogLine("rt %s YA ACTIVO a nivel de ARCHIVO en %s+0x%X: tienes el "
+                "parche S92/S93 instalado como archivo - recomendado volver "
+                "al archivo ORIGINAL y dejar que RiXGM lo aplique en memoria "
+                "(funcion igual, pero solo para ti)",
+                p->tag, modName, p->rva);
+        return true;    // the effect is live; we simply did not write it
+    }
+    if (memcmp(cur, p->sig, p->sigLen) != 0) {
+        p->state = RT_SIGSKIP;
+        LogLine("rt %s SKIP: firma en %s+0x%X no es la del build mapeado "
+                "(%02X %02X %02X...) - NADA tocado",
+                p->tag, modName, p->rva, cur[0], cur[1], cur[2]);
+        return false;
+    }
+    DWORD oldProt = 0;
+    if (!VirtualProtect(target, p->toLen, PAGE_EXECUTE_READWRITE, &oldProt)) {
+        p->state = RT_FAIL;
+        LogLine("rt %s FAIL: VirtualProtect en 0x%08X", p->tag, (DWORD)target);
+        return false;
+    }
+    memcpy(target, p->to, p->toLen);
+    VirtualProtect(target, p->toLen, oldProt, &oldProt);
+    FlushInstructionCache(GetCurrentProcess(), target, p->toLen);
+    p->state = RT_APPLIED;
+    LogLine("rt %s OK: %s+0x%X %02X..->%02X.. SOLO en este cliente (GM): "
+            "todos los demas siguen stock",
+            p->tag, modName, p->rva, p->sig[0], p->to[0]);
+    return true;
+}
+
+static int RixRuntimePatchesApply()
+{
+    bool on[3] = { cfg_rtSummonGate, cfg_rtStageClear, cfg_rtRoomLimit3 };
+    int nLive = 0;
+    LogLine("fase6c runtime: parches GM-only (stock para todos los demas)");
+    for (int i = 0; i < 3; ++i) {
+        RixRtPatch* p = &g_rtPatches[i];
+        if (!on[i]) {
+            p->state = RT_OFF;
+            LogLine("rt %s OFF por ini ([runtime] %s=0)", p->tag, p->iniKey);
+            continue;
+        }
+        if (RixRtApplyOne(p)) ++nLive;   // APPLIED or ALREADY both = live
+    }
+    LogLine("fase6c runtime: %d/3 vivos (ver %s parches)", nLive, cfg_prefix);
+    return nLive;
+}
+
+static void RixRuntimePatchesRestore()
+{
+    if (!cfg_rtRestore) {
+        LogLine("fase6c restore: SKIP por ini ([runtime] restore_on_detach=0)");
+        return;
+    }
+    for (int i = 0; i < 3; ++i) {
+        RixRtPatch* p = &g_rtPatches[i];
+        if (p->state != RT_APPLIED) continue;   // only undo OUR writes
+        HMODULE hMod = p->onHost ? GetModuleHandle(NULL) : g_hEntitiesDll;
+        if (!hMod) continue;
+        BYTE* target = (BYTE*)hMod + p->rva;
+        __try {
+            if (memcmp(target, p->to, p->toLen) == 0) {
+                DWORD oldProt = 0;
+                if (VirtualProtect(target, p->toLen, PAGE_EXECUTE_READWRITE,
+                                   &oldProt)) {
+                    memcpy(target, p->sig, p->toLen);   // sig prefix = stock
+                    VirtualProtect(target, p->toLen, oldProt, &oldProt);
+                    FlushInstructionCache(GetCurrentProcess(), target,
+                                          p->toLen);
+                    LogLine("rt %s restaurado (bytes stock devueltos)", p->tag);
+                }
+            } else {
+                LogLine("rt %s NOT ours anymore (left untouched)", p->tag);
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        p->state = RT_OFF;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// S95 (fase 7a): LIVE GM OPTIONS - "todo en opciones separadas".
+//
+// The S94 patches were boot-only ([runtime] ini, applied once, restored at
+// detach). The user asked for PANEL control with every restriction as its
+// own switch, plus room-mode switching and a forced creature limit. All of
+// it is executed ON THE GAME THREAD (the pump detour drains a tiny op
+// queue, exactly like the spawn queue): patching bytes or writing FieldInfo
+// from any other thread races the engine's own execution of those very
+// bytes - from the pump we are the only runner.
+//
+// Ops (packed in g_lRtOpPending, one per frame):
+//   RTOP_TOGGLE_GATE / _CLEAR / _LIMIT : flip one runtime patch live
+//        (apply = the same signature-gated RixRtApplyOne; off = write the
+//        stock bytes back, identity-checked like the detach restore)
+//   RTOP_KIND(n)     : FieldInfo+0x139 = n   (room KIND: 0 normal, 1 basic,
+//                    2 super "Super Mode", 3 friendship - server enum
+//                    RoomRuleOptions925; the op-65 parser stores the record
+//                    dword at +0x139 so the kind is its byte 0)
+//   RTOP_GAMETYPE(n) : FieldInfo+0x131 = n + [+0x138]=1 (the exact pair
+//                    every engine writer uses: rix 0x42BD01 stage=7,
+//                    0x42C819 join, parser 0x417BD0; 1 Golem 2 DM 3 TDM
+//                    4 Boss 7 Stage 9 Zombie)
+//   RTOP_FORCEL3     : room-UI dlg+0x45A9 = 3 (lang 2039 "Creature
+//                    Limit(0~3)"; the S93 dialog default made 3 the create
+//                    value, this enforces 3 on the CURRENT room UI state -
+//                    "cambiando la restriccion si alguien puso 0/1/2").
+//                    Binary truth: the limit byte has ZERO readers in
+//                    engine/entitiesmp/rix (census S95) and the RiX server
+//                    never models it (TryParseV925 stops at [260]) - it is
+//                    UI display state; the REAL "always 3 creatures" come
+//                    from the summon gate + stage-clear patches + this
+//                    panel's capped spawns. We still set it so the room the
+//                    GM sees is honest: limit 3.
+// -----------------------------------------------------------------------------
+enum {
+    RTOP_NONE = 0,
+    RTOP_TOGGLE_GATE = 1,   // +0 patch idx packed in bits 8..15
+    RTOP_TOGGLE_CLEAR = 2,
+    RTOP_TOGGLE_LIMIT = 3,
+    RTOP_KIND        = 4,   // +8: kind value (0..3)
+    RTOP_GAMETYPE    = 5,   // +8: gametype value (1,2,3,4,7,9)
+    RTOP_FORCEL3     = 6,
+};
+static volatile LONG g_lRtOpPending = 0;     // packed op, drained by the pump
+
+static bool RixQueueRtOp(LONG op)
+{
+    LONG prev = InterlockedExchange(&g_lRtOpPending, op);
+    if (prev != 0) {
+        InterlockedExchange(&g_lRtOpPending, prev);   // restore, not ours
+        return false;
+    }
+    return true;
+}
+
+// Restore one patch to stock bytes. GAME THREAD.
+static void RixRtRestoreOne(RixRtPatch* p)
+{
+    HMODULE hMod = p->onHost ? GetModuleHandle(NULL) : g_hEntitiesDll;
+    if (!hMod) return;
+    if (p->onHost && (DWORD)hMod != kRixImageBase) return;  // never ours
+    BYTE* target = (BYTE*)hMod + p->rva;
+    __try {
+        if (memcmp(target, p->to, p->toLen) != 0) {
+            LogLine("rt %s OFF: bytes ya no son nuestros (intacto)", p->tag);
+            p->state = RT_OFF;
+            return;
+        }
+        DWORD oldProt = 0;
+        if (VirtualProtect(target, p->toLen, PAGE_EXECUTE_READWRITE,
+                           &oldProt)) {
+            memcpy(target, p->sig, p->toLen);
+            VirtualProtect(target, p->toLen, oldProt, &oldProt);
+            FlushInstructionCache(GetCurrentProcess(), target, p->toLen);
+            LogLine("rt %s OFF: bytes stock devueltos (solo este cliente)",
+                    p->tag);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) { }
+    p->state = RT_OFF;
+}
+
+// Toggle one patch live. GAME THREAD (pump). idx 0..2 into g_rtPatches.
+static void RixRtToggleLive(int idx)
+{
+    if (idx < 0 || idx > 2) return;
+    RixRtPatch* p = &g_rtPatches[idx];
+    if (p->state == RT_APPLIED) {
+        RixRtRestoreOne(p);                       // -> RT_OFF
+        return;
+    }
+    if (p->state == RT_ALREADY) {
+        LogLine("rt %s: activo a nivel ARCHIVO (v49/v50/LIMITE3) - para "
+                "apagarlo restaura el archivo original", p->tag);
+        return;
+    }
+    RixRtApplyOne(p);     // OFF/SIGSKIP/FAIL -> retry the sig-gated apply
+}
+
+// FieldInfo room-state writes. GAME THREAD (pump), SEH end to end.
+static const char* RixKindName(int k)
+{
+    switch (k) {
+    case 1: return "BASICO";
+    case 2: return "SUPER";
+    case 3: return "AMISTAD";
+    default: return "NORMAL";
+    }
+}
+static const char* RixGameTypeName(int g)
+{
+    switch (g) {
+    case 1: return "GOLEM";
+    case 2: return "DEATHMATCH";
+    case 3: return "TEAM DM";
+    case 4: return "BOSS";
+    case 7: return "STAGE";
+    case 9: return "ZOMBIE (sin criaturas)";
+    default: return "?";
+    }
+}
+
+static void RixOpApplyKind(int kind)
+{
+    if (!g_pfnGetGlobalFieldInfo) {
+        LogLine("modo sala: FieldInfo probe no resuelta");
+        return;
+    }
+    if (kind < 0) kind = 0;
+    if (kind > 3) kind = 3;
+    __try {
+        void* fi = g_pfnGetGlobalFieldInfo();
+        if (!fi) { LogLine("modo sala: FieldInfo NULL (conectate)"); return; }
+        unsigned char old = *(unsigned char*)((BYTE*)fi + kFieldOff_Kind);
+        *(unsigned char*)((BYTE*)fi + kFieldOff_Kind) = (unsigned char)kind;
+        LogLine("modo sala: KIND %d (%s) -> %d (%s) en FI+0x139 "
+                "(solo este cliente)", (int)old, RixKindName(old), kind,
+                RixKindName(kind));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("modo sala: SEH escribiendo FI+0x139 (intacto)");
+    }
+}
+
+static void RixOpApplyGameType(int gt)
+{
+    if (!g_pfnGetGlobalFieldInfo) {
+        LogLine("modo juego: FieldInfo probe no resuelta");
+        return;
+    }
+    if (gt != 1 && gt != 2 && gt != 3 && gt != 4 && gt != 7 && gt != 9) {
+        LogLine("modo juego: valor %d no valido (1 2 3 4 7 9)", gt);
+        return;
+    }
+    __try {
+        void* fi = g_pfnGetGlobalFieldInfo();
+        if (!fi) { LogLine("modo juego: FieldInfo NULL (conectate)"); return; }
+        unsigned char old = *(unsigned char*)((BYTE*)fi + kFieldOff_GameType);
+        *(unsigned char*)((BYTE*)fi + kFieldOff_GameType) = (unsigned char)gt;
+        // every engine writer pairs the MODE byte with [+0x138]=1 (rix
+        // 0x42BD01/0x42C819 and the op-65 parser 0x42C3F5) - same pair.
+        *(unsigned char*)((BYTE*)fi + kFieldOff_FlagsHi) = 1;
+        LogLine("modo juego: GAMETYPE %d (%s) -> %d (%s) en FI+0x131 "
+                "(+0x138=1) - solo este cliente", (int)old,
+                RixGameTypeName(old), gt, RixGameTypeName(gt));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("modo juego: SEH escribiendo FI+0x131 (intacto)");
+    }
+}
+
+static void RixOpForceLimit3()
+{
+    // the room-UI state object pointer lives at rix.exe VA 0x6AA49C
+    // (host-base gated: absolute VA, same rule as room_limit3).
+    __try {
+        HMODULE hHost = GetModuleHandle(NULL);
+        if ((DWORD)hHost != kRixImageBase) {
+            LogLine("limite3: host base != mapeado (SKIP, nada tocado)");
+            return;
+        }
+        void* ui = *(void**)kRixGlobal_RoomUi;
+        if (!ui) { LogLine("limite3: room-UI NULL (el juego no la creo)"); return; }
+        unsigned char old = *(unsigned char*)((BYTE*)ui + kRoomUiOff_Limit);
+        *(unsigned char*)((BYTE*)ui + kRoomUiOff_Limit) = 3;
+        LogLine("limite3: room-UI +0x45A9 %d -> 3 (solo este cliente; "
+                "funcionalmente tus 3 criaturas vienen de los parches "
+                "salas+efectos y del cap [creatures] max)", (int)old);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("limite3: SEH (intacto)");
+    }
+}
+
+// Drain one queued op. GAME THREAD (called from the pump hook).
+static void RixRtDrainOp()
+{
+    LONG v = InterlockedExchange(&g_lRtOpPending, 0);
+    if (v == 0) return;
+    int op = v & 0xFF;
+    int arg = (v >> 8) & 0xFF;
+    switch (op) {
+    case RTOP_TOGGLE_GATE: RixRtToggleLive(0); break;
+    case RTOP_TOGGLE_CLEAR: RixRtToggleLive(1); break;
+    case RTOP_TOGGLE_LIMIT: RixRtToggleLive(2); break;
+    case RTOP_KIND:        RixOpApplyKind(arg); break;
+    case RTOP_GAMETYPE:    RixOpApplyGameType(arg); break;
+    case RTOP_FORCEL3:     RixOpForceLimit3(); break;
+    default: break;
+    }
 }
 
 // The hooks (forward decls — defined with the FASE 3 code below).
@@ -1603,8 +2063,15 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
         RixSpawnReport("solo dentro de una PARTIDA (en partida se invoca)");
         return false;
     }
+    // S95: "siempre max 3 en salas" - the panel/hotkey/commands honor the
+    // configured per-action cap ([creatures] max, default 3) instead of the
+    // engine pool's 9. The 3 equipped-cell keys can never exceed 3 anyway.
     if (count < 1) count = 1;
-    if (count > 9)  count = 9;
+    if (count > cfg_creatureMax) {
+        RixSpawnReport("count %d > limite %d ([creatures] max) - recortado",
+                       count, cfg_creatureMax);
+        count = cfg_creatureMax;
+    }
     slot = RixCreatureSlotFromId(slot);
 
     int made = 0;
@@ -1625,31 +2092,51 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
         if (!session) { RixSpawnReport("CSessionState no disponible");
                         return false; }
 
-        // the class name (CTString is one char* wide; GetCreatureStr
-        // CTString-constructs into our buffer - dtor it after the spawn)
-        void* cls[1] = { NULL };
-        g_pfnGetCreatureStr(cls, (unsigned long)slot);
-        const char* clsName = (const char*)cls[0];
-        LogLine("spawn: slot=%d cls=\"%s\" session=0x%08X",
-                slot, clsName ? clsName : "(null)", (DWORD)session);
-        if (!clsName || !clsName[0]) {
-            if (cls[0]) g_pfnCTStringDtor(cls);
-            RixSpawnReport("slot %d no mapea a clase (criatura inexistente?)",
-                           slot);
-            return false;
-        }
-
+        // S95 FIX (the "SEH dentro del motor / spawn abortado" bug):
+        // CreateEventCreature@CSessionState takes the CTString BY VALUE =
+        // its single char* member pushed as ONE dword (proven at BOTH retail
+        // call sites: entitiesmp 0x35130359 and rix.exe 0x4129FE leave the
+        // 4-byte sret temp on the stack as the argument). The old code passed
+        // the ARRAY (=&cls[0]) - the engine then StringDuplicate'd the raw
+        // pointer bytes as a "filename", CStock_CEntityClass::Obtain_t threw
+        // on the garbage name and our SEH reported "spawn abortado".
+        //
+        // OWNERSHIP (proven in engine 0x36122180..0x36122216): the function
+        // StringDuplicate()s the name, spawns, then StringFree()s BOTH the
+        // copy AND OUR string ([ebp+0xc]) - it CONSUMES the CTString. That is
+        // why the retail sites never dtor it after the call. So:
+        //   * GetCreatureStr FRESH for every creature (a freed string must
+        //     never be reused for the next iteration);
+        //   * NEVER g_pfnCTStringDtor after a handed-off call (double free);
+        //   * dtor only on the pre-check path where we still own it.
         for (int i = 0; i < count; ++i) {
+            void* cls[1] = { NULL };
+            g_pfnGetCreatureStr(cls, (unsigned long)slot);
+            const char* clsName = (const char*)cls[0];
+            LogLine("spawn: slot=%d cls=\"%s\" session=0x%08X (intento %d/%d)",
+                    slot, clsName ? clsName : "(null)", (DWORD)session,
+                    i + 1, count);
+            if (!clsName || !clsName[0]) {
+                if (cls[0]) g_pfnCTStringDtor(cls);   // ours: nobody consumed it
+                RixSpawnReport("slot %d no mapea a clase (criatura inexistente?)",
+                               slot);
+                break;
+            }
             // my placement, copied out of the player entity, with a small
             // x-offset so multi spawns do not stack inside each other
             // (CPlacement3D = 3 floats pos + 3 floats rotation = 24 bytes)
             BYTE pl[24];
             void* ppl = g_pfnGetPlacement(me);
-            if (!ppl) break;
+            if (!ppl) {
+                g_pfnCTStringDtor(cls);               // ours again
+                break;
+            }
             memcpy(pl, ppl, sizeof(pl));
             *(float*)(pl + 0) += 2.0f * (float)i;
 
-            void* ent = g_pfnCreateEventCreature(session, pl, cls);
+            // the retail convention: pass cls[0] (the char* VALUE), the
+            // engine consumes and frees it - even when it returns NULL.
+            void* ent = g_pfnCreateEventCreature(session, pl, cls[0]);
             if (!ent) {
                 RixSpawnReport("CreateEventCreature devolvio NULL (slot %d, "
                                "intento %d/%d)", slot, i + 1, count);
@@ -1680,7 +2167,6 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
                 }
             }
         }
-        if (cls[0]) g_pfnCTStringDtor(cls);
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         RixSpawnReport("SEH dentro del motor (spawn abortado)");
         return false;
@@ -1702,7 +2188,7 @@ static bool RixQueueSpawn(int slot, int count)
 {
     if (!RixRefreshCreatureApi(false)) return false;  // S92: live gate
     if (count < 1) count = 1;
-    if (count > 9)  count = 9;
+    if (count > cfg_creatureMax) count = cfg_creatureMax;  // S95: cap 3
     LONG packed = (LONG)((slot + 1) | (count << 16));
     LONG prev = InterlockedExchange(&g_lSpawnPending, packed);
     if (prev != 0) {                            // something still queued
@@ -1727,6 +2213,22 @@ static void RixHookRxPump()
     if (!g_bCreatureApiReady &&
         GetTickCount() - g_dwLastApiRefreshTick > 1000)
         RixRefreshCreatureApi(false);
+    // S95: auto "limite 3" when entering a match (cfg [runtime]
+    // auto_limit3): the room UI state resets the moment you enter, so we
+    // re-apply right after the rising edge. Queued BEFORE the drain so it
+    // executes this very frame.
+    {
+        bool inMatch = false;
+        __try { inMatch = RixIsInMatch(); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { inMatch = false; }
+        if (cfg_rtAutoLimit3 && inMatch && !g_bWasInMatch)
+            RixQueueRtOp(RTOP_FORCEL3);
+        g_bWasInMatch = inMatch;
+    }
+    // S95: live GM options (patch toggles / room mode / forced limit) run
+    // HERE, on the game thread - the only thread that executes the bytes
+    // we rewrite, so there is no race with the engine.
+    RixRtDrainOp();
     LONG v = InterlockedExchange(&g_lSpawnPending, 0);
     if (v != 0) {
         int slot = (int)(v & 0xFFFF) - 1;
@@ -2267,10 +2769,13 @@ static void RixCmdHelp()
     RixReply("help ver status echo test con announce f7 repeat log reload macros m1-m5");
     RixReply("panel [on|off] - ventana GM (FASE 4, tecla INSERT)");
     RixReply("spawn <slot|id> [n] | criaturas - criaturas FASE 5 (en partida)");
+    RixReply("parches [salas|efectos|limite [on|off]] - estado y toggle EN VIVO");
+    RixReply("modo sala <normal|basico|super|amistad> | modo juego <golem|dm|tdm|boss|stage|zombie>");
+    RixReply("limite3 - fuerza limite de criaturas 3 en la sala actual");
     RixReply("kick <asiento> - kick REAL op64 (master de sala, en SALA)");
     RixReply("respuestas LOCALES (solo tu pantalla); announce/macros SI se envian");
-    RixReply("ej: %s echo hola | %s test | %s spawn 156 3 | %s criaturas",
-             cfg_prefix, cfg_prefix, cfg_prefix, cfg_prefix);
+    RixReply("ej: %s echo hola | %s spawn 156 3 | %s modo sala super",
+             cfg_prefix, cfg_prefix, cfg_prefix);
     RixReply("fase 3: funciona en PARTIDA, SALA y CANAL; gmkeys en [gmkeys]");
 }
 
@@ -2326,6 +2831,30 @@ static void RixCmdStatus()
              RixCreatureSlotFromId(cfg_creatureSlot),
              RixCreatureSlotFromId(cfg_creatureSlot) + 0x1F40,
              cfg_creatureCount, cfg_creatureMax, (int)cfg_creatureKey);
+    // FASE 6c (S94): the runtime GM-only patch state
+    {
+        int nRt = 0;
+        for (int i = 0; i < 3; ++i)
+            if (g_rtPatches[i].state == RT_APPLIED ||
+                g_rtPatches[i].state == RT_ALREADY) ++nRt;
+        RixReply("runtime: %d/3 parches GM-only vivos (detalle: %s parches; "
+                 "toggle en vivo: %s parches salas on|off)",
+                 nRt, cfg_prefix, cfg_prefix);
+    }
+    // S95: the live room state (mode/kind readout the panel also shows)
+    if (g_pfnGetGlobalFieldInfo) {
+        __try {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) {
+                int gt = *(unsigned char*)((BYTE*)fi + kFieldOff_GameType);
+                int kd = *(unsigned char*)((BYTE*)fi + kFieldOff_Kind);
+                RixReply("sala actual: juego=%d (%s) sala=%d (%s) "
+                         "auto_limit3=%d",
+                         gt, RixGameTypeName(gt), kd, RixKindName(kd),
+                         (int)cfg_rtAutoLimit3);
+            }
+        } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    }
     // S88: the display-source health
     void* pCon = NULL;
     if (g_ppConsole) {
@@ -2582,6 +3111,136 @@ static void RixCmdCreatures()
              (int)g_detPump.installed);
 }
 
+// FASE 6c (S94): /rix parches - the runtime GM-only patch states. The
+// whole point of FASE 6c: these functions live in RiXGM (only the GM has
+// it), NOT in distributed files that would work for anyone.
+static void RixCmdPatches(const char* rest)
+{
+    // S95: "/rix parches" alone = the state list; "/rix parches <tag> on|off"
+    // flips one LIVE (the op queue -> the pump applies/reverts on the game
+    // thread next frame - the same path the panel buttons use).
+    char tag[32] = "", onoff[16] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(tag)-1; ++i)
+        tag[i] = p[i];
+    const char* p2 = p + strlen(tag);
+    while (*p2 == ' ' || *p2 == '\t') ++p2;
+    for (size_t i = 0; p2[i] && p2[i] != ' ' && p2[i] != '\t' && i < sizeof(onoff)-1; ++i)
+        onoff[i] = p2[i];
+    if (tag[0]) {
+        static const char* kTags[3] = { "salas", "efectos", "limite" };
+        static const LONG kOps[3] = {
+            RTOP_TOGGLE_GATE, RTOP_TOGGLE_CLEAR, RTOP_TOGGLE_LIMIT };
+        int hit = -1;
+        for (int i = 0; i < 3; ++i)
+            if (RixEqI(tag, kTags[i]) || RixEqI(tag, g_rtPatches[i].tag))
+                hit = i;
+        if (hit < 0) {
+            RixReply("uso: %s parches [salas|efectos|limite [on|off]]",
+                     cfg_prefix);
+            return;
+        }
+        if (onoff[0]) {
+            // explicit on/off: make sure the current state matches first
+            bool wantOn = RixEqI(onoff, "on") || RixEqI(onoff, "1");
+            bool isOn = (g_rtPatches[hit].state == RT_APPLIED ||
+                         g_rtPatches[hit].state == RT_ALREADY);
+            if (wantOn == isOn) {
+                RixReply("%s ya esta %s", g_rtPatches[hit].tag,
+                         isOn ? "ON" : "OFF");
+                return;
+            }
+        }
+        if (RixQueueRtOp(kOps[hit]))
+            RixReply("%s: cambio en cola (1 frame, hilo del juego)",
+                     g_rtPatches[hit].tag);
+        else
+            RixReply("espera: hay una operacion pendiente");
+        return;
+    }
+    RixReply("parches runtime FASE 6c/7a - SOLO este cliente (GM):");
+    for (int i = 0; i < 3; ++i) {
+        RixRtPatch* p = &g_rtPatches[i];
+        RixReply("%-15s [%s] %s", p->tag, p->iniKey,
+                 RixRtStateName(p->state));
+    }
+    RixReply("todos los demas clientes siguen STOCK; restore_on_detach=%d "
+             "auto_limit3=%d ([runtime] en RiXGM.ini)",
+             (int)cfg_rtRestore, (int)cfg_rtAutoLimit3);
+    RixReply("toggle en vivo: %s parches <salas|efectos|limite> on|off",
+             cfg_prefix);
+}
+
+// S95: /rix modo sala <0..3|normal|basico|super|amistad>
+//          modo juego <1|2|3|4|7|9|golem|dm|tdm|boss|stage|zombie>
+//     /rix limite3 - force the room-UI creature limit to 3.
+// Runs on the GAME THREAD (chat detour) but goes through the SAME op
+// queue for one uniform code path.
+static void RixCmdModo(const char* rest)
+{
+    char a1[32] = "", a2[32] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(a1)-1; ++i)
+        a1[i] = p[i];
+    const char* p2 = p + strlen(a1);
+    while (*p2 == ' ' || *p2 == '\t') ++p2;
+    for (size_t i = 0; p2[i] && p2[i] != ' ' && p2[i] != '\t' && i < sizeof(a2)-1; ++i)
+        a2[i] = p2[i];
+    if (RixEqI(a1, "sala") || RixEqI(a1, "kind")) {
+        int kind = -1;
+        if      (RixEqI(a2, "normal"))   kind = 0;
+        else if (RixEqI(a2, "basico") || RixEqI(a2, "basic"))  kind = 1;
+        else if (RixEqI(a2, "super"))   kind = 2;
+        else if (RixEqI(a2, "amistad") || RixEqI(a2, "friendship")) kind = 3;
+        else if (a2[0] >= '0' && a2[0] <= '3' && a2[1] == 0) kind = a2[0] - '0';
+        if (kind < 0) {
+            RixReply("uso: %s modo sala <normal|basico|super|amistad|0..3>",
+                     cfg_prefix);
+            return;
+        }
+        if (RixQueueRtOp(RTOP_KIND | (kind << 8)))
+            RixReply("modo sala -> %s (%d): en cola (FI+0x139, solo este "
+                     "cliente)", RixKindName(kind), kind);
+        else RixReply("espera: hay una operacion pendiente");
+        return;
+    }
+    if (RixEqI(a1, "juego") || RixEqI(a1, "gametype")) {
+        int gt = -1;
+        if      (RixEqI(a2, "golem"))        gt = 1;
+        else if (RixEqI(a2, "dm"))          gt = 2;
+        else if (RixEqI(a2, "tdm") || RixEqI(a2, "x2")) gt = 3;
+        else if (RixEqI(a2, "boss"))        gt = 4;
+        else if (RixEqI(a2, "stage"))       gt = 7;
+        else if (RixEqI(a2, "zombie"))      gt = 9;
+        else if (a2[0] && a2[1] == 0 && a2[0] >= '1' && a2[0] <= '9')
+            gt = a2[0] - '0';
+        if (gt != 1 && gt != 2 && gt != 3 && gt != 4 && gt != 7 && gt != 9) {
+            RixReply("uso: %s modo juego <golem|dm|tdm|boss|stage|zombie|1|2|3|4|7|9>",
+                     cfg_prefix);
+            return;
+        }
+        if (RixQueueRtOp(RTOP_GAMETYPE | (gt << 8)))
+            RixReply("modo juego -> %s (%d): en cola (FI+0x131, solo este "
+                     "cliente)", RixGameTypeName(gt), gt);
+        else RixReply("espera: hay una operacion pendiente");
+        return;
+    }
+    RixReply("uso: %s modo sala <normal|basico|super|amistad> | "
+             "modo juego <golem|dm|tdm|boss|stage|zombie>", cfg_prefix);
+}
+
+// S95: /rix limite3 - force the current room-UI limit to 3.
+static void RixCmdLimite3()
+{
+    if (RixQueueRtOp(RTOP_FORCEL3))
+        RixReply("limite 3: en cola (room-UI 0x45A9=3; tus criaturas las "
+                 "garantizan salas+efectos+cap %d)", cfg_creatureMax);
+    else
+        RixReply("espera: hay una operacion pendiente");
+}
+
 // S92: /rix kick <asiento> - the REAL op-64 room kick (no template, no
 // new server command needed: the v925 server already handles opcode 64).
 // Master of the room only, works in the room (before the match starts).
@@ -2642,6 +3301,13 @@ static bool RixTryCommand(const char* text)
         RixCmdKick(cl.rest);
     else if (RixEqI(cl.cmd, "criaturas") || RixEqI(cl.cmd, "creatures"))
         RixCmdCreatures();
+    else if (RixEqI(cl.cmd, "parches") || RixEqI(cl.cmd, "patches") ||
+             RixEqI(cl.cmd, "runtime"))
+        RixCmdPatches(cl.rest);
+    else if (RixEqI(cl.cmd, "modo") || RixEqI(cl.cmd, "mode"))
+        RixCmdModo(cl.rest);
+    else if (RixEqI(cl.cmd, "limite3"))
+        RixCmdLimite3();
     else if (RixEqI(cl.cmd, "f7"))
         RixCmdSetF7(cl.rest);
     else if (RixEqI(cl.cmd, "repeat") || RixEqI(cl.cmd, "repetir"))
@@ -2880,6 +3546,55 @@ static void RixpRefreshCtx()
     SetWindowTextA(g_hPanelCtx, buf);
 }
 
+// S95: refresh the live-option buttons + the room-state line. GUI thread
+// (WM_TIMER). Reads engine state the SAME way RixpRefreshCtx does: via the
+// exported probes with SEH guards - never a raw pointer chase.
+static void RixpRefreshRt()
+{
+    if (!g_hPanel) return;
+    // toggle captions mirror g_rtPatches[].state (written by the game
+    // thread; plain int reads are atomic enough for a caption)
+    static const int kBtnIds[3] = {
+        RIXP_BTN_RTGATE, RIXP_BTN_RTCLEAR, RIXP_BTN_RTLIMIT };
+    for (int i = 0; i < 3; ++i) {
+        HWND hb = GetDlgItem(g_hPanel, kBtnIds[i]);
+        if (!hb) continue;
+        const char* mark = (g_rtPatches[i].state == RT_APPLIED ||
+                            g_rtPatches[i].state == RT_ALREADY) ? "ON" :
+                           (g_rtPatches[i].state == RT_SIGSKIP ||
+                            g_rtPatches[i].state == RT_FAIL)    ? "ERR" : "OFF";
+        char cap[32];
+        snprintf(cap, sizeof(cap), "%s: %s",
+                 i == 0 ? "Salas" : i == 1 ? "Efectos" : "Limite3", mark);
+        cap[sizeof(cap) - 1] = 0;
+        SetWindowTextA(hb, cap);
+    }
+    // room state line: mode + kind + live patch count
+    int gt = -1, kind = -1;
+    if (g_pfnGetGlobalFieldInfo) {
+        __try {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) {
+                gt   = *(unsigned char*)((BYTE*)fi + kFieldOff_GameType);
+                kind = *(unsigned char*)((BYTE*)fi + kFieldOff_Kind);
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { gt = -1; kind = -1; }
+    }
+    int nLive = 0;
+    for (int i = 0; i < 3; ++i)
+        if (g_rtPatches[i].state == RT_APPLIED ||
+            g_rtPatches[i].state == RT_ALREADY) ++nLive;
+    char rs[128];
+    if (gt >= 0)
+        snprintf(rs, sizeof(rs),
+                 "sala: juego=%d sala=%d | parches %d/3 %s",
+                 gt, kind, nLive, cfg_rtAutoLimit3 ? "(auto limite3)" : "");
+    else
+        snprintf(rs, sizeof(rs), "sala: - (conectate) | parches %d/3", nLive);
+    rs[sizeof(rs) - 1] = 0;
+    if (g_hPanelRoomState) SetWindowTextA(g_hPanelRoomState, rs);
+}
+
 // --- button dispatch ---------------------------------------------------------
 
 static void RixpOnButton(int id)
@@ -2999,6 +3714,55 @@ static void RixpOnButton(int id)
             RixpStatus("ya hay una invocacion pendiente (espera 1 frame)");
         break;
     }
+    // -- S95 (fase 7a): live GM options. GUI thread -> the op queue -> the
+    //    pump (game thread) applies/reverts/patches 1 frame later. --
+    case RIXP_BTN_RTGATE:
+        if (RixQueueRtOp(RTOP_TOGGLE_GATE))
+            RixpStatus("salas: cambio en cola (1 frame, hilo del juego)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_RTCLEAR:
+        if (RixQueueRtOp(RTOP_TOGGLE_CLEAR))
+            RixpStatus("efectos: cambio en cola (1 frame, hilo del juego)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_RTLIMIT:
+        if (RixQueueRtOp(RTOP_TOGGLE_LIMIT))
+            RixpStatus("limite3: cambio en cola (1 frame, hilo del juego)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_FORCEL3:
+        if (RixQueueRtOp(RTOP_FORCEL3))
+            RixpStatus("forzar limite 3: en cola (room-UI 0x45A9=3; tus 3 "
+                       "criaturas ya estan garantizadas por salas+efectos)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_KIND0:
+    case RIXP_BTN_KIND1:
+    case RIXP_BTN_KIND2:
+    case RIXP_BTN_KIND3: {
+        int kind = id - RIXP_BTN_KIND0;
+        if (RixQueueRtOp(RTOP_KIND | (kind << 8)))
+            RixpStatus("modo sala -> %s (%d): en cola (FI+0x139, solo este "
+                       "cliente)", RixKindName(kind), kind);
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    }
+    case RIXP_BTN_GT1:
+    case RIXP_BTN_GT2:
+    case RIXP_BTN_GT3:
+    case RIXP_BTN_GT4:
+    case RIXP_BTN_GT7:
+    case RIXP_BTN_GT9: {
+        int gt = (id == RIXP_BTN_GT1) ? 1 : (id == RIXP_BTN_GT2) ? 2 :
+                 (id == RIXP_BTN_GT3) ? 3 : (id == RIXP_BTN_GT4) ? 4 :
+                 (id == RIXP_BTN_GT7) ? 7 : 9;
+        if (RixQueueRtOp(RTOP_GAMETYPE | (gt << 8)))
+            RixpStatus("modo juego -> %s (%d): en cola (FI+0x131, solo este "
+                       "cliente)", RixGameTypeName(gt), gt);
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    }
     // -- free command line: goes to the WIRE (the /rix console is chat-only:
     //    its replies paint game UI, which this thread must never touch) --
     case RIXP_BTN_CUSTOM:
@@ -3072,7 +3836,7 @@ static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                     SetWindowTextA(g_hPanelStatus, rb);
             }
             static int nTicks = 0;          // ~0.5 s: refresh the ctx line
-            if (++nTicks >= 16) { nTicks = 0; RixpRefreshCtx(); }
+            if (++nTicks >= 16) { nTicks = 0; RixpRefreshCtx(); RixpRefreshRt(); }
         }
         return 0;
     case WM_CLOSE:                           // X hides; the panel never dies
@@ -3094,7 +3858,7 @@ static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     return DefWindowProcA(h, msg, wp, lp);
 }
 
-// --- the panel control table (client area 352 x 470) -------------------------
+// --- the panel control table (client area 352 x 632) -------------------------
 // plain labels instead of BS_GROUPBOX on purpose: group boxes paint their
 // label background with WM_CTLCOLORBTN (not colorable without owner-draw)
 // and would show white corners on the dark panel.
@@ -3148,6 +3912,25 @@ static const RixpCtrl kPanelCtrls[] = {
     { "BUTTON", "Ocultar", 0, WS_TABSTOP, 234, 398, 108, 24, RIXP_BTN_HIDE, false },
     { "STATIC", "listo", 0, 0, 10, 430, 332, 18, RIXP_ID_STATUS, false },
     { "STATIC", "Contexto de envio: -", 0, 0, 10, 450, 332, 16, RIXP_ID_CTX, false },
+    // -- S95 (fase 7a): live GM options, every restriction its own button --
+    { "STATIC", "- Opciones GM (S95: todo separado) -", 0, 0, 10, 474, 332, 16, 3010, false },
+    { "BUTTON", "Salas: ?", 0, WS_TABSTOP,  10, 494, 106, 24, RIXP_BTN_RTGATE, false },
+    { "BUTTON", "Efectos: ?", 0, WS_TABSTOP, 122, 494, 106, 24, RIXP_BTN_RTCLEAR, false },
+    { "BUTTON", "Limite3: ?", 0, WS_TABSTOP, 234, 494, 108, 24, RIXP_BTN_RTLIMIT, false },
+    { "BUTTON", "Forzar limite 3 en esta sala", 0, WS_TABSTOP, 10, 522, 332, 24, RIXP_BTN_FORCEL3, false },
+    { "STATIC", "Sala:", 0, 0, 10, 552, 34, 16, 3011, false },
+    { "BUTTON", "Normal", 0, WS_TABSTOP,  46, 550, 66, 22, RIXP_BTN_KIND0, false },
+    { "BUTTON", "Basico", 0, WS_TABSTOP, 116, 550, 66, 22, RIXP_BTN_KIND1, false },
+    { "BUTTON", "SUPER", 0, WS_TABSTOP, 186, 550, 66, 22, RIXP_BTN_KIND2, false },
+    { "BUTTON", "Amistad", 0, WS_TABSTOP, 256, 550, 86, 22, RIXP_BTN_KIND3, false },
+    { "STATIC", "Juego:", 0, 0, 10, 580, 38, 16, 3012, false },
+    { "BUTTON", "Golem", 0, WS_TABSTOP,  50, 578, 48, 22, RIXP_BTN_GT1, false },
+    { "BUTTON", "DM", 0, WS_TABSTOP, 102, 578, 36, 22, RIXP_BTN_GT2, false },
+    { "BUTTON", "x2", 0, WS_TABSTOP, 142, 578, 32, 22, RIXP_BTN_GT3, false },
+    { "BUTTON", "Boss", 0, WS_TABSTOP, 178, 578, 44, 22, RIXP_BTN_GT4, false },
+    { "BUTTON", "Stage", 0, WS_TABSTOP, 226, 578, 50, 22, RIXP_BTN_GT7, false },
+    { "BUTTON", "Zombie", 0, WS_TABSTOP, 280, 578, 62, 22, RIXP_BTN_GT9, false },
+    { "STATIC", "sala: -", 0, 0, 10, 608, 332, 18, RIXP_ID_ROOMSTATE, false },
 };
 
 // --- the GUI thread ----------------------------------------------------------
@@ -3180,7 +3963,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
         return 0;
     }
 
-    RECT rc; SetRect(&rc, 0, 0, 352, 470);
+    RECT rc; SetRect(&rc, 0, 0, 352, 632);
     AdjustWindowRect(&rc, WS_CAPTION | WS_SYSMENU, FALSE);
     int w = rc.right - rc.left;
     int hgt = rc.bottom - rc.top;
@@ -3205,6 +3988,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
             (WPARAM)(c->bold ? g_fntPanelTitle : g_fntPanel), TRUE);
         if (hc && c->id == RIXP_ID_STATUS) g_hPanelStatus = hc;
         if (hc && c->id == RIXP_ID_CTX)    g_hPanelCtx    = hc;
+        if (hc && c->id == RIXP_ID_ROOMSTATE) g_hPanelRoomState = hc;
     }
 
     SetTimer(g_hPanel, 1, 30, NULL);
@@ -3213,7 +3997,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
         ShowWindow(g_hPanel, SW_SHOWNA);
         LogLine("panel: visible (show_on_start=1)");
     }
-    LogLine("panel: GUI listo (352x470, %d controles, toggle VK%d)",
+    LogLine("panel: GUI listo (352x632, %d controles, toggle VK%d)",
             (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0])),
             (int)cfg_panelKey);
 
@@ -3451,6 +4235,19 @@ static void LoadConfig(const char* dir)
     if (cfg_creatureCount > 9) cfg_creatureCount = 9;
     if (cfg_creatureMax < 1)   cfg_creatureMax   = 1;
     if (cfg_creatureMax   > 9) cfg_creatureMax   = 9;
+
+    // FASE 6c (S94): runtime GM-only patches.
+    cfg_rtSummonGate = GetPrivateProfileIntA("runtime", "patch_summon_gate",
+                                             1, ini) != 0;
+    cfg_rtStageClear = GetPrivateProfileIntA("runtime", "patch_stage_cellclear",
+                                             1, ini) != 0;
+    cfg_rtRoomLimit3 = GetPrivateProfileIntA("runtime", "patch_room_limit3",
+                                             1, ini) != 0;
+    cfg_rtRestore    = GetPrivateProfileIntA("runtime", "restore_on_detach",
+                                             1, ini) != 0;
+    // S95: auto "limite 3" the room UI when entering a match
+    cfg_rtAutoLimit3 = GetPrivateProfileIntA("runtime", "auto_limit3",
+                                             1, ini) != 0;
 }
 
 // -----------------------------------------------------------------------------
@@ -3706,16 +4503,28 @@ static DWORD WINAPI InitThread(LPVOID)
             LogLine("detour pump SKIPPED by ini ([creatures] enabled=0)");
     }
 
-    LogLine("RiXGM %s fase5 ready. buddy_orig=0x%08X chatHook=%d prefix=%s "
-            "detours=%d/%d lobbyFn=%d roomFn=%d creatureApi=%d pump=%d "
-            "kickOp64=%d (pcm=0x%08X cprintf=0x%08X)",
-        RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled, cfg_prefix,
-        (int)g_detLobby.installed + (int)g_detRoom.installed +
-        (int)g_detPump.installed, 3,
-        (int)g_bLobbyFnVerified, (int)g_bRoomFnVerified,
-        (int)g_bCreatureApiReady, (int)g_detPump.installed,
-        (int)g_bKickFnVerified,
-        (DWORD)g_pfnPrintChatMessage, (DWORD)g_pfnCPrintF);
+    // 5c. FASE 6c (S94): the runtime GM-only patches - the S92/S93 byte
+    //     fixes applied IN MEMORY so they exist only in the GM's client.
+    //     Runs after the module wait (EntitiesMP.dll is mapped) and long
+    //     before any room/stage/dialog can use these code paths.
+    {
+        int nRt = RixRuntimePatchesApply();
+        LogLine("RiXGM %s fase7a ready. buddy_orig=0x%08X chatHook=%d "
+                "prefix=%s detours=%d/%d lobbyFn=%d roomFn=%d creatureApi=%d "
+                "pump=%d kickOp64=%d rt=%d/3 autoLimit3=%d (pcm=0x%08X "
+                "cprintf=0x%08X)",
+            RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled,
+            cfg_prefix,
+            (int)g_detLobby.installed + (int)g_detRoom.installed +
+            (int)g_detPump.installed, 3,
+            (int)g_bLobbyFnVerified, (int)g_bRoomFnVerified,
+            (int)g_bCreatureApiReady, (int)g_detPump.installed,
+            (int)g_bKickFnVerified, nRt, (int)cfg_rtAutoLimit3,
+            (DWORD)g_pfnPrintChatMessage, (DWORD)g_pfnCPrintF);
+        LogLine("fase7a: botones panel [Salas/Efectos/Limite3/Forzar3/Modo "
+                "sala/Modo juego] + /rix parches|modo|limite3 - todo en "
+                "opciones separadas, SOLO este cliente");
+    }
 
     // S88: baseline console snapshot right after init (before any /rix use)
     RixLogConsoleState("startup");
@@ -3799,6 +4608,7 @@ BOOL APIENTRY DllMain(HINSTANCE hinst, DWORD reason, LPVOID lpReserved)
         RixRemoveDetour(&g_detLobby, "channel(op34)");   // FASE 3
         RixRemoveDetour(&g_detRoom,  "room(op71)");      // FASE 3
         RixRemoveDetour(&g_detPump,  "rxpump(heartbeat)"); // FASE 5 (S91)
+        RixRuntimePatchesRestore();   // FASE 6c (S94): stock bytes back
         if (g_hBuddyOrig) FreeLibrary(g_hBuddyOrig);
         if (g_hPanelThread) { CloseHandle(g_hPanelThread); g_hPanelThread = NULL; }
         if (g_bCsSpawnInit) { DeleteCriticalSection(&g_csSpawnResult); g_bCsSpawnInit = false; }
