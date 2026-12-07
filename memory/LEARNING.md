@@ -904,3 +904,96 @@
    (radar, summon gates, round flow) without any server round-trip —
    the exact "hack pero para GM" shape the user wants. The server
    keeps its own copy for scoring; a mismatch is display-only.
+
+## S96 — lessons (2026-12-08)
+1. A crash report from the USER is gold: the WER offset (Engine.dll
+   +0x145970) pinned the faulting instruction exactly; from there the
+   containing export + the walk logic gave the root cause in one pass.
+   Always ask the user for the crash dialog details.
+2. The Rakion entity-class component system: every *_DLLClass carries
+   {array of 0x18B CEntityComponent, count, parent}; nodes are built at
+   DLL load by per-node static-init thunks; lookups walk the PARENT
+   chain (ComponentForTypeAndID). A broken (NULL,count>0) class kills
+   the whole subtree on any component miss. Scan ALL classes for the
+   pattern to prove uniqueness before patching.
+3. A "count=0" fix is the minimal safe repair when the missing
+   components are unrecoverable: the walk skips the class and resolves
+   in the grandparent — behavior equals any working sibling chain
+   (Taurus proof).
+4. Record buffers live INSIDE UI singletons (room record at room-UI
+   +0x44A4); find the rep movsd / memcpy to learn both the source
+   layout and the destination mirror in one shot. The op-65 wire
+   record and the room-UI record are DIFFERENT layouts — never
+   cross-label them.
+5. Terminal renders can eat "[x" sequences; hex-verify before
+   "repairing" source. Do RVA arithmetic in the patch table, not in
+   comments (0x635AC0+0x18 = 0x635AD8 — the first draft shipped
+   0x635AB8 and the verify gate caught it: ALWAYS run the verify).
+
+## S97 — lessons (2026-12-08)
+1. "The GM tool cannot solve this" can be ARCHITECTURALLY true: when the
+   defect fires in every client that merely WITNESSES an entity (the 0x309
+   broadcast creates NPCs locally everywhere), a GM-only runtime patch
+   protects one machine. Crash fixes are not cheat features - they belong
+   in the FILE everyone runs. Ask "who executes the broken code?" before
+   choosing runtime-vs-file.
+2. Verify the fix vehicle matches the blast radius: features = RiXGM
+   runtime (GM-only), factory defects = file patch (everyone). The S94
+   rule was about FEATURES, not defects.
+3. A "count 2 -> 0" repair is only faithful if the lost entries are
+   UNRECOVERABLE - prove it: scan for orphan ctor-thunk nodes (built but
+   unreferenced) and check they are not the missing ones; then show a
+   sibling class that ships count=0 from the factory and works (Taurus
+   proof) so the repair equals a working pattern, not a new invention.
+4. A byte-patch assertion must expect the ACTUAL diff, not the diff you
+   imagine: writing 00 00 00 00 over 02 00 00 00 changes exactly ONE
+   byte. The first assert (4 bytes) failed on a correct patch.
+5. RVA/VA typos are invisible to split verification: s96_verify checked
+   the source string "0x14F61" AND the binary at 0x574F61 in separate
+   checks - both passed while the shipped patch pointed 0x30000 too low
+   and silently SKIPped forever (default OFF hid it). ALWAYS add a
+   cross-check that table RVA == documented VA - image base, per entry.
+6. When a sandbox reset loses your tooling, rebuild the tools FIRST and
+   re-derive the baseline: the stock v48 was recoverable from the shipped
+   v49 because the S92 patch was a documented 2-byte bijection; the
+   winstub was rebuilt from the source's own API usage (grep the API
+   names, declare them, iterate until -fsyntax-only exits 0).
+7. Panel "menus" in pure Win32 without new dependencies: nav rail =
+   owner-draw buttons + ShowWindow page switching (no WC_TABCONTROL, no
+   comctl6 manifest), flat inputs = borderless EDIT + parent-painted
+   FrameRect, modern dark theme = WM_PAINT bands + WM_CTLCOLORSTATIC
+   per-id colors + WM_DRAWITEM category colors. Zero new imports.
+8. Control-id arithmetic (BASE+n) is how range cases work, but it
+   silently CLASHES with other defines (FORCEL3+1 == KIND0). Enumerate
+   the whole id space before adding buttons; the verify's uniqueness
+   check must resolve symbols AND ranges.
+9. Segoe UI renders on modern Windows and the font mapper falls back on
+   old ones - safe modern look with zero shipping cost.
+
+## S98 lessons (2026-12-08)
+1. "SE BUG Y SE SALE" was a FEATURE, not a bug: every NPC has a class
+   lifetime; cell (shop) creatures ship short ones. When a user reports
+   "the creature leaves after a while", grep for the disappear EVENT
+   first (ENpcDisappear) and xref its senders — that found the lifetime
+   tick in one pass after the pool/opcode theories died (0x306/0x308
+   have NO senders — never assume an opcode family without a sender
+   census).
+2. The user's "base 8000" hint was literal protocol knowledge: item id
+   = slot + 0x1F40. When the user gives you an ID convention, census
+   the constant (0x1F40 had only 6 sites in 2 binaries) — it maps the
+   whole subsystem in minutes.
+3. A feature that exists but is invisible (the S95 slot<->item
+   normalization) still generates bug reports. Ship the VISIBILITY:
+   echo both formats in every report/help/ini comment.
+4. Verify-script hygiene (repeat offenders): hand-typed E8 rel32 hex
+   is always wrong — compute targets in code; modrm /r bytes must be
+   derived from the operands (fsub [esi] = D8 /6 A6, not 86); regex
+   byte extraction needs a lookahead so "0x116" does not inject 0x11;
+   control-table regexes must accept wrapped rows (`,\n` separators).
+5. The vtable numbering of CRakionWorldNet mirrors the wire opcodes
+   (vt[166]/vt[167] handle ops 166/167) — a free Rosetta stone for any
+   unknown op: read the vt slot.
+6. IsLocalEntity gates owner-side lifecycle: fixing state on the OWNER
+   (creator) client is enough to change behavior for everyone (events
+   propagate) — the core architectural fact that keeps all RiXGM fixes
+   GM-only.

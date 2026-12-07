@@ -922,3 +922,91 @@ zero-reader census re-run, wiring, S94 sigs still stock-true, g++).
 
 NEXT: in-game acceptance P1..P6 (see WORKLOG S95); then "cosas del
 personaje" (character features, user-deferred).
+
+## 28. S96 — FASE 7b offsets/lessons (v1.11-fase7b)
+- CRASH Alistar/Blackstar/Bull1-4 = CNpcBullBase_DLLClass
+  (EntitiesMP VA 0x35635AC0 / RVA 0x635AC0): +0x18 comps ptr = NULL,
+  +0x1C count = 2 (ONLY broken class of 419; stock since ever).
+  Engine walk = ?ComponentForTypeAndID@CDLLEntityClass 0x36145950
+  (array+0x18, count+0x1C, parent+0x2C, 0x18B entries {type,id,file});
+  WER Engine+0x145970 = the cmp [ecx],edi @0x36145970. FIX: count->0
+  (RVA 0x635AD8, sig 8B 00*4 02 00 00 00). Component nodes: BSS,
+  built at DLL load by thunks `push file;push 0;push id;push type;
+  mov ecx,node; call [0x354BE218]` (CEntityComponent ctor, ret 0x10).
+  Retail summon sites call Set_Gold_Master_Golem_Level (level=avg
+  players) + SetEventItem(1) (npc+0x810 event-drop flag) after
+  CreateEventCreature — we do NOT need them (only Die reads +0x810).
+- ROOM RECORD = room-UI [0x6AA49C]+0x44A4, 260B rep movsd -> FI+0x34
+  (rix 0x42AB5F/0x42AB6E). record[i]=+0x44A4+i: [254] Rounds, [255:2]
+  Duration, [257] Frag, [258] MinLevel, [259] MaxLevel, [260] Kind
+  (dword @+0x45A8 with [261..263]), [261] limit +0x45A9, [262]
+  NoSummon +0x45AA, [263] NoPotion +0x45AB, [264] NoAdvW +0x45AC,
+  [265] NoRandom +0x45AD. FI mirrors: FI+0x34+i (i<=259), then dword
+  copies FI+0x139+[i-260] (260..263), FI+0x13D+[i-264] (264..267).
+  *** S95 labels corrected: FI+0x136/0x137 = MinLevel/MaxLevel (NOT
+  ForbidCreature/UsePotion) ***
+- Dialog widgets (room dlg @0x557F.., two builds MakingRoom/Change):
+  [dlg+0x7A4]=NoKingSummon(lang2040) [dlg+0x7A8]=NoAdvWeapons(2044)
+  [dlg+0x7B4]=NoRandomPotion(1680) [dlg+0x7B0]=NoPotion(1181);
+  IsChecked=0x44C730, SetCheck=0x44C6C0; OK handler packs locals
+  [ebp-0x234]/[ebp-0x230] -> dwords +0x45A8/+0x45AC (89 88 / 89 90),
+  byte +0x45B0 (88 88); MinLevel [ecx+0x45A6] (88 81), MaxLevel
+  [edx+0x45A7] (88 82), clamps min>=1 / max<=0x63.
+- JOIN GATE rix 0x574F58..: my level [ebp-0x9B2D] vs room [edi+9]/
+  [edi+0xA] (browser room struct: MinLevel@+9, MaxLevel@+0xA); jb
+  block(lang 430) @0x574F61, jbe join(0x5753CE) @0x574F66. Advanced
+  gate: [eax+0x12FA] adv-flag + je @0x574F30 (lang 1499). Bypass =
+  patches 5/6 (RVA 0x14F61 11B / 0x14F29 9B).
+- LANG map (room options): 2039 Creature Limit, 2040 No King Creature
+  Summon, 2044 No Advanced weapons, 1680 No Random Potion, 1181 No
+  Potion, 369/370 Beginner/Free war, 430 level mismatch, 1499
+  advanced-in-beginner.
+- LESSON (display artifacts): "[h" can vanish from TERMINAL renders
+  (g_rtPatches[hit] showed as "g_rtPatchesit]") — verify with hex
+  dumps before "fixing" source. Another: 0x635AC0+0x18 = 0x635AD8 —
+  do RVA arithmetic in code, not in prose comments.
+
+## 30. S97 — PANEL v2 + ALISTAR FILE PATCH (2.0-fase8 / entitiesmp v51)
+
+| Item | Where / value |
+|---|---|
+| Stock entitiesmp v48 (recovered) | work/s97/entitiesmp-stock.dll, MD5 aaae85aa3b820bea6f2dee361bf915b5 (= v49 with 0x27E285 reverted 90 90 -> 74 2D) |
+| entitiesmp-v51-BULLFIX.dll | work/s97/, MD5 49568ebd67e675062e48d792a1e2702d = stock + 1 byte @ file 0x6344DC (BullBase count 02->00; .data delta RVA->file +0x1600; class VA 0x35635AC0, +0x1C count) |
+| Why file (not runtime) | 0x309 spawn broadcast -> EVERY client creates the NPC locally -> every stock client crashes; runtime protects only the GM |
+| Orphan scan result | 15 orphans @ BSS 0x35665B38+ (Reminder/NpcGolemBase/NpcSoulCannon/...) but NONE are BullBase's - its 2 components were never emitted; count->0 is the faithful repair (TaurusBase ships count=0 factory-stock) |
+| RiXGM source (v2.0-fase8) | Serverfiles.../work/s80/RiXGM/src/rixgm.cpp (5669 lines) + RiXGM.ini (fav1..fav4 keys) |
+| Panel v2 layout | client 660x600; header 0..56 painted; rail x0..132 y56..510; content x140..652; status band y510..600; pages: 1 Comandos 2 Criaturas 3 Sala 4 Parches 5 Chat (RixpSetPage, ShowWindow switching) |
+| New ids | FREEROOM 2205, LVL9999 2206, NAV 2210..2214, FAV 2220..2223 (fav defaults 142 Alistar/143 Blackstar/7 Taurus/4 Golem, [creatures] favN_id/favN_name) |
+| RTOP_FREEROOM = 11 | drain: RixOpForceLimit3 + RoomByte(1..4,0) + LevelLimit(1,99) - the "Sala libre" one-click |
+| Owner-draw theme | WM_DRAWITEM kinds 0 normal/1 primary gold/2 danger/3 toggle(caption-driven RixCaptionState)/4 nav; palette kUi* (deep #0D1017, card #2A3242, primary #B07622, accent #E8A33D, on #266E46, err #963C3C); live kind/gt gold ring via g_iLiveGt/g_iLiveKind |
+| S96 join-gate RVA typo (FIXED) | gates at VA 0x574F61/0x574F29 = RVA 0x174F61/0x174F29; v1.11 shipped 0x14F61/0x14F29 (dropped 7) -> silent RT_SIGSKIP, "Entrar" never worked; verify B4 now cross-checks table RVA == VA-0x400000 |
+| winstub (rebuilt) | work/s97/winstub.h + shim/windows.h; SEH shim __try/if(1) __except(x)/else if(0); ~90 API decls; g++ -fsyntax-only -std=c++14 -I shim -I . exit 0 |
+| s97 scripts | s97a derive stock, s97b bullbase deep (orphan scan), s97c build v51, s97d splice panel, s97_verify 90/90 |
+| Engine.dll | LOST in the reset (crash-site math 0x36145950/0x36145970 documented in S96 WORKLOG §28; only the entitiesmp side is re-verifiable) |
+
+## 25. S98 — FASE 9 DELIVERABLE + NEW RE MAP (v2.1-fase9)
+* RiXGM 2.1-fase9: (a) ETERNAL-LIFE fix — the despawn root cause was the
+  CNpcBase lifetime system (see DICCIONARIO-SUMMON §S98): RiXGM writes
+  [ent+0x39B4]=0 + [ent+0x7E0]=100000 after CreateEventCreature, before
+  serialize; [creatures] eternal=1. (b) cría IDs base-8000 made visible
+  (report "slot N [item M]" + panel/criaturas help + ini comments; the
+  S95 normalization already handled both formats). (c) PATCH #7
+  "stage_solo" (rix RVA 0x178E02, jbe->jmp): start stages that require
+  2/3/4 players; buttons SALA id 2230 + PARCHES id 2231, /rix stage
+  on|off, [runtime] patch_stage_solo=1 (default ON).
+* g_rtPatches is now 7 entries (idx 6 = stage_solo, onHost=true).
+* NEW offsets registry: CNpcBase +0x7E0 lifetime, +0x39B4 spawnTime,
+  +0x810 eventItem, +0x39A0 puppet, +0x39A4 summoner, +0x26C poolIdx,
+  +0x668 (2nd expiry timer); session +0x294C/+0x294D pool;
+  FieldInfo+0x13A = REAL creature limit (record[261] mirror — S95
+  labels for +0x135/136/137 were WRONG, they are MinLevel/MaxLevel/??).
+* rix 0x578E02 = the stage START min-player gate (sig 38 83 16 01 00 00
+  76 31 unique); [roomUI+0xC48] gates the block; _s_stage+0x116 =
+  required players (GetSelectLevelInfo 0x353AD410, keyed by MapId).
+* CRakionWorldNet vt[205] (0x464310) = cría op-167 sender (TCP lobby,
+  NOT sent in gametype 7); vt[166]/[167] = fn1/fn2 = the op-166/167
+  RX handlers (the field-state + cría spawn receivers).
+* stock rix.exe = derive from rix-v93-LIMITE3 by reverting 17B @
+  0x15B823 (MD5 bae5928c657cc4bc2a41e88ffc85c94f).
+* Verify: scripts/s98_verify.py 79/79 (lifetime truth, stage gate,
+  cría chain, items.dat/creaturelist, source, g++, ini).

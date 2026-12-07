@@ -362,7 +362,7 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 // Module identity
 // -----------------------------------------------------------------------------
 #define RIXGM_NAME     "RiXGM"
-#define RIXGM_VERSION  "1.10-fase7a"
+#define RIXGM_VERSION  "2.1-fase9"
 #define RIXGM_INI      "RiXGM.ini"
 #define RIXGM_LOG      "RiXGM.log"
 #define BUDDY_ORIG_DLL "Buddy2_orig.dll"
@@ -514,6 +514,46 @@ static const DWORD kFieldOff_FlagsHi  = 0x138;
 // Host-base gated like room_limit3 (absolute VA embedded).
 static const DWORD kRixGlobal_RoomUi  = 0x6AA49C;
 static const DWORD kRoomUiOff_Limit   = 0x45A9;
+//
+// S96 (fase 7b): the FULL room record lives INSIDE the room-UI object at
+// +0x44A4 (proven: the start-game path rix.exe 0x42AB5F does
+// `esi = [0x6AA49C]+0x44A4; rep movsd 0x41 dwords` into FieldInfo+0x34 and
+// the OK/apply handler 0x55A1A8 copies the same area into the CreateRoom
+// packet). record[i] = roomUI+0x44A4+i:
+//   [254] Rounds, [255:2] Duration, [257] Frag,
+//   [258] MinLevel, [259] MaxLevel (level limit! the join gate reads the
+//         browser copy of exactly these two),
+//   [260] Kind (byte 0 of the dword at +0x45A8),
+//   [261] Creature limit   = +0x45A9 (lang 2039),
+//   [262] "No Summon"      = +0x45AA (the forbid-creature checkbox packed
+//         in the same dword; FI mirror +0x13B),
+//   [263] "No Potion"      = +0x45AB (lang 1181; FI mirror +0x13C),
+//   [264] "No Adv Weapons" = +0x45AC (lang 2044; FI mirror +0x13D),
+//   [265] "No Random Potion" = +0x45AD (lang 1680; FI mirror +0x13E).
+// The start-game copy (0x42AB81..0x42ABA6) mirrors the dwords into FI:
+// FI+0x139..0x13C = records[260..263], FI+0x13D..0x140 = records[264..267],
+// FI+0x136/+0x137 = MinLevel/MaxLevel (the 260-byte rep movsd).
+// NOTE (honest, RE'd): the RiX server's TryParseV925 stops at record[260] -
+// the tail [261..265] is stored locally and sent in the CreateRoom packet
+// but the server never models it; these switches change the GM's own room
+// UI state + FieldInfo (and whatever a future server build reads).
+static const DWORD kRoomUiOff_Record  = 0x44A4;
+static const DWORD kRoomRec_Rounds    = 0x45A2 - 0x44A4;  // [254]
+static const DWORD kRoomRec_MinLevel  = 0x45A6 - 0x44A4;  // [258]
+static const DWORD kRoomRec_MaxLevel  = 0x45A7 - 0x44A4;  // [259]
+static const DWORD kRoomRec_Kind      = 0x45A8 - 0x44A4;  // [260]
+static const DWORD kRoomRec_NoSummon  = 0x45AA - 0x44A4;  // [262]
+static const DWORD kRoomRec_NoPotion  = 0x45AB - 0x44A4;  // [263]
+static const DWORD kRoomRec_NoAdvW    = 0x45AC - 0x44A4;  // [264]
+static const DWORD kRoomRec_NoRandom  = 0x45AD - 0x44A4;  // [265]
+// FI mirrors of the option bytes (start-game copy 0x42AB7C..0x42ABA6):
+static const DWORD kFieldOff_MinLevel = 0x136;   // = record[258]
+static const DWORD kFieldOff_MaxLevel = 0x137;   // = record[259]
+static const DWORD kFieldOff_LimitFi  = 0x13A;   // = record[261]
+static const DWORD kFieldOff_NoSummon = 0x13B;   // = record[262]
+static const DWORD kFieldOff_NoPotion = 0x13C;   // = record[263]
+static const DWORD kFieldOff_NoAdvW   = 0x13D;   // = record[264]
+static const DWORD kFieldOff_NoRandom = 0x13E;   // = record[265]
 
 // --- thiscall helpers (x86) ----------------------------------------------------
 typedef void (RIX_THISCALL *PFN_SendChatDataInGame)(void* self, char* text, int flag);
@@ -684,16 +724,51 @@ static DWORD cfg_creatureKey   = VK_F10;   // [creatures] spawn_key (121)
 static int   cfg_creatureSlot  = 156;      // [creatures] default (slot OR item id)
 static int   cfg_creatureCount= 1;        // [creatures] count (per press/button)
 static int   cfg_creatureMax   = 3;        // [creatures] max (the "limit 3")
+static bool  cfg_creatureEternal = true; // [creatures] eternal (S98: write a
+                                         //  huge lifetime so the creature
+                                         //  never "se sale" - see the S98
+                                         //  notes at RixSpawnCreatureExecute)
+
+// S98: CNpcBase offsets of the LIFETIME system (binary truth, entitiesmp
+// v48): the owner-side NPC tick 0x35259600 does
+//   IsLocalEntity(npc) && ((now - [npc+0x39B4]) >= [npc+0x7E0])
+//     -> ENpcDisappear (ctor 0x3515DCF0) -> SendEvent -> the creature
+//        vanishes ("nace pero al rato se bug y se sale").
+// The lifetime +0x7E0 comes from the creature's class stats (the
+// `fld [stat+0x4C]; fstp [npc+0x7E0]` pattern in ~40 class functions):
+// player CELL creatures (Golem/Taurus/Nak...) ship SHORT retail lifetimes
+// (summon duration), so a GM-spawned Golem expires just like a retail
+// summon. Only the OWNER's copy runs the check (IsLocalEntity) and the
+// ENpcDisappear event is what removes it everywhere.
+static const DWORD kNpcOff_SpawnTime = 0x39B4;  // float: spawn timestamp
+static const DWORD kNpcOff_LifeTime  = 0x7E0;   // float: lifetime seconds
+static const float  kRixEternalLife  = 100000.0f;  // ~27.7 h of game time
+
+// S97 (fase 8): panel quick-favorites (page Criaturas, one click =
+// fill the field + spawn). Defaults: the two crash-fixed bulls + two
+// classics - all four overridable in [creatures] of RiXGM.ini.
+static int  cfg_favId[4]         = { 142, 143, 7, 4 };
+static char cfg_favName[4][32]   = { "Alistar", "Blackstar", "Taurus",
+                                     "Golem" };
 
 // FASE 6c (S94): RUNTIME GM-ONLY PATCHES ([runtime] in RiXGM.ini).
 // The S92/S93 binary fixes applied IN MEMORY, only in the client that has
 // RiXGM installed (the GM). Distributing patched FILES (entitiesmp v49/v50,
 // rix-v93-LIMITE3) gives the function to ANYONE you share them with -
 // a public hack. RiXGM is the "hack but only for the GM" vehicle: stock
-// files for everyone, these three patches live and die with our DLL.
+// files for everyone, these patches live and die with our DLL.
 static bool  cfg_rtSummonGate = true;   // [runtime] patch_summon_gate (S92)
 static bool  cfg_rtStageClear = true;   // [runtime] patch_stage_cellclear (S93)
 static bool  cfg_rtRoomLimit3 = true;   // [runtime] patch_room_limit3 (S93)
+static bool  cfg_rtBullBase   = true;   // [runtime] fix_bullbase (S96: the
+                                        //  Alistar/Blackstar/Bull crash fix)
+static bool  cfg_rtJoinGate   = false;  // [runtime] join_gate (S96: enter any
+                                        //  room - level bypass, OFF default)
+static bool  cfg_rtStageSolo  = true;   // [runtime] patch_stage_solo (S98: start
+                                         // a stage even when it requires 1/2/3/4
+                                         // players - the START-button gate)
+static bool  cfg_rtJoinAdv    = false;  // [runtime] join_gate_adv (S96: the
+                                        //  advanced-character beginner block)
 static bool  cfg_rtRestore    = true;   // [runtime] restore_on_detach
 static bool  cfg_rtAutoLimit3= true;   // [runtime] auto_limit3 (S95: force 3 on match enter)
 static bool  g_bWasInMatch   = false;  // S95: rising-edge detector (pump)
@@ -737,6 +812,25 @@ static bool  g_bWasInMatch   = false;  // S95: rising-edge detector (pump)
 #define RIXP_BTN_GT7      2182   //   STAGE (7)
 #define RIXP_BTN_GT9      2183   //   Zombie (9)
 #define RIXP_ID_ROOMSTATE 2184   // STATIC: live mode/kind/patch readout
+// S96 (fase 7b): room-option switches + level limit + join gate + bull fix
+#define RIXP_BTN_ROLIMIT  2190   // toggle: creature limit 3 <-> 0 (record [261])
+#define RIXP_BTN_ROSUMMON 2191   // toggle: "No Summon" [262]
+#define RIXP_BTN_ROPOTION 2192   // toggle: "No Potion" [263]
+#define RIXP_BTN_ROADVW   2193   // toggle: "No Adv Weapons" [264]
+#define RIXP_BTN_RORANDOM 2194   // toggle: "No Random Potion" [265]
+#define RIXP_BTN_LVL150   2195   // preset MinLevel/MaxLevel = 1-50 (Beginner)
+#define RIXP_BTN_LVL199   2196   // preset 1-99 (Free)
+#define RIXP_BTN_LVL5199  2197   // preset 51-99 (Advance)
+#define RIXP_BTN_JOIN     2198   // toggle: enter ANY room (join_gate patches)
+#define RIXP_BTN_BULLS    2199   // toggle: bullbase_fix (Alistar/Blackstar)
+#define RIXP_ID_ROOMOPTS  2200   // STATIC: live room-options readout
+// S97 (fase 8): panel v2 - nav rail, quick favorites, one-click presets
+#define RIXP_BTN_FREEROOM 2205   // SALA: limit 3 + no restrictions + 1-99
+#define RIXP_BTN_LVL9999  2206   // SALA: level preset 99-99 (GM-only room)
+#define RIXP_BTN_NAV      2210   // nav rail COMANDOS/CRIATURAS/SALA/PARCHES/CHAT
+#define RIXP_BTN_FAV      2220   // quick favorites (fav1..fav4)
+#define RIXP_BTN_STAGESOLO 2230  // S98: SALA page - start stage w/o min players
+#define RIXP_BTN_RTSTAGE  2231   // S98: PARCHES page - same patch, row toggle
 #define RIXP_WM_STATUS    (WM_APP + 2)   // result text ready (polls the buffer)
 #define RIXP_BTN_CUSTOM   2140   // send the free command line
 #define RIXP_BTN_RELOAD   2141
@@ -751,14 +845,41 @@ static HWND   g_hPanelCtx     = NULL;   // context line control
 static HWND   g_hPanelRoomState = NULL; // S95: live mode/kind/patch readout
 static HFONT  g_fntPanel      = NULL;
 static HFONT  g_fntPanelTitle = NULL;
+static HFONT  g_fntPanelBig   = NULL;   // S97: the painted header title
+static HFONT  g_fntPanelSmall = NULL;   // S97: labels / status lines
+static HFONT  g_fntPanelSect  = NULL;   // S97: section headers (bold)
 static HBRUSH g_hbrPanelBg    = NULL;
 static HBRUSH g_hbrPanelEditBg= NULL;
+static HBRUSH g_hbrUiDeep     = NULL;   // S97: header/status band brush
+static HBRUSH g_hbrUiRail     = NULL;   // S97: nav rail brush
+static HBRUSH g_hbrUiGold     = NULL;   // S97: accent (header line, nav bar)
+static HBRUSH g_hbrUiBrd      = NULL;   // S97: flat borders (edits, bands)
+static int    g_iLiveGt      = -1;      // S97: live GAMETYPE (SALA highlight)
+static int    g_iLiveKind    = -1;      // S97: live room KIND
 static HANDLE g_hPanelThread  = NULL;
 static DWORD  g_dwPanelThreadId = 0;
 static bool   g_bPanelKeyLatch  = false;  // toggle-key edge detector
-static const COLORREF kPanelClrBg     = RGB(15, 16, 21);
-static const COLORREF kPanelClrText   = RGB(212, 218, 228);
-static const COLORREF kPanelClrEditBg = RGB(30, 33, 42);
+static const COLORREF kPanelClrBg     = RGB(22, 26, 35);    // #161A23
+static const COLORREF kPanelClrText   = RGB(232, 234, 240);  // #E8EAF0
+static const COLORREF kPanelClrEditBg = RGB(30, 36, 48);     // #1E2430
+// S97 (fase 8): the v2 flat theme (dark blue-gray + Rakion gold)
+static const COLORREF kUiDeep       = RGB(13, 16, 23);     // header/status
+static const COLORREF kUiRail       = RGB(16, 19, 26);     // nav rail
+static const COLORREF kUiCard       = RGB(42, 50, 66);     // button normal
+static const COLORREF kUiCardBrd    = RGB(64, 74, 94);     // borders
+static const COLORREF kUiPrimary    = RGB(176, 118, 34);   // primary fill
+static const COLORREF kUiPrimaryHi  = RGB(232, 163, 61);   // gold accent
+static const COLORREF kUiDanger     = RGB(148, 52, 66);    // danger fill
+static const COLORREF kUiDangerBrd  = RGB(184, 78, 96);
+static const COLORREF kUiOn         = RGB(38, 110, 70);    // toggle ON
+static const COLORREF kUiOnBrd      = RGB(56, 150, 95);
+static const COLORREF kUiOff        = RGB(52, 58, 70);     // toggle OFF
+static const COLORREF kUiErr        = RGB(150, 60, 60);    // toggle ERR
+static const COLORREF kUiErrBrd     = RGB(190, 82, 82);
+static const COLORREF kUiMuted      = RGB(150, 158, 175);  // labels
+static const COLORREF kUiGold       = RGB(232, 163, 61);   // accent text
+static const COLORREF kUiInfo       = RGB(165, 180, 205);  // status lines
+static const COLORREF kUiText       = RGB(232, 234, 240);  // = kPanelClrText
 
 // FASE 3 (S89) runtime state
 enum RixChatCtx { RIX_CTX_NONE = 0, RIX_CTX_MATCH = 1, RIX_CTX_LOBBY = 2,
@@ -1126,20 +1247,108 @@ static const BYTE kRtToRoomLimit[17] = {
     0xC6, 0x82, 0xA9, 0x45, 0x00, 0x00, 0x03,  // mov byte [edx+0x45A9],3
     0x8B, 0xC2, 0x90, 0x90 };                  // mov eax,edx; nop; nop
 
-static RixRtPatch g_rtPatches[3] = {
+// S96 (fase 7b) THE ALISTAR/BLACKSTAR CRASH FIX. entitiesmp.dll's
+// CNpcBullBase_DLLClass (VA 0x35635AC0, RVA 0x635AC0) is the ONLY class
+// in the whole DLL with a BROKEN component table: comps array pointer
+// (+0x18) = NULL while count (+0x1C) = 2. Alistar/Blackstar (and the
+// Bull1-4 stage bulls) subclass CNpcBullBase, and the engine's
+// ?ComponentForTypeAndID@CDLLEntityClass (0x36145950, the WER crash
+// Engine.dll+0x145970) walks the parent chain on every component miss:
+//   mov edx,[esi+0x1c]  (count=2 -> enters the loop)
+//   mov ecx,[esi+0x18]  (array=NULL)
+//   add ecx,4; cmp [ecx],edi   <<< ACCESS VIOLATION at address 0x00000004
+// Any component request that misses the creature's own 1-node array
+// (e.g. the NpcWatcher.ecl class component every CNpcBase Initialize
+// asks for, the Summon.wav sound, ...) walks to BullBase and dies.
+// Taurus/IceWind work because they subclass OTHER bases with intact
+// arrays. The fix: count 2 -> 0 - the walk then skips BullBase and
+// resolves in CNpcBase (21 nodes) exactly like Taurus's chain does.
+// Patched bytes = the count dword at DLLClass+0x1C (RVA 0x635ADC); the
+// signature ALSO pins the NULL array dword at +0x18 (RVA 0x635AD8), so
+// we only ever touch a class that is broken EXACTLY this way.
+static const BYTE kRtSigBullBase[8] = {
+    0x00, 0x00, 0x00, 0x00,        // +0x18 components array = NULL
+    0x02, 0x00, 0x00, 0x00 };      // +0x1C component count   = 2
+static const BYTE kRtToBullBase[8] = {
+    0x00, 0x00, 0x00, 0x00,        // array stays NULL (skipped)
+    0x00, 0x00, 0x00, 0x00 };      // count 2 -> 0: skip BullBase in walks
+
+// S96: JOIN ANY ROOM (level-limit bypass). rix.exe 0x574F58..0x574F6C
+// (the join gate, RE'd this session):
+//   mov al,[ebp-0x9B2D]           ; my level
+//   cmp al,[edi+9]                ; room MinLevel
+//   jb  block(lang 430)           ; 0x574F61: 72 09
+//   cmp al,[edi+0xA]              ; room MaxLevel
+//   jbe join_continue(0x5753CE)   ; 0x574F66: 0F 86 62 04 00 00
+//   block(lang 430 "Your characters level does not match...")
+// Bypass: jb -> nop nop (never block on below-min) and jbe -> jmp + nop
+// (out-of-range also continues to the join). 11 bytes at RVA 0x174F61
+// (= VA 0x574F61; S97 FIX: v1.11 shipped 0x14F61 - a dropped 7 - so the
+// sig never matched and the toggle silently SKIPped).
+static const BYTE kRtSigJoinGate[11] = {
+    0x72, 0x09,                          // jb +9 (block)
+    0x3A, 0x47, 0x0A,                    // cmp al,[edi+0xA]
+    0x0F, 0x86, 0x62, 0x04, 0x00, 0x00 };// jbe 0x5753CE (join)
+static const BYTE kRtToJoinGate[11] = {
+    0x90, 0x90,                          // nop nop (never below-min block)
+    0x3A, 0x47, 0x0A,                    // cmp al,[edi+0xA]
+    0xE9, 0x63, 0x04, 0x00, 0x00,        // jmp 0x5753CE (always join)
+    0x90 };                              // nop (jbe was 6 bytes, jmp is 5)
+
+// S96: the companion gate - "Advanced character can't enter the
+// beginner's room" (lang 1499): rix.exe 0x574F29 `cmp byte [eax+0x12FA],0`
+// (the advanced-character flag) + `je 0x574F58` (74 26: not advanced ->
+// go to the level check; advanced -> fall into the lang-1499 block).
+// Bypass: je -> jmp (EB 26): EVERYONE goes to the level check, and with
+// join_gate on, the level check always passes.
+// S97 FIX: RVA is 0x174F29 (= VA 0x574F29); v1.11 shipped 0x14F29 (typo).
+static const BYTE kRtSigJoinAdv[9] = {
+    0x80, 0xB8, 0xFA, 0x12, 0x00, 0x00, 0x00,    // cmp [eax+0x12FA],0
+    0x74, 0x26 };                                // je +0x26
+static const BYTE kRtToJoinAdv[9] = {
+    0x80, 0xB8, 0xFA, 0x12, 0x00, 0x00, 0x00,    // cmp (kept - sig context)
+    0xEB, 0x26 };                                // jmp +0x26 (always pass)
+
+// S98: the STAGE MIN-PLAYER gate. rix.exe START-button handler, gate at
+// VA 0x578E02 (RVA 0x178E02 - the S97 B4 rule: host RVAs are VA-0x400000):
+//   ebx = GetSelectLevelInfo()            (_s_stage* - the selected stage)
+//   al  = GetClientCount@FieldInfo()      (players in the room)
+//   cmp byte [ebx+0x116], al              (stage required players vs count)
+//   jbe 0x578E3B                          (enough -> proceed to START)
+//   ... else popup lang 1756 "Not enough party members" -> BLOCKED.
+// Bypass: jbe -> jmp (EB): ALWAYS proceed - start the stage even when it
+// requires 2/3/4 players ("de obligacion 1 2 3 4 personas"). The sig is
+// byte-UNIQUE in rix.exe (verified) and keeps the cmp as context.
+static const BYTE kRtSigStageSolo[8] = {
+    0x38, 0x83, 0x16, 0x01, 0x00, 0x00,    // cmp byte [ebx+0x116], al
+    0x76, 0x31 };                          // jbe +0x31 (0x578E3B)
+static const BYTE kRtToStageSolo[8] = {
+    0x38, 0x83, 0x16, 0x01, 0x00, 0x00,    // cmp (kept - sig context)
+    0xEB, 0x31 };                          // jmp +0x31 (always start)
+
+#define kRtPatchCount 7
+static RixRtPatch g_rtPatches[kRtPatchCount] = {
     { "summon_gate",    "patch_summon_gate",    false, 0x27EE85,
       kRtSigSummonGate, kRtToSummonGate, 10,  2, RT_OFF },
     { "stage_cellclear", "patch_stage_cellclear", false, 0x2E8B90,
       kRtSigStageClear, kRtToStageClear, 11,  3, RT_OFF },
     { "room_limit3",    "patch_room_limit3",    true,  0x15B823,
       kRtSigRoomLimit,  kRtToRoomLimit,  17, 17, RT_OFF },
+    { "bullbase_fix",   "fix_bullbase",         false, 0x635AD8,
+      kRtSigBullBase,   kRtToBullBase,    8,  8, RT_OFF },
+    { "join_gate",      "join_gate",            true,  0x174F61,
+      kRtSigJoinGate,   kRtToJoinGate,   11, 11, RT_OFF },
+    { "join_gate_adv",  "join_gate_adv",        true,  0x174F29,
+      kRtSigJoinAdv,    kRtToJoinAdv,     9,  9, RT_OFF },
+    { "stage_solo",     "patch_stage_solo",     true,  0x178E02,
+      kRtSigStageSolo,  kRtToStageSolo,   8,  8, RT_OFF },
 };
 
 static const char* RixRtStateName(int st)
 {
     switch (st) {
     case RT_APPLIED: return "ACTIVO (memoria, GM-only)";
-    case RT_ALREADY: return "ya activo ARCHIVO (v49/v50/LIMITE3 - vuelve al original)";
+    case RT_ALREADY: return "ya activo ARCHIVO (v49/v50/LIMITE3/v51-BULLFIX)";
     case RT_SIGSKIP: return "SKIP (firma: otro build?)";
     case RT_FAIL:    return "FALLO";
     default:         return "off (ini)";
@@ -1174,10 +1383,11 @@ static bool RixRtApplyOne(RixRtPatch* p)
     // already patched at FILE level? (v49/v50/rix-v93-LIMITE3 still in Bin\)
     if (memcmp(cur, p->to, p->toLen) == 0) {
         p->state = RT_ALREADY;
-        LogLine("rt %s YA ACTIVO a nivel de ARCHIVO en %s+0x%X: tienes el "
-                "parche S92/S93 instalado como archivo - recomendado volver "
-                "al archivo ORIGINAL y dejar que RiXGM lo aplique en memoria "
-                "(funcion igual, pero solo para ti)",
+        LogLine("rt %s YA ACTIVO a nivel de ARCHIVO en %s+0x%X: tienes un "
+                "parche de archivo puesto (v49/v50/LIMITE3 o el v51-BULLFIX). "
+                "Para los parches GM vuelve al archivo ORIGINAL y deja que "
+                "RiXGM los aplique en memoria (solo para ti); el v51-BULLFIX "
+                "puede quedarse: es un fix de crash, no una funcion GM",
                 p->tag, modName, p->rva);
         return true;    // the effect is live; we simply did not write it
     }
@@ -1206,10 +1416,12 @@ static bool RixRtApplyOne(RixRtPatch* p)
 
 static int RixRuntimePatchesApply()
 {
-    bool on[3] = { cfg_rtSummonGate, cfg_rtStageClear, cfg_rtRoomLimit3 };
+    const bool on[kRtPatchCount] = {
+        cfg_rtSummonGate, cfg_rtStageClear, cfg_rtRoomLimit3,
+        cfg_rtBullBase, cfg_rtJoinGate, cfg_rtJoinAdv, cfg_rtStageSolo };
     int nLive = 0;
     LogLine("fase6c runtime: parches GM-only (stock para todos los demas)");
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < kRtPatchCount; ++i) {
         RixRtPatch* p = &g_rtPatches[i];
         if (!on[i]) {
             p->state = RT_OFF;
@@ -1218,7 +1430,8 @@ static int RixRuntimePatchesApply()
         }
         if (RixRtApplyOne(p)) ++nLive;   // APPLIED or ALREADY both = live
     }
-    LogLine("fase6c runtime: %d/3 vivos (ver %s parches)", nLive, cfg_prefix);
+    LogLine("fase6c runtime: %d/%d vivos (ver %s parches)", nLive,
+            kRtPatchCount, cfg_prefix);
     return nLive;
 }
 
@@ -1228,7 +1441,7 @@ static void RixRuntimePatchesRestore()
         LogLine("fase6c restore: SKIP por ini ([runtime] restore_on_detach=0)");
         return;
     }
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < kRtPatchCount; ++i) {
         RixRtPatch* p = &g_rtPatches[i];
         if (p->state != RT_APPLIED) continue;   // only undo OUR writes
         HMODULE hMod = p->onHost ? GetModuleHandle(NULL) : g_hEntitiesDll;
@@ -1296,6 +1509,12 @@ enum {
     RTOP_KIND        = 4,   // +8: kind value (0..3)
     RTOP_GAMETYPE    = 5,   // +8: gametype value (1,2,3,4,7,9)
     RTOP_FORCEL3     = 6,
+    RTOP_ROOMBYTE    = 7,   // S96: +8: which byte (0..4), +16: value
+    RTOP_LEVELLIMIT  = 8,   // S96: +8: minLevel, +16: maxLevel
+    RTOP_TOGGLE_BULL = 9,   // S96: toggle g_rtPatches[3] live
+    RTOP_TOGGLE_JOIN = 10,  // S96: toggle g_rtPatches[4]+[5] live together
+    RTOP_FREEROOM    = 11,  // S97: limit 3 + all restrictions off + lvl 1-99
+    RTOP_TOGGLE_STAGE = 12, // S98: toggle g_rtPatches[6] (stage_solo) live
 };
 static volatile LONG g_lRtOpPending = 0;     // packed op, drained by the pump
 
@@ -1335,18 +1554,18 @@ static void RixRtRestoreOne(RixRtPatch* p)
     p->state = RT_OFF;
 }
 
-// Toggle one patch live. GAME THREAD (pump). idx 0..2 into g_rtPatches.
+// Toggle one patch live. GAME THREAD (pump). idx 0..kRtPatchCount-1.
 static void RixRtToggleLive(int idx)
 {
-    if (idx < 0 || idx > 2) return;
+    if (idx < 0 || idx >= kRtPatchCount) return;
     RixRtPatch* p = &g_rtPatches[idx];
     if (p->state == RT_APPLIED) {
         RixRtRestoreOne(p);                       // -> RT_OFF
         return;
     }
     if (p->state == RT_ALREADY) {
-        LogLine("rt %s: activo a nivel ARCHIVO (v49/v50/LIMITE3) - para "
-                "apagarlo restaura el archivo original", p->tag);
+        LogLine("rt %s: activo a nivel ARCHIVO (v49/v50/LIMITE3/v51) - "
+                "para apagarlo restaura el archivo original", p->tag);
         return;
     }
     RixRtApplyOne(p);     // OFF/SIGSKIP/FAIL -> retry the sig-gated apply
@@ -1386,9 +1605,13 @@ static void RixOpApplyKind(int kind)
     __try {
         void* fi = g_pfnGetGlobalFieldInfo();
         if (!fi) { LogLine("modo sala: FieldInfo NULL (conectate)"); return; }
+        // S96: BYTE write only. FI+0x139 is byte 0 of the dword the
+        // op-65 parser stores there (record[260..263] = kind, limit,
+        // nosummon, nopotion) - the S95 dword write clobbered the other
+        // three bytes with zeros; a byte write leaves them intact.
         unsigned char old = *(unsigned char*)((BYTE*)fi + kFieldOff_Kind);
         *(unsigned char*)((BYTE*)fi + kFieldOff_Kind) = (unsigned char)kind;
-        LogLine("modo sala: KIND %d (%s) -> %d (%s) en FI+0x139 "
+        LogLine("modo sala: KIND %d (%s) -> %d (%s) en FI+0x139 byte "
                 "(solo este cliente)", (int)old, RixKindName(old), kind,
                 RixKindName(kind));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -1444,13 +1667,132 @@ static void RixOpForceLimit3()
     }
 }
 
+// S96: write ONE room-option byte of the room record (inside the room-UI
+// object at +0x44A4) AND its FieldInfo mirror, so the GM's own room state
+// and the engine-side copy stay consistent. GAME THREAD (pump), SEH end
+// to end, host-base gated (the record lives in rix.exe's object).
+// which: 0 = creature limit [261], 1 = "No Summon" [262],
+//        2 = "No Potion" [263], 3 = "No Adv Weapons" [264],
+//        4 = "No Random Potion" [265].
+static const char* RixRoomByteName(int which)
+{
+    switch (which) {
+    case 0: return "limite criaturas";
+    case 1: return "No Summon";
+    case 2: return "No Potion";
+    case 3: return "No Adv Weapons";
+    case 4: return "No Random Potion";
+    default: return "?";
+    }
+}
+
+static void RixOpApplyRoomByte(int which, int val)
+{
+    static const DWORD kRecOff[5] = {
+        kRoomUiOff_Limit, kRoomRec_NoSummon, kRoomRec_NoPotion,
+        kRoomRec_NoAdvW,  kRoomRec_NoRandom };
+    static const DWORD kFiOff[5] = {
+        kFieldOff_LimitFi, kFieldOff_NoSummon, kFieldOff_NoPotion,
+        kFieldOff_NoAdvW,  kFieldOff_NoRandom };
+    if (which < 0 || which > 4) return;
+    if (val < 0) val = 0;
+    if (val > 3 && which == 0) val = 3;      // the limit edit is 0..3
+    if (val > 1 && which != 0) val = 1;      // the checkboxes are 0/1
+    __try {
+        HMODULE hHost = GetModuleHandle(NULL);
+        if ((DWORD)hHost != kRixImageBase) {
+            LogLine("sala %s: host base != mapeado (SKIP)",
+                    RixRoomByteName(which));
+            return;
+        }
+        void* ui = *(void**)kRixGlobal_RoomUi;
+        if (!ui) {
+            LogLine("sala %s: room-UI NULL (abre una sala primero)",
+                    RixRoomByteName(which));
+            return;
+        }
+        unsigned char* rec = (unsigned char*)ui + kRoomUiOff_Record;
+        unsigned char old = rec[kRecOff[which]];
+        rec[kRecOff[which]] = (unsigned char)val;
+        LogLine("sala %s: record[%d] %d -> %d (room-UI +0x%X)",
+                RixRoomByteName(which),
+                which == 0 ? 261 : 262 + which - 1, (int)old, val,
+                (int)(kRoomUiOff_Record + kRecOff[which]));
+        // FieldInfo mirror (the engine-side copy the start-game path
+        // makes of exactly these bytes)
+        if (g_pfnGetGlobalFieldInfo) {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) {
+                unsigned char oldFi =
+                    *(unsigned char*)((BYTE*)fi + kFiOff[which]);
+                *(unsigned char*)((BYTE*)fi + kFiOff[which]) =
+                    (unsigned char)val;
+                LogLine("sala %s: espejo FI+0x%X %d -> %d",
+                        RixRoomByteName(which), (int)kFiOff[which],
+                        (int)oldFi, val);
+            }
+        }
+        LogLine("sala %s: listo (visual-local: el server RiX no guarda "
+                "el tail [261..265] - ver LEEME)", RixRoomByteName(which));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("sala %s: SEH (intacto)", RixRoomByteName(which));
+    }
+}
+
+// S96: set the room LEVEL LIMIT (MinLevel/MaxLevel, records [258]/[259]).
+// These two ARE modeled server-side (TryParseV925 parses them and the
+// room LIST shows them), so a host who sets them BEFORE creating the
+// room changes what everyone sees. GAME THREAD (pump), SEH, host-gated.
+static void RixOpApplyLevelLimit(int minL, int maxL)
+{
+    if (minL < 1) minL = 1;
+    if (minL > 99) minL = 99;
+    if (maxL < 1) maxL = 1;
+    if (maxL > 99) maxL = 99;
+    if (maxL < minL) maxL = minL;
+    __try {
+        HMODULE hHost = GetModuleHandle(NULL);
+        if ((DWORD)hHost != kRixImageBase) {
+            LogLine("nivel sala: host base != mapeado (SKIP)");
+            return;
+        }
+        void* ui = *(void**)kRixGlobal_RoomUi;
+        if (!ui) {
+            LogLine("nivel sala: room-UI NULL (abre una sala primero)");
+            return;
+        }
+        unsigned char* rec = (unsigned char*)ui + kRoomUiOff_Record;
+        unsigned char oldMin = rec[kRoomRec_MinLevel];
+        unsigned char oldMax = rec[kRoomRec_MaxLevel];
+        rec[kRoomRec_MinLevel] = (unsigned char)minL;
+        rec[kRoomRec_MaxLevel] = (unsigned char)maxL;
+        LogLine("nivel sala: MinLevel %d -> %d, MaxLevel %d -> %d "
+                "(records [258]/[259])", (int)oldMin, minL, (int)oldMax,
+                maxL);
+        if (g_pfnGetGlobalFieldInfo) {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) {
+                *(unsigned char*)((BYTE*)fi + kFieldOff_MinLevel) =
+                    (unsigned char)minL;
+                *(unsigned char*)((BYTE*)fi + kFieldOff_MaxLevel) =
+                    (unsigned char)maxL;
+                LogLine("nivel sala: espejos FI+0x136/FI+0x137 = %d/%d",
+                        minL, maxL);
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("nivel sala: SEH (intacto)");
+    }
+}
+
 // Drain one queued op. GAME THREAD (called from the pump hook).
 static void RixRtDrainOp()
 {
     LONG v = InterlockedExchange(&g_lRtOpPending, 0);
     if (v == 0) return;
-    int op = v & 0xFF;
+    int op  = v & 0xFF;
     int arg = (v >> 8) & 0xFF;
+    int arg2 = (v >> 16) & 0xFF;
     switch (op) {
     case RTOP_TOGGLE_GATE: RixRtToggleLive(0); break;
     case RTOP_TOGGLE_CLEAR: RixRtToggleLive(1); break;
@@ -1458,6 +1800,22 @@ static void RixRtDrainOp()
     case RTOP_KIND:        RixOpApplyKind(arg); break;
     case RTOP_GAMETYPE:    RixOpApplyGameType(arg); break;
     case RTOP_FORCEL3:     RixOpForceLimit3(); break;
+    case RTOP_ROOMBYTE:    RixOpApplyRoomByte(arg, arg2); break;
+    case RTOP_LEVELLIMIT:  RixOpApplyLevelLimit(arg, arg2); break;
+    case RTOP_TOGGLE_BULL: RixRtToggleLive(3); break;
+    case RTOP_TOGGLE_JOIN: RixRtToggleLive(4);
+                           RixRtToggleLive(5); break;
+    case RTOP_TOGGLE_STAGE: RixRtToggleLive(6); break;
+    case RTOP_FREEROOM:   // S97: the "Sala libre" one-click preset
+        RixOpForceLimit3();               // creature limit -> 3
+        RixOpApplyRoomByte(1, 0);         // NoSummon  -> off
+        RixOpApplyRoomByte(2, 0);         // NoPotion  -> off
+        RixOpApplyRoomByte(3, 0);         // NoAdvWeap -> off
+        RixOpApplyRoomByte(4, 0);         // NoRandom  -> off
+        RixOpApplyLevelLimit(1, 99);      // level     -> 1-99
+        LogLine("sala libre: limite 3, sin NoSummon/NoPotion/NoAdvWeap/"
+                "NoRandom, nivel 1-99 (todo local, ver LEEME)");
+        break;
     default: break;
     }
 }
@@ -2143,6 +2501,26 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
                 break;
             }
             ++made;
+            // S98 FIX ("la criatura nace pero al rato se bug y se sale"):
+            // every NPC carries a class-default LIFETIME. The owner-side
+            // tick (entitiesmp 0x35259600, gated by IsLocalEntity) fires
+            // ENpcDisappear when (now - [ent+0x39B4]) >= [ent+0x7E0] and the
+            // event removes the creature EVERYWHERE. Cell creatures
+            // (Golem/Taurus/...) ship short retail lifetimes, so our spawns
+            // expired exactly like retail summons. Fix: zero the spawn
+            // stamp and write a huge lifetime BEFORE the serialize/broadcast
+            // (if the serializer carries the fields, receivers benefit too;
+            // if not, their replicas are not IsLocalEntity there and never
+            // expire on their own). Kill-switch: [creatures] eternal=0.
+            if (cfg_creatureEternal) {
+                __try {
+                    *(float*)((BYTE*)ent + kNpcOff_SpawnTime) = 0.0f;
+                    *(float*)((BYTE*)ent + kNpcOff_LifeTime)  = kRixEternalLife;
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                    LogLine("spawn: vida perpetua omitida (SEH - sigue "
+                            "la vida de fabrica)");
+                }
+            }
             if (broadcast) {
                 // retail serialize + broadcast: entity->vt[1](msg) then
                 // SendToOtherClientReliable(CNet, 0x309, &msg)
@@ -2172,7 +2550,9 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
         return false;
     }
     if (made > 0) {
-        snprintf(rep, sizeof(rep), "OK: %d x slot %d%s", made, slot,
+        snprintf(rep, sizeof(rep), "OK: %d x slot %d [item %d]%s%s",
+                 made, slot, slot + 0x1F40,
+                 cfg_creatureEternal ? " vida perpetua" : "",
                  broadcast ? " (TX 0x309)" : " (local)");
         RixSpawnReport("%s", rep);
         return true;
@@ -2767,14 +3147,21 @@ static void RixCmdHelp()
 {
     RixReply("consola RiXGM - comandos (prefijo %s):", cfg_prefix);
     RixReply("help ver status echo test con announce f7 repeat log reload macros m1-m5");
-    RixReply("panel [on|off] - ventana GM (FASE 4, tecla INSERT)");
+    RixReply("panel [on|off] - ventana GM v2: 5 paginas (tecla INSERT)");
     RixReply("spawn <slot|id> [n] | criaturas - criaturas FASE 5 (en partida)");
-    RixReply("parches [salas|efectos|limite [on|off]] - estado y toggle EN VIVO");
+    RixReply("ids: slot 4 = item 8004 (base 8000) - el campo y /rix spawn aceptan AMBOS");
+    RixReply("parches [salas|efectos|limite|bulls|entrar|stage [on|off]] - estado y toggle EN VIVO");
     RixReply("modo sala <normal|basico|super|amistad> | modo juego <golem|dm|tdm|boss|stage|zombie>");
     RixReply("limite3 - fuerza limite de criaturas 3 en la sala actual");
+    RixReply("sala [limite|nosummon|nopotion|noadvw|norandom <on|off|0..3>] - opciones");
+    RixReply("nivel <min> <max> - limite de nivel de la sala (1 50/1 99/51 99)");
+    RixReply("entrar on|off - entrar a salas de cualquier nivel (S96)");
+    RixReply("bulls on|off - fix del crash Alistar/Blackstar/Bull (S96)");
+    RixReply("stage on|off - iniciar stages aunque exijan 2/3/4 jugadores (S98)");
+    RixReply("spawn: ids en DOS formatos - slot 4 o item 8004 (base 8000: 8001=Panzer, 8142=Alistar)");
     RixReply("kick <asiento> - kick REAL op64 (master de sala, en SALA)");
     RixReply("respuestas LOCALES (solo tu pantalla); announce/macros SI se envian");
-    RixReply("ej: %s echo hola | %s spawn 156 3 | %s modo sala super",
+    RixReply("ej: %s echo hola | %s spawn 156 3 | %s sala limite 3",
              cfg_prefix, cfg_prefix, cfg_prefix);
     RixReply("fase 3: funciona en PARTIDA, SALA y CANAL; gmkeys en [gmkeys]");
 }
@@ -2834,12 +3221,12 @@ static void RixCmdStatus()
     // FASE 6c (S94): the runtime GM-only patch state
     {
         int nRt = 0;
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < kRtPatchCount; ++i)
             if (g_rtPatches[i].state == RT_APPLIED ||
                 g_rtPatches[i].state == RT_ALREADY) ++nRt;
-        RixReply("runtime: %d/3 parches GM-only vivos (detalle: %s parches; "
+        RixReply("runtime: %d/%d parches GM-only vivos (detalle: %s parches; "
                  "toggle en vivo: %s parches salas on|off)",
-                 nRt, cfg_prefix, cfg_prefix);
+                 nRt, kRtPatchCount, cfg_prefix, cfg_prefix);
     }
     // S95: the live room state (mode/kind readout the panel also shows)
     if (g_pfnGetGlobalFieldInfo) {
@@ -3105,6 +3492,10 @@ static void RixCmdCreatures()
     RixReply("F10 invoca el default %d (x%d), tecla configurable "
              "en [creatures] spawn_key",
              RixCreatureSlotFromId(cfg_creatureSlot), cfg_creatureCount);
+    RixReply("base 8000: 8001=Panzer 8002=CrossBow 8004=Golem "
+             "8007=Taurus 8142=Alistar (items.dat)");
+    RixReply("vida perpetua=%d ([creatures] eternal; 1 = nunca se sale)",
+             (int)cfg_creatureEternal);
     RixReply("api=%d (%s) heartbeat=%d (0 = usa /rix spawn en el chat)",
              (int)g_bCreatureApiReady,
              g_bCreatureApiReady ? "LISTA" : RixCreatureApiMissing(),
@@ -3129,16 +3520,18 @@ static void RixCmdPatches(const char* rest)
     for (size_t i = 0; p2[i] && p2[i] != ' ' && p2[i] != '\t' && i < sizeof(onoff)-1; ++i)
         onoff[i] = p2[i];
     if (tag[0]) {
-        static const char* kTags[3] = { "salas", "efectos", "limite" };
-        static const LONG kOps[3] = {
-            RTOP_TOGGLE_GATE, RTOP_TOGGLE_CLEAR, RTOP_TOGGLE_LIMIT };
+        static const char* kTags[6] = {
+            "salas", "efectos", "limite", "bulls", "entrar", "stage" };
+        static const LONG kOps[6] = {
+            RTOP_TOGGLE_GATE, RTOP_TOGGLE_CLEAR, RTOP_TOGGLE_LIMIT,
+            RTOP_TOGGLE_BULL, RTOP_TOGGLE_JOIN, RTOP_TOGGLE_STAGE };
         int hit = -1;
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < 6; ++i)
             if (RixEqI(tag, kTags[i]) || RixEqI(tag, g_rtPatches[i].tag))
                 hit = i;
         if (hit < 0) {
-            RixReply("uso: %s parches [salas|efectos|limite [on|off]]",
-                     cfg_prefix);
+            RixReply("uso: %s parches [salas|efectos|limite|bulls|entrar|"
+                     "stage [on|off]]", cfg_prefix);
             return;
         }
         if (onoff[0]) {
@@ -3159,8 +3552,8 @@ static void RixCmdPatches(const char* rest)
             RixReply("espera: hay una operacion pendiente");
         return;
     }
-    RixReply("parches runtime FASE 6c/7a - SOLO este cliente (GM):");
-    for (int i = 0; i < 3; ++i) {
+    RixReply("parches runtime FASE 6c/7a/7b - SOLO este cliente (GM):");
+    for (int i = 0; i < kRtPatchCount; ++i) {
         RixRtPatch* p = &g_rtPatches[i];
         RixReply("%-15s [%s] %s", p->tag, p->iniKey,
                  RixRtStateName(p->state));
@@ -3168,8 +3561,9 @@ static void RixCmdPatches(const char* rest)
     RixReply("todos los demas clientes siguen STOCK; restore_on_detach=%d "
              "auto_limit3=%d ([runtime] en RiXGM.ini)",
              (int)cfg_rtRestore, (int)cfg_rtAutoLimit3);
-    RixReply("toggle en vivo: %s parches <salas|efectos|limite> on|off",
-             cfg_prefix);
+    RixReply("toggle en vivo: %s parches <salas|efectos|limite|bulls|"
+             "entrar|stage> on|off", cfg_prefix);
+    RixReply("stage_solo = iniciar stages aunque exijan 2/3/4 jugadores");
 }
 
 // S95: /rix modo sala <0..3|normal|basico|super|amistad>
@@ -3241,6 +3635,142 @@ static void RixCmdLimite3()
         RixReply("espera: hay una operacion pendiente");
 }
 
+// S96: "/rix sala <opcion> [on|off|N]" - every room option its own switch
+// (the user's rule). Options: limite (0..3), nosummon, nopotion, noadvw,
+// norandom. Without args = show the live values.
+static void RixCmdSala(const char* rest)
+{
+    char opt[24] = "", val[16] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(opt)-1; ++i)
+        opt[i] = p[i];
+    const char* p2 = p + strlen(opt);
+    while (*p2 == ' ' || *p2 == '\t') ++p2;
+    for (size_t i = 0; p2[i] && p2[i] != ' ' && p2[i] != '\t' && i < sizeof(val)-1; ++i)
+        val[i] = p2[i];
+    if (!opt[0]) {
+        // show the live record bytes
+        int lim = -1, nS = -1, nP = -1, nW = -1, nR = -1, mnL = -1, mxL = -1;
+        __try {
+            HMODULE hHost = GetModuleHandle(NULL);
+            if ((DWORD)hHost == kRixImageBase) {
+                void* ui = *(void**)kRixGlobal_RoomUi;
+                if (ui) {
+                    unsigned char* rec =
+                        (unsigned char*)ui + kRoomUiOff_Record;
+                    lim = rec[kRoomUiOff_Limit - kRoomUiOff_Record];
+                    nS  = rec[kRoomRec_NoSummon];
+                    nP  = rec[kRoomRec_NoPotion];
+                    nW  = rec[kRoomRec_NoAdvW];
+                    nR  = rec[kRoomRec_NoRandom];
+                    mnL = rec[kRoomRec_MinLevel];
+                    mxL = rec[kRoomRec_MaxLevel];
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        if (lim < 0) {
+            RixReply("sala: room-UI no disponible (abre una sala primero)");
+            return;
+        }
+        RixReply("sala: nivel %d-%d | limite %d | noS=%d noP=%d noW=%d "
+                 "noR=%d", mnL, mxL, lim, nS, nP, nW, nR);
+        RixReply("uso: %s sala <limite|nosummon|nopotion|noadvw|norandom> "
+                 "<on|off|0..3> | %s sala nivel <min> <max>",
+                 cfg_prefix, cfg_prefix);
+        return;
+    }
+    static const char* kOpts[5] = {
+        "limite", "nosummon", "nopotion", "noadvw", "norandom" };
+    int which = -1;
+    for (int i = 0; i < 5; ++i)
+        if (RixEqI(opt, kOpts[i])) which = i;
+    if (which < 0) {
+        RixReply("opcion '%s' desconocida (limite nosummon nopotion "
+                 "noadvw norandom nivel)", opt);
+        return;
+    }
+    int newVal = -1;
+    if (which == 0) {
+        newVal = val[0] ? atoi(val) : -1;
+        if (newVal < 0 || newVal > 3) {
+            RixReply("uso: %s sala limite <0..3>", cfg_prefix);
+            return;
+        }
+    } else {
+        if (!val[0]) {
+            RixReply("uso: %s sala %s <on|off>", cfg_prefix, kOpts[which]);
+            return;
+        }
+        newVal = (RixEqI(val, "on") || RixEqI(val, "1")) ? 1 : 0;
+    }
+    if (RixQueueRtOp(RTOP_ROOMBYTE | (which << 8) | (newVal << 16)))
+        RixReply("sala %s = %d: en cola (record + espejo FI; visual en tu "
+                 "sala - el server no guarda el tail [261..265])",
+                 RixRoomByteName(which), newVal);
+    else
+        RixReply("espera: hay una operacion pendiente");
+}
+
+// S96: "/rix sala nivel <min> <max>" is folded into RixCmdSala via the
+// "nivel" pseudo-option -> handled here to keep the arg parsing simple.
+static void RixCmdNivel(const char* rest)
+{
+    char a[16] = "", b[16] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(a)-1; ++i)
+        a[i] = p[i];
+    const char* p2 = p + strlen(a);
+    while (*p2 == ' ' || *p2 == '\t') ++p2;
+    for (size_t i = 0; p2[i] && p2[i] != ' ' && p2[i] != '\t' && i < sizeof(b)-1; ++i)
+        b[i] = p2[i];
+    if (!a[0] || !b[0]) {
+        RixReply("uso: %s nivel <min> <max> (1..99; ej. 1 50 = Beginner, "
+                 "1 99 = Free, 51 99 = Advance)", cfg_prefix);
+        return;
+    }
+    int minL = atoi(a), maxL = atoi(b);
+    if (minL < 1 || minL > 99 || maxL < 1 || maxL > 99 || maxL < minL) {
+        RixReply("nivel: rango invalido (1..99, min <= max)");
+        return;
+    }
+    if (RixQueueRtOp(RTOP_LEVELLIMIT | (minL << 8) | (maxL << 16)))
+        RixReply("nivel sala = %d-%d: en cola (records [258]/[259] + FI; "
+                 "si creas la sala despues, la lista lo muestra)", minL,
+                 maxL);
+    else
+        RixReply("espera: hay una operacion pendiente");
+}
+
+// S96: "/rix entrar on|off" - the join-any-room level bypass (both
+// join_gate patches toggled together), "/rix bulls on|off" - the
+// Alistar/Blackstar crash fix.
+static void RixCmdTogglePair(const char* rest, LONG op, const char* name)
+{
+    char onoff[16] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(onoff)-1; ++i)
+        onoff[i] = p[i];
+    if (onoff[0] && (RixEqI(onoff, "on") || RixEqI(onoff, "off") ||
+                     RixEqI(onoff, "1") || RixEqI(onoff, "0"))) {
+        bool wantOn = RixEqI(onoff, "on") || RixEqI(onoff, "1");
+        int idx = (op == RTOP_TOGGLE_JOIN) ? 4 :
+                  (op == RTOP_TOGGLE_STAGE) ? 6 : 3;
+        bool isOn = (g_rtPatches[idx].state == RT_APPLIED ||
+                     g_rtPatches[idx].state == RT_ALREADY);
+        if (wantOn == isOn) {
+            RixReply("%s ya esta %s", name, isOn ? "ON" : "OFF");
+            return;
+        }
+    }
+    if (RixQueueRtOp(op))
+        RixReply("%s: cambio en cola (solo este cliente)", name);
+    else
+        RixReply("espera: hay una operacion pendiente");
+}
+
 // S92: /rix kick <asiento> - the REAL op-64 room kick (no template, no
 // new server command needed: the v925 server already handles opcode 64).
 // Master of the room only, works in the room (before the match starts).
@@ -3308,6 +3838,16 @@ static bool RixTryCommand(const char* text)
         RixCmdModo(cl.rest);
     else if (RixEqI(cl.cmd, "limite3"))
         RixCmdLimite3();
+    else if (RixEqI(cl.cmd, "sala") || RixEqI(cl.cmd, "room"))
+        RixCmdSala(cl.rest);
+    else if (RixEqI(cl.cmd, "nivel") || RixEqI(cl.cmd, "level"))
+        RixCmdNivel(cl.rest);
+    else if (RixEqI(cl.cmd, "entrar") || RixEqI(cl.cmd, "join"))
+        RixCmdTogglePair(cl.rest, RTOP_TOGGLE_JOIN, "entrar sin limite");
+    else if (RixEqI(cl.cmd, "bulls") || RixEqI(cl.cmd, "bull"))
+        RixCmdTogglePair(cl.rest, RTOP_TOGGLE_BULL, "FixBulls");
+    else if (RixEqI(cl.cmd, "stage") || RixEqI(cl.cmd, "solo"))
+        RixCmdTogglePair(cl.rest, RTOP_TOGGLE_STAGE, "Stage solo");
     else if (RixEqI(cl.cmd, "f7"))
         RixCmdSetF7(cl.rest);
     else if (RixEqI(cl.cmd, "repeat") || RixEqI(cl.cmd, "repetir"))
@@ -3569,6 +4109,42 @@ static void RixpRefreshRt()
         cap[sizeof(cap) - 1] = 0;
         SetWindowTextA(hb, cap);
     }
+    // S96: the join-gate + bull-fix toggle captions (patches 3..5)
+    {
+        const char* joinMark =
+            (g_rtPatches[4].state == RT_APPLIED ||
+             g_rtPatches[4].state == RT_ALREADY) ? "ON" :
+            (g_rtPatches[4].state == RT_SIGSKIP ||
+             g_rtPatches[4].state == RT_FAIL)    ? "ERR" : "OFF";
+        const char* bullMark =
+            (g_rtPatches[3].state == RT_APPLIED ||
+             g_rtPatches[3].state == RT_ALREADY) ? "OK" :
+            (g_rtPatches[3].state == RT_SIGSKIP ||
+             g_rtPatches[3].state == RT_FAIL)    ? "ERR" : "OFF";
+        char cap[48];
+        snprintf(cap, sizeof(cap), "Entrar sin limite nivel: %s", joinMark);
+        cap[sizeof(cap) - 1] = 0;
+        HWND hj = GetDlgItem(g_hPanel, RIXP_BTN_JOIN);
+        if (hj) SetWindowTextA(hj, cap);
+        snprintf(cap, sizeof(cap), "FixBulls: %s", bullMark);
+        cap[sizeof(cap) - 1] = 0;
+        HWND hb2 = GetDlgItem(g_hPanel, RIXP_BTN_BULLS);
+        if (hb2) SetWindowTextA(hb2, cap);
+        // S98: the stage min-player toggle captions (SALA + PARCHES pages)
+        const char* stMark =
+            (g_rtPatches[6].state == RT_APPLIED ||
+             g_rtPatches[6].state == RT_ALREADY) ? "ON" :
+            (g_rtPatches[6].state == RT_SIGSKIP ||
+             g_rtPatches[6].state == RT_FAIL)    ? "ERR" : "OFF";
+        snprintf(cap, sizeof(cap), "Iniciar stage solo: %s", stMark);
+        cap[sizeof(cap) - 1] = 0;
+        HWND hs1 = GetDlgItem(g_hPanel, RIXP_BTN_STAGESOLO);
+        if (hs1) SetWindowTextA(hs1, cap);
+        snprintf(cap, sizeof(cap), "Stage: %s", stMark);
+        cap[sizeof(cap) - 1] = 0;
+        HWND hs2 = GetDlgItem(g_hPanel, RIXP_BTN_RTSTAGE);
+        if (hs2) SetWindowTextA(hs2, cap);
+    }
     // room state line: mode + kind + live patch count
     int gt = -1, kind = -1;
     if (g_pfnGetGlobalFieldInfo) {
@@ -3581,18 +4157,358 @@ static void RixpRefreshRt()
         } __except (EXCEPTION_EXECUTE_HANDLER) { gt = -1; kind = -1; }
     }
     int nLive = 0;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < kRtPatchCount; ++i)
         if (g_rtPatches[i].state == RT_APPLIED ||
             g_rtPatches[i].state == RT_ALREADY) ++nLive;
     char rs[128];
     if (gt >= 0)
         snprintf(rs, sizeof(rs),
-                 "sala: juego=%d sala=%d | parches %d/3 %s",
-                 gt, kind, nLive, cfg_rtAutoLimit3 ? "(auto limite3)" : "");
+                 "sala: juego=%d sala=%d | parches %d/%d %s",
+                 gt, kind, nLive, kRtPatchCount,
+                 cfg_rtAutoLimit3 ? "(auto limite3)" : "");
     else
-        snprintf(rs, sizeof(rs), "sala: - (conectate) | parches %d/3", nLive);
+        snprintf(rs, sizeof(rs), "sala: - (conectate) | parches %d/%d",
+                 nLive, kRtPatchCount);
     rs[sizeof(rs) - 1] = 0;
     if (g_hPanelRoomState) SetWindowTextA(g_hPanelRoomState, rs);
+
+    // S96: the room-OPTIONS line: read the live record bytes (limit,
+    // nosummon, nopotion, noadvw, norandom, min/max level) from the
+    // room-UI object, host-gated + SEH, and refresh the toggle captions
+    // so the buttons always show the true current value.
+    {
+        int lim = -1, nS = -1, nP = -1, nW = -1, nR = -1, mnL = -1, mxL = -1;
+        __try {
+            HMODULE hHost = GetModuleHandle(NULL);
+            if ((DWORD)hHost == kRixImageBase) {
+                void* ui = *(void**)kRixGlobal_RoomUi;
+                if (ui) {
+                    unsigned char* rec = (unsigned char*)ui + kRoomUiOff_Record;
+                    lim = rec[kRoomUiOff_Limit - kRoomUiOff_Record];
+                    nS  = rec[kRoomRec_NoSummon];
+                    nP  = rec[kRoomRec_NoPotion];
+                    nW  = rec[kRoomRec_NoAdvW];
+                    nR  = rec[kRoomRec_NoRandom];
+                    mnL = rec[kRoomRec_MinLevel];
+                    mxL = rec[kRoomRec_MaxLevel];
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { }
+        static const int kRoIds[5] = {
+            RIXP_BTN_ROLIMIT, RIXP_BTN_ROSUMMON, RIXP_BTN_ROPOTION,
+            RIXP_BTN_ROADVW,  RIXP_BTN_RORANDOM };
+        static const char* kRoNames[5] = {
+            "Limite", "NoSummon", "NoPotion", "NoAdvWeap", "NoRandom" };
+        const int kRoVal[5] = { lim, nS, nP, nW, nR };
+        for (int i = 0; i < 5; ++i) {
+            HWND hb = GetDlgItem(g_hPanel, kRoIds[i]);
+            if (!hb) continue;
+            char cap[40];
+            if (kRoVal[i] < 0)
+                snprintf(cap, sizeof(cap), "%s: ?", kRoNames[i]);
+            else if (i == 0)
+                snprintf(cap, sizeof(cap), "%s: %d", kRoNames[i], kRoVal[i]);
+            else
+                snprintf(cap, sizeof(cap), "%s: %s", kRoNames[i],
+                         kRoVal[i] ? "ON" : "off");
+            cap[sizeof(cap) - 1] = 0;
+            SetWindowTextA(hb, cap);
+        }
+        char ro[160];
+        if (lim >= 0)
+            snprintf(ro, sizeof(ro),
+                     "sala-opts: nivel %d-%d | limite %d | noS=%d noP=%d "
+                     "noW=%d noR=%d (visual-local, ver LEEME)",
+                     mnL, mxL, lim, nS, nP, nW, nR);
+        else
+            snprintf(ro, sizeof(ro),
+                     "sala-opts: - (abre el dialogo de sala / conectate)");
+        ro[sizeof(ro) - 1] = 0;
+        HWND ho = GetDlgItem(g_hPanel, RIXP_ID_ROOMOPTS);
+        if (ho) SetWindowTextA(ho, ro);
+    }
+    // S97: feed the SALA-page live highlight (gold ring on the current
+    // kind/gametype). Repaint the mode buttons ONLY on value change.
+    g_iLiveGt = gt; g_iLiveKind = kind;
+    static int s_lastGt = -2, s_lastKind = -2;
+    if (gt != s_lastGt || kind != s_lastKind) {
+        s_lastGt = gt; s_lastKind = kind;
+        static const int kModeIds[10] = {
+            RIXP_BTN_KIND0, RIXP_BTN_KIND1, RIXP_BTN_KIND2, RIXP_BTN_KIND3,
+            RIXP_BTN_GT1, RIXP_BTN_GT2, RIXP_BTN_GT3, RIXP_BTN_GT4,
+            RIXP_BTN_GT7, RIXP_BTN_GT9 };
+        for (int i = 0; i < 10; ++i) {
+            HWND hm = GetDlgItem(g_hPanel, kModeIds[i]);
+            if (hm) InvalidateRect(hm, NULL, FALSE);
+        }
+    }
+}
+
+// --- S97 (fase 8): PANEL v2 - nav rail + pages + owner-draw flat theme ------
+//
+// The v1 panel was one 352x796 column of 70+ controls ("simplona"). v2 is a
+// real menu: a painted header band, a LEFT NAV RAIL with 5 sections, a
+// content area with per-page groups, a sticky Jugador/Texto bar (the fields
+// every template needs, visible on all pages) and a live status band at the
+// bottom. Every button is BS_OWNERDRAW: flat rounded rect, category colors
+// (normal/primary/danger/toggle-state/nav), pressed state, focus dots, and
+// the LIVE mode buttons (Sala/Juego) highlight the current value.
+//
+// Layout constants (client area 660 x 600):
+//   header  y 0..56   | rail x 0..132, y 56..510 | content x 140..652
+//   status  y 510..600 (4 live lines)
+// Pages: 1 Comandos, 2 Criaturas, 3 Sala, 4 Parches, 5 Chat y avisos.
+// Page 0 = always visible (sticky bar + status band).
+struct RixpCtrl
+{
+    const char* cls;      // "STATIC" | "EDIT" | "BUTTON"
+    const char* text;
+    DWORD ex;             // CreateWindowEx style
+    DWORD style;          // class style (WS_CHILD|WS_VISIBLE added in code)
+    int   x, y, w, h;
+    int   id;
+    char  page;           // 0 = sticky/status (always), 1..5 = nav pages
+    char  kind;           // buttons 0 normal 1 primary 2 danger 3 toggle 4 nav
+                          // statics 5 section 6 label 7 note; edit 0
+};
+
+#define kRixpW      660     // client width
+#define kRixpH      600     // client height
+#define kRixpHdrH   56      // header band height
+#define kRixpRailW  132     // nav rail width
+#define kRixpStatY  510     // status band top
+
+static const RixpCtrl kPanelCtrls[] = {
+    // ---- sticky bar (page 0): the two fields every template uses --------
+    { "STATIC", "JUGADOR  ·  objetivo de moderacion (asiento 0-15 o nombre)",
+      0, 0, 152, 64, 248, 14, 3020, 0, 6 },
+    { "EDIT",   "", 0, ES_AUTOHSCROLL, 152, 80, 248, 24, RIXP_ID_TARGET, 0, 0 },
+    { "STATIC", "TEXTO  ·  avisos, anuncios y plantillas %s",
+      0, 0, 420, 64, 224, 14, 3021, 0, 6 },
+    { "EDIT",   "", 0, ES_AUTOHSCROLL, 420, 80, 224, 24, RIXP_ID_TEXT, 0, 0 },
+    // ---- status band (page 0): the 4 live lines ------------------------
+    { "STATIC", "listo",                       0, 0, 148, 516, 496, 18, RIXP_ID_STATUS,     0, 7 },
+    { "STATIC", "Contexto de envio: -",        0, 0, 148, 538, 496, 18, RIXP_ID_CTX,        0, 7 },
+    { "STATIC", "sala: -",                     0, 0, 148, 560, 496, 18, RIXP_ID_ROOMSTATE,  0, 7 },
+    { "STATIC", "sala-opts: -",                0, 0, 148, 582, 496, 18, RIXP_ID_ROOMOPTS,   0, 7 },
+    // ---- nav rail (page 0, owner-draw) ----------------------------------
+    { "BUTTON", "COMANDOS",   0, BS_OWNERDRAW,   6,  72, 120, 46, RIXP_BTN_NAV + 0, 0, 4 },
+    { "BUTTON", "CRIATURAS",  0, BS_OWNERDRAW,   6, 126, 120, 46, RIXP_BTN_NAV + 1, 0, 4 },
+    { "BUTTON", "SALA",       0, BS_OWNERDRAW,   6, 180, 120, 46, RIXP_BTN_NAV + 2, 0, 4 },
+    { "BUTTON", "PARCHES",    0, BS_OWNERDRAW,   6, 234, 120, 46, RIXP_BTN_NAV + 3, 0, 4 },
+    { "BUTTON", "CHAT",       0, BS_OWNERDRAW,   6, 288, 120, 46, RIXP_BTN_NAV + 4, 0, 4 },
+    // ---- PAGE 1: COMANDOS ------------------------------------------------
+    { "STATIC", "COMANDOS GM v925", 0, 0, 152, 124, 300, 16, 3004, 1, 5 },
+    { "BUTTON", "Observador",       0, BS_OWNERDRAW, 152, 146, 116, 32, RIXP_BTN_OBSERVER, 1, 0 },
+    { "BUTTON", "Clase+ (avanzar)", 0, BS_OWNERDRAW, 272, 146, 116, 32, RIXP_BTN_ADVANCE,  1, 0 },
+    { "BUTTON", "AddBot",           0, BS_OWNERDRAW, 392, 146, 116, 32, RIXP_BTN_ADDBOT,   1, 0 },
+    { "BUTTON", "Info sala",        0, BS_OWNERDRAW, 512, 146, 116, 32, RIXP_BTN_ROOMINFO, 1, 0 },
+    { "STATIC", "MODERACION", 0, 0, 152, 194, 300, 16, 3005, 1, 5 },
+    { "BUTTON", "Kick",      0, BS_OWNERDRAW, 152, 216, 116, 32, RIXP_BTN_KICK,      1, 2 },
+    { "BUTTON", "Ban",       0, BS_OWNERDRAW, 272, 216, 116, 32, RIXP_BTN_BAN,       1, 2 },
+    { "BUTTON", "Silenciar", 0, BS_OWNERDRAW, 392, 216, 116, 32, RIXP_BTN_MUTE,      1, 2 },
+    { "BUTTON", "Sin criaturas",      0, BS_OWNERDRAW, 152, 256, 236, 32, RIXP_BTN_NOCELL,     1, 0 },
+    { "BUTTON", "Permitir criaturas", 0, BS_OWNERDRAW, 396, 256, 232, 32, RIXP_BTN_ALLOWCELL,  1, 0 },
+    { "STATIC", "COMANDO LIBRE  ·  se envia tal cual al server",
+      0, 0, 152, 304, 440, 16, 3007, 1, 5 },
+    { "EDIT",   "", 0, ES_AUTOHSCROLL, 152, 326, 352, 24, RIXP_ID_CUSTOM, 1, 0 },
+    { "BUTTON", "Enviar", 0, BS_OWNERDRAW, 516, 322, 112, 32, RIXP_BTN_CUSTOM, 1, 1 },
+    { "STATIC", "MANTENIMIENTO", 0, 0, 152, 372, 300, 16, 3015, 1, 5 },
+    { "BUTTON", "Recargar ini", 0, BS_OWNERDRAW, 152, 394, 116, 32, RIXP_BTN_RELOAD, 1, 0 },
+    { "BUTTON", "Prueba popup", 0, BS_OWNERDRAW, 272, 394, 116, 32, RIXP_BTN_TEST,   1, 0 },
+    { "BUTTON", "Ocultar",     0, BS_OWNERDRAW, 392, 394, 116, 32, RIXP_BTN_HIDE,    1, 0 },
+    // ---- PAGE 2: CRIATURAS ----------------------------------------------
+    { "STATIC", "INVOCAR CRIATURA  ·  en partida (tecla F10)",
+      0, 0, 152, 124, 440, 16, 3008, 2, 5 },
+    { "STATIC", "SLOT / ID  ·  DataSetup\\creaturelist.txt",
+      0, 0, 152, 150, 220, 14, 3009, 2, 6 },
+    { "EDIT",   "156", 0, ES_AUTOHSCROLL, 152, 166, 120, 24, RIXP_ID_CREATURE, 2, 0 },
+    { "BUTTON", "Invocar",    0, BS_OWNERDRAW, 296, 162, 160, 36, RIXP_BTN_SPAWN,  2, 1 },
+    { "BUTTON", "Invocar x3", 0, BS_OWNERDRAW, 472, 162, 156, 36, RIXP_BTN_SPAWN3, 2, 1 },
+    { "STATIC", "ACCESOS RAPIDOS  ·  un clic = invoca", 0, 0, 152, 216, 440, 16, 3016, 2, 5 },
+    { "BUTTON", "Alistar",   0, BS_OWNERDRAW, 152, 238, 116, 36, RIXP_BTN_FAV + 0, 2, 0 },
+    { "BUTTON", "Blackstar", 0, BS_OWNERDRAW, 272, 238, 116, 36, RIXP_BTN_FAV + 1, 2, 0 },
+    { "BUTTON", "Taurus",    0, BS_OWNERDRAW, 392, 238, 116, 36, RIXP_BTN_FAV + 2, 2, 0 },
+    { "BUTTON", "Golem",     0, BS_OWNERDRAW, 512, 238, 116, 36, RIXP_BTN_FAV + 3, 2, 0 },
+    { "STATIC", "AYUDA", 0, 0, 152, 290, 300, 16, 3017, 2, 5 },
+    { "STATIC",
+      "Ids en DataSetup\\creaturelist.txt: 0=Nak 1=Panzer 4=Golem 7=Taurus\n"
+      "10=MasterGolem 11=GoldGolem ... 142=Alistar 143=Blackstar.\n"
+      "DOS formatos: slot 4 = item 8004 (base 8000: 8001=Panzer, 8002=CrossBow,\n"
+      "8007=Taurus, 8142=Alistar). El campo, F10 y /rix spawn aceptan AMBOS.\n"
+      "En partida: F10 invoca el id del campo (tambien fuera del panel).\n"
+      "Invocar x3 = 3 criaturas del tiron (tope [creatures] max).",
+      0, 0, 152, 310, 476, 84, 3018, 2, 7 },
+    { "STATIC", "default=156 · cuenta=1 · tope=3 · vida perpetua=1 ([creatures])",
+      0, 0, 152, 400, 476, 16, 3019, 2, 7 },
+    { "STATIC",
+      "Alistar / Blackstar / Bull: la clase base del EntitiesMP viene rota de\n"
+      "fabrica (crash al verlos). FixBulls ON (pagina PARCHES) lo cura en tu\n"
+      "cliente; el archivo entitiesmp-v51-BULLFIX.dll lo cura en TODOS.\n"
+      "Vida perpetua: tus invocaciones ya no se van solas (S98).",
+      0, 0, 152, 424, 476, 52, 3025, 2, 7 },
+    // ---- PAGE 3: SALA -----------------------------------------------------
+    { "STATIC", "MODO DE SALA", 0, 0, 152, 124, 300, 16, 3011, 3, 5 },
+    { "BUTTON", "Normal",  0, BS_OWNERDRAW, 152, 146, 116, 32, RIXP_BTN_KIND0, 3, 0 },
+    { "BUTTON", "Basico",  0, BS_OWNERDRAW, 272, 146, 116, 32, RIXP_BTN_KIND1, 3, 0 },
+    { "BUTTON", "SUPER",   0, BS_OWNERDRAW, 392, 146, 116, 32, RIXP_BTN_KIND2, 3, 0 },
+    { "BUTTON", "Amistad", 0, BS_OWNERDRAW, 512, 146, 116, 32, RIXP_BTN_KIND3, 3, 0 },
+    { "STATIC", "MODO DE JUEGO", 0, 0, 152, 194, 300, 16, 3012, 3, 5 },
+    { "BUTTON", "Golem", 0, BS_OWNERDRAW, 152, 216, 74, 32, RIXP_BTN_GT1, 3, 0 },
+    { "BUTTON", "DM",    0, BS_OWNERDRAW, 230, 216, 74, 32, RIXP_BTN_GT2, 3, 0 },
+    { "BUTTON", "x2",    0, BS_OWNERDRAW, 308, 216, 74, 32, RIXP_BTN_GT3, 3, 0 },
+    { "BUTTON", "Boss",  0, BS_OWNERDRAW, 386, 216, 74, 32, RIXP_BTN_GT4, 3, 0 },
+    { "BUTTON", "Stage", 0, BS_OWNERDRAW, 464, 216, 84, 32, RIXP_BTN_GT7, 3, 0 },
+    { "BUTTON", "Zombie",0, BS_OWNERDRAW, 552, 216, 76, 32, RIXP_BTN_GT9, 3, 0 },
+    { "STATIC", "OPCIONES DE SALA  ·  records del dialogo (visual-local)",
+      0, 0, 152, 264, 460, 16, 3013, 3, 5 },
+    { "BUTTON", "Limite: ?",    0, BS_OWNERDRAW, 152, 286, 116, 32, RIXP_BTN_ROLIMIT,  3, 3 },
+    { "BUTTON", "NoSummon: ?",  0, BS_OWNERDRAW, 272, 286, 116, 32, RIXP_BTN_ROSUMMON, 3, 3 },
+    { "BUTTON", "NoPotion: ?",  0, BS_OWNERDRAW, 392, 286, 116, 32, RIXP_BTN_ROPOTION, 3, 3 },
+    { "BUTTON", "NoAdvWeap: ?", 0, BS_OWNERDRAW, 512, 286, 116, 32, RIXP_BTN_ROADVW,   3, 3 },
+    { "BUTTON", "NoRandom: ?",  0, BS_OWNERDRAW, 152, 326, 116, 32, RIXP_BTN_RORANDOM, 3, 3 },
+    { "BUTTON", "Forzar limite 3", 0, BS_OWNERDRAW, 272, 326, 236, 32, RIXP_BTN_FORCEL3, 3, 1 },
+    { "BUTTON", "Sala libre", 0, BS_OWNERDRAW, 512, 326, 116, 32, RIXP_BTN_FREEROOM, 3, 1 },
+    { "STATIC", "LIMITE DE NIVEL  ·  presets del record",
+      0, 0, 152, 374, 460, 16, 3014, 3, 5 },
+    { "BUTTON", "1-50 Beginner", 0, BS_OWNERDRAW, 152, 396, 116, 32, RIXP_BTN_LVL150,  3, 0 },
+    { "BUTTON", "1-99 Free War", 0, BS_OWNERDRAW, 272, 396, 116, 32, RIXP_BTN_LVL199,  3, 0 },
+    { "BUTTON", "51-99 Advance", 0, BS_OWNERDRAW, 392, 396, 116, 32, RIXP_BTN_LVL5199, 3, 0 },
+    { "BUTTON", "99-99 Solo GM", 0, BS_OWNERDRAW, 512, 396, 116, 32, RIXP_BTN_LVL9999, 3, 0 },
+    { "STATIC", "STAGES  ·  obligacion de jugadores",
+      0, 0, 152, 440, 460, 16, 3035, 3, 5 },
+    { "BUTTON", "Iniciar stage solo: ?", 0, BS_OWNERDRAW, 152, 462, 236, 32,
+      RIXP_BTN_STAGESOLO, 3, 3 },
+    { "STATIC",
+      "Arranca el stage aunque pida 2/3/4 jugadores (sin el popup "
+      "\"faltan jugadores\"). Solo tu cliente: los stages que exijan mas "
+      "de 1 jugador se abren igual para la sala.",
+      0, 0, 396, 462, 232, 40, 3036, 3, 7 },
+    { "STATIC",
+      "Presets = record Min/MaxLevel (crea la sala DESPUES). \"Entrar sin limite\" y \"Stage\" en PARCHES.",
+      0, 0, 152, 496, 476, 20, 3026, 3, 7 },
+    // ---- PAGE 4: PARCHES --------------------------------------------------
+    { "STATIC", "PARCHES EN MEMORIA  ·  GM-ONLY (solo tu cliente)",
+      0, 0, 152, 124, 460, 16, 3010, 4, 5 },
+    { "BUTTON", "Salas: ?",   0, BS_OWNERDRAW, 152, 146, 150, 32, RIXP_BTN_RTGATE,  4, 3 },
+    { "STATIC",   "Invocar con 1/2/3 en salas sin criaturas (Zombie Hunt).",
+      0, 0, 318, 150, 310, 26, 3030, 4, 7 },
+    { "BUTTON", "Efectos: ?", 0, BS_OWNERDRAW, 152, 186, 150, 32, RIXP_BTN_RTCLEAR, 4, 3 },
+    { "STATIC",   "Los stages ya no borran tus criaturas (chaosdungeon, eventstage...).",
+      0, 0, 318, 190, 310, 26, 3031, 4, 7 },
+    { "BUTTON", "Limite3: ?", 0, BS_OWNERDRAW, 152, 226, 150, 32, RIXP_BTN_RTLIMIT, 4, 3 },
+    { "STATIC",   "El dialogo de crear sala abre con limite 3 por defecto.",
+      0, 0, 318, 230, 310, 26, 3032, 4, 7 },
+    { "BUTTON", "FixBulls: ?", 0, BS_OWNERDRAW, 152, 266, 150, 32, RIXP_BTN_BULLS, 4, 3 },
+    { "STATIC",   "Cura el crash Alistar/Blackstar/Bull (clase rota de fabrica).",
+      0, 0, 318, 270, 310, 26, 3033, 4, 7 },
+    { "BUTTON", "Entrar: ?", 0, BS_OWNERDRAW, 152, 306, 150, 32, RIXP_BTN_JOIN, 4, 3 },
+    { "STATIC",   "Entrar a salas fuera de tu nivel (join_gate + avanzado).",
+      0, 0, 318, 310, 310, 26, 3034, 4, 7 },
+    { "BUTTON", "Stage: ?", 0, BS_OWNERDRAW, 152, 346, 150, 32, RIXP_BTN_RTSTAGE, 4, 3 },
+    { "STATIC",   "Iniciar stages aunque exijan 2/3/4 jugadores (S98).",
+      0, 0, 318, 350, 310, 26, 3037, 4, 7 },
+    { "STATIC",
+      "Cada parche vive SOLO en tu cliente: los demas jugadores siguen\n"
+      "stock (RiXGM = hack solo-GM). Excepcion: FixBulls existe como parche\n"
+      "de ARCHIVO (entitiesmp-v51-BULLFIX.dll) recomendado para TODOS los\n"
+      "clientes: cura el crash de Alistar/Blackstar/Bull tambien en stages\n"
+      "y en las maquinas de los demas. Los toggles se aplican en el hilo\n"
+      "del juego (1 frame despues, sin carreras).",
+      0, 0, 152, 388, 476, 100, 3029, 4, 7 },
+    // ---- PAGE 5: CHAT -----------------------------------------------------
+    { "STATIC", "AVISOS  ·  usan el campo TEXTO (arriba)", 0, 0, 152, 124, 440, 16, 3006, 5, 5 },
+    { "BUTTON", "Aviso (canal)", 0, BS_OWNERDRAW, 152, 146, 236, 36, RIXP_BTN_AVISO,    5, 1 },
+    { "BUTTON", "Aviso server",  0, BS_OWNERDRAW, 398, 146, 230, 36, RIXP_BTN_SRVAVISO, 5, 1 },
+    { "STATIC", "ANUNCIO + MACROS", 0, 0, 152, 200, 300, 16, 3022, 5, 5 },
+    { "BUTTON", "Anuncio (texto)", 0, BS_OWNERDRAW, 152, 222, 476, 36, RIXP_BTN_ANNOUNCE, 5, 1 },
+    { "BUTTON", "m1", 0, BS_OWNERDRAW, 152, 270, 88, 34, RIXP_BTN_MBASE + 0, 5, 0 },
+    { "BUTTON", "m2", 0, BS_OWNERDRAW, 252, 270, 88, 34, RIXP_BTN_MBASE + 1, 5, 0 },
+    { "BUTTON", "m3", 0, BS_OWNERDRAW, 352, 270, 88, 34, RIXP_BTN_MBASE + 2, 5, 0 },
+    { "BUTTON", "m4", 0, BS_OWNERDRAW, 452, 270, 88, 34, RIXP_BTN_MBASE + 3, 5, 0 },
+    { "BUTTON", "m5", 0, BS_OWNERDRAW, 552, 270, 88, 34, RIXP_BTN_MBASE + 4, 5, 0 },
+    { "STATIC", "PLANTILLAS  ·  [panel] en RiXGM.ini", 0, 0, 152, 320, 300, 16, 3023, 5, 5 },
+    { "STATIC",
+      "Aviso/Aviso server/Anuncio usan el campo TEXTO y sus plantillas\n"
+      "([panel] aviso=/aviso %s ...). Kick/Ban/Silenciar usan el campo\n"
+      "JUGADOR. m1..m5 = [macros]. Recargar ini: COMANDOS > Mantenimiento.",
+      0, 0, 152, 342, 476, 52, 3024, 5, 7 },
+};
+
+static const char* const kPanelPageNames[5] = {
+    "Comandos", "Criaturas", "Sala", "Parches", "Chat y avisos"
+};
+static int g_iPanelPage = 0;    // nav index 0..4 (active page)
+// (g_iLiveGt / g_iLiveKind live with the panel globals ABOVE - the refresh
+//  writes them before this table is ever reached)
+
+static const RixpCtrl* RixpFindCtrl(int id)
+{
+    const int n = (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0]));
+    for (int i = 0; i < n; ++i)
+        if (kPanelCtrls[i].id == id) return &kPanelCtrls[i];
+    return NULL;
+}
+
+// Switch the nav page: hide every other page's controls, repaint the rail
+// (the active item paints differently) and the edit frames. GUI thread.
+static void RixpSetPage(int p)
+{
+    if (p < 0 || p >= 5 || !g_hPanel) return;
+    g_iPanelPage = p;
+    const int n = (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0]));
+    for (int i = 0; i < n; ++i) {
+        if (kPanelCtrls[i].page <= 0) continue;      // sticky stays visible
+        HWND hc = GetDlgItem(g_hPanel, kPanelCtrls[i].id);
+        if (!hc) continue;
+        ShowWindow(hc, (kPanelCtrls[i].page == p + 1) ? SW_SHOWNA : SW_HIDE);
+    }
+    InvalidateRect(g_hPanel, NULL, FALSE);
+}
+
+// Darken a color for the pressed state.
+static COLORREF RixDarken(COLORREF c, int amt)
+{
+    int r = (int)(c & 0xFF) - amt;
+    int g = (int)((c >> 8) & 0xFF) - amt;
+    int b = (int)((c >> 16) & 0xFF) - amt;
+    if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0;
+    return RGB((BYTE)r, (BYTE)g, (BYTE)b);
+}
+
+// Toggle-caption state: "...: ON"/": OK" -> 1, "...: ERR" -> -1, else 0
+// (OFF/off/digits/"?" = neutral). Used by the owner-draw fill color.
+static int RixCaptionState(HWND h)
+{
+    char c[48];
+    if (!h || !GetWindowTextA(h, c, sizeof(c))) return 0;
+    const char* p = strrchr(c, ':');
+    p = p ? p + 1 : c;
+    while (*p == ' ') ++p;
+    if (strncmp(p, "ON", 2) == 0 || strncmp(p, "OK", 2) == 0) return 1;
+    if (strncmp(p, "ERR", 3) == 0) return -1;
+    return 0;
+}
+
+// The spawn executor shared by Invocar / Invocar x3 / the quick favorites
+// (extracted from the old SPAWN case in S97 - same checks, same wording).
+static void RixpDoSpawn(int cid, int cnt)
+{
+    if (!cfg_creaturesOn) {
+        RixpStatus("criaturas desactivadas ([creatures] enabled=0)");
+        return;
+    }
+    if (!RixRefreshCreatureApi(true)) {          // S92: live re-check
+        RixpStatus("api incompleta: falta %s", RixCreatureApiMissing());
+        return;
+    }
+    if (cid < 0) { RixpStatus("id invalido"); return; }
+    if (RixQueueSpawn(RixCreatureSlotFromId(cid), cnt))
+        RixpStatus("invocacion en cola: slot %d x%d (se ejecuta en el "
+                   "hilo del juego, 1 frame)",
+                   RixCreatureSlotFromId(cid), cnt);
+    else
+        RixpStatus("ya hay una invocacion pendiente (espera 1 frame)");
 }
 
 // --- button dispatch ---------------------------------------------------------
@@ -3690,30 +4606,51 @@ static void RixpOnButton(int id)
         }
         break;
     }
-    // -- FASE 5 (S91): creatures --
+    // -- FASE 5 (S91): creatures (S97: executor extracted to RixpDoSpawn,
+    //    shared with the quick favorites - same checks, same wording) --
     case RIXP_BTN_SPAWN:
     case RIXP_BTN_SPAWN3: {
-        if (!cfg_creaturesOn) {
-            RixpStatus("criaturas desactivadas ([creatures] enabled=0)");
-            break;
-        }
-        if (!RixRefreshCreatureApi(true)) {      // S92: live re-check
-            RixpStatus("api incompleta: falta %s", RixCreatureApiMissing());
-            break;
-        }
         char cbuf[64];
         RixpGetEdit(RIXP_ID_CREATURE, cbuf, sizeof(cbuf));
         int cid = cbuf[0] ? atoi(cbuf) : cfg_creatureSlot;
-        if (cid < 0) { RixpStatus("id invalido"); break; }
-        int cnt = (id == RIXP_BTN_SPAWN3) ? cfg_creatureMax : cfg_creatureCount;
-        if (RixQueueSpawn(RixCreatureSlotFromId(cid), cnt))
-            RixpStatus("invocacion en cola: slot %d x%d (se ejecuta en el "
-                       "hilo del juego, 1 frame)",
-                       RixCreatureSlotFromId(cid), cnt);
-        else
-            RixpStatus("ya hay una invocacion pendiente (espera 1 frame)");
+        RixpDoSpawn(cid, (id == RIXP_BTN_SPAWN3) ? cfg_creatureMax
+                                                 : cfg_creatureCount);
         break;
     }
+    // -- S97 (fase 8): the nav rail + creature quick favorites --
+    case RIXP_BTN_NAV + 0:
+    case RIXP_BTN_NAV + 1:
+    case RIXP_BTN_NAV + 2:
+    case RIXP_BTN_NAV + 3:
+    case RIXP_BTN_NAV + 4:
+        RixpSetPage(id - RIXP_BTN_NAV);
+        RixpStatus("menu: %s", kPanelPageNames[id - RIXP_BTN_NAV]);
+        break;
+    case RIXP_BTN_FAV + 0:
+    case RIXP_BTN_FAV + 1:
+    case RIXP_BTN_FAV + 2:
+    case RIXP_BTN_FAV + 3: {
+        int fi = id - RIXP_BTN_FAV;
+        if (fi < 0 || fi > 3) break;
+        char fb[16];
+        snprintf(fb, sizeof(fb), "%d", cfg_favId[fi]);
+        fb[sizeof(fb) - 1] = 0;
+        SetDlgItemTextA(g_hPanel, RIXP_ID_CREATURE, fb);
+        RixpDoSpawn(cfg_favId[fi], cfg_creatureCount);
+        break;
+    }
+    case RIXP_BTN_FREEROOM:
+        if (RixQueueRtOp(RTOP_FREEROOM))
+            RixpStatus("sala libre: limite 3 + sin restricciones + nivel "
+                       "1-99, en cola (1 frame, hilo del juego)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_LVL9999:
+        if (RixQueueRtOp(RTOP_LEVELLIMIT | (99 << 8) | (99 << 16)))
+            RixpStatus("nivel sala -> 99-99 (solo GM) en cola (records "
+                       "[258]/[259] + FI)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
     // -- S95 (fase 7a): live GM options. GUI thread -> the op queue -> the
     //    pump (game thread) applies/reverts/patches 1 frame later. --
     case RIXP_BTN_RTGATE:
@@ -3763,6 +4700,76 @@ static void RixpOnButton(int id)
         else RixpStatus("espera: hay una operacion pendiente");
         break;
     }
+    // -- S96 (fase 7b): the room-option switches. Each one is queued as a
+    //    RTOP_ROOMBYTE op; the actual byte write runs on the game thread
+    //    (the pump drain). The buttons TOGGLE: the new value is computed
+    //    from the live record so the panel state always mirrors reality --
+    case RIXP_BTN_ROLIMIT:
+    case RIXP_BTN_ROSUMMON:
+    case RIXP_BTN_ROPOTION:
+    case RIXP_BTN_ROADVW:
+    case RIXP_BTN_RORANDOM: {
+        int which = (id == RIXP_BTN_ROLIMIT)  ? 0 :
+                    (id == RIXP_BTN_ROSUMMON) ? 1 :
+                    (id == RIXP_BTN_ROPOTION) ? 2 :
+                    (id == RIXP_BTN_ROADVW)   ? 3 : 4;
+        // read the LIVE record byte (host-gated, SEH) to compute the toggle
+        int cur = 0;
+        __try {
+            HMODULE hHost = GetModuleHandle(NULL);
+            if ((DWORD)hHost == kRixImageBase) {
+                void* ui = *(void**)kRixGlobal_RoomUi;
+                if (ui) {
+                    static const DWORD kRecOff[5] = {
+                        kRoomUiOff_Limit, kRoomRec_NoSummon, kRoomRec_NoPotion,
+                        kRoomRec_NoAdvW,  kRoomRec_NoRandom };
+                    cur = ((unsigned char*)ui + kRoomUiOff_Record)[kRecOff[which]];
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) { cur = 0; }
+        int newVal = (which == 0)
+                   ? (cur >= 3 ? 0 : 3)      // the limit toggles 3 <-> 0
+                   : (cur ? 0 : 1);          // the checkboxes toggle 0 <-> 1
+        if (RixQueueRtOp(RTOP_ROOMBYTE | (which << 8) | (newVal << 16)))
+            RixpStatus("sala %s: %d -> %d en cola (record + espejo FI; "
+                       "visual en tu sala - el server no guarda este campo)",
+                       RixRoomByteName(which), cur, newVal);
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    }
+    case RIXP_BTN_LVL150:
+    case RIXP_BTN_LVL199:
+    case RIXP_BTN_LVL5199: {
+        int minL = (id == RIXP_BTN_LVL150) ? 1 :
+                   (id == RIXP_BTN_LVL199) ? 1 : 51;
+        int maxL = (id == RIXP_BTN_LVL150) ? 50 : 99;
+        if (RixQueueRtOp(RTOP_LEVELLIMIT | (minL << 8) | (maxL << 16)))
+            RixpStatus("nivel sala -> %d-%d en cola (records [258]/[259] "
+                       "+ FI; si creas la sala despues, la lista lo muestra)",
+                       minL, maxL);
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    }
+    case RIXP_BTN_JOIN:
+        if (RixQueueRtOp(RTOP_TOGGLE_JOIN))
+            RixpStatus("entrar sin limite: cambio en cola (join_gate + "
+                       "join_gate_adv; solo tu cliente)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    case RIXP_BTN_BULLS:
+        if (RixQueueRtOp(RTOP_TOGGLE_BULL))
+            RixpStatus("FixBulls: cambio en cola (el fix del crash "
+                       "Alistar/Blackstar/Bull)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
+    // S98: the stage min-player bypass (both pages' buttons)
+    case RIXP_BTN_STAGESOLO:
+    case RIXP_BTN_RTSTAGE:
+        if (RixQueueRtOp(RTOP_TOGGLE_STAGE))
+            RixpStatus("stage solo: cambio en cola (iniciar stages de 2/3/4 "
+                       "jugadores; solo tu cliente)");
+        else RixpStatus("espera: hay una operacion pendiente");
+        break;
     // -- free command line: goes to the WIRE (the /rix console is chat-only:
     //    its replies paint game UI, which this thread must never touch) --
     case RIXP_BTN_CUSTOM:
@@ -3802,7 +4809,7 @@ static void RixpOnButton(int id)
     }
 }
 
-// --- window procedure --------------------------------------------------------
+// --- window procedure (S97 v2: painted zones + owner-draw buttons) --------
 
 static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -3843,10 +4850,160 @@ static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         ShowWindow(h, SW_HIDE);
         LogLine("panel: oculto (boton X)");
         return 0;
-    case WM_CTLCOLORSTATIC:
-        SetBkColor((HDC)wp, kPanelClrBg);
-        SetTextColor((HDC)wp, kPanelClrText);
+    // -- S97: paint the chrome - header band, rail, status band, dividers,
+    //    and the flat 1px frames around the (borderless) edit fields. The
+    //    children (buttons/statics/edits) paint themselves on top. --
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc = BeginPaint(h, &ps);
+        if (!dc) return 0;
+        RECT r;
+        // header band + accent underline
+        SetRect(&r, 0, 0, kRixpW, kRixpHdrH);
+        FillRect(dc, &r, g_hbrUiDeep);
+        SetRect(&r, 0, kRixpHdrH - 2, kRixpW, kRixpHdrH);
+        FillRect(dc, &r, g_hbrUiGold);
+        // nav rail + rail/content separator + status band + its top line
+        SetRect(&r, 0, kRixpHdrH, kRixpRailW, kRixpStatY);
+        FillRect(dc, &r, g_hbrUiRail);
+        SetRect(&r, kRixpRailW, kRixpHdrH, kRixpRailW + 1, kRixpStatY);
+        FillRect(dc, &r, g_hbrUiBrd);
+        SetRect(&r, 0, kRixpStatY, kRixpW, kRixpH);
+        FillRect(dc, &r, g_hbrUiDeep);
+        SetRect(&r, 0, kRixpStatY, kRixpW, kRixpStatY + 1);
+        FillRect(dc, &r, g_hbrUiBrd);
+        // sticky-bar divider (between the target bar and the page content)
+        SetRect(&r, kRixpRailW + 8, 114, kRixpW - 12, 115);
+        FillRect(dc, &r, g_hbrUiBrd);
+        // header text: RiXGM (gold) + subtitle (muted) + page (right)
+        SetBkMode(dc, TRANSPARENT);
+        HFONT of = (HFONT)SelectObject(dc, g_fntPanelBig);
+        SetTextColor(dc, kUiGold);
+        TextOutA(dc, 16, 4, "RiXGM", 5);
+        SelectObject(dc, g_fntPanelSmall);
+        SetTextColor(dc, kUiMuted);
+        char sub[96];
+        snprintf(sub, sizeof(sub), "PANEL GM  -  hack solo-GM  -  %s",
+                 RIXGM_VERSION);
+        sub[sizeof(sub) - 1] = 0;
+        TextOutA(dc, 17, 34, sub, lstrlenA(sub));
+        SelectObject(dc, g_fntPanelTitle);
+        SetTextColor(dc, kUiText);
+        const char* pg = kPanelPageNames[g_iPanelPage];
+        SetTextAlign(dc, TA_RIGHT);
+        TextOutA(dc, kRixpW - 12, 8, pg, lstrlenA(pg));
+        SelectObject(dc, g_fntPanelSmall);
+        SetTextColor(dc, kUiMuted);
+        const char* hint = "INSERT mostrar/ocultar  -  /rix panel";
+        TextOutA(dc, kRixpW - 12, 32, hint, lstrlenA(hint));
+        SetTextAlign(dc, TA_LEFT);
+        SelectObject(dc, of);
+        // flat frames around the VISIBLE edit fields (borderless edits get
+        // a 1px card border painted by the parent - modern flat inputs)
+        const int n = (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0]));
+        for (int i = 0; i < n; ++i) {
+            const RixpCtrl* c = &kPanelCtrls[i];
+            if (c->cls[0] != 'E') continue;              // EDIT only
+            if (c->page != 0 && c->page != g_iPanelPage + 1) continue;
+            SetRect(&r, c->x - 1, c->y - 1, c->x + c->w + 1, c->y + c->h + 1);
+            FrameRect(dc, &r, g_hbrUiBrd);
+        }
+        EndPaint(h, &ps);
+        return 0;
+    }
+    // -- S97: owner-draw buttons (BS_OWNERDRAW): flat rounded rect, kind
+    //    color, pressed state, focus dots, live-mode highlight. --
+    case WM_DRAWITEM: {
+        const DRAWITEMSTRUCT* dis = (const DRAWITEMSTRUCT*)lp;
+        if (!dis || dis->CtlType != ODT_BUTTON) break;
+        const int id = (int)dis->CtlID;
+        const RixpCtrl* c = RixpFindCtrl(id);
+        const int kind = c ? c->kind : 0;
+        COLORREF fill = kUiCard, txt = kUiText, brd = kUiCardBrd;
+        bool big = false;
+        int navActive = -1;
+        switch (kind) {
+        case 1: fill = kUiPrimary; brd = kUiPrimaryHi; txt = kUiText; big = true; break;
+        case 2: fill = kUiDanger;  brd = kUiDangerBrd; txt = kUiText;  break;
+        case 3: {                                    // toggle: caption-driven
+            int st = RixCaptionState(dis->hwndItem);
+            if (st > 0)      { fill = kUiOn;  brd = kUiOnBrd;  }
+            else if (st < 0) { fill = kUiErr; brd = kUiErrBrd; }
+            else             { fill = kUiOff; brd = kUiCardBrd; }
+            txt = kUiText;
+            break;
+        }
+        case 4:                                      // nav rail item
+            navActive = (id == RIXP_BTN_NAV + g_iPanelPage) ? 1 : 0;
+            if (navActive) { fill = kUiCard; brd = kUiCardBrd; txt = kUiText; big = true; }
+            else           { fill = kUiRail; brd = kUiRail;    txt = kUiMuted; }
+            break;
+        default: break;                             // normal button
+        }
+        // live mode highlight (page SALA): gold ring on the CURRENT kind/gt
+        if (kind == 0) {
+            if (id >= RIXP_BTN_KIND0 && id <= RIXP_BTN_KIND3 &&
+                (id - RIXP_BTN_KIND0) == g_iLiveKind) {
+                brd = kUiPrimaryHi; txt = kUiGold;
+            }
+            static const int kGtIds[6]  = { RIXP_BTN_GT1, RIXP_BTN_GT2,
+                RIXP_BTN_GT3, RIXP_BTN_GT4, RIXP_BTN_GT7, RIXP_BTN_GT9 };
+            static const int kGtVal[6]  = { 1, 2, 3, 4, 7, 9 };
+            for (int i = 0; i < 6; ++i)
+                if (id == kGtIds[i] && kGtVal[i] == g_iLiveGt) {
+                    brd = kUiPrimaryHi; txt = kUiGold; break;
+                }
+        }
+        if (dis->itemState & ODS_SELECTED) fill = RixDarken(fill, 26);
+        RECT rc = dis->rcItem;
+        HBRUSH hb = CreateSolidBrush(fill);
+        HPEN   hp = CreatePen(PS_SOLID, 1, brd);
+        HGDIOBJ ob = SelectObject(dis->hDC, hb);
+        HGDIOBJ op = SelectObject(dis->hDC, hp);
+        RoundRect(dis->hDC, rc.left, rc.top, rc.right, rc.bottom, 7, 7);
+        if (kind == 4 && navActive) {          // the gold bar on the active item
+            RECT bar; SetRect(&bar, rc.left + 3, rc.top + 6,
+                              rc.left + 6, rc.bottom - 6);
+            FillRect(dis->hDC, &bar, g_hbrUiGold);
+        }
+        char cap[64];
+        int ncap = GetWindowTextA(dis->hwndItem, cap, sizeof(cap));
+        SetBkMode(dis->hDC, TRANSPARENT);
+        SetTextColor(dis->hDC, txt);
+        HFONT of2 = (HFONT)SelectObject(dis->hDC,
+                                        big ? g_fntPanelTitle : g_fntPanel);
+        RECT rt = rc;
+        if (kind == 4 && navActive) rt.left += 8;   // clear of the gold bar
+        DrawTextA(dis->hDC, cap, ncap, &rt,
+                  DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        SelectObject(dis->hDC, of2);
+        SelectObject(dis->hDC, op);
+        SelectObject(dis->hDC, ob);
+        DeleteObject(hb);
+        DeleteObject(hp);
+        if (dis->itemState & ODS_FOCUS) {
+            RECT rf = rc; InflateRect(&rf, -3, -3);
+            DrawFocusRect(dis->hDC, &rf);
+        }
+        return TRUE;
+    }
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = (HDC)wp;
+        const int cid = GetDlgCtrlID((HWND)lp);
+        // the 4 status lines live on the painted deep band
+        if (cid == RIXP_ID_STATUS || cid == RIXP_ID_CTX ||
+            cid == RIXP_ID_ROOMSTATE || cid == RIXP_ID_ROOMOPTS) {
+            SetBkColor(dc, kUiDeep);
+            SetTextColor(dc, (cid == RIXP_ID_STATUS) ? kUiText : kUiInfo);
+            return (LRESULT)g_hbrUiDeep;
+        }
+        const RixpCtrl* c = RixpFindCtrl(cid);
+        const int kind = c ? c->kind : 7;
+        SetBkColor(dc, kPanelClrBg);
+        SetTextColor(dc, (kind == 5) ? kUiGold : (kind == 6) ? kUiMuted
+                                                             : kUiInfo);
         return (LRESULT)g_hbrPanelBg;
+    }
     case WM_CTLCOLOREDIT:
         SetBkColor((HDC)wp, kPanelClrEditBg);
         SetTextColor((HDC)wp, kPanelClrText);
@@ -3858,97 +5015,47 @@ static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     return DefWindowProcA(h, msg, wp, lp);
 }
 
-// --- the panel control table (client area 352 x 632) -------------------------
-// plain labels instead of BS_GROUPBOX on purpose: group boxes paint their
-// label background with WM_CTLCOLORBTN (not colorable without owner-draw)
-// and would show white corners on the dark panel.
-struct RixpCtrl
-{
-    const char* cls;      // "STATIC" | "EDIT" | "BUTTON"
-    const char* text;
-    DWORD ex;             // CreateWindowEx style
-    DWORD style;          // class style (WS_CHILD|WS_VISIBLE added in code)
-    int   x, y, w, h;
-    int   id;
-    bool  bold;
-};
-static const RixpCtrl kPanelCtrls[] = {
-    { "STATIC", "RiXGM Panel GM",                       0, 0,           10,   8, 240, 20, 3000, true },
-    { "STATIC", "INSERT: mostrar/ocultar  |  /rix panel", 0, 0,        10,  30, 332, 16, 3001, false },
-    { "STATIC", "Jugador:",                             0, 0,           10,  54,  58, 16, 3002, false },
-    { "EDIT",   "",                 WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,  72,  52, 270, 20, RIXP_ID_TARGET, false },
-    { "STATIC", "Texto:",                                 0, 0,        10,  78,  58, 16, 3003, false },
-    { "EDIT",   "",                 WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,  72,  76, 270, 20, RIXP_ID_TEXT, false },
-    { "STATIC", "- Comandos GM (server v925) -",         0, 0,        10, 102, 332, 16, 3004, false },
-    { "BUTTON", "Observador",   0, WS_TABSTOP, 10, 120, 108, 24, RIXP_BTN_OBSERVER, false },
-    { "BUTTON", "Clase+ (avanzar)", 0, WS_TABSTOP, 122, 120, 108, 24, RIXP_BTN_ADVANCE, false },
-    { "BUTTON", "AddBot",       0, WS_TABSTOP, 234, 120, 108, 24, RIXP_BTN_ADDBOT, false },
-    { "BUTTON", "Info sala",    0, WS_TABSTOP,  10, 148, 108, 24, RIXP_BTN_ROOMINFO, false },
-    { "BUTTON", "Aviso (texto)", 0, WS_TABSTOP, 122, 148, 108, 24, RIXP_BTN_AVISO, false },
-    { "BUTTON", "Aviso server", 0, WS_TABSTOP, 234, 148, 108, 24, RIXP_BTN_SRVAVISO, false },
-    { "STATIC", "- Moderacion (plantillas en [panel]) -", 0, 0,       10, 178, 332, 16, 3005, false },
-    { "BUTTON", "Kick",           0, WS_TABSTOP,  10, 196, 108, 24, RIXP_BTN_KICK, false },
-    { "BUTTON", "Ban",            0, WS_TABSTOP, 122, 196, 108, 24, RIXP_BTN_BAN, false },
-    { "BUTTON", "Silenciar",      0, WS_TABSTOP, 234, 196, 108, 24, RIXP_BTN_MUTE, false },
-    { "BUTTON", "Sin criaturas",  0, WS_TABSTOP,  10, 224, 160, 24, RIXP_BTN_NOCELL, false },
-    { "BUTTON", "Permitir criaturas", 0, WS_TABSTOP, 176, 224, 166, 24, RIXP_BTN_ALLOWCELL, false },
-    { "STATIC", "- Chat -",        0, 0,           10, 254, 332, 16, 3006, false },
-    { "BUTTON", "Anuncio (texto)", 0, WS_TABSTOP,  10, 272, 168, 24, RIXP_BTN_ANNOUNCE, false },
-    { "BUTTON", "m1", 0, WS_TABSTOP, 184, 272, 28, 24, RIXP_BTN_MBASE + 0, false },
-    { "BUTTON", "m2", 0, WS_TABSTOP, 214, 272, 28, 24, RIXP_BTN_MBASE + 1, false },
-    { "BUTTON", "m3", 0, WS_TABSTOP, 244, 272, 28, 24, RIXP_BTN_MBASE + 2, false },
-    { "BUTTON", "m4", 0, WS_TABSTOP, 274, 272, 28, 24, RIXP_BTN_MBASE + 3, false },
-    { "BUTTON", "m5", 0, WS_TABSTOP, 304, 272, 28, 24, RIXP_BTN_MBASE + 4, false },
-    { "STATIC", "- Criaturas (FASE 5: en partida, F10) -", 0, 0,     10, 302, 332, 16, 3008, false },
-    { "STATIC", "Slot/id:",   0, 0,                    10, 326,  50, 16, 3009, false },
-    { "EDIT",   "156",  WS_EX_CLIENTEDGE, ES_AUTOHSCROLL, 62, 324, 96, 20, RIXP_ID_CREATURE, false },
-    { "BUTTON", "Invocar", 0, WS_TABSTOP, 164, 322, 82, 24, RIXP_BTN_SPAWN, false },
-    { "BUTTON", "Invocar x3", 0, WS_TABSTOP, 252, 322, 90, 24, RIXP_BTN_SPAWN3, false },
-    { "STATIC", "- Comando libre (se envia al server) -", 0, 0,       10, 352, 332, 16, 3007, false },
-    { "EDIT",   "", WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,   10, 370, 256, 20, RIXP_ID_CUSTOM, false },
-    { "BUTTON", "Enviar", 0, WS_TABSTOP, 272, 370, 70, 24, RIXP_BTN_CUSTOM, false },
-    { "BUTTON", "Recargar ini", 0, WS_TABSTOP, 10, 398, 108, 24, RIXP_BTN_RELOAD, false },
-    { "BUTTON", "Prueba popup", 0, WS_TABSTOP, 122, 398, 108, 24, RIXP_BTN_TEST, false },
-    { "BUTTON", "Ocultar", 0, WS_TABSTOP, 234, 398, 108, 24, RIXP_BTN_HIDE, false },
-    { "STATIC", "listo", 0, 0, 10, 430, 332, 18, RIXP_ID_STATUS, false },
-    { "STATIC", "Contexto de envio: -", 0, 0, 10, 450, 332, 16, RIXP_ID_CTX, false },
-    // -- S95 (fase 7a): live GM options, every restriction its own button --
-    { "STATIC", "- Opciones GM (S95: todo separado) -", 0, 0, 10, 474, 332, 16, 3010, false },
-    { "BUTTON", "Salas: ?", 0, WS_TABSTOP,  10, 494, 106, 24, RIXP_BTN_RTGATE, false },
-    { "BUTTON", "Efectos: ?", 0, WS_TABSTOP, 122, 494, 106, 24, RIXP_BTN_RTCLEAR, false },
-    { "BUTTON", "Limite3: ?", 0, WS_TABSTOP, 234, 494, 108, 24, RIXP_BTN_RTLIMIT, false },
-    { "BUTTON", "Forzar limite 3 en esta sala", 0, WS_TABSTOP, 10, 522, 332, 24, RIXP_BTN_FORCEL3, false },
-    { "STATIC", "Sala:", 0, 0, 10, 552, 34, 16, 3011, false },
-    { "BUTTON", "Normal", 0, WS_TABSTOP,  46, 550, 66, 22, RIXP_BTN_KIND0, false },
-    { "BUTTON", "Basico", 0, WS_TABSTOP, 116, 550, 66, 22, RIXP_BTN_KIND1, false },
-    { "BUTTON", "SUPER", 0, WS_TABSTOP, 186, 550, 66, 22, RIXP_BTN_KIND2, false },
-    { "BUTTON", "Amistad", 0, WS_TABSTOP, 256, 550, 86, 22, RIXP_BTN_KIND3, false },
-    { "STATIC", "Juego:", 0, 0, 10, 580, 38, 16, 3012, false },
-    { "BUTTON", "Golem", 0, WS_TABSTOP,  50, 578, 48, 22, RIXP_BTN_GT1, false },
-    { "BUTTON", "DM", 0, WS_TABSTOP, 102, 578, 36, 22, RIXP_BTN_GT2, false },
-    { "BUTTON", "x2", 0, WS_TABSTOP, 142, 578, 32, 22, RIXP_BTN_GT3, false },
-    { "BUTTON", "Boss", 0, WS_TABSTOP, 178, 578, 44, 22, RIXP_BTN_GT4, false },
-    { "BUTTON", "Stage", 0, WS_TABSTOP, 226, 578, 50, 22, RIXP_BTN_GT7, false },
-    { "BUTTON", "Zombie", 0, WS_TABSTOP, 280, 578, 62, 22, RIXP_BTN_GT9, false },
-    { "STATIC", "sala: -", 0, 0, 10, 608, 332, 18, RIXP_ID_ROOMSTATE, false },
-};
 
-// --- the GUI thread ----------------------------------------------------------
+// (S97: the control table + page logic moved ABOVE, before the button
+// dispatch - RixpOnButton and the window proc both need RixpFindCtrl.)
+
+// --- the GUI thread (S97 v2: 660x600, 5 pages, flat dark theme) -------------
 
 static DWORD WINAPI RixpGuiThread(LPVOID)
 {
+    // the theme: dark blue-gray surfaces + a gold accent (Rakion-ish)
     g_hbrPanelBg     = CreateSolidBrush(kPanelClrBg);
     g_hbrPanelEditBg = CreateSolidBrush(kPanelClrEditBg);
-    g_fntPanel      = CreateFontA(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0,
+    g_hbrUiDeep      = CreateSolidBrush(kUiDeep);
+    g_hbrUiRail      = CreateSolidBrush(kUiRail);
+    g_hbrUiGold      = CreateSolidBrush(kUiPrimaryHi);
+    g_hbrUiBrd       = CreateSolidBrush(kUiCardBrd);
+    // fonts: Segoe UI on modern Windows, mapper-fallback elsewhere
+    g_fntPanel      = CreateFontA(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0,
                                   ANSI_CHARSET, OUT_DEFAULT_PRECIS,
                                   CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-                                  DEFAULT_PITCH | FF_DONTCARE, "Tahoma");
+                                  DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
     g_fntPanelTitle = CreateFontA(-16, 0, 0, 0, FW_BOLD, 0, 0, 0,
                                   ANSI_CHARSET, OUT_DEFAULT_PRECIS,
                                   CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-                                  DEFAULT_PITCH | FF_DONTCARE, "Tahoma");
+                                  DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+    g_fntPanelBig   = CreateFontA(-24, 0, 0, 0, FW_BOLD, 0, 0, 0,
+                                  ANSI_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                                  DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+    g_fntPanelSmall = CreateFontA(-12, 0, 0, 0, FW_NORMAL, 0, 0, 0,
+                                  ANSI_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                                  DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
+    g_fntPanelSect  = CreateFontA(-12, 0, 0, 0, FW_BOLD, 0, 0, 0,
+                                  ANSI_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                                  DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
     if (!g_fntPanel)      g_fntPanel      = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
     if (!g_fntPanelTitle) g_fntPanelTitle = g_fntPanel;
+    if (!g_fntPanelBig)   g_fntPanelBig   = g_fntPanelTitle;
+    if (!g_fntPanelSmall) g_fntPanelSmall = g_fntPanel;
+    if (!g_fntPanelSect)  g_fntPanelSect  = g_fntPanelTitle;
 
     WNDCLASSA wc;
     memset(&wc, 0, sizeof(wc));
@@ -3963,7 +5070,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
         return 0;
     }
 
-    RECT rc; SetRect(&rc, 0, 0, 352, 632);
+    RECT rc; SetRect(&rc, 0, 0, kRixpW, kRixpH);
     AdjustWindowRect(&rc, WS_CAPTION | WS_SYSMENU, FALSE);
     int w = rc.right - rc.left;
     int hgt = rc.bottom - rc.top;
@@ -3973,7 +5080,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
         sw - w - 24, 56, w, hgt, NULL, NULL, (HINSTANCE)&__ImageBase, NULL);
     if (!g_hPanel) {
-        LogLine("panel: CreateWindowExA FAIL gle=%u (GUI no arranca)", 
+        LogLine("panel: CreateWindowExA FAIL gle=%u (GUI no arranca)",
                 (unsigned)GetLastError());
         return 0;
     }
@@ -3984,12 +5091,37 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
             c->style | WS_CHILD | WS_VISIBLE,
             c->x, c->y, c->w, c->h, g_hPanel, (HMENU)(size_t)c->id,
             (HINSTANCE)&__ImageBase, NULL);
-        if (hc) SendMessageA(hc, WM_SETFONT,
-            (WPARAM)(c->bold ? g_fntPanelTitle : g_fntPanel), TRUE);
-        if (hc && c->id == RIXP_ID_STATUS) g_hPanelStatus = hc;
-        if (hc && c->id == RIXP_ID_CTX)    g_hPanelCtx    = hc;
-        if (hc && c->id == RIXP_ID_ROOMSTATE) g_hPanelRoomState = hc;
+        if (!hc) continue;
+        // font by kind: sections bold-small, labels/notes small, rest normal
+        HFONT f = g_fntPanel;
+        if (c->kind == 5) f = g_fntPanelSect;
+        else if (c->kind == 6 || c->kind == 7) f = g_fntPanelSmall;
+        SendMessageA(hc, WM_SETFONT, (WPARAM)f, TRUE);
+        // pages start hidden except the active one (COMANDOS) + page 0
+        if (c->page > 0 && c->page != g_iPanelPage + 1)
+            ShowWindow(hc, SW_HIDE);
+        if (c->id == RIXP_ID_STATUS)     g_hPanelStatus    = hc;
+        if (c->id == RIXP_ID_CTX)        g_hPanelCtx       = hc;
+        if (c->id == RIXP_ID_ROOMSTATE)  g_hPanelRoomState = hc;
     }
+
+    // quick-favorite captions + the [creatures] info line (live ini values)
+    for (int i = 0; i < 4; ++i) {
+        char cap[48];
+        snprintf(cap, sizeof(cap), "%s  -  %d", cfg_favName[i], cfg_favId[i]);
+        cap[sizeof(cap) - 1] = 0;
+        SetDlgItemTextA(g_hPanel, RIXP_BTN_FAV + i, cap);
+    }
+    {
+        char info[96];
+        snprintf(info, sizeof(info),
+                 "default=%d  -  cuenta=%d  -  tope=%d  -  tecla F10 "
+                 "([creatures] RiXGM.ini)",
+                 cfg_creatureSlot, cfg_creatureCount, cfg_creatureMax);
+        info[sizeof(info) - 1] = 0;
+        SetDlgItemTextA(g_hPanel, 3019, info);
+    }
+    RixpSetPage(0);                 // normalize visibility + first paint
 
     SetTimer(g_hPanel, 1, 30, NULL);
     RixpRefreshCtx();
@@ -3997,7 +5129,8 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
         ShowWindow(g_hPanel, SW_SHOWNA);
         LogLine("panel: visible (show_on_start=1)");
     }
-    LogLine("panel: GUI listo (352x632, %d controles, toggle VK%d)",
+    LogLine("panel v2 listo: %dx%d, %d controles, 5 paginas, toggle VK%d",
+            kRixpW, kRixpH,
             (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0])),
             (int)cfg_panelKey);
 
@@ -4012,6 +5145,7 @@ static DWORD WINAPI RixpGuiThread(LPVOID)
     LogLine("panel: hilo GUI terminado");
     return 0;
 }
+
 
 // Start the panel (called from InitThread once the hooks are live).
 static void RixPanelStart()
@@ -4231,10 +5365,34 @@ static void LoadConfig(const char* dir)
     cfg_creatureSlot = GetPrivateProfileIntA("creatures", "default", 156, ini);
     cfg_creatureCount= GetPrivateProfileIntA("creatures", "count", 1, ini);
     cfg_creatureMax  = GetPrivateProfileIntA("creatures", "max", 3, ini);
+    // S98: eternal lifetime on every GM spawn (0 = keep the retail class
+    // lifetime: cell creatures expire "al rato" like normal summons)
+    cfg_creatureEternal = GetPrivateProfileIntA("creatures", "eternal",
+                                                1, ini) != 0;
     if (cfg_creatureCount < 1) cfg_creatureCount = 1;
     if (cfg_creatureCount > 9) cfg_creatureCount = 9;
     if (cfg_creatureMax < 1)   cfg_creatureMax   = 1;
     if (cfg_creatureMax   > 9) cfg_creatureMax   = 9;
+    // S97: the panel quick-favorites (page Criaturas)
+    {
+        static const char* kFavKeys[4] = { "fav1", "fav2", "fav3", "fav4" };
+        static const int   kFavDefId[4] = { 142, 143, 7, 4 };
+        static const char* kFavDefNm[4] = { "Alistar", "Blackstar",
+                                            "Taurus", "Golem" };
+        for (int i = 0; i < 4; ++i) {
+            char keyId[16], keyNm[16];
+            snprintf(keyId, sizeof(keyId), "%s_id", kFavKeys[i]);
+            snprintf(keyNm, sizeof(keyNm), "%s_name", kFavKeys[i]);
+            keyId[15] = 0; keyNm[15] = 0;
+            cfg_favId[i] = (int)GetPrivateProfileIntA("creatures", keyId,
+                                                      kFavDefId[i], ini);
+            GetPrivateProfileStringA("creatures", keyNm, kFavDefNm[i],
+                                     cfg_favName[i], sizeof(cfg_favName[i]),
+                                     ini);
+            if (cfg_favId[i] < 0) cfg_favId[i] = kFavDefId[i];
+            cfg_favName[i][31] = 0;
+        }
+    }
 
     // FASE 6c (S94): runtime GM-only patches.
     cfg_rtSummonGate = GetPrivateProfileIntA("runtime", "patch_summon_gate",
@@ -4242,6 +5400,17 @@ static void LoadConfig(const char* dir)
     cfg_rtStageClear = GetPrivateProfileIntA("runtime", "patch_stage_cellclear",
                                              1, ini) != 0;
     cfg_rtRoomLimit3 = GetPrivateProfileIntA("runtime", "patch_room_limit3",
+                                             1, ini) != 0;
+    // S96: the Alistar/Blackstar crash fix (default ON) + the join-any-room
+    // level bypass (default OFF - the GM turns it on when needed)
+    cfg_rtBullBase   = GetPrivateProfileIntA("runtime", "fix_bullbase",
+                                             1, ini) != 0;
+    cfg_rtJoinGate   = GetPrivateProfileIntA("runtime", "join_gate",
+                                             0, ini) != 0;
+    cfg_rtJoinAdv    = GetPrivateProfileIntA("runtime", "join_gate_adv",
+                                             0, ini) != 0;
+    // S98: start a stage even when it requires 1/2/3/4 players
+    cfg_rtStageSolo  = GetPrivateProfileIntA("runtime", "patch_stage_solo",
                                              1, ini) != 0;
     cfg_rtRestore    = GetPrivateProfileIntA("runtime", "restore_on_detach",
                                              1, ini) != 0;
@@ -4509,21 +5678,22 @@ static DWORD WINAPI InitThread(LPVOID)
     //     before any room/stage/dialog can use these code paths.
     {
         int nRt = RixRuntimePatchesApply();
-        LogLine("RiXGM %s fase7a ready. buddy_orig=0x%08X chatHook=%d "
+        LogLine("RiXGM %s fase9 ready. buddy_orig=0x%08X chatHook=%d "
                 "prefix=%s detours=%d/%d lobbyFn=%d roomFn=%d creatureApi=%d "
-                "pump=%d kickOp64=%d rt=%d/3 autoLimit3=%d (pcm=0x%08X "
-                "cprintf=0x%08X)",
+                "pump=%d kickOp64=%d rt=%d/%d autoLimit3=%d eternal=%d "
+                "(pcm=0x%08X cprintf=0x%08X)",
             RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled,
             cfg_prefix,
             (int)g_detLobby.installed + (int)g_detRoom.installed +
             (int)g_detPump.installed, 3,
             (int)g_bLobbyFnVerified, (int)g_bRoomFnVerified,
             (int)g_bCreatureApiReady, (int)g_detPump.installed,
-            (int)g_bKickFnVerified, nRt, (int)cfg_rtAutoLimit3,
+            (int)g_bKickFnVerified, nRt, kRtPatchCount,
+            (int)cfg_rtAutoLimit3, (int)cfg_creatureEternal,
             (DWORD)g_pfnPrintChatMessage, (DWORD)g_pfnCPrintF);
-        LogLine("fase7a: botones panel [Salas/Efectos/Limite3/Forzar3/Modo "
-                "sala/Modo juego] + /rix parches|modo|limite3 - todo en "
-                "opciones separadas, SOLO este cliente");
+        LogLine("fase9: vida perpetua en invocaciones (S98 fix del 'se bug "
+                "y se sale') + ids base 8000 documentados + stage_solo "
+                "(iniciar stages de 2/3/4 jugadores) - todo SOLO este cliente");
     }
 
     // S88: baseline console snapshot right after init (before any /rix use)

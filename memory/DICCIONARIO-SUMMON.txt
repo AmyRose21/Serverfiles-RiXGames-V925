@@ -350,3 +350,105 @@ reset 0x55B823 default 0 — the S93 patch site). Server never parses
 past record[260]. => "always 3 creatures" is delivered by the summon
 gate + stage-cellclear patches + the [creatures] max=3 cap; the limit
 byte is only honest display state (we force it to 3 anyway).
+
+### 12.6 S96 — BullBase crash + room options (v1.11-fase7b)
+* CRASH Alistar(142)/Blackstar(143)/Bull1-4: CNpcBullBase_DLLClass
+  (entitiesmp RVA 0x635AC0) has comps array +0x18 = NULL with count
+  +0x1C = 2 (only broken class of 419). Engine ComponentForTypeAndID
+  0x36145950 walks Alistar(1 node: model {5,0x5340A}) -> BullBase ->
+  cmp [NULL+4] = 0xC0000005 (WER Engine+0x145970). FIX: count 2->0
+  (RVA 0x635AD8) -> walk resolves in CNpcBase (21 nodes) like Taurus.
+* Room record = room-UI [0x6AA49C]+0x44A4 (260B -> FI+0x34 via
+  rep movsd 0x42AB6E). [258]=MinLevel(+0x45A6) [259]=MaxLevel(+0x45A7)
+  [260]=Kind(+0x45A8) [261]=limit(+0x45A9) [262]=NoSummon(+0x45AA)
+  [263]=NoPotion(+0x45AB) [264]=NoAdvWeapons(+0x45AC)
+  [265]=NoRandomPotion(+0x45AD). FI mirrors: +0x34+i / dword copies
+  FI+0x139+(i-260) / FI+0x13D+(i-264). S95 labels ForbidCreature/
+  UsePotion for FI+0x136/137 were WRONG (= Min/MaxLevel).
+* Join gate rix 0x574F58: level [ebp-0x9B2D] vs browser [edi+9]/+0xA;
+  bypass RVA 0x14F61 (jb->nop; jbe->jmp 0x5753CE) + advanced gate
+  RVA 0x14F29 (je->jmp). Server v925 stores [251..259] ONLY (level
+  limits ARE server-side; the tail [261..265] is not).
+
+=== S97 (2026-12-08): THE ALISTAR FILE PATCH (entitiesmp v51) ===
+* entitiesmp.dll sections: .text RVA 0x1000 (delta +0xC00), .rdata 0x4BE000
+  (+0x1200), .data 0x625000 (raw 0x623A00, delta +0x1600, raw size 0x23400 -
+  BSS beyond), .reloc 0x913000, .exp2 0x9A9000. VA 0x35xxxxxx - 0x35000000
+  = RVA; file offset = RVA - section delta.
+* CNpcBullBase_DLLClass: VA 0x35635AC0 / file 0x6344C0. +0x18 array (file
+  0x6344D8) = NULL, +0x1C count (file 0x6344DC) = 02 00 00 00. THE FILE
+  PATCH: 02 -> 00 (1 byte). v51 MD5 49568ebd67e675062e48d792a1e2702d.
+* Children (parent 0x35634A68 = CNpcBase): Alistar 0x356337F8 (1 node @
+  BSS 0x3565BB3C model Alistar.smc), Blackstar 0x356352E0, Bull1-4
+  0x35635720..0x35635888. TaurusBase 0x3563F7F8 count=0 factory (PROOF).
+* 419 *_DLLClass exports; 2 non-class BSS exports (CItemManager lazy
+  locals @ RVA 0x901A34-ish) - skip them in census reads or the file read
+  runs past EOF.
+* Creature quick favorites (panel page CRIATURAS): [creatures] favN_id/
+  favN_name, defaults 142 Alistar / 143 Blackstar / 7 Taurus / 4 Golem.
+  creaturelist.txt: 0 Nak 1 Panzer 4 Golem 7 Taurus 10 MasterGolem 11
+  GoldGolem ... 142 Alistar 143 Blackstar.
+
+=== S98 (2026-12-08): THE LIFETIME SYSTEM + CRÍA CHAIN + STAGE GATE ===
+* STOCK rix.exe re-derived from rix-v93-LIMITE3 (revert 17B @0x15B823):
+  MD5 bae5928c657cc4bc2a41e88ffc85c94f.
+* LIFETIME (why creatures "nace pero al rato se bug y se sale"):
+  CNpcBase+0x39B4 = spawn timestamp (float), +0x7E0 = lifetime seconds
+  (float, loaded from class stats via `fld [stat+0x4C]; fstp [npc+0x7E0]`
+  — 32 sites). Owner-side tick fn 0x35259600:
+    0x3525966A call IsLocalEntity IAT 0x354BE634 (gate)
+    0x35259685 fsub [esi+0x39B4]; 0x3525968B fld [esi+0x7E0]; fcompp
+    0x3525969D call ENpcDisappear ctor 0x3515DCF0 (event id 0x044D000E,
+    bytes 56 68 0E 00 4D 04) -> SendEvent IAT 0x354BE2A0 -> gone
+  EVERYWHERE. Second timer pair +0x5B0/+0x5B4 -> 0x3515E7F0 (buff clear,
+  writes +0x5B8=+0x5AC=0). Cell creatures (Golem/Taurus/Nak/Panzer)
+  ship SHORT lifetimes; MasterGolem does not. FIX (RiXGM): after
+  CreateEventCreature, before serialize: [+0x39B4]=0, [+0x7E0]=100000.
+* CREATURE POOL: sess+0x294C = index byte, sess+0x294D = array[9] bytes;
+  spawn gate `[pool+idx] >= 9 -> full` (0x35165C9E, 0x3516780F);
+  DEREG at state==2: `dec [pool + npc+0x26C]` (0x3515EB3C region —
+  npc+0x26C = the creature's pool index).
+* RETAIL CRÍA CHAIN: CPlayer::SpawnNPC_n (export 0x3527EC80, vt slot
+  .rdata 0x3550D258, called with (CellInfo*, x, count)):
+    loop body 0x351677B0 (SummonCreature variant): GetCreatureStr
+    (cell.[4]=slot) -> CreateNpc_t(world,pl,cls,1,-1) -> ESpawnNpc ctor
+    0x3515DAE0 ([evt+0xC]=slot) -> **0x307** broadcast (push @0x35165E1C)
+    then vt[0x334] of [0x356B0964] with the 5-byte msg
+    {u16 0x1F40+cellslot, u8 cell.[0x15], u8 cell.[0], u8 0xA}.
+  [0x356B0964] = the "EntitiesMPData" global, set by rix 0x593066/
+  0x594F8C via export ?SE_SetEntitiesMPData (0x3533BB20) with [0x685320]
+  = CRakionWorldNet. vt[205] = rix 0x464310 = the op-167 sender:
+  **if GetGameType()==7 -> NOT SENT**; else wire op 0xA7 (167) via the
+  lobby sender 0x45F710 (plainLen 0x213, the cría payload memcpy'd 0x211).
+  RX: Dispatch(167) -> vt[167] = fn2 0x412B10 (item id at msg[0xA],
+  count msg[8]>0 && IsMasterSlot, entity-name idx msg[9]) ->
+  CreateEventCreature -> Set_Gold_Master_Golem_Level (0x351683A0) ->
+  SetEventItem(1) ([npc+0x810]) -> re-broadcast 0x309. fn1 = vt[166]
+  (op 166, same spawn at msg[0xF], + SetHostZombieSlot).
+* PUPPETEER cría: attack step 0x3520C2F0 (ONLY caller of SummonCreature
+  0x35165C30 / SummonMapCreature 0x3515EDE0) passes slot 125 (push 0x7D)
+  at bone 'puppet_position'; [npc+0x39A0] = puppet, SetSummoner =
+  [npc+0x39A4].
+* ITEM-ID TRUTH (items.dat): 8001=Panzer 8002=Crossbow 8004=Golem
+  8007=Taurus 8142=Alistar 8143=Blackstar — item = slot+0x1F40 EXACT.
+  creaturelist.txt: 125=NpcPuppet, 142/143 = Alistar/Blackstar.
+* SUMMON VALIDATORS (0x3533B640/0x3533B6C0/0x3533B7C0):
+  **FieldInfo+0x13A = the REAL creature-limit mirror (record[261])**
+  (S95's "cosmetic" census read the wrong offsets); count >= FI+0x13A ->
+  blocked (gated by FI+0x140==1); item flag GetItemInfo(0x1F40+slot)
+  ->[+0x53] != 0 -> blocked; slot 0xA1 forbidden; CP float compare.
+* STAGE MIN-PLAYER GATE (rix): START handler block @0x578DDE (gated by
+  roomUI+0xC48): ebx=GetSelectLevelInfo (entitiesmp 0x353AD410, stage
+  table keyed by FI+0x12F MapId; _s_stage+0x116 = required players),
+  al=GetClientCount@FieldInfo; `cmp [ebx+0x116],al; jbe 0x578E3B`
+  @0x578E02 (38 83 16 01 00 00 76 31, byte-UNIQUE) else popup lang 1756
+  "Not enough party members." Sibling block 0x578E51 = battle-map round
+  check (lang 630). "Cannot start the game alone" (lang 659) dialog
+  builder 0x5399C0 has 1 caller (0x53AAFB, stage-select flow) — NOT the
+  room start. BYPASS: jbe->jmp (76->EB), RiXGM patch #7 "stage_solo"
+  RVA 0x178E02.
+* 0x306/0x308 have NO senders in entitiesmp/rix (census) — not despawn
+  ops. The despawn family: ENpcDisappear (lifetime), 0x352587B3
+  ((now-[npc+0x668]) vs const, state==2, IsLocalEntity), puppet recall
+  0x3516EED2, 0x35172902, 0x35176054, EDestroyEventItem (0x352AF530/
+  0x35262240), EDisAppear (0x350FF060/0x350FC9B0).

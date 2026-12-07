@@ -1,0 +1,143 @@
+==========================================================================
+ RiXGM 2.0-fase8 (S97)  +  entitiesmp-v51-BULLFIX.dll
+ PANEL v2 (menu de ultima generacion)  +  EL PATCH DIRECTO DEL ALISTAR
+==========================================================================
+
+QUE HAY EN ESTE PAQUETE
+-----------------------
+1. entitiesmp-v51-BULLFIX.dll  -> EL PARCHE DIRECTO que pediste (Alistar)
+2. src/rixgm.cpp               -> RiXGM v2.0-fase8 (panel reworkeado)
+3. RiXGM.ini                   -> con los nuevos accesos rapidos (favs)
+4. winstub + scripts s97*      -> toda la investigacion y la verificacion
+
+==========================================================================
+ 1. EL ALISTAR: PARCHE DIRECTO AL ENTITIESMP (por fin)
+==========================================================================
+
+POR QUE "EL GM NO PUEDE RESOLVER ESTO" (tenias razon):
+  El crash del Alistar/Blackstar/Bull NO es un problema del GM: cuando la
+  criatura aparece (invocada por ti O por un stage), el evento 0x309 llega
+  a TODOS los clientes de la sala y cada uno crea la criatura en local.
+  Cada cliente que la crea recorre la tabla de componentes de la clase...
+  y CNpcBullBase_DLLClass viene ROTA DE FABRICA en este EntitiesMP:
+  array de componentes = NULL con contador = 2. El motor entra al bucle
+  del contador y revienta en NULL+4 (Engine.dll+0x145970, el WER que
+  mandaste). El parche runtime de RiXGM solo cura TU cliente; los demas
+  jugadores crasheaban igual. Por eso hacia falta el parche de archivo.
+
+EL FIX (1 solo byte):
+  entitiesmp-v51-BULLFIX.dll = EntitiesMP.dll ORIGINAL (v48, MD5
+  aaae85aa) con UN byte cambiado: el contador de componentes de
+  BullBase 2 -> 0 (offset de archivo 0x6344DC). Con contador 0 el motor
+  se salta BullBase y resuelve en CNpcBase (21 componentes), EXACTAMENTE
+  como hace la cadena de Taurus (que de fabrica trae contador 0 y nunca
+  crashea). Verificado: es la UNICA clase rota de las 419 del DLL; los
+  otros 2 componentes perdidos no existen en el archivo (el compilador
+  nunca los emitio) - no hay nada mas que recuperar.
+
+  MD5 v51: 49568ebd67e675062e48d792a1e2702d
+
+INSTALACION (recomendado para TODOS los clientes del server):
+  1. Cierra el juego.
+  2. En la carpeta Bin del cliente, renombra EntitiesMP.dll a
+     EntitiesMP.dll.bak (por si quieres volver).
+  3. Copia entitiesmp-v51-BULLFIX.dll y renombralo a EntitiesMP.dll.
+  4. Abre el juego. Listo: Alistar, Blackstar y los Bull ya no crashean
+     NI al invocarlos NI cuando un stage los spawnea, en TODAS las maquinas
+     que lleven el archivo.
+
+  - Con el v51 puesto, RiXGM detecta el fix como "ya activo ARCHIVO"
+    (FixBulls: OK) y no lo toca.
+  - El v51 NO activa ninguna funcion GM: las funciones GM (invocar en
+    salas sin criaturas, stages que no borran, limite 3) siguen siendo
+    parches EN MEMORIA que solo viven en el cliente del GM. El v51 solo
+    cura el crash.
+  - Si algun cliente no tiene el v51 pero esta el GM con RiXGM, el GM no
+    crashea (fix runtime) pero los demas si. Por eso: dale el v51 a todos.
+
+VOLVER ATRAS: restaura EntitiesMP.dll.bak.
+
+==========================================================================
+ 2. RiXGM 2.0-fase8: EL PANEL NUEVO (menu de ultima generacion)
+==========================================================================
+
+QUE CAMBIO (por dentro todo igual, por fuera TODO nuevo):
+  - Ventana 660x600 con TEMA OSCURO + acento dorado (look moderno).
+  - CABECERA pintada: logo RiXGM, version, pagina activa, recordatorio
+    de la tecla INSERT.
+  - MENU LATERAL (nav rail) con 5 secciones:
+      COMANDOS   - comandos GM v925, moderacion (Kick/Ban/Silenciar en
+                   rojo), comando libre, mantenimiento
+      CRIATURAS  - invocar (slot/id, x1, x3), ACCESOS RAPIDOS de un clic
+                   (Alistar/Blackstar/Taurus/Golem, configurables en el
+                   ini), ayuda con ids utiles
+      SALA       - modo de sala (Normal/Basico/SUPER/Amistad), modo de
+                   juego (Golem/DM/x2/Boss/Stage/Zombie), opciones de
+                   sala (Limite/NoSummon/NoPotion/NoAdvWeap/NoRandom),
+                   "Forzar limite 3", "Sala libre" (todo abierto de un
+                   clic), presets de nivel (1-50 / 1-99 / 51-99 / 99-99)
+      PARCHES    - los 6 parches en memoria con su descripcion al lado,
+                   cada uno su switch, mas la nota del v51
+      CHAT       - avisos (canal/server), anuncio, macros m1-m5
+  - Barra FIJA arriba: campos JUGADOR y TEXTO (visibles en todas las
+    paginas, los usan moderacion y avisos).
+  - Banda de ESTADO abajo FIJA: resultado, contexto de envio, estado de
+    la sala y sala-opts, siempre a la vista.
+  - Botones "flat" dibujados por nosotros: redondeados, con color por
+    categoria (dorado = accion principal, rojo = moderacion, verde =
+    switch ON, gris = OFF, rojo oscuro = ERR), efecto de presionado,
+    foco punteado, y el modo de sala/juego ACTUAL se resalta en dorado
+    (se actualiza solo cada 0.5s).
+
+INSTALACION (igual que siempre):
+  1. Cierra el juego.
+  2. Copia src/rixgm.cpp a tu proyecto de Visual Studio (reemplaza el
+     rixgm.cpp del proyecto RiXGM).
+  3. Copia RiXGM.ini a la carpeta del cliente (junto a Buddy2.dll) -
+     trae los 4 accesos rapidos nuevos ([creatures] fav1..fav4).
+  4. Compila con build.bat (como siempre) -> Buddy2.dll.
+  5. Abre el juego: INSERT muestra el panel nuevo.
+
+NUEVO EN EL INI ([creatures]):
+  fav1_id=142 / fav1_name=Alistar    (un clic = rellena el campo e invoca)
+  fav2_id=143 / fav2_name=Blackstar
+  fav3_id=7   / fav3_name=Taurus
+  fav4_id=4   / fav4_name=Golem
+  Cambialos por las criaturas que uses mas.
+
+==========================================================================
+ 3. BUG EXTRA ENCONTRADO Y ARREGLADO (importante)
+==========================================================================
+  Los switches "Entrar sin limite nivel" del v1.11 TENIAN UN BUG: la tabla
+  de parches apuntaba 0x30000 bytes antes del sitio real (RVA 0x14F61 en
+  vez de 0x174F61 - se cayo un "7"), asi que la firma nunca coincidia y el
+  parche se saltaba en silencio. NUNCA funciono (era invisible porque va
+  OFF por defecto). En el 2.0 esta corregido y ahora hay un chequeo
+  automatico RVA<->VA para que ese tipo de error no vuelva a pasar.
+  -> Si activas "Entrar" en la pagina PARCHES, ahora SI entra a salas
+     fuera de tu nivel (pruebalo con calma, es de los que solo te afectan
+     a ti).
+
+==========================================================================
+ PRUEBAS (CHECKLIST)
+==========================================================================
+  P1  Con el v51 en TODOS los clientes: invoca Alistar (acceso rapido o
+      slot 142) -> aparece para todos, nadie crashea.
+  P2  Un stage que spawnea Bull/Alistar (chaosdungeon / eventstage) con
+      2 clientes -> nadie crashea.
+  P3  Panel: navega las 5 paginas, mira que los campos JUGADOR/TEXTO y
+      la banda de estado estan siempre visibles.
+  P4  CRIATURAS: un clic en "Alistar  -  142" -> invoca (y el campo se
+      rellena con 142).
+  P5  SALA: pon "Stage" -> el boton dorado se mueve al modo real cuando
+      el estado de sala se refresca; "Sala libre" -> limite 3, sin
+      restricciones, nivel 1-99 de un clic.
+  P6  PARCHES: los 6 switches reflejan ON/OFF/OK/ERR real; FixBulls debe
+      decir OK (activo por archivo si pusiste el v51).
+  P7  Todo lo de antes sigue: /rix, F7/F8/F9, chat en canal/sala/partida,
+      INSERT, tecla F10.
+
+  Verificacion automatica: scripts/s97_verify.py -> 90/90 ALL PASS
+  (binario v51, censo de clases, tabla del panel, casos de botones,
+  sintaxis g++, regresiones S84-S96).
+==========================================================================

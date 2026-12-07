@@ -1,0 +1,141 @@
+=====================================================================
+ RiXGM v1.11-fase7b (S96) — FIX DEL CRASH ALISTAR/BLACKSTAR +
+ OPCIONES DE SALA (POCION / NO SUMMON / NO ADV WEAPONS / NIVEL) +
+ ENTRAR A CUALQUIER SALA
+=====================================================================
+
+QUE SE ARREGLO / SE AGREGO EN ESTA VERSION
+------------------------------------------
+1) EL CRASH DE ALISTAR / BLACK ALISTAR (SOLUCIONADO DE RAIZ).
+   Reporte: invocar Alistar o Blackstar con la fase 5 crasheaba el juego
+   (Engine.dll, excepcion 0xC0000005 — el reporte de errores de Windows
+   decia "modulo con errores: Engine.dll, desplazamiento 0x145970").
+
+   CAUSA (reversada al byte, con tu WER de guia):
+   * La clase CNpcBullBase (el padre comun de Alistar, Blackstar y los
+     Bull 1..4) tiene su TABLA DE COMPONENTES ROTA en el build de
+     EntitiesMP.dll de este servidor: el puntero del arreglo = NULL
+     pero el contador = 2. Es la UNICA clase rota de las 419 del DLL
+     (verificado por script contra todas).
+   * Cuando la criatura se inicializa, el motor pide componentes (su
+     modelo, el NpcWatcher, sonidos...) con ComponentForTypeAndID: esa
+     funcion busca en la clase de la criatura, y si no esta, SUBE al
+     padre. Alistar solo tiene 1 componente propio (su modelo): la
+     primera busqueda que no sea el modelo sube a BullBase, ve contador
+     2 > 0, entra al loop con puntero NULL y... cmp [0x00000004] =
+     ACCESO VIOLATION. Motor muerto. (Engine+0x145970 = exactamente
+     esa instruccion cmp.)
+   * Por eso Taurus/IceWind/Golem/AngelKnight funcionan: sus padres
+     (NpcBase, etc.) tienen las tablas sanas. Y por eso el bug existia
+     desde siempre en el server: cualquier stage que spawnee Alistar/
+     Blackstar/Bull crashearia igual (no era cosa de RiXGM).
+
+   FIX: RiXGM escribe contador 2 -> 0 en BullBase (EntitiesMP RVA
+   0x635AD8, con firma que pinza NULL+2 exacto). La busqueda ahora
+   SALTA BullBase y resuelve en CNpcBase — identico a como ya funciona
+   la cadena de Taurus. Aplicado al arrancar (default ON, [runtime]
+   fix_bullbase=1), toggle en vivo: boton "FixBulls" o /rix bulls.
+   Con esto puedes invocar Alistar (slot 142), Blackstar (143) y los
+   Bulls como cualquier otra criatura.
+
+2) OPCIONES DE SALA COMO SWITCHES SEPARADOS (nueva seccion "Sala:
+   opciones (S96)" del panel). Cada boton escribe el byte real del
+   registro de la sala (room-UI+0x44A4+posicion) Y su espejo en el
+   FieldInfo del motor, en el hilo del juego, revertible:
+   * [Limite: N]        - limite de criaturas 0..3 (record [261]).
+   * [NoSummon: ON/off] - "No King Creature Summon" (record [262]).
+   * [NoPotion: ON/off] - "No Potion" (record [263]).
+   * [NoAdvWeap: ON/off]- "No Advanced weapons" (record [264]).
+   * [NoRandom: ON/off] - "No Random Potion" (record [265]).
+   * Nivel sala: [1-50 (Beginner)] [1-99 (Free)] [51-99 (Advance)] -
+     escribe MinLevel/MaxLevel (records [258]/[259]). Estos dos SI los
+     guarda el server: si los pones ANTES de crear la sala, la lista
+     de salas lo muestra para todos.
+   * Linea "sala-opts: nivel A-B | limite N | noS noP noW noR" con el
+     estado REAL en vivo (0.5 s de refresco).
+
+   VERDAD HONESTA (reversada del server v925): el server NO guarda el
+   tail [261..265] (limite/nosummon/nopotion/noadvw/norandom): los
+   botones cambian TU sala (tu UI + tu FieldInfo) y viajan en el
+   paquete de crear sala, pero el server los ignora — igual que pasaba
+   con el limite 3 del S95. El nivel (258/259) si se guarda.
+
+3) ENTRAR A SALAS DE CUALQUIER NIVEL (Beginner War 1-50 / Free War
+   1-99 / Advance Class). Neutraliza las 2 compuertas del cliente que
+   bloquean el ingreso por nivel (la comparacion de rango y el aviso
+   "Advanced character can't enter the beginner's room"). Boton
+   "Entrar sin limite nivel" o /rix entrar on|off. Default OFF
+   (comportamiento normal). OJO: si tu server valida el nivel
+   server-side, ese rechazo no se puede saltar desde el cliente —
+   en el v925 el gate es del cliente.
+
+4) FIX INTERNO S95: el boton SUPER/etc ya no pisa el limite al
+   escribir el KIND (antes escribia un dword y borraba 3 bytes
+   vecinos; ahora escribe solo el byte).
+
+INSTALACION (identica a FASE 1..7a)
+-----------------------------------
+ 1. Compila (build.bat — Release + Win32) -> build\Release\Buddy2.dll
+ 2. En el Bin\ del CLIENTE DEL GM:
+      Buddy2.dll  -> renombra el original a Buddy2_orig.dll (guardalo!)
+      copia el nuevo Buddy2.dll
+      copia RiXGM.ini (nuevas claves [runtime] fix_bullbase /
+                       join_gate / join_gate_adv)
+ Los archivos del juego siguen 100% STOCK para todos los demas.
+
+COMANDOS NUEVOS (prefijo /rix en el chat del juego)
+---------------------------------------------------
+ /rix sala                    - estado de las opciones de la sala
+ /rix sala limite 0..3        - limite de criaturas
+ /rix sala nosummon on|off    - No King Creature Summon
+ /rix sala nopotion on|off    - No Potion
+ /rix sala noadvw on|off      - No Advanced weapons
+ /rix sala norandom on|off    - No Random Potion
+ /rix nivel <min> <max>       - limite de nivel de la sala
+                               (ej: /rix nivel 1 50 = Beginner War)
+ /rix entrar on|off           - entrar a salas de cualquier nivel
+ /rix bulls on|off            - el fix del crash Alistar/Blackstar
+ /rix parches                 - ahora lista los 6 parches runtime
+
+PRUEBAS DE ACEPTACION (en juego)
+--------------------------------
+ P1 Invoca Alistar (slot 142, o id 8142): debe aparecer y NO crashear.
+    Lo mismo Blackstar (143) y cualquier Bull. (Con FixBulls: OK.)
+ P2 Apaga FixBulls (/rix bulls off) e invoca Alistar: debe crashear
+    OTRA VEZ como antes (prueba de que el toggle es real y el fix es
+    la causa). Enciendelo de nuevo.
+ P3 Abre el dialogo de crear sala: los botones de opciones deben
+    reflejar en vivo los cambios ([NoRandom: ON] -> el checkbox la
+    proxima vez que abras el dialogo) y la linea sala-opts debe
+    mostrar "noR=1".
+ P4 /rix nivel 1 50 y crea la sala: en la lista de salas debe verse
+    el rango 1-50 (los demas lo ven: el server SI guarda el nivel).
+ P5 /rix entrar on y entra a una sala de nivel menor al tuyo: debe
+    dejarte entrar sin el aviso de nivel. /rix entrar off para volver
+    a la normalidad.
+ P6 Un segundo cliente STOCK: sin botones nuevos, sin bypass, NADA
+    cambia para el (GM-only como siempre).
+
+ARCHIVOS DE ESTE ZIP
+--------------------
+ work/s80/RiXGM/src/rixgm.cpp   — v1.11-fase7b (fix BullBase + sala)
+ work/s80/RiXGM/RiXGM.ini       — claves nuevas [runtime]
+ LEEME-S96-INSTALAR.txt         — este archivo
+ scripts/s96_verify.py          — verificacion 82/82 ALL PASS
+ scripts/s96a..s96u             — los pases de RE de esta sesion
+ memory/ (WORKLOG, CACHE, LEARNING, DICCIONARIO-SUMMON,
+ DICCIONARIO-CLIENTE-RIX)      — memoria del proyecto actualizada
+
+NOTA SOBRE "EL FORZAR LIMITE 3 NO CAMBIA LO DE LA SALA"
+-------------------------------------------------------
+Reversado a fondo: el server v925 NO guarda el campo "limite de
+criaturas" (TryParseV925 deja de leer en el byte 260) ni el motor lo
+lee (0 lectores censadas). Lo que ves al reabrir el dialogo de sala
+es el estado LOCAL. El boton "Forzar limite 3" (S95) + los nuevos
+toggles escriben ese estado local (y ahora tambien el espejo del
+FieldInfo), y la linea "sala-opts" te muestra el valor real en vivo
+— pero lo que OTRO jugador ve de tu sala viene del server, que no
+reparte ese campo. Tus 3 criaturas REALES no dependen de ese numero:
+salen de los parches salas+efectos y del cap [creatures] max=3.
+
+SIGUIENTE PASO (cuando tu quieras): las "cosas del personaje".
