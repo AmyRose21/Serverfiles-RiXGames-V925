@@ -1,0 +1,124 @@
+=====================================================================
+ RiXGM v1.10-fase7a (S95) — PANEL CON OPCIONES EN VIVO + FIX DEL
+ BOTON CRIATURAS ("SEH dentro del motor / spawn abortado")
+=====================================================================
+
+QUE SE ARREGLO EN ESTA VERSION
+------------------------------
+1) EL BUG DEL BOTON CRIATURAS (FASE 5). "Invocar"/"Invocar x3" (y F10
+   y /rix spawn) fallaban con "SEH dentro del motor (spawn abortado)".
+   Causa (reversado al byte): la funcion del motor
+   CreateEventCreature@CSessionState recibe el nombre de la criatura
+   COMO VALOR (un solo dword = el puntero char* del CTString). Los
+   sitios originales del juego (el golem maestro y el de rix.exe)
+   dejan ese valor apilado y NUESTRO codigo le pasaba la DIRECCION del
+   arreglo (cls en vez de cls[0]): el motor intentaba abrir como
+   archivo de clase los bytes basura del puntero, Obtain_t lanzaba una
+   excepcion C++ y nuestro SEH la reportaba como "spawn abortado".
+   Ademas la funcion del motor LIBERA el string del caller (lo
+   consume): el codigo viejo hacia un doble free latente. Ahora:
+   * se pasa el valor correcto (cls[0], convencion retail exacta),
+   * se pide el string FRESCO por cada criatura (x3 = 3 strings),
+   * no se libera dos veces,
+   * y cada invocacion respeta tu cap [creatures] max=3.
+   Con esto el panel invoca EN CUALQUIER SALA (incluidas las "sin
+   criaturas" y los stages) y la criatura se ve para todos (TX 0x309).
+
+2) OPCIONES SEPARADAS EN EL PANEL (nueva seccion "Opciones GM S95").
+   Todo se aplica/en vuela en el HILO DEL JUEGO (sin carreras):
+   * [Salas: ON/OFF]    - quita la restriccion de salas: teclas 1/2/3
+                          invocan tambien en salas "sin criaturas"
+                          (el parche S92, ahora conmutable en vivo).
+   * [Efectos: ON/OFF]  - quita la restriccion de efectos de stage:
+                          el trigger "set cell" que borra tus criaturas
+                          a los ~3 seg ya no corre (parche S93 en vivo).
+   * [Limite3: ON/OFF]  - el dialogo de crear sala arranca con limite
+                          de criaturas en 3 (parche S93 en vivo).
+   * [Forzar limite 3 en esta sala] - escribe 3 en el limite de la
+                          sala actual (por si alguien la creo con 0/1/2).
+                          Dato honesto (reversado): ese numero es
+                          VISUAL en este build (el server ni lo guarda
+                          y el motor nunca lo lee - censos de lectores
+                          = 0). Tus 3 criaturas REALES salen de los
+                          3 parches de arriba + el cap max=3. Con
+                          auto_limit3=1 (default) se re-fuerza solo
+                          cada vez que entras a una partida.
+   * Modo sala: [Normal][Basico][SUPER][Amistad] - cambia el KIND de
+                          la sala en FieldInfo+0x139 (0 normal, 1
+                          basico, 2 SUPER "Super Mode", 3 amistad).
+                          El server solo permite SUPER con evento o
+                          Power User: aqui lo fuerzas LOCALMENTE
+                          (solo tu cliente, como todo el RiXGM).
+   * Modo juego: [Golem][DM][x2][Boss][Stage][Zombie] - cambia el
+                          GAMETYPE en FieldInfo+0x131 (+0x138=1, el
+                          par exacto que usa el propio motor). Cambia
+                          el COMPORTAMIENTO LOCAL de tu cliente (radar
+                          zombie, compuertas de invocacion, flujo de
+                          ronda). Reversibles pulsando otro boton.
+   * Linea "sala: juego=X sala=Y | parches N/3" - estado en vivo.
+
+3) COMANDOS NUEVOS (en el chat del juego, prefijo /rix):
+   /rix parches                    - estado de los 3 parches
+   /rix parches salas off|on       - conmuta EN VIVO (tambien efectos,
+                                     limite)
+   /rix modo sala super            - normal|basico|super|amistad|0..3
+   /rix modo juego zombie          - golem|dm|tdm|boss|stage|zombie
+   /rix limite3                    - fuerza el limite a 3 ahora
+
+INSTALACION (identica a FASE 1..6c)
+-----------------------------------
+ 1. Compila (build.bat — Release + Win32) -> build\Release\Buddy2.dll
+ 2. En el Bin\ del CLIENTE DEL GM:
+      Buddy2.dll  -> renombra el original a Buddy2_orig.dll (¡guardalo!)
+      copia el nuevo Buddy2.dll
+      copia RiXGM.ini (nueva clave [runtime] auto_limit3)
+ Los archivos del juego siguen 100% STOCK para todos los demas.
+
+CONFIGURACION NUEVA — RiXGM.ini [runtime]
+------------------------------------------
+ [runtime]
+ patch_summon_gate=1      ; 0 = no aplicar al arrancar (luego puedes
+                          ;       prenderlo con el boton/rix en vivo)
+ patch_stage_cellclear=1  ; 0 = idem
+ patch_room_limit3=1      ; 0 = idem
+ restore_on_detach=1      ; devuelve bytes originales al cerrar
+ auto_limit3=1            ; NUEVO: fuerza limite 3 al entrar a
+                          ; cualquier partida (0 = desactivado)
+ [creatures]
+ max=3                    ; tu cap por invocacion (1..9; el "max 3")
+
+COMO VERIFICAR QUE ESTA VIVO
+----------------------------
+ * RiXGM.log: "fase7a ready ... rt=3/3 autoLimit3=1" y la linea
+   "fase7a: botones panel [...] + /rix parches|modo|limite3".
+ * Panel: los 3 toggles dicen ON; la linea de sala muestra
+   juego=<modo> sala=<kind>.
+ * En el chat: /rix status -> "sala actual: juego=N sala=N".
+
+PRUEBAS DE ACEPTACION (en juego)
+---------------------------------
+ P1 En CUALQUIER sala (incluida "sin criaturas"/stage) pulsa Invocar:
+    debe decir "OK: N x slot (TX 0x309)" y la criatura aparece para
+    un segundo cliente. (El bug SEH quedo muerto.)
+ P2 Pulsa [Salas: ON] para apagarlo y prueba 1/2/3 en una sala "sin
+    criaturas": debe abortar otra vez (prueba de que el toggle es
+    real). Enciendelo de nuevo.
+ P3 [Stage] en "Modo juego": la linea de sala cambia a juego=7; los
+    stages entran igual que siempre.
+ P4 [SUPER] en "Modo sala": /rix status muestra sala=2 (SUPER).
+ P5 Entra a una sala creada con limite 0: el log dice
+    "limite3: room-UI +0x45A9 0 -> 3".
+ P6 Un segundo cliente STOCK en la misma sala: sin botones, sin
+    toggles, sin modo - NADA cambia para el (GM-only como siempre).
+
+ARCHIVOS DE ESTE ZIP
+--------------------
+ work/s80/RiXGM/src/rixgm.cpp   — v1.10-fase7a (fix SEH + opciones en vivo)
+ work/s80/RiXGM/RiXGM.ini       — nueva clave [runtime] auto_limit3
+ LEEME-S95-INSTALAR.txt         — este archivo
+ scripts/s95_verify.py          — verificacion 103/103
+ scripts/s95a..s95t             — los 20 pases de RE de esta sesion
+ memory/ (WORKLOG, CACHE, LEARNING, DICCIONARIO-SUMMON §12,
+ DICCIONARIO-CLIENTE-RIX §18) — memoria del proyecto actualizada
+
+SIGUIENTE PASO (cuando tu quieras): las "cosas del personaje".
