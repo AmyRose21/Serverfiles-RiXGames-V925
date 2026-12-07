@@ -1,0 +1,140 @@
+LEEME-S91-INSTALAR.txt — RiXGM v1.7-fase5 (S91: CRIATURAS + arreglo del anuncio)
+================================================================================
+Continuación de LEEME-S90. Tu informe: "el chat anuncio no funciona ni los
+m1 2 3 4, pero los comandos gm y el panel sí". Esta entrega arregla ESO y
+añade la FASE 5 completa (las criaturas que pediste al principio).
+
+QUE SE ARREGLO DEL 15% QUE FALTABA (anuncio / m1-m4):
+----------------------------------------------------------------------------
+CAUSA RAIZ (encontrada en TU servidor, decomp WorldConfig.ChatConfig):
+1. El chat PLANO (sin "/") pasa por el moderador de chat del worldserver:
+   Burst=5 lineas/5s, la MISMA linea 3 veces/10s = BLOQUEADA, y al violar
+   te silencia 30s (AutoMute). Los comandos "/" (los botones GM) BYPASAN
+   ese filtro - por eso /aviso SI se veia y los macros "no funcionaban"
+   cuando los probabas repetido.
+2. Ademas, el chat de partida es TRANSMIT-ONLY en tu propia pantalla
+   (S87): tu propia linea de anuncio nunca se dibuja en TU cliente
+   aunque los demas la vean. Probando solo = parece muerto.
+ARREGLOS (v1.7):
+- "Anuncio (texto)" ahora es un anuncio REAL: manda /aviso <texto> (el
+  aviso [GM] que YA validaste con el boton Aviso). Configurable:
+  [panel] anuncio=/aviso %s  (pon "anuncio=%s" para chat normal).
+- Todo texto plano enviado por el panel (m1-m5, comando libre, anuncio=%s)
+  muestra ahora un echo local "[GM] <texto>" que se dibuja EN CUALQUIER
+  contexto (canal, sala y partida) - siempre ves que salio.
+- Si repites la misma linea en <10s el panel te avisa (el server la puede
+  comer: RepeatLimit 3/10s).
+- m4 y m5 venian VACIOS en el ini (= botones muertos). Ahora traen textos.
+- En TU servidor puedes relajar el filtro: worldserver.ini seccion [Chat]
+  (Enabled=0 lo apaga; RepeatLimit/Burst/WindowSeconds/AutoMuteSeconds
+  ajustan la severidad). Con [Chat] Enabled=0 los macros funcionan como
+  chat normal sin limites.
+
+FASE 5: CRIATURAS (lo que pediste al principio, motor completo):
+----------------------------------------------------------------------------
+QUE HACE: invocas criaturas DENTRO DE UNA PARTIDA, en CUALQUIER ronda
+(incluidas las que no tienen crias), sin importar el limite de criaturas
+ni los cell points: RiXGM habla el EVENTO DE SPAWN del propio motor -
+exactamente el mismo codigo que el juego corre para crear el golem maestro
+de cada ronda (CreateEventCreature del engine + GetCreatureStr del
+entitiesmp + difusion por el opcode 0x309). El servidor v925 reenvia ese
+evento a todos los clientes SIN validar la criatura (solo comprueba el
+asiento) - verificado en tu decomp (UdpGameplay.RelayToField) - asi que
+TODOS ven la criatura, no solo tu.
+
+COMO SE USA (3 formas):
+1. TECLA F10 (configurable: [creatures] spawn_key): invoca la criatura
+   por defecto ([creatures] default=156 = AngelKnight boss) x count.
+2. PANEL: seccion nueva "Criaturas": campo "Slot/id" + "Invocar" +
+   "Invocar x3" (el x3 usa [creatures] max=3 - tu "limite 3").
+3. CHAT (dentro de la partida): "/rix spawn 156 3" (slot o id-item:
+   8156 = 156+8000; sin numero = el default del ini). "/rix criaturas"
+   lista los slots conocidos.
+
+SLOTS UTILES (creatures.dat de tu server):
+   9=dragon | 106=loco berserker | 147-150=diablos | 156=AngelKnight boss
+   (cualquier slot que exista en tu creatures.dat sirve; id-item=slot+8000)
+   NOTA: la criatura aparece EN TU POSICION y pelea con la IA normal de
+   esa criatura. Un boss en ronda sin crias = fiesta.
+
+HILOS (la regla de siempre, respetada): crear entidades debe correr en el
+HILO DEL JUEGO. /rix spawn corre ahi de fabrica (el hook del chat). El
+boton y la tecla F10 solo ENCOLAN el pedido; un latido nuevo (hook del
+bombeo RX del juego, 1 vez por frame en el main loop) lo ejecuta en el
+hilo correcto al frame siguiente. El resultado vuelve al panel por un
+buffer protegido con seccion critica (nada de UI cruzada de hilos).
+
+INSTALACION (igual que siempre):
+----------------------------------------------------------------------------
+1. Compila:  RiXGM\build.bat  (o build.bat mingw). Sale
+   RiXGM\build\Release\Buddy2.dll (32 bits) + su MD5.
+2. Copia ese Buddy2.dll a la carpeta Bin\ del cliente (reemplaza).
+   Buddy2_orig.dll (el original renombrado) debe seguir en Bin\.
+3. RiXGM.ini TAMBIEN en Bin\ - nueva seccion [creatures] (ya viene lista:
+   enabled=1, spawn_key=121=F10, default=156, count=1, max=3) y
+   [panel] anuncio=/aviso %s.
+4. Arranca el cliente normal. El log debe decir:
+   "fase5 sig: RxPump@0x00470EA0 OK" y "fase5 creature api: READY"
+   y "detour rxpump(heartbeat) OK". Si dice MISMATCH, el /rix spawn del
+   chat sigue funcionando (solo pierden el boton y la tecla).
+
+PLAN DE PRUEBA (10 minutos, en orden):
+----------------------------------------------------------------------------
+P1. ARREGLO ANUNCIO: en el canal, abre el panel, escribe "Evento hoy" en
+    Texto y pulsa "Anuncio (texto)". Debe salir el aviso [GM] para todos
+    (igual que el boton Aviso). En RiXGM.log: "panel-send anuncio".
+P2. ARREGLO MACROS: pulsa m1 una vez: debes ver "[GM] [RiXGM] Bienvenidos
+    a RiXGames!" en tu pantalla (echo local) y los demas lo ven en el
+    chat. Pulsa m1 tres veces seguidas: el panel te avisa del RepeatLimit.
+    m4 y m5 ahora mandan texto.
+P3. FASE 5 CHAT: entra a una partida (sirve una con criaturas
+    deshabilitadas) y escribe en el chat del juego: /rix spawn 156
+    Debe contestar en el mismo chat "spawn: OK: 1 x slot 156 (TX 0x309)"
+    y aparecer el AngelKnight a tu lado. Log: "spawn: slot=156 cls=...".
+P4. FASE 5 MULTI: /rix spawn 106 3 -> tres lobos berserker. Prueba con
+    otro jugador conectado: el debe VER las criaturas (difusion 0x309).
+    Si el no las ve: mandame el RiXGM.log de ambos (la linea "TX 0x309").
+P5. FASE 5 PANEL: campo "Slot/id" = 9, boton "Invocar": el dragon sale al
+    frame siguiente; la linea de estado del panel dice "OK: 1 x slot 9".
+    Boton "Invocar x3" = 3 de golpe (el "limite 3").
+P6. FASE 5 TECLA: F10 invoca el default (156) - aparece "[GM] criatura en
+    cola" y luego la criatura. /rix criaturas lista la cheat sheet.
+P7. REGRESION: F8/F9 gmkeys, /rix echo en partida, INSERT muestra el
+    panel (ahora 352x470 con la seccion Criaturas), /rix status muestra
+    "criaturas: api=1 heartbeat=1", cerrar el juego = log limpio.
+P8. Si alguna criatura no aparece: prueba su id-item (slot+8000) y mira
+    la linea "spawn: slot=N cls=\"...\"" del log - si cls sale vacio ese
+    slot no existe en TU creatures.dat.
+
+NOTAS / LIMITES CONOCIDOS:
+----------------------------------------------------------------------------
+- La invocacion es "de evento": la criatura NO gasta tus cell points ni
+  ocupa tus slots NPC1-3 - es una criatura extra del campo (como el
+  golem). Ese es el punto: bypass del limite.
+- Cada pulsacion = hasta 9 criaturas ([creatures] max recorta /rix spawn;
+  el boton "Invocar x3" manda exactamente max). Si invocas 50 seguidas
+  el motor sigue siendo estable (son entidades normales) pero el server
+  puede aplicar su rate-limit UDP si abusas.
+- El detour del bombeo usa la misma disciplina de siempre: si los 8 bytes
+  en 0x470EA0 no son exactamente los esperados, NO se instala (todo lo
+  demas sigue).
+- La validacion de "ReportUseInvalidCreature" del cliente NO nos toca:
+  nosotros no usamos la invocacion normal de teclas, hablamos el evento
+  de spawn directo - no hay reporte que neutralizar en este camino.
+
+ARCHIVOS DE ESTA ENTREGA (S91):
+----------------------------------------------------------------------------
+  src/rixgm.cpp        v1.7-fase5 (criaturas + echo anuncio + heartbeat)
+  RiXGM.ini            [creatures] + [panel] anuncio + m4/m5 con texto
+  LEEME-S91-INSTALAR.txt  este archivo
+  ../../scripts/s91_verify.py   verificacion completa (186 checks)
+  ../../scripts/s91a..s91g_creature_re*.py  el RE de esta fase
+  ../../scripts/winstub/windows.h  stubs ampliados (interlocked/tick/F10)
+
+Verificacion local (Linux): python3 scripts/s91_verify.py -> 186/186 ALL
+PASS (estructura, ini<->codigo, invariantes del GUI, disciplina de hilos,
+VERDAD BINARIA: la firma del bombeo contra el rix.exe real, las
+exportaciones del engine/entitiesmp con sus nombres exactos, la receta
+del golem en el binario, el handler de avisos sin gate de pantalla,
+emulacion del detour con capstone, regresion S86, marcadores S84-S90,
+sintaxis g++ completa).

@@ -1360,3 +1360,451 @@ memory).
 local lines IN THE CHAT WINDOW + TX in the log), /rix ver, /rix announce
 with a 2nd account to confirm the broadcast, then FASE 3 (lobby SendChat)
 or FASE 4.
+
+---
+
+## S88 — display round 2: measure the console, verify every print (2026-12-07)
+
+**User feedback**: v1.3 log uploaded ("aqui esta"): 4x "local-print ok
+(PrintChatMessage)" + zero visible effect. The PCM call runs, nothing
+shows. Needed the REAL display source.
+
+**RE (engine.dll + gamemp.dll + rix.exe, scripts s88a..s88i)**:
+1. In-match chat box = ENGINE CONSOLE mirror. gamemp.dll's ChatWindow
+   (RTTI .?AVChatWindow@@, csComponent/UIToolKit base — vtable 0x100452BC,
+   COL 0x1004BAE4, VA-style RTTI) renders CON_GetLastLine(i) lines with
+   CDrawPort::PutText (renderer 0x1000CAA0: state machine on
+   [game+0x28], "ETRSsay: " input line + history loop; fader 0x1000D0A0
+   uses CON_NumberOfLinesAfter; "Croteam Messenger" MP HUD 0x1001C440).
+   Renderers are VIRTUAL (no direct callers) — called via the UIToolKit
+   component tree.
+2. CPrintF (engine+0x2DDC0): formats then _pConsole->AddString — with a
+   HARD NULL GATE at engine+0x2DDE3: _pConsole==NULL -> silent no-op.
+   All CON_* APIs null-guard too (CON_GetLastLine -> "", NumLinesAfter
+   -> 0). => "runs fine + never shows" is the exact signature of a dead
+   console. Engine init CREATES the console (mov [0x3631DC9C],eax at
+   engine+0x920C; also Initialize call +0x2DE90; shutdown nulls it at
+   engine+0xA2F8) — so the live value decides, not the statics.
+3. CConsole::AddString (engine+0x2DC70): single-lock, log mirror at
+   0x3631DCA0/0x3631DCA8, printf when dedicated, char-by-char copy into
+   the line buffer with \r\n splitting (NewLine 0x3602DBF0), and an
+   optional print CALLBACK at 0x3631DCA4.
+4. gamemp shell commands: Say(CTString)@0x1000F4B0 = SayFromTo(-1,-1,
+   text)@0x1000F4D0 -> both are _pNetwork->SendChat(from,to,text) thunks
+   (IAT 0x1003F2E0) — TX, not display. GetLanguageStr imported from
+   EntitiesMP (language table, "ETRS..." keys); rix.exe 0x4B17C0 uses
+   GetLanguageStr(0x30E) — the "0x30E" there is a language ID, NOT the
+   chat opcode (the real 0x30E is pushed by SendChatDataInGame at
+   engine+0x36117AF9 only).
+5. InfoMessage (engine+0x319D0): VPrintF -> CPrintF("%s\n") +
+   MessageBoxA(NULL, text, Translate("ETRSInformation"), 0x12040) — a
+   real windows popup + console line. WarningMessage@0x31920 similar.
+6. CON_GetLastLine@0x2DAD0: cdecl, CTString by value (sret first), iLine
+   0=newest; CConsole::GetLastLine@0x2D9A0 reads the ring buffer, returns
+   StringDuplicate (caller owns -> CTString dtor).
+7. Nobody imports/calls PrintChatMessage (engine+rix+entitiesmp+gamemp
+   scanned: no IAT import, no E8, no GetProcAddress string) — the
+   received-chat caller is presumably UIToolKit.dll (NOT in repo) which
+   also owns csComponent. => requested the user's Bin\UIToolKit.dll for
+   S89 if the console turns out dead.
+8. rix.exe imports CPrintF@0x5FE588 (63 debug call sites), CTString::
+   PrintF@0x5FE52C, WarningMessage@0x5FE31C, CreateMasterGolem,
+   CSessionState::HandleMessage@0x5FE08C — game-mode glue lives in the
+   exe; golem strategy notices are exe-initiated TX through the same
+   SendChatDataInGame (that's the "Let's move to our territory..." line
+   the hook sees — NOT an echo of anything).
+
+**Fix (rixgm.cpp 1.4-fase2c)**:
+- API table + _pConsole exported global read at init (LIVE value logged:
+  "console ALIVE" / "NULL -> CPrintF no-op, display dead").
+- RixConsoleGetLine/RixLogConsoleState/RixConsoleHasText: SEH-guarded
+  console introspection (CON_GetLastLine 0..1, CON_NumberOfLinesAfter
+  3600s/5s, cmd_cmdOnChat probe at engine+0x33184C — the PCM shell
+  trigger; if the UIToolKit chat registered a feed we SEE the command
+  string in the log).
+- RixPrintLocal self-verifies: after PCM, re-reads the console and logs
+  "local-print VERIFY: line IS/NOT in the engine console".
+- /rix test battery T0..T3 (PCM, CPrintF direct, InfoMessage popup
+  hammer, TX) with console dumps around it; /rix con dumps 6 lines;
+  /rix status shows console health; help updated.
+- Hook logs the caller return address per ingame-chat line (chat-box
+  site vs golem sites); RIX_RETADDR macro moved to the top (was S84
+  section), no duplicate defines.
+- New ini comments only (no new keys).
+
+**Verification: scripts/s88_verify.py 31/31 ALL PASS** (structure, new
+symbols/table slots, live-read code, self-verify strings, T0..T3
+battery, /rix con, caller logging, ASCII, pure-block S86 regression
+vectors, S85 MD5 regression, g++ -fsyntax-only with winstub extended
+with an SEH __try/__except shim — synced to both winstub copies).
+
+**Delivery**: RiXGames-GMDLL-FASE2C-S88-DISPLAYDIAG.zip (rixgm.cpp +
+RiXGM.ini + LEEME-S88-INSTALAR.txt + s88 RE/verify scripts + winstub +
+memory).
+**Next**: user runs /rix test (watch for the T2 popup) + /rix con, sends
+RiXGM.log (and ideally Bin\UIToolKit.dll). Decision tree: console ALIVE
++ VERIFY=IS -> render-side fix (UIToolKit chatbox analysis); console
+NULL -> create/console-alternative route via UIToolKit's own chat
+component.
+
+## S89 — FASE 3 COMPLETE: /rix in lobby+room, GM hotkeys (delivered 1.5-fase3)
+
+**User message**: "Fue exitoso funciono aparece un mensaje emergente de
+windows que sale lo de que esta funciono. podemos ir a la fase 3" — FASE 2
+ACCEPTED (the T2 InfoMessage popup "el display del motor funciona" = the
+display pipeline proof). User also uploaded Bin\UIToolKit.dll as requested
+in S88 (analyzed this session, see RE note 7) + the 1.4 log (console ALIVE
+in-game: _pConsole=0x053FA4E0; T1 CPrintF line " el display del motor
+funciona" landed in the console; the T0/T3 PCM VERIFY "NOT in console"
+lines were a false-negative of the S88 verify probe — the /rix con dump
+showed PCM's own "[RiXGM]: ^o^cFFFFFF..." lines IN the console, so PCM
+worked all along and the in-match chat box mirrors it).
+
+**RE performed (rix.exe BAE5928C..., full lobby stack, ~19 scripts
+s89a..s89q under work/s89/)**:
+1. rix.exe does NOT import SendChat@CNetworkLibrary — the lobby/world
+   protocol is INTERNAL to rix.exe. WS2_32 imports: send 0x5FF2A4, recv
+   0x5FF2D4, connect 0x5FF2C8, socket 0x5FF2C4.
+2. AES KEY FOUND IN THE CLIENT: built on the stack at 0x45F5A1 inside the
+   net-init 0x45F570 — dwords 0x12a52a9f/0x2aebe6b/0x7ee8c1fc/0x7dd52476 =
+   EXACTLY the v925 session key (9F 2A A5 12 ... 7D), IV push 0xC47F. A
+   SECOND key 80 7B 0C DD C3 87 D2 57 1D 1F 1A D0 52 90 2E 99 (IV
+   0x1A7C9) is set up into obj+0x22CEC but never referenced by .text
+   (dead/alt path). World-net object: ptr 0x685320, SAME object stored at
+   0x68B698 as the UI/net handler, vtable 0x600804 (ctor 0x426570 at
+   rix.exe:0x59300C malloc chain). Fields: +0x22CF4 socket, +0x22CEA seq
+   (u16), +0x22CF0 crypto ctx (enc AND dec), +0x22CEC ctx2, +0x22CF8 /
+   +0x22D10 critical sections, +0xECE6 send ring (0xA000) with wIdx
+   +0x22CE8 / rIdx +0x22CE6, +0xACDC/+0xACE0 RX frame queue.
+3. THE LOBBY SENDER: 0x45F710 SendEncrypted(this, packet[u16 opcode
+   first], plainLen, seqMode, logFlag) ret 0x10. Builds [op:2][seq:2]
+   [data], seqMode==1 -> seq += 3 saturating at >0xFDE8->0 (EXACT server
+   rule), AES chunk-encrypt (0x45DAD0), wire frame [u16 totalLen=
+   cipherLen+3][u8 H3=logFlag byte][cipher], queued into the ring; the
+   flusher 0x45F320 (send() via register EBX — why the FF15 scan missed
+   it) ships it. 197+ call sites = one wrapper per lobby opcode.
+4. OUR TWO SENDERS (both thiscall(this, const char* text) ret 4,
+   IDENTICAL prologue 55 8B EC B8 04 20 00 00 + call __chkstk):
+   - 0x460DF0 SendChannelChat — opcode 34 (mov ecx,0x22), the CHANNEL
+     chat. Called by the UI wrapper 0x409080 (vtable slot 32) which
+     copies the CTString, runs the EntitiesMP Filter_AbuseStr profanity
+     filter (0x5FE62C/0x5FE628) and TrimRight(0x80).
+   - 0x462090 SendFieldChatTCP — opcode 71 (mov ecx,0x47), the ROOM chat
+     (pre-match; in-match uses the engine UDP path = our FASE 1 hook).
+     UI wrapper 0x409130 (vtable slot 73), same filter+truncate.
+5. RX PATH: recv thread 0x4686D0 (recv 0x5FF2D4 -> ring obj+0xACE4 wIdx
+   +0xECE4) -> decrypt 0x45DB90 (ctx +0x22CF0) -> Huffman 0x45E640 (ctx
+   global 0x6936D0) -> node {u16 code; u16 len; char data[0x2000]; node*
+   next@+0x2004} (malloc 0x2008) -> queue obj+0xACDC/+0xACE0 under CS
+   +0x22CF8. Main-thread pump 0x470EA0 dequeues (under the same CS) and
+   calls 0x46F850 Dispatch(code, data, len) -> jump table 0x470930
+   (codes 0xD..0x267; the weird 0x470C60-0x470E9C region = table data).
+   Nodes are never freed by the pump (game-side leak, same for our
+   injected nodes).
+6. DISPLAY handlers (all methods of the SAME handler object [0x68B698]):
+   - code 34 -> 0x46FA5C -> 0x463370 -> vt[+0x200]=0x40D500 thiscall
+     (u8 channelSlot, u8 flag, char* text) ret 0xC. slot==0 = PLAIN line,
+     NO name lookup (0x40D536 branch -> CTString -> chatbox add
+     0x572470). State-gated: only draws on the channel screen (state
+     check 0x4B0D30()==0x17; chatbox global *[0x6AA49C]+0x1B4).
+   - code 71 -> 0x46FC62 -> 0x463A50 -> vt[+0x290]=0x4246B0 thiscall
+     (u8 seat, char* text) ret 8. seat -> GetCharacterInfo name lookup
+     (state 0x1F = room screen).
+   - code 99 -> 0x46FD88 -> 0x463EA0 -> vt[+0x300]=0x40D590 thiscall
+     (char* prefix, char* text) — server notices ("/aviso") render
+     "[GM] text" (prefix string @0x60EDFC).
+   All three self-no-op outside their screen -> inherently safe to call.
+7. User's UIToolKit.dll (MD5 123C8807...) analyzed (s89a): 179 imports
+   from rix.exe confirmed (csComponent/csScreen/csScrollBar skins etc.)
+   — no chat display functions of its own needed for FASE 3 (the lobby
+   chat boxes draw through the rix.exe handler object, not UIToolKit).
+   Kept in work/s89 for future HUD work.
+8. SERVER CROSS-CHECK (decomp): Op_ChannelChat(34) requires Status==2
+   else SILENT return (op 34 is always safe to send);
+   Op_FieldChat(71) requires InField && FieldSecondary else DISC 126
+   (valid in-room — the room UI itself sends it). Channel chat lines
+   travel WITH the display prefix "CharName: text" (the server's
+   TryExtractCommand tries positions [0] AND [colon+1], IsSlashCommand
+   treats "Name: /x" as a command); /roominfo is the ONE command parsed
+   ONLY after the colon (bare "/roominfo" in channel is silently
+   dropped). BroadcastChannelChat -> LobbyFrames.ChannelChat =
+   [u16 34][slot][0][text][0]; Notice = [u16 99][text][0].
+
+**The build (rixgm.cpp 1.5-fase3)**:
+- INLINE DETOURS on the two senders (first .text detours of the project):
+  8-byte prologue steal (the stolen bytes are position-independent;
+  chkstk's E8 rel32 at +8 stays in place -> zero relocations), patch =
+  E9 hook + 3x NOP, trampoline = verbatim 8 bytes + E9 back. Install
+  gated: host base 0x400000 AND live prologue == kSigChatSender, else
+  SKIPPED (chat untouched). Restored on DLL_PROCESS_DETACH (identity
+  check: the jmp must still land on our hook).
+- Hooks (RIX_HOOKCC fastcall = the S83 thiscall ABI trick; __fastcall
+  ret 4 == the original thiscall ret 4, pass-through via __thiscall cast
+  to the trampoline whose ret 4 cleans our pushed arg — stack balanced
+  on both paths, full trace in the source comments): /rix lines
+  swallowed (RixTryCommandRelay = raw line first, then the part after
+  the first ':' for the "Name: /rix ..." channel format), everything
+  else logged + passed intact.
+- Context-aware display: g_eChatCtx set by whichever hook dispatches.
+  Lobby: direct vt[128](0,0,text) (game thread, instant) with an RX-node
+  fallback; Room: vt[164](mySeat, text) (seat from engine
+  GetMySlotNumber(GetGlobalFieldInfo())); Match/default: S87 PCM. The
+  HOTKEY thread NEVER direct-vt (UI race): RixEchoAsync injects a fake
+  RX node {code 34 or 71, payload} into obj+0xACDC under the game's CS —
+  the game thread pumps and draws it (thread-safe by design, identical
+  to a real received line).
+- Injection (announce/macros/repeat/F7/gmkeys): calls the ORIGINAL
+  sender entries 0x460DF0/0x462090 (entry gated by the signature check
+  + world obj + socket != 0 + SEH) — the game builds the packet, seq,
+  crypto, H3 and flush itself: seq desync impossible by construction.
+  Auto-routing: RixIsInMatch() (engine IsGamePlaying via
+  GetGlobalFieldInfo) -> UDP path; else last chat context; per-key
+  where= override ([gmkeys] key1..key6/cmd1..cmd6/where1..where6,
+  defaults F8=/observer, F9=/avanzar — both work bare in every context).
+- /rix announce|repeat|m<N>|f7 and the F7 hotkey now route by context;
+  /rix test T3 transmits through the CURRENT context's wire + reports
+  the context; /rix status shows detours/world/handler/socket/gmkeys;
+  /rix help mentions the 3 contexts. New ini sections [lobby]
+  (hook_channel/hook_room) + [gmkeys].
+
+**Verification: scripts/s89_verify.py 128/128 ALL PASS** — structure
+symbols; binary truth (both prologues+chkstk byte8, opcode immediates,
+both call 0x45F710, vtable slots 32/73/128/164/192, globals zero in
+image, net-init key dwords+IV, jump table entries 34/71/99, case-thunk
+chains, ctor vtable install, pump queue refs, engine exports the 3 new
+probes); detour math EMULATED and disassembled with capstone (patched
+entry = jmp hook + 3 nops; trampoline = prologue + jmp fn+8; C-source
+arithmetic matches byte-for-byte); ABI static checks; ASCII literals;
+S86 pure-block parser regression (8 vectors, byte-exact extraction);
+S84-S88 markers; g++ -fsyntax-only with winstub (extended with
+VirtualAlloc/VirtualFree/MEM_*/PAGE_EXECUTE_READWRITE — synced to both
+winstub copies).
+NOTE (S86 lesson repeated): the pure-block test vectors must expect the
+cmd RAW (case preserved — RixLowerAscii lowercases only the prefix
+match); the extractor must also strip the '=' rules of the marker lines
+and NOT re-declare RixCmdLine in the harness (the block owns it).
+
+**Delivery**: RiXGames-GMDLL-FASE3-S89.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S89-INSTALAR.txt + s89 RE/verify scripts + winstub + memory).
+**Acceptance**: /rix ver|echo|help IN THE CHANNEL CHAT (reply drawn in
+the channel box), same in a ROOM, F8/F9 gmkeys (server-validated),
+normal chat unaffected (log "lobby-chat (op34)"/"room-chat (op71)"),
+in-match FASE 2 regression, log lines "fase3 sig OK OK" + "detour ...
+OK". **Next**: FASE 4 (creatures: CreateEventCreature + ESpawn* +
+ReportUseInvalidCreature xref 0x20070A neutralization) or FASE 3b
+(RX opcode logger via the recv IAT / AES decrypt with the now-confirmed
+client key).
+
+---
+
+## S90 (2026-12-07) — FASE 4: PANEL GM GRAFICO (v1.6-fase4)
+
+USER MESSAGE: "okis la fase 3 funciona a la perfeccion. Ahora es momento
+de los comandos de gm que te pedi al principio (lo que seria el o la fase
+4 esta en el texto) tener criaturas activas en las rondas que no tienen
+crias cambiar el limite a 3 y esas cosas cambiarme mi modo de modo basico
+a normal etc mas bn una cosa mejor colocarme un menu GUI grafica (asi
+como los tipo hack...) que me permitan colocar las mejoras y comando de
+gm ejemplo el ban a usuarios especificos kick inmediato ponerle
+prohibiciones restricciones ejemplo no puede lanzar criaturas etc y eso
+me trae con una duda estos ultimos comandos de efectos negativos y eso
+solo se puede si tiene el mismo dll que yo verdad?"
+
+FASE 3 ACCEPTED (user-confirmed). Scope decision for FASE 4: the user
+redirected the original creature plan to "one better thing: a GUI menu
+with the GM commands and upgrades". Delivered the GUI this session; the
+creature engine work stays the NEXT phase (needs its own RE session:
+CreateEventCreature CSessionState instance + own CPlacement3D +
+SendToOtherClientReliable broadcast + ReportUseInvalidCreature
+neutralization).
+
+ANSWER TO THE ARCHITECTURE DOUBT (recorded in the source header + LEEME
++ CACHE 22): NO — negative-effect commands (ban/kick/restrictions) are
+executed by the SERVER against the target's connection; the target
+needs NO DLL (doesn't even know a panel exists). The DLL is only the
+remote control. The real gate = GM authority of the SENDER's account
+(Authority + [GM] Enabled + AllowedIps). What would need code on the
+other clients = purely local visual effects; what needs SERVER work =
+restrictions that don't exist as commands today.
+
+SERVER TRUTH re-verified against work/s17/decomp (HandleRoomKick
+ClientSession.cs:7054, TryKickFieldMember WorldServer.cs:3146):
+* Chat commands that EXIST in v925: /observer /observador /spectator,
+  /avanzar, /aviso (>=2), /servidor (>=3), /roominfo <id>, /addbot.
+* NO /kick /ban /mute /nocell by chat. Kick = room-master opcode 64
+  (FieldKick, [seat byte], master-only, the room UI's own button).
+  Ban = web panel / DB. "No puede lanzar criaturas" = no command, needs
+  server code.
+* "modo basico a normal" of the OWN character = /avanzar (class
+  advance). Room basic/normal mode = room creation option (no chat
+  command).
+
+THE BUILD (rixgm.cpp v1.6-fase4, single file kept):
+* Win32 trainer-style panel (always-on-top tool window, 352x420, dark
+  theme), own GUI thread + message loop, started from InitThread AFTER
+  the hooks. Toggle = INSERT ([panel] toggle_key, edge-latched in
+  WM_TIMER) or /rix panel [on|off] (PostMessage WM_APP+1; the chat hook
+  never ShowWindows cross-thread directly).
+* 34-control table (kPanelCtrls): Jugador + Texto + Comando libre
+  fields; GM section = the six REAL v925 commands; Moderacion section =
+  kick/ban/silenciar/sin-criaturas/permitir-criaturas with EMPTY ini
+  templates (%s = Jugador, manual splice, inert until the user fills
+  the real server syntax — never a guessed command); Chat section =
+  Anuncio + m1..m5; Recargar ini; Prueba popup (pure MessageBoxA —
+  safe from any thread, zero engine calls); status + context lines
+  (context refreshed every ~0.5s from RixIsInMatch/last-chat-ctx).
+* Every send goes through RixSendTextWhere(line,"auto") = the FASE 3
+  gmkey router (original sender entries, seq-safe by construction,
+  120B cap kept). RixpTemplate does a manual strstr("%s") splice so
+  ini data is never a printf format string.
+* Thread discipline (the S89 lesson) mechanically enforced: the GUI
+  implementation block contains ZERO game-UI painter calls (verify
+  scans the block for RixPrintChannelLine/RixPrintRoomLine/RixPrintCtx/
+  RixPrintLocal/RixQueueChatLine/RixReply); the free-command box
+  REFUSES /rix-prefixed lines (the local console paints game UI and is
+  chat-thread-only); WM_CLOSE hides (panel never dies); DLL_PROCESS_
+  DETACH = PostThreadMessageA(WM_QUIT) + CloseHandle.
+* Design choices: no BS_GROUPBOX (label bg comes from WM_CTLCOLORBTN,
+  not colorable without owner-draw -> plain SS_LEFT section labels);
+  WS_POPUP|WS_CAPTION|WS_SYSMENU (non-resizable) + AdjustWindowRect;
+  top-right placement via SM_CXSCREEN; Tahoma -13/-16bold; WM_CTLCOLOR
+  STATIC/EDIT for the dark theme. ASCII-only strings (CP1252-safe as
+  always). INSERT=45 chosen (does not collide with gmkeys F8/F9 or
+  game F-keys).
+* Integration: /rix panel|gui in the dispatcher (+ help/status lines),
+  [panel] section in RiXGM.ini (14 keys, all read by LoadConfig; the
+  shipped ini documents the server truth inline so nobody fills kick=
+  with an invented command), InitThread starts the panel, ready-log
+  updated, version 1.6-fase4.
+
+**Verification: scripts/s90_verify.py 162/162 ALL PASS** — structure
+(52 symbols); ini<->code (14 keys read, 5 moderation templates EMPTY,
+6 real commands shipped, toggle_key=45); GUI invariants (symbolic id
+resolution from #defines, unique ids, every case<->table cross-check,
+352x420 bounds, no GROUPBOX, style constants, edge-latch, WM_CLOSE
+hides, MessageBoxA test, manual splice, 120B cap); thread discipline
+(zero forbidden painters in the GUI block, PostMessage-only /rix
+panel, sends via router only); ASCII literals; S86 pure-block
+regression + new /rix panel vectors; S84-S89 markers (23); g++
+-fsyntax-only whole file (winstub extended with the S90 GUI stubs:
+types/WNDCLASSA/messages/styles/26 inline functions).
+
+**Delivery**: RiXGames-GMDLL-FASE4-S90.zip (src/rixgm.cpp + RiXGM.ini
++ LEEME-S90-INSTALAR.txt + scripts/s90_verify.py + scripts/winstub/
+windows.h + memory updates).
+**Acceptance**: INSERT shows/hides the panel (log "panel: GUI listo"),
+/rix panel on|off in any chat, Prueba popup = MessageBox, Aviso button
+transmits "/aviso <texto>" from the GM account (visible to the channel,
+log "panel-send aviso"), Kick with empty template reports "sin
+plantilla" and sends nothing, FASE 1-3 regressions (gmkeys F8/F9,
+/rix echo|help in all three contexts), log "panel: hilo GUI terminado"
+at exit.
+**Next**: FASE 5 — creatures (CreateEventCreature + broadcast +
+invalid-creature check neutralization, driven from the panel) OR
+server-side moderation commands (kick/ban/nocell as SERVER code; the
+panel templates are already wired for them).
+
+## S91 (2026-12-07) — FASE 5: CRIATURAS + ARREGLO DEL ANUNCIO (v1.7-fase5)
+
+USER MESSAGE: "digamos que todo esta al 85% bn 1 el chat anuncio no esta
+funconando ni los m1 2 3 4 pero los comandos gm funcionan bn el panel gm
+tambien. pasemos a la fase 5"
+
+**Announcement failure root-caused (in the USER's own server decomp):**
+* Op_ChannelChat/Op_FieldChat run ChatModerationEngine over every
+  NON-slash line (WorldConfig.ChatConfig defaults: Burst=5/5s,
+  RepeatLimit=3/10s -> the 3rd identical line within 10s is DROPPED,
+  AutoMute=30s; Enabled defaults false but their worldserver.ini may
+  set it). Slash commands are intercepted BEFORE ModerateChat -> the
+  GM buttons visibly worked while repeated macro tests vanished.
+* In-match chat is TRANSMIT-ONLY for the sender (S87) + own-line display
+  depends on the server echo -> testing alone = "nothing happens".
+FIXES SHIPPED: Anuncio button = [panel] anuncio template (default
+"/aviso %s" = the validated [GM] notice); every plain-text panel send
+queues a code-99 RX notice node ("[GM] <line>") — vt192 0x40D590 is
+STATE-GATE-FREE (only checks handler object != NULL; draws in channel+
+room+match) => a universal thread-safe local echo; repeat warning in
+the panel status when the same line re-sends within 10s; m4/m5 defaults
+filled (they were EMPTY = "dead buttons"); LEEME documents the
+worldserver.ini [Chat] knobs.
+
+**FASE 5 creature engine — FULL RE (s91a..s91g scripts):**
+* Retail summon render path = rix.exe fn1 0x4127D0 / fn2 0x412B10 (the
+  vt[166]/vt[167] field-state handlers, called via vtable from
+  0x469870): message → GetCreatureStr → CreateEventCreature.
+* entitiesmp 0x3513032D..0x351303C5 = the MASTER-GOLEM SPAWNER, the
+  exact recipe mirrored by RiXGM: CPlacement3D(v[edi+0xC],v[edi+0x18]) →
+  GetCreatureStr([edi+8]) → CreateEventCreature(session, pl, cls) →
+  ent->vt[1](&msg) (serialize) → SendToOtherClientReliable(CNet, 0x309,
+  &msg).
+* CSessionState = *(CNetworkLibrary + 0x24) (proven at rix 0x412A0C/
+  0x412D75 and entitiesmp 0x35130365). CNet = pNet + 0x119C (S87).
+* GetCreatureStr = entitiesmp export (cdecl sret, CTString by value);
+  the id = creatures.dat SLOT (wire carries item id 0x1F40+slot; fn1
+  does sub ecx,0x1F40 before the call). Registry = static map 0x358F25D0.
+* SendToOtherClientReliable@CNet (engine 0x36117910, thiscall ret 8):
+  dual transport — broker server-relay (global 0x3630FEC0+0x28) OR P2P
+  UDP per slot (state==3, flag[+0x37]==0, connections at FieldInfo+
+  0x772F+4*i); opcode set {0x306..0x309} ALWAYS delivered even without
+  direct connections. SERVER (v925 decomp UdpGameplay.RelayToField):
+  validates ONLY the source seat + rate limit — NO creature payload
+  validation => client-forged spawns replicate to everyone.
+* CNetMessage = 0x3F0 bytes; ctor only zeroes [this+0x3EA]; dtor = ret.
+* RX pump 0x470EA0 = main-thread per-frame heartbeat (called from the
+  main loop 0x59924B); 8-byte prologue A1 20 53 68 00 57 33 FF
+  (mov eax,[0x685320]; push edi; xor edi,edi) — sig-gated detour #3,
+  RixInstallDetour generalized to take the sig.
+* vt[192] 0x40D590 notice line: (prefix "[GM]" 0x60EDFC, text); only
+  gate = handler object != NULL -> code-99 fake RX node = universal
+  display vehicle (channel+room+match), same CS-guarded queue.
+* ReportUseInvalidCreature fn 0x423A60 = vt[519] of CRakionWorldNet:
+  compares [edi+0x38ac] (slot) + level [edi+0x7c8] vs
+  GetCharacterInfo(+0x59+slot56) entitlements, CPrintF + vt[349] report.
+  NOT touched: RiXGM bypasses the summon key path entirely.
+
+**The build (rixgm.cpp v1.7-fase5):**
+* RixSpawnCreatureExecute(slot,count,broadcast) — game thread only:
+  gates (api ready + IsGamePlaying), mySlot=[FI+0x75E6], me=GetPlayer,
+  placement copied from GetPlacement(me) (+2.0f x-offset per index),
+  cls=GetCreatureStr(slot), session=*(pNet+0x24),
+  ent=CreateEventCreature(session,pl,cls) → if ent: CNetMessage
+  (heap 0x400) → ent->vt[1](msg) → SendToOtherClientReliable(cnet,
+  0x309,msg) → dtors. SEH everywhere; result published to a CS-guarded
+  buffer the panel polls in WM_TIMER.
+* 3 funnels, all game-thread: /rix spawn (chat detours), the panel
+  button + F10 hotkey QUEUE (InterlockedExchange single-slot) drained by
+  the pump detour each frame; hotkey feedback via code-99 notice.
+* Panel: new "Criaturas" section (Slot/id edit + Invocar + Invocar x3),
+  height 352x470, 39 controls; [creatures] ini (enabled/spawn_key=F10/
+  default=156/count/max=3 = the user's "limite 3"); /rix criaturas cheat
+  sheet; status/help/ready-log updated; detach removes the pump detour.
+* Announce fix: RixpNotePlain (code-99 echo + 10s repeat warning) wired
+  into RixpSendTemplate + macros + free command; Anuncio = template.
+
+**Verification: scripts/s91_verify.py 186/186 ALL PASS** — structure;
+ini<->code; GUI invariants (39 ctrls, unique ids, 352x470); thread
+discipline (GUI block free of painters AND of the executor; executor
+callers = RixHookRxPump + RixCmdSpawn only); **BINARY TRUTH**: kSigRxPump
+== the live rix.exe bytes (this check CAUGHT a real typo: the sig was
+first written as 20 85 68 00 -> 0x688520 instead of 20 53 68 00 ->
+0x685320 — the detour would never have installed); the pump called from
+the main loop 0x59924B; engine/entitiesmp exports exist with the exact
+mangled names; the golem recipe disassembles as documented (CEC call,
+vt+4 serialize, 0x309 push, 0x119C); CSessionState +0x24 at both call
+sites; the notice handler state-gate-free; CNetMessage ctor +0x3EA only;
+detour math emulated with capstone (patch = jmp+3nops, tramp = mov,push,
+xor,jmp fn+8); S86 parser regression (incl. spawn/criaturas vectors);
+S84-S90 markers; g++ -fsyntax-only.
+
+**Delivery**: RiXGames-GMDLL-FASE5-S91.zip (src/rixgm.cpp + RiXGM.ini +
+LEEME-S91-INSTALAR.txt + scripts/s91_verify.py + s91 RE scripts +
+winstub + memory updates).
+**Acceptance**: P1 anuncio [GM] visible to all; P2 m1 echo + repeat
+warning + m4/m5 live; P3 /rix spawn 156 in a no-cell round creates the
+AngelKnight + "TX 0x309" in the log; P4 a second client SEES the
+creature; P5 panel Invocar/Invocar x3 + status "OK: N x slot";
+P6 F10; P7 regressions; log shows "fase5 sig OK" + "creature api READY"
++ "detour rxpump OK".
+**Next**: FASE 6 candidates — HUD (Raiber P925 UI patterns), a 3b RX
+opcode logger (AES now confirmed), or server-side moderation commands
+(/kick etc. in WorldServer + panel templates).

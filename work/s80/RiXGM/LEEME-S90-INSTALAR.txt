@@ -1,0 +1,146 @@
+LEEME-S90-INSTALAR.txt — RiXGM v1.6-fase4 (S90: PANEL GM GRAFICO estilo trainer)
+================================================================================
+Continuación de LEEME-S89. Tu validación de FASE 3 cerró el ciclo (/rix en
+canal + sala + partida, gmkeys F8/F9). FASE 3 = ACEPTADA. Esta entrega es la
+FASE 4: UNA VENTANA GM GRAFICA (menu tipo trainer/hack) que concentra los
+comandos GM, los avisos y la moderacion en un panel con botones.
+
+TU DUDA (la mas importante de este mensaje), RESPUESTA DIRECTA:
+----------------------------------------------------------------------------
+"estos comandos de efectos negativos... solo se puede si tiene el mismo dll
+que yo verdad?" -> NO, AL REVES. Los comandos negativos (ban / kick /
+restricciones) los EJECUTA EL SERVIDOR contra la CONEXION del jugador
+objetivo. El otro jugador NO NECESITA NINGUN DLL (ni se entera de que usas
+un panel). Tu DLL es solo el control remoto que "escribe" la orden; el
+servidor la valida y la aplica.
+
+Reglas exactas de esta arquitectura:
+1. Lo unico que manda sobre los demas jugadores es el SERVIDOR. Ningun DLL
+   de cliente puede forzar la pantalla o el estado de otro cliente: todo
+   pasa por el server.
+2. El requisito real de kick/ban/aviso es TU cuenta: user.Authority en la
+   BD + [GM] Enabled=1 + AllowedIPs en worldserver.ini (como en FASE 1-3).
+   Sin Authority, el server ignora la orden aunque el boton la envie.
+3. Lo que SI requeriria que el otro tuviera el DLL: efectos puramente
+   visuales de su propio cliente (no tiene sentido aqui).
+4. Lo que requiere TRABAJO EN EL SERVIDOR: cualquier restriccion que HOY
+   no exista como comando (ver la tabla de abajo).
+
+LA VERDAD DEL SERVIDOR v925 (verificado en el decomp de TU server):
+----------------------------------------------------------------------------
+Comandos "/" por chat que el servidor CONOCE hoy:
+  /observer /observador /spectator  -> modo espectador GM (IsGm)
+  /avanzar                          -> avance de clase (tu "modo basico a
+                                       normal" de PERSONAJE: ESTE es el
+                                       comando; condiciones de clase)
+  /aviso <texto>                    -> aviso [GM] (Authority >= 2)
+  /servidor <texto>                 -> aviso de servidor (Authority >= 3)
+  /roominfo <id>                    -> info de sala
+  /addbot [n] [facil|normal|dificil]
+NO existen /kick /ban /silenciar /nocell por chat en el v925:
+  - KICK de sala = el boton del MASTER dentro de la sala (op 64, por
+    asiento). Funciona HOY sin DLL si eres master de la sala.
+  - BAN = operacion de panel web / base de datos (tu Servidor.exe).
+  - "Prohibir lanzar criaturas" = no existe como comando: habria que
+    agregarlo al SERVIDOR (trabajo server-side futuro).
+POR ESO los botones de moderacion del panel traen plantillas VACIAS
+([panel] kick= ban= ...): el boton avisa "sin plantilla" y NO envia nada
+hasta que TU llenes la sintaxis REAL de tu server (por ejemplo el dia que
+le agregues /kick al worldserver). Asi nunca se envia un comando inventado
+que parece funcionar y no hace nada. Tambien puedes reutilizar cualquier
+boton con otro comando con %s (ej: kick=/roominfo %s).
+
+QUÉ SE AÑADIÓ EN EL DLL (v1.6-fase4):
+----------------------------------------------------------------------------
+A) PANEL GM: ventana Win32 siempre-visible arriba (WS_EX_TOPMOST, estilo
+   trainer), hilo propio, NADA de hook al renderer (cero riesgo de crash
+   grafico: no tocamos la superficie DirectX del juego). Funciona igual en
+   canal, sala y partida.
+   - Mostrar/ocultar: tecla INSERT (configurable: [panel] toggle_key) o
+     "/rix panel" en cualquier chat (tambien /rix panel on|off).
+   - Campos: "Jugador" (objetivo de moderacion) y "Texto" (avisos).
+   - Botones GM (los 6 comandos reales del v925): Observador, Clase+
+     (avanzar), AddBot, Info sala, Aviso, Aviso server.
+   - Botones de moderacion con plantilla: Kick, Ban, Silenciar, Sin
+     criaturas, Permitir criaturas (%s = campo Jugador).
+   - Chat: Anuncio (envia el campo Texto) + m1..m5 (macros del ini).
+   - Comando libre: escribes la linea y Enviar.
+   - Recargar ini / Prueba popup (MessageBox puro = prueba del panel sin
+     tocar el motor) / Ocultar.
+   - Linea de estado (lo ultimo enviado) + linea de CONTEXTO (a donde va
+     a parar lo que envies: PARTIDA->campo UDP, SALA->op71, CANAL->op34).
+B) ENVIO 100% por la ruta ya validada de FASE 3: cada boton llama a
+   RixSendTextWhere(linea, "auto") — la MISMA inyeccion de los gmkeys
+   (el juego construye seq/AES/socket con su propio codigo; desync
+   imposible por construccion). Cap de 120 bytes igual que siempre.
+C) INTEGRACION: /rix panel en el dispatcher de la consola (con reply
+   local), /rix status muestra el estado del panel, /rix help lo menciona,
+   y el hilo GUI se apaga limpio al cerrar el juego (WM_QUIT al hilo).
+D) SEGURIDAD DE HILOS (la regla de FASE 3 respetada): el hilo del panel
+   NUNCA pinta UI del juego (cero llamadas a los pintores de chat); la
+   unica cruzada de hilos es PostMessage a NUESTRA ventana y el router de
+   envio (identico a los gmkeys que ya aceptaste en FASE 3). El boton de
+   prueba usa MessageBoxA puro (seguro desde cualquier hilo).
+
+INSTALACION (igual que siempre):
+----------------------------------------------------------------------------
+1. Compila:  RiXGM\build.bat  (o build.bat mingw). Sale
+   RiXGM\build\Release\Buddy2.dll  (32 bits) + su MD5.
+2. Copia ese Buddy2.dll a la carpeta Bin\ del cliente (reemplaza).
+   Buddy2_orig.dll (el original renombrado) debe seguir en Bin\.
+3. RiXGM.ini TAMBIEN en Bin\ — nueva seccion [panel] (ya viene lista:
+   enabled=1, toggle_key=45=INSERT, plantillas vacias).
+4. Arranca el cliente normal. El log debe decir:
+   "panel: hilo GUI iniciado" y "panel: GUI listo (352x420, ...)".
+5. La integridad se parchea sola (S85): el hash-MD5 del Bin\Buddy2.dll
+   se reescribe en memoria al arrancar — funciona tras cada recompilacion.
+
+PLAN DE PRUEBA (5 minutos, en orden):
+----------------------------------------------------------------------------
+P1. Arranca el juego, loguea, entra al CANAL. Pulsa INSERT: el panel
+    aparece arriba a la derecha. Pulsa otra vez: se oculta.
+    (Si no aparece: /rix panel on en el chat del canal.)
+P2. Boton "Prueba popup": debe salir un cuadro de Windows del RiXGM.
+P3. En el chat del canal escribe /rix panel — debe alternar la ventana y
+    responder en el chat del canal.
+P4. Escribe algo en el campo "Texto" (ej: "Evento PvP hoy") y pulsa
+    "Aviso (texto)": con tu cuenta GM (Authority>=2) el aviso [GM] sale
+    en el canal de todos. En RiXGM.log: "panel-send aviso: \"/aviso ...\"".
+P5. Boton "Comando libre": escribe "/observer" ahi y Enviar (gmkey F8
+    equivalente). Boton "Clase+ (avanzar)" = /avanzar.
+P6. Click en "Kick" con el campo Jugador vacio: debe decir "sin plantilla
+    en RiXGM.ini [panel] - nada enviado" (comportamiento correcto: el
+    v925 no tiene /kick por chat; cuando lo agregues al server, llenas
+    kick=/kick %s y el boton queda listo).
+P7. Regresion FASE 3: F8/F9 gmkeys siguen funcionando, /rix help en el
+    chat del canal responde, /rix echo hola en partida responde en el
+    chat del juego.
+P8. Cierra el juego: en el log "panel: hilo GUI terminado".
+
+NOTAS / LIMITES CONOCIDOS:
+----------------------------------------------------------------------------
+- Pantalla completa EXCLUSIVA: al hacer click en el panel el juego pierde
+  foco (device-lost). En ventana/bordeless funciona perfecto. INSERT
+  oculta el panel antes de volver al juego.
+- El campo "Comando libre" NO ejecuta la consola /rix (esa es solo del
+  chat: sus respuestas pintan UI del juego y este hilo no puede). Si
+  escribes "/rix algo" ahi, te avisa y no lo envia al server.
+- "Criaturas en rondas sin crias / limite 3": NO va por comandos de chat:
+  es trabajo de motor del lado cliente (CreateEventCreature del engine +
+  difusion a los demas clientes + neutralizar el check de criatura
+  invalida). Sigue siendo el plan de la siguiente fase (FASE 5, motor).
+- El "modo basico a normal" de tu PROPIO personaje = /avanzar (boton
+  "Clase+"). El modo de una SALA (basic/normal de sala) se elige al
+  crearla; no hay comando de chat para cambiarlo en el v925.
+
+ARCHIVOS DE ESTA ENTREGA (S90):
+----------------------------------------------------------------------------
+  src/rixgm.cpp        v1.6-fase4 (panel GUI + /rix panel + [panel])
+  RiXGM.ini            nueva seccion [panel] documentada
+  LEEME-S90-INSTALAR.txt  este archivo
+  ../../scripts/s90_verify.py   verificacion completa (157 checks)
+  ../../scripts/winstub/windows.h  stubs GUI para la verificacion g++
+
+Verificacion local (Linux): python3 scripts/s90_verify.py -> 157/157 ALL
+PASS (estructura, ini<->codigo, invariantes del GUI, disciplina de hilos,
+ASCII, regresion S86 parser, regresion S84-S89, sintaxis g++ completa).

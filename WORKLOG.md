@@ -1446,3 +1446,151 @@ RiXGM.log (and ideally Bin\UIToolKit.dll). Decision tree: console ALIVE
 + VERIFY=IS -> render-side fix (UIToolKit chatbox analysis); console
 NULL -> create/console-alternative route via UIToolKit's own chat
 component.
+
+## S89 — FASE 3 COMPLETE: /rix in lobby+room, GM hotkeys (delivered 1.5-fase3)
+
+**User message**: "Fue exitoso funciono aparece un mensaje emergente de
+windows que sale lo de que esta funciono. podemos ir a la fase 3" — FASE 2
+ACCEPTED (the T2 InfoMessage popup "el display del motor funciona" = the
+display pipeline proof). User also uploaded Bin\UIToolKit.dll as requested
+in S88 (analyzed this session, see RE note 7) + the 1.4 log (console ALIVE
+in-game: _pConsole=0x053FA4E0; T1 CPrintF line " el display del motor
+funciona" landed in the console; the T0/T3 PCM VERIFY "NOT in console"
+lines were a false-negative of the S88 verify probe — the /rix con dump
+showed PCM's own "[RiXGM]: ^o^cFFFFFF..." lines IN the console, so PCM
+worked all along and the in-match chat box mirrors it).
+
+**RE performed (rix.exe BAE5928C..., full lobby stack, ~19 scripts
+s89a..s89q under work/s89/)**:
+1. rix.exe does NOT import SendChat@CNetworkLibrary — the lobby/world
+   protocol is INTERNAL to rix.exe. WS2_32 imports: send 0x5FF2A4, recv
+   0x5FF2D4, connect 0x5FF2C8, socket 0x5FF2C4.
+2. AES KEY FOUND IN THE CLIENT: built on the stack at 0x45F5A1 inside the
+   net-init 0x45F570 — dwords 0x12a52a9f/0x2aebe6b/0x7ee8c1fc/0x7dd52476 =
+   EXACTLY the v925 session key (9F 2A A5 12 ... 7D), IV push 0xC47F. A
+   SECOND key 80 7B 0C DD C3 87 D2 57 1D 1F 1A D0 52 90 2E 99 (IV
+   0x1A7C9) is set up into obj+0x22CEC but never referenced by .text
+   (dead/alt path). World-net object: ptr 0x685320, SAME object stored at
+   0x68B698 as the UI/net handler, vtable 0x600804 (ctor 0x426570 at
+   rix.exe:0x59300C malloc chain). Fields: +0x22CF4 socket, +0x22CEA seq
+   (u16), +0x22CF0 crypto ctx (enc AND dec), +0x22CEC ctx2, +0x22CF8 /
+   +0x22D10 critical sections, +0xECE6 send ring (0xA000) with wIdx
+   +0x22CE8 / rIdx +0x22CE6, +0xACDC/+0xACE0 RX frame queue.
+3. THE LOBBY SENDER: 0x45F710 SendEncrypted(this, packet[u16 opcode
+   first], plainLen, seqMode, logFlag) ret 0x10. Builds [op:2][seq:2]
+   [data], seqMode==1 -> seq += 3 saturating at >0xFDE8->0 (EXACT server
+   rule), AES chunk-encrypt (0x45DAD0), wire frame [u16 totalLen=
+   cipherLen+3][u8 H3=logFlag byte][cipher], queued into the ring; the
+   flusher 0x45F320 (send() via register EBX — why the FF15 scan missed
+   it) ships it. 197+ call sites = one wrapper per lobby opcode.
+4. OUR TWO SENDERS (both thiscall(this, const char* text) ret 4,
+   IDENTICAL prologue 55 8B EC B8 04 20 00 00 + call __chkstk):
+   - 0x460DF0 SendChannelChat — opcode 34 (mov ecx,0x22), the CHANNEL
+     chat. Called by the UI wrapper 0x409080 (vtable slot 32) which
+     copies the CTString, runs the EntitiesMP Filter_AbuseStr profanity
+     filter (0x5FE62C/0x5FE628) and TrimRight(0x80).
+   - 0x462090 SendFieldChatTCP — opcode 71 (mov ecx,0x47), the ROOM chat
+     (pre-match; in-match uses the engine UDP path = our FASE 1 hook).
+     UI wrapper 0x409130 (vtable slot 73), same filter+truncate.
+5. RX PATH: recv thread 0x4686D0 (recv 0x5FF2D4 -> ring obj+0xACE4 wIdx
+   +0xECE4) -> decrypt 0x45DB90 (ctx +0x22CF0) -> Huffman 0x45E640 (ctx
+   global 0x6936D0) -> node {u16 code; u16 len; char data[0x2000]; node*
+   next@+0x2004} (malloc 0x2008) -> queue obj+0xACDC/+0xACE0 under CS
+   +0x22CF8. Main-thread pump 0x470EA0 dequeues (under the same CS) and
+   calls 0x46F850 Dispatch(code, data, len) -> jump table 0x470930
+   (codes 0xD..0x267; the weird 0x470C60-0x470E9C region = table data).
+   Nodes are never freed by the pump (game-side leak, same for our
+   injected nodes).
+6. DISPLAY handlers (all methods of the SAME handler object [0x68B698]):
+   - code 34 -> 0x46FA5C -> 0x463370 -> vt[+0x200]=0x40D500 thiscall
+     (u8 channelSlot, u8 flag, char* text) ret 0xC. slot==0 = PLAIN line,
+     NO name lookup (0x40D536 branch -> CTString -> chatbox add
+     0x572470). State-gated: only draws on the channel screen (state
+     check 0x4B0D30()==0x17; chatbox global *[0x6AA49C]+0x1B4).
+   - code 71 -> 0x46FC62 -> 0x463A50 -> vt[+0x290]=0x4246B0 thiscall
+     (u8 seat, char* text) ret 8. seat -> GetCharacterInfo name lookup
+     (state 0x1F = room screen).
+   - code 99 -> 0x46FD88 -> 0x463EA0 -> vt[+0x300]=0x40D590 thiscall
+     (char* prefix, char* text) — server notices ("/aviso") render
+     "[GM] text" (prefix string @0x60EDFC).
+   All three self-no-op outside their screen -> inherently safe to call.
+7. User's UIToolKit.dll (MD5 123C8807...) analyzed (s89a): 179 imports
+   from rix.exe confirmed (csComponent/csScreen/csScrollBar skins etc.)
+   — no chat display functions of its own needed for FASE 3 (the lobby
+   chat boxes draw through the rix.exe handler object, not UIToolKit).
+   Kept in work/s89 for future HUD work.
+8. SERVER CROSS-CHECK (decomp): Op_ChannelChat(34) requires Status==2
+   else SILENT return (op 34 is always safe to send);
+   Op_FieldChat(71) requires InField && FieldSecondary else DISC 126
+   (valid in-room — the room UI itself sends it). Channel chat lines
+   travel WITH the display prefix "CharName: text" (the server's
+   TryExtractCommand tries positions [0] AND [colon+1], IsSlashCommand
+   treats "Name: /x" as a command); /roominfo is the ONE command parsed
+   ONLY after the colon (bare "/roominfo" in channel is silently
+   dropped). BroadcastChannelChat -> LobbyFrames.ChannelChat =
+   [u16 34][slot][0][text][0]; Notice = [u16 99][text][0].
+
+**The build (rixgm.cpp 1.5-fase3)**:
+- INLINE DETOURS on the two senders (first .text detours of the project):
+  8-byte prologue steal (the stolen bytes are position-independent;
+  chkstk's E8 rel32 at +8 stays in place -> zero relocations), patch =
+  E9 hook + 3x NOP, trampoline = verbatim 8 bytes + E9 back. Install
+  gated: host base 0x400000 AND live prologue == kSigChatSender, else
+  SKIPPED (chat untouched). Restored on DLL_PROCESS_DETACH (identity
+  check: the jmp must still land on our hook).
+- Hooks (RIX_HOOKCC fastcall = the S83 thiscall ABI trick; __fastcall
+  ret 4 == the original thiscall ret 4, pass-through via __thiscall cast
+  to the trampoline whose ret 4 cleans our pushed arg — stack balanced
+  on both paths, full trace in the source comments): /rix lines
+  swallowed (RixTryCommandRelay = raw line first, then the part after
+  the first ':' for the "Name: /rix ..." channel format), everything
+  else logged + passed intact.
+- Context-aware display: g_eChatCtx set by whichever hook dispatches.
+  Lobby: direct vt[128](0,0,text) (game thread, instant) with an RX-node
+  fallback; Room: vt[164](mySeat, text) (seat from engine
+  GetMySlotNumber(GetGlobalFieldInfo())); Match/default: S87 PCM. The
+  HOTKEY thread NEVER direct-vt (UI race): RixEchoAsync injects a fake
+  RX node {code 34 or 71, payload} into obj+0xACDC under the game's CS —
+  the game thread pumps and draws it (thread-safe by design, identical
+  to a real received line).
+- Injection (announce/macros/repeat/F7/gmkeys): calls the ORIGINAL
+  sender entries 0x460DF0/0x462090 (entry gated by the signature check
+  + world obj + socket != 0 + SEH) — the game builds the packet, seq,
+  crypto, H3 and flush itself: seq desync impossible by construction.
+  Auto-routing: RixIsInMatch() (engine IsGamePlaying via
+  GetGlobalFieldInfo) -> UDP path; else last chat context; per-key
+  where= override ([gmkeys] key1..key6/cmd1..cmd6/where1..where6,
+  defaults F8=/observer, F9=/avanzar — both work bare in every context).
+- /rix announce|repeat|m<N>|f7 and the F7 hotkey now route by context;
+  /rix test T3 transmits through the CURRENT context's wire + reports
+  the context; /rix status shows detours/world/handler/socket/gmkeys;
+  /rix help mentions the 3 contexts. New ini sections [lobby]
+  (hook_channel/hook_room) + [gmkeys].
+
+**Verification: scripts/s89_verify.py 128/128 ALL PASS** — structure
+symbols; binary truth (both prologues+chkstk byte8, opcode immediates,
+both call 0x45F710, vtable slots 32/73/128/164/192, globals zero in
+image, net-init key dwords+IV, jump table entries 34/71/99, case-thunk
+chains, ctor vtable install, pump queue refs, engine exports the 3 new
+probes); detour math EMULATED and disassembled with capstone (patched
+entry = jmp hook + 3 nops; trampoline = prologue + jmp fn+8; C-source
+arithmetic matches byte-for-byte); ABI static checks; ASCII literals;
+S86 pure-block parser regression (8 vectors, byte-exact extraction);
+S84-S88 markers; g++ -fsyntax-only with winstub (extended with
+VirtualAlloc/VirtualFree/MEM_*/PAGE_EXECUTE_READWRITE — synced to both
+winstub copies).
+NOTE (S86 lesson repeated): the pure-block test vectors must expect the
+cmd RAW (case preserved — RixLowerAscii lowercases only the prefix
+match); the extractor must also strip the '=' rules of the marker lines
+and NOT re-declare RixCmdLine in the harness (the block owns it).
+
+**Delivery**: RiXGames-GMDLL-FASE3-S89.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S89-INSTALAR.txt + s89 RE/verify scripts + winstub + memory).
+**Acceptance**: /rix ver|echo|help IN THE CHANNEL CHAT (reply drawn in
+the channel box), same in a ROOM, F8/F9 gmkeys (server-validated),
+normal chat unaffected (log "lobby-chat (op34)"/"room-chat (op71)"),
+in-match FASE 2 regression, log lines "fase3 sig OK OK" + "detour ...
+OK". **Next**: FASE 4 (creatures: CreateEventCreature + ESpawn* +
+ReportUseInvalidCreature xref 0x20070A neutralization) or FASE 3b
+(RX opcode logger via the recv IAT / AES decrypt with the now-confirmed
+client key).

@@ -84,6 +84,69 @@
 //            line observed) and ALSO echo locally so the GM sees the TX.
 //            /rix test walks every path once for field diagnostics.
 //
+// FASE 3 (S89, v1.5-fase3): /rix IN THE LOBBY AND ROOM + GM HOTKEYS.
+//            Full RE of the rix.exe LOBBY TCP stack (this session):
+//   * The lobby/world protocol lives INSIDE rix.exe (CRakionWorldNet):
+//     rix.exe does NOT import SendChat@CNetworkLibrary for it. Wires:
+//     send(0x477D60-broker) / recv(0x4686D0) / WS2_32 IAT send 0x5FF2A4,
+//     recv 0x5FF2D4. The WORLD net object: pointer at 0x685320, vtable
+//     0x600804 (installed by ctor 0x426570; the same object is also
+//     stored at 0x68B698 as the UI/network handler).
+//   * AES key + IV are built ON THE STACK at 0x45F5A1 (mov [ebp-0x24],
+//     0x12a52a9f / 0x2aebe6b / 0x7ee8c1fc / 0x7dd52476 = the exact
+//     v925 session key 9F 2A A5 12 ... 7D, IV 0xC47F) inside the net-init
+//     0x45F570. Crypto: ctx1 at obj+0x22CF0 (both TX and RX), ctx2 at
+//     obj+0x22CEC (key 807B0CDD..., IV 0x1A7C9 — set up, never used in
+//     .text). Socket at obj+0x22CF4. seq u16 at obj+0x22CEA. Critical
+//     sections at obj+0x22CF8 / +0x22D10.
+//   * THE SENDER for every lobby op: 0x45F710 SendEncrypted(this, packet
+//     [u16 opcode first], plainLen, seqMode, logFlag) ret 0x10 — builds
+//     [op:2][seq:2][data], auto-advances seq += 3 saturating at >0xFDE8
+//     (EXACTLY the server rule), AES-chunks it, wraps
+//     [u16 totalLen=cipherLen+3][u8 H3=logFlag byte][cipher] and queues
+//     it into the ring at obj+0xECE6 (0xA000 bytes, wIdx +0x22CE8,
+//     rIdx +0x22CE6); the flusher 0x45F320 (send loop) ships it.
+//   * 197+ rix.exe call sites of SendEncrypted — the opcode wrappers.
+//     OUR TWO: 0x460DF0 SendChannelChat(this, const char* text) — opcode
+//     34, called by the CHANNEL chat UI (dispatcher 0x4090AC: CTString
+//     copy, truncate 0x80); 0x462090 SendFieldChatTCP(this, text) —
+//     opcode 71, the ROOM chat (dispatcher 0x409130). Both thiscall,
+//     ret 4, IDENTICAL prologue "55 8B EC B8 04 20 00 00" (push ebp;
+//     mov ebp,esp; mov eax,0x2004; call __chkstk).
+//   * RX: recv thread 0x4686D0 -> decrypt (0x45DB90, ctx +0x22CF0) ->
+//     Huffman decompress (0x45E640, ctx 0x6936D0) -> node {u16 code,
+//     u16 len, char data[0x2000], node* next@+0x2004} -> queue head/
+//     tail at obj+0xACDC/+0xACE0 under CS obj+0x22CF8. Main-thread pump
+//     0x470EA0 dequeues and calls 0x46F850 Dispatch(code, data, len)
+//     -> jump table at 0x470930 (codes 0xD..0x267).
+//   * DISPLAY handlers (all methods of the SAME handler object 0x68B698,
+//     state-gated = they NO-OP outside their screen, so they are safe):
+//       code 34 -> 0x463370 -> vt[+0x200]  (u8 channelSlot, u8 flag,
+//                   char* text) ret 0xC  = channel chat line (slot 0 =
+//                   plain line, NO name lookup — verified at 0x40D500).
+//       code 99 -> 0x463EA0 -> vt[+0x300]  (char* prefix, char* text)
+//                   = "[GM]"-style notice line.
+//       code 71 -> 0x463A50 -> vt[+0x290]  (u8 seat, char* text) ret 8
+//                   = room chat line (seat -> player name lookup, state
+//                   0x1F = room screen; vt = 0x4246B0).
+//   * IMPLEMENTATION, zero new protocol code: we DETOUR the two chat
+//     senders (8-byte prologue steal + E9 jmp + trampoline — the exact
+//     technique proven in the entitiesmp sessions, now from a DLL):
+//     /rix lines are swallowed client-side, everything else passes
+//     through untouched. GM hotkeys and /rix announce INJECT by calling
+//     the senders ourselves (the game then handles seq/crypto/H3/socket
+//     with its own code — no wire crafting at all, no seq desync
+//     possible). Lobby/room REPLIES are drawn with the vt display
+//     methods (from the UI thread via the detour) or by injecting a
+//     fake RX node into the queue (from the hotkey thread — the game
+//     thread pumps and displays it, thread-safe by design).
+//   * Server cross-check (our decomp): Op_ChannelChat (34) requires
+//     Status==2 else SILENT return (safe to call anywhere); Op_FieldChat
+//     (71) requires InField && FieldSecondary else Disconnect(126) —
+//     the room UI itself sends op 71, so it is valid in-room; we only
+//     route it there (auto-detect: IsGamePlaying -> in-match UDP path;
+//     last seen chat context otherwise; per-key where= override).
+//
 // Fix S88 (v1.4-fase2c): the S87 replies still do not show ("aqui esta" log:
 //            "local-print ok" 4x, chat box silent). FULL display-path RE:
 //            the Rakion in-match chat box IS the SeriousEngine console
@@ -114,6 +177,113 @@
 //            vs the golem-mode strategy sites in rix.exe — tells us who
 //            is really talking).
 //
+// -----------------------------------------------------------------------------
+// FASE 4 (S90, v1.6-fase4): THE GM PANEL - a trainer-style GUI.
+//
+// WHAT: an always-on-top Win32 window owned by our own thread (no D3D hook,
+// zero renderer risk: it does not touch the game surface at all). Toggle
+// with INSERT (configurable, [panel] toggle_key) or /rix panel. Every
+// button routes a text through RixSendTextWhere(line, "auto") - the SAME
+// proven injection the FASE 3 GM hotkeys use (the game's own sender
+// builds seq/AES/H3/socket: seq desync impossible by construction).
+//
+// SERVER TRUTH (v925 decomp, cross-checked this session - do not guess
+// above it): the world server's chat parser ONLY knows these "/"
+// commands: /observer /observador /spectator (IsGm), /avanzar (class
+// advance), /aviso <t> (Authority>=2), /servidor <t> (Authority>=3),
+// /roominfo <id>, /addbot [n][facil|normal|dificil]. There is NO
+// /kick, /ban, /mute or "no creatures" command by chat: kick is the
+// room-MASTER op 64 (the room UI's own button, by seat), ban is a
+// web-panel/DB operation. The moderation buttons therefore ship with
+// EMPTY templates ([panel] kick=, ban=, ... - %s = the target field)
+// so the panel is READY for them the day the server grows them; every
+// template is user-editable so any button can send any command today.
+//
+// ARCHITECTURE (answers the user's doubt, 2026-12-07): negative-effect
+// commands (ban/kick/restrict) are executed by the SERVER against the
+// target's connection - the target needs NO DLL of any kind. Our DLL
+// is only the remote control that types the order. The real gate is
+// the GM authority of YOUR account (user.Authority + [GM] Enabled +
+// AllowedIPs, server-side, unchanged). No client DLL can ever force
+// another player's client directly - everything goes through the
+// server. (What WOULD need code on the other clients: purely local
+// visual effects. What needs SERVER work: any restriction that does
+// not exist as a command yet - e.g. "cannot summon creatures".)
+//
+// THREAD MODEL: the panel thread never paints game UI (same rule as
+// the hotkey thread); sends go through the original sender entries
+// (SEH-guarded, socket-gated) exactly like FASE 3 gmkeys. Display
+// feedback stays in the panel itself (status line) + RiXGM.log.
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// FASE 5 (S91, v1.7-fase5): CREATURES FROM THE PANEL + the announce fix.
+//
+// CREATURE ENGINE (all RE'd this session, see the s91 scripts + the
+// memory notes):
+//   * The retail summon render path (rix.exe 0x4127D0/0x412B10, the
+//     vt[166]/vt[167] field-state handlers) proves the full recipe:
+//       CSessionState* session = *(CNetworkLibrary* + 0x24)   // via _pNetwork
+//       CTString cls   = GetCreatureStr(slot)                 // entitiesmp
+//       CEntity*  ent  = CreateEventCreature(session,         // engine
+//                                           CPlacement3D&, cls&)
+//       if (ent) { CNetMessage m; ent->vt[1](&m);              // serialize
+//                  SendToOtherClientReliable(CNet, 0x309, &m); }
+//     ...which is EXACTLY what entitiesmp's master-golem spawner runs
+//     (0x3513032D..0x351303C5): we mirror retail byte for byte, so the
+//     peers re-create the creature with the game's own code.
+//   * Broadcast transport: SendToOtherClientReliable@CNet (0x36117910) is
+//     dual-mode (server relay via the broker, or P2P UDP per slot) and
+//     opcode 0x309 is in the special set {0x306..0x309} that is ALWAYS
+//     delivered (even without direct P2P connections). The v925 server
+//     relay (UdpGameplay.RelayToField) validates ONLY the source seat
+//     and a rate limit - NO creature payload validation. => a client-side
+//     summon is replicated to every client, no server change needed.
+//   * Creature id semantics: the wire carries the ITEM id (0x1F40+slot);
+//     GetCreatureStr takes the SLOT (fn1: sub ecx,0x1F40 before the call).
+//     CNetMessage = 0x3F0 bytes (ctor only zeroes [this+0x3EA], dtor is a
+//     no-op - we heap-allocate 0x400 and free it, no leak, no guess).
+//   * This bypasses EVERY summon gate (no-cell rounds, cell points,
+//     creature count limit) because we never touch the summon key path -
+//     we speak the spawn event itself. "Limit 3" becomes a config cap
+//     ([creatures] max, default 3) instead of an engine limit.
+//   * THREAD RULE: entity creation must run on the GAME thread. Three
+//     entry funnels, all game-thread by construction:
+//       1. "/rix spawn <slot> [n]" typed in any game chat (the S89
+//          detours run on the game thread);
+//       2. the panel button / F10 hotkey queue a request and the RX-PUMP
+//          DETOUR (0x470EA0, called once per frame from the main loop at
+//          rix.exe:0x59924B - S89-verified main thread) drains it on the
+//          next frame. The pump detour uses the same 8-byte-steal +
+//          sig-gate + restore discipline as the chat detours; the stolen
+//          bytes (mov eax,[0x685320]; push edi; xor edi,edi) are position
+//          independent, so the trampoline is safe exactly like S89.
+//       3. The result text travels back to the panel through a CS-guarded
+//          buffer polled by WM_TIMER (no cross-thread UI calls).
+//
+// THE ANNOUNCE FIX (user report S91: "anuncio y m1-4 no funcionan"): root
+// causes found: (a) plain-text panel sends are INVISIBLE to the sender
+// (in-match chat is transmit-only per S87; in channel/room your own line
+// only comes back through the server echo) and (b) the v925 world server
+// runs a ChatModerationEngine over every NON-slash line (defaults:
+// Burst=5/5s, RepeatLimit=3/10s, AutoMute=30s - WorldConfig.ChatConfig;
+// slash commands are intercepted BEFORE moderation, which is why the GM
+// buttons visibly worked while the plain-text macros vanished during
+// repeated testing). Fixes shipped:
+//   * "Anuncio" is now a real announcement: template [panel] anuncio=
+//     /aviso %s by default (the [GM] notice the user already validated).
+//   * Every panel plain-text send queues a code-99 RX notice node
+//     ("[GM] <line>") - the vt[192] notice path is state-GATE-FREE (only
+//     checks the handler object exists), so the GM sees what went out in
+//     ANY context; that display route is thread-safe by design (same RX
+//     queue the hotkey thread already uses).
+//   * Repeat guard: re-sending the identical line within 10s warns in the
+//     panel status ("[Chat] RepeatLimit puede comerla").
+//   * m4/m5 ship with real texts (they were empty = "dead buttons").
+//   * LEEME documents the worldserver.ini [Chat] knobs for the user's
+//     own server (Enabled/Burst/RepeatLimit/...).
+// -----------------------------------------------------------------------------
+
 // VERIFIED FACTS BAKED INTO THIS FILE (session S80, client rix.exe MD5
 // BAE5928C657CC4BC2A41E88FFC85C94F, engine.dll AE5791BC..., entitiesmp v48
 // AAAE85AA...):
@@ -192,7 +362,7 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 // Module identity
 // -----------------------------------------------------------------------------
 #define RIXGM_NAME     "RiXGM"
-#define RIXGM_VERSION  "1.4-fase2c"
+#define RIXGM_VERSION  "1.8-fase5"
 #define RIXGM_INI      "RiXGM.ini"
 #define RIXGM_LOG      "RiXGM.log"
 #define BUDDY_ORIG_DLL "Buddy2_orig.dll"
@@ -207,6 +377,37 @@ static const DWORD kIAT_pNetworkSlot         = 0x5FE57C;
 // S84: the silent-kill slots (imported from MSVCR100.dll by rix.exe).
 static const DWORD kIAT_exit                = 0x5FEE98;   // exit
 static const DWORD kIAT_uexit               = 0x5FED04;   // _exit
+
+// --- FASE 3 (S89): the rix.exe LOBBY chat internals (all RE'd this session,
+// see the FASE 3 header block). Absolute VAs, base 0x400000 like the rest. ---
+// The two chat senders we detour. Both thiscall(this, const char* text)
+// ret 4, identical 8-byte prologue (push ebp; mov ebp,esp; mov eax,0x2004;
+// [call __chkstk stays in place]). The stolen bytes are position-
+// independent, so the trampoline is a verbatim copy + jmp back.
+static const DWORD kRixFn_SendChannelChat  = 0x460DF0;  // op 34, channel
+static const DWORD kRixFn_SendFieldChatTCP = 0x462090;  // op 71, room
+static const BYTE  kSigChatSender[8] = { 0x55, 0x8B, 0xEC, 0xB8,
+                                         0x04, 0x20, 0x00, 0x00 };
+// The world-net object (CRakionWorldNet). 0x685320 holds the pointer; the
+// net-init 0x45F570 also stores the SAME object into 0x68B698 (the
+// UI/network handler). obj+0x22CF4 = socket, obj+0x22CEA = seq,
+// obj+0x22CF8 = RX critical section, obj+0xACDC/+0xACE0 = RX frame queue.
+static const DWORD kRixWorldNetPtr   = 0x685320;
+static const DWORD kRixHandlerObjPtr  = 0x68B698;
+static const DWORD kRixVtableVA       = 0x600804;  // vtable the ctor installs
+// vtable slots of the handler object (state-gated display methods):
+static const DWORD kVtOff_ChannelLine = 0x200;    // (u8 slot, u8 flag, char* text) ret 0xC
+static const DWORD kVtOff_RoomLine    = 0x290;    // (u8 seat, char* text) ret 8
+// RX frame node the recv thread allocates (0x2008 bytes) and the main-
+// thread pump 0x470EA0 dequeues: {u16 code; u16 len; char data[0x2000];
+// node* next;} — next at +0x2004, queue head/tail obj+0xACDC/+0xACE0.
+static const DWORD kWorldOff_RxHead   = 0xACDC;
+static const DWORD kWorldOff_RxTail   = 0xACE0;
+static const DWORD kWorldOff_CryptoCs = 0x22CF8;
+static const DWORD kWorldOff_Socket   = 0x22CF4;
+// FASE 3 server-chat codes (LobbyFrames.cs, our server decomp):
+//   34 = ChannelChat broadcast [u8 channelSlot][u8 0][text][0]
+static const WORD  kLobbyCode_ChannelChat = 34;
 // S85: the baked integrity table slot for Bin\Buddy2.dll (rix.exe .rdata).
 // Layout (verified by disassembly): 32 obfuscated hex chars at 0x60136C,
 // 4 pad zeros, then the path string "Bin\Buddy2.dll" at 0x601390. The
@@ -239,9 +440,93 @@ static const char* kSymCONNumberOfLinesAfter =
     "?CON_NumberOfLinesAfter@@YAJM@Z";
 static const char* kSymInfoMessage        = "?InfoMessage@@YAXPBDZZ";
 static const char* kSymWarningMessage     = "?WarningMessage@@YAXPBDZZ";
+// FASE 3 (S89): in-match auto-detection for the GM hotkeys (both exported
+// by engine.dll; rix.exe imports them at 0x5FE598/0x5FE18C — names from
+// its import table, resolved here by GetProcAddress as always).
+static const char* kSymGetGlobalFieldInfo = "?GetGlobalFieldInfo@@YAPAVFieldInfo@@XZ";
+static const char* kSymIsGamePlaying     = "?IsGamePlaying@FieldInfo@@QAEHXZ";
+static const char* kSymGetMySlotNumber   = "?GetMySlotNumber@FieldInfo@@QAEEXZ";
+// FASE 5 (S91): the creature engine API. Engine symbols + the one
+// entitiesmp symbol (GetCreatureStr: cdecl, CTString by value -> the
+// hidden sret pointer is the first parameter, exactly like
+// CON_GetLastLine; it CTString-constructs into our buffer and we dtor it).
+static const char* kSymSendOtherReliable =
+    "?SendToOtherClientReliable@CNet@@QAEXGAAVCNetMessage@@@Z";
+static const char* kSymNetMsgCtor = "??0CNetMessage@@QAE@XZ";
+static const char* kSymNetMsgDtor = "??1CNetMessage@@QAE@XZ";
+static const char* kSymGetPlacement =
+    "?GetPlacement@CEntity@@QBEABVCPlacement3D@@XZ";
+static const char* kSymGetPlayerField =
+    "?GetPlayer@FieldInfo@@QAEPAVCEntity@@E@Z";
+static const char* kSymGetCreatureStr = "?GetCreatureStr@@YA?AVCTString@@K@Z";
+// FASE 5 (S91): the RX pump we detour as the game-thread heartbeat.
+// Called once per frame from the main loop (rix.exe:0x59924B), plain
+// cdecl void(void), 8-byte prologue that is position independent:
+//   A1 20 85 68 00   mov eax, [0x685320]   (the world-net object ptr)
+//   57               push edi              (part of the original prologue)
+//   33 FF            xor edi, edi
+// The trampoline re-executes those 8 bytes and tail-jumps to fn+8, so the
+// original epilogue's `pop edi` still finds its dword - identical stack
+// discipline to the S89 chat detours (hook -> call tramp -> fn+8 -> ret).
+static const DWORD kRixFn_RxPump = 0x470EA0;
+static const BYTE  kSigRxPump[8] = { 0xA1, 0x20, 0x53, 0x68, 0x00,
+                                     0x57, 0x33, 0xFF };
+// FASE 5: the creature-event broadcast opcode (the retail golem spawner
+// sends exactly this; 0x309 is in the engine's always-delivered set
+// {0x306..0x309} - server relay OR P2P UDP, both handled by the game).
+static const WORD  kNetCode_CreatureEvent = 0x309;
+// S92: the client's own op-64 ROOM-KICK sender (rix.exe 0x461D90, mapped
+// this session): thiscall(this=world-net obj, u8 seat) ret 4. It builds
+// the [word 0x40][seat] frame and hands it to the shared frame sender
+// 0x45F710 - the SAME path the vanilla room UI walks when the master
+// kicks a seat (0x461DC7: mov ecx,0x40; push 3; word store; byte
+// [ebp-0x2002]=seat; call 0x45F710). Server side (WorldServer decomp,
+// ClientSession.cs): opcode 64 -> HandleRoomKick(data), data[0]=seat,
+// TryKickFieldMember = MASTER-ONLY, Status==2 (in room). Same 8-byte
+// prologue family as the chat senders -> kSigChatSender gates it too.
+static const DWORD kRixFn_SendRoomKick = 0x461D90;
+// FASE 5: CNetMessage is 0x3F0 bytes (ctor writes only [this+0x3EA]; the
+// dtor is a no-op `ret`). We allocate 0x400 for alignment safety.
+static const DWORD kCbNetMessage = 0x3F0;
+// FASE 5: CSessionState lives at *(CNetworkLibrary + 0x24) - proven by
+// BOTH retail CreateEventCreature call sites (rix.exe 0x412A0C, 0x412D75
+// and entitiesmp 0x35130365).
+static const DWORD kNetOff_SessionState = 0x24;
+// FASE 5: my own FieldInfo slot byte (S87-proven offset of mySlot).
+static const DWORD kFieldOff_MySlot = 0x75E6;
 
 // --- thiscall helpers (x86) ----------------------------------------------------
 typedef void (RIX_THISCALL *PFN_SendChatDataInGame)(void* self, char* text, int flag);
+
+// FASE 5 (S91) creature engine signatures (all thiscall except
+// GetCreatureStr which is cdecl-with-sret like CON_GetLastLine):
+//   CreateEventCreature@CSessionState: thiscall(this, CPlacement3D&,
+//   CTString&) -> CEntity*, ret 0xC (callee cleans the two refs).
+typedef void* (RIX_THISCALL *PFN_CreateEventCreature)(void* session,
+                                                      void* placement,
+                                                      void* className);
+//   SendToOtherClientReliable@CNet: thiscall(this, WORD type,
+//   CNetMessage&) ret 8.
+typedef void  (RIX_THISCALL *PFN_SendOtherReliable)(void* cnet, WORD type,
+                                                    void* msg);
+//   CNetMessage ctor/dtor (thiscall, ctor returns this - unused).
+typedef void* (RIX_THISCALL *PFN_NetMsgCtor)(void* self);
+typedef void  (RIX_THISCALL *PFN_NetMsgDtor)(void* self);
+//   GetPlacement@CEntity: const thiscall -> const CPlacement3D& (the
+//   reference comes back as a plain pointer in EAX, ret 0).
+typedef void* (RIX_THISCALL *PFN_GetPlacement)(void* entity);
+//   GetPlayer@FieldInfo: thiscall(this, u8 slot) -> CEntity*, ret 4.
+typedef void* (RIX_THISCALL *PFN_GetPlayerField)(void* fieldInfo,
+                                                 unsigned char slot);
+// S92: the op-64 room-kick sender entry: thiscall(this, u8 seat) ret 4.
+typedef void  (RIX_THISCALL *PFN_RixRoomKick)(void* self, unsigned char seat);
+//   GetCreatureStr (entitiesmp): cdecl, CTString by value -> the hidden
+//   sret pointer is the first parameter: (CTString* out, unsigned long id).
+typedef void  (__cdecl *PFN_GetCreatureStr)(void** sretOut,
+                                            unsigned long id);
+//   the entity serialize virtual (vtable slot 1: exactly what the retail
+//   golem code calls after CreateEventCreature: thiscall(this, CNetMessage&).
+typedef void  (RIX_THISCALL *PFN_EntitySerialize)(void* entity, void* msg);
 
 // S87: LOCAL chat display. PrintChatMessage is a __thiscall member by
 // mangling, but the disassembly shows 'this' is NEVER read (no ecx save,
@@ -265,6 +550,18 @@ typedef void  (__cdecl *PFN_CONGetLastLine)(void** sretOut, long iLine);
 typedef long  (__cdecl *PFN_CONLinesAfter)(float fSeconds);
 // cdecl varargs, engine system-message popup (RE: CPrintF + MessageBoxA).
 typedef void  (__cdecl *PFN_InfoMessage)(const char* fmt, ...);
+// FASE 3: thiscall chat senders inside rix.exe (detour trampolines and the
+// raw entry both match this signature — thiscall(this, const char*) ret 4).
+typedef void  (RIX_THISCALL *PFN_RixChatSend)(void* self, const char* text);
+// FASE 3: display methods of the handler object (thiscall, see kVtOff_*).
+typedef void  (RIX_THISCALL *PFN_VtChannelLine)(void* self, unsigned char slot,
+                                                 unsigned char flag, const char* text);
+typedef void  (RIX_THISCALL *PFN_VtRoomLine)(void* self, unsigned char seat,
+                                             const char* text);
+// FASE 3: engine in-match probes (cdecl / thiscall).
+typedef void* (__cdecl  *PFN_GetGlobalFieldInfo)();
+typedef int   (RIX_THISCALL *PFN_IsGamePlaying)(void* fieldInfo);
+typedef unsigned char (RIX_THISCALL *PFN_GetMySlotNumber)(void* fieldInfo);
 
 // -----------------------------------------------------------------------------
 // Globals
@@ -325,6 +622,145 @@ static bool  g_bHashPatched  = false;    // S85 hash-patch result (status)
 // S87 display configuration ([commands] local_print / echo_local)
 static bool  cfg_localPrint = true;      // replies via PrintChatMessage
 static bool  cfg_echoLocal  = true;      // local copy of transmitted lines
+
+// FASE 3 (S89) configuration
+static bool  cfg_hookChannel  = true;    // [lobby] hook_channel (op 34 detour)
+static bool  cfg_hookRoom     = true;    // [lobby] hook_room (op 71 detour)
+static const int kMaxGmKeys = 6;         // [gmkeys] key1..key6/cmd1..cmd6
+static DWORD cfg_gmKey[kMaxGmKeys]   = { 0, 0, 0, 0, 0, 0 };
+static char  cfg_gmCmd[kMaxGmKeys][96] = { "", "", "", "", "", "" };
+static char  cfg_gmWhere[kMaxGmKeys][8] = { "auto", "auto", "auto",
+                                            "auto", "auto", "auto" };
+
+// FASE 4 (S90): the GM panel configuration ([panel] in RiXGM.ini).
+// Templates: "%s" is replaced with the field the button uses (the
+// target name for moderation, the free text for notices). EMPTY
+// template = the button reports "sin plantilla" and sends NOTHING
+// (safe default: the v925 server has no /kick //ban by chat - fill
+// them only when your server actually has those commands).
+static bool  cfg_panelOn   = true;           // [panel] enabled
+static DWORD cfg_panelKey  = 45;             // [panel] toggle_key (45=INSERT)
+static bool  cfg_panelShow = false;          // [panel] show_on_start
+static char  cfg_pTmplKick[96]      = "";    // [panel] kick      (%s=jugador)
+static char  cfg_pTmplBan[96]       = "";    // [panel] ban       (%s=jugador)
+static char  cfg_pTmplMute[96]      = "";    // [panel] mute      (%s=jugador)
+static char  cfg_pTmplNoCell[96]    = "";    // [panel] nocell    (%s=jugador)
+static char  cfg_pTmplAllowCell[96] = "";    // [panel] allowcell (%s=jugador)
+static char  cfg_pCmdObserver[96]  = "/observer";  // [panel] cmd_observer
+static char  cfg_pCmdAvanzar[96]   = "/avanzar";   // [panel] cmd_avanzar
+static char  cfg_pCmdAviso[96]     = "/aviso %s";  // [panel] cmd_aviso (%s=texto)
+static char  cfg_pCmdSrvAviso[96]  = "/servidor %s"; // [panel] cmd_srvaviso
+static char  cfg_pCmdRoomInfo[96]  = "/roominfo";  // [panel] cmd_roominfo
+static char  cfg_pCmdAddBot[96]    = "/addbot";    // [panel] cmd_addbot
+// S91 announce fix: "Anuncio" is a REAL announcement by default. The
+// template works like every other button (%s = the Texto field). Set it
+// to "%s" for a plain chat broadcast instead (then the code-99 local
+// echo shows you what went out - see RixpSendPlain).
+static char  cfg_pCmdAnuncio[96]  = "/aviso %s";  // [panel] anuncio
+
+// FASE 5 (S91): creature spawning ([creatures] in RiXGM.ini).
+static bool  cfg_creaturesOn   = true;     // [creatures] enabled
+static DWORD cfg_creatureKey   = VK_F10;   // [creatures] spawn_key (121)
+static int   cfg_creatureSlot  = 156;      // [creatures] default (slot OR item id)
+static int   cfg_creatureCount= 1;        // [creatures] count (per press/button)
+static int   cfg_creatureMax   = 3;        // [creatures] max (the "limit 3")
+
+// FASE 4 (S90): panel state (referenced from the /rix dispatcher above,
+// owned by the GUI thread). RIXP_WM_TOGGLE travels through PostMessage:
+// 0 = hide, 1 = show, 2 = toggle.
+#define RIXP_ID_TARGET    2101   // EDIT: target player name (moderation %s)
+#define RIXP_ID_TEXT      2102   // EDIT: free text (notices / announce)
+#define RIXP_ID_CUSTOM    2103   // EDIT: free command line (sent verbatim)
+#define RIXP_BTN_OBSERVER 2110   // the six commands the v925 server HAS
+#define RIXP_BTN_ADVANCE  2111
+#define RIXP_BTN_ADDBOT   2112
+#define RIXP_BTN_ROOMINFO 2113
+#define RIXP_BTN_AVISO    2114
+#define RIXP_BTN_SRVAVISO 2115
+#define RIXP_BTN_KICK     2120   // moderation: configurable templates
+#define RIXP_BTN_BAN      2121
+#define RIXP_BTN_MUTE     2122
+#define RIXP_BTN_NOCELL   2123
+#define RIXP_BTN_ALLOWCELL 2124
+#define RIXP_BTN_ANNOUNCE 2130   // real announcement ([panel] anuncio template)
+#define RIXP_BTN_MBASE    2131   // m1..m5 macros = 2131..2135
+#define RIXP_ID_CREATURE  2104   // EDIT: creature slot / item id (FASE 5)
+#define RIXP_BTN_SPAWN    2144   // FASE 5: invoke cfg count
+#define RIXP_BTN_SPAWN3   2145   // FASE 5: invoke cfg_creatureMax
+#define RIXP_WM_STATUS    (WM_APP + 2)   // result text ready (polls the buffer)
+#define RIXP_BTN_CUSTOM   2140   // send the free command line
+#define RIXP_BTN_RELOAD   2141
+#define RIXP_BTN_TEST     2142
+#define RIXP_BTN_HIDE     2143
+#define RIXP_ID_STATUS    2150
+#define RIXP_ID_CTX       2151
+#define RIXP_WM_TOGGLE    (WM_APP + 1)
+static HWND   g_hPanel        = NULL;   // the panel window (GUI thread owns)
+static HWND   g_hPanelStatus  = NULL;   // status line control
+static HWND   g_hPanelCtx     = NULL;   // context line control
+static HFONT  g_fntPanel      = NULL;
+static HFONT  g_fntPanelTitle = NULL;
+static HBRUSH g_hbrPanelBg    = NULL;
+static HBRUSH g_hbrPanelEditBg= NULL;
+static HANDLE g_hPanelThread  = NULL;
+static DWORD  g_dwPanelThreadId = 0;
+static bool   g_bPanelKeyLatch  = false;  // toggle-key edge detector
+static const COLORREF kPanelClrBg     = RGB(15, 16, 21);
+static const COLORREF kPanelClrText   = RGB(212, 218, 228);
+static const COLORREF kPanelClrEditBg = RGB(30, 33, 42);
+
+// FASE 3 (S89) runtime state
+enum RixChatCtx { RIX_CTX_NONE = 0, RIX_CTX_MATCH = 1, RIX_CTX_LOBBY = 2,
+                  RIX_CTX_ROOM = 3 };
+static int   g_eChatCtx   = RIX_CTX_NONE;  // set by whichever hook dispatches
+static int   g_eLastChatCtx = RIX_CTX_NONE; // last REAL chat context seen
+// The detour descriptor gains the hook pointer so the remover can prove
+// the live patch is still OURS before restoring.
+struct RixDetour {
+    DWORD fnVA;          // absolute VA of the original function
+    const void* hookFn;  // our hook (identity check on remove)
+    BYTE  orig[8];       // the stolen prologue (restored on detach)
+    BYTE* tramp;         // trampoline: [8 stolen bytes][E9 -> fn+8]
+    bool  installed;
+};
+static RixDetour g_detLobby;             // 0x460DF0 SendChannelChat
+static RixDetour g_detRoom;              // 0x462090 SendFieldChatTCP
+static RixDetour g_detPump;              // 0x470EA0 RX pump (FASE 5 heartbeat)
+static bool  g_bLobbyFnVerified = false; // raw entry bytes matched the sig
+static bool  g_bRoomFnVerified  = false;
+static bool  g_bKickFnVerified  = false; // S92: op64 kick entry matched
+static PFN_GetGlobalFieldInfo g_pfnGetGlobalFieldInfo = NULL;
+static PFN_IsGamePlaying      g_pfnIsGamePlaying      = NULL;
+static PFN_GetMySlotNumber    g_pfnGetMySlotNumber    = NULL;
+
+// FASE 5 (S91) creature engine runtime state.
+static PFN_CreateEventCreature g_pfnCreateEventCreature = NULL;
+static PFN_SendOtherReliable   g_pfnSendOtherReliable   = NULL;
+static PFN_NetMsgCtor          g_pfnNetMsgCtor          = NULL;
+static PFN_NetMsgDtor          g_pfnNetMsgDtor          = NULL;
+static PFN_GetPlacement        g_pfnGetPlacement        = NULL;
+static PFN_GetPlayerField      g_pfnGetPlayerField      = NULL;
+static PFN_GetCreatureStr      g_pfnGetCreatureStr      = NULL; // entitiesmp
+static void** g_ppEngineNetwork = NULL;   // &_pNetwork export (engine global)
+static bool  g_bCreatureApiReady = false; // every pointer resolved + live
+// S92: the api gate is now RE-EVALUATED ON DEMAND (RixRefreshCreatureApi).
+// At DLL-load time *(_pNetwork) is still NULL because the engine creates
+// the network AFTER our boot init - the v1.7 gate was computed ONCE at
+// that dead moment, so every spawn path reported "api de criaturas no
+// lista" forever even with ALL 10 symbols resolved (all verified present
+// in the real engine.dll/entitiesmp.dll this session).
+static DWORD g_dwLastApiRefreshTick = 0;
+// The spawn request queue: ONE pending request (the panel button and the
+// F10 hotkey rarely overlap, and a second press while one is pending is a
+// user error worth reporting, not queueing). Packed as
+// (slot + 1) | (count << 16) so 0 means "empty" and slot 0 is encodable.
+static volatile LONG g_lSpawnPending = 0;
+// The result buffer (written by the game thread after each spawn, read by
+// the panel's WM_TIMER). CS-guarded because the string write is not atomic.
+static CRITICAL_SECTION g_csSpawnResult;
+static bool  g_bCsSpawnInit = false;
+static char  g_szSpawnResult[160] = "";
+static volatile LONG g_lSpawnResultSeq = 0;   // bumped per result (poll hint)
 
 // -----------------------------------------------------------------------------
 // Logging (append, flushed per line; located next to our DLL)
@@ -459,6 +895,118 @@ static void UnhookRixIat(DWORD iatAbsVA, FARPROC origFn)
         FlushInstructionCache(GetCurrentProcess(), slot, sizeof(void*));
     }
 }
+
+// -----------------------------------------------------------------------------
+// FASE 3 (S89): INLINE DETOURS on the two rix.exe lobby chat senders.
+//
+// Both SendChannelChat (0x460DF0, op 34) and SendFieldChatTCP (0x462090,
+// op 71) are thiscall(this, const char* text) ret 4 and start with the
+// SAME 8 position-independent bytes:
+//     55 8B EC B8 04 20 00 00    push ebp; mov ebp,esp; mov eax,0x2004
+// The 9th byte is `call __chkstk` (E8 rel32) — we do NOT steal it, so no
+// relocation is needed: the trampoline is a verbatim copy of the 8 bytes
+// plus an E9 back to fn+8, and the chkstk call keeps running inside the
+// original body. Patch = E9 hook + 3 NOP over the first 8 bytes.
+//
+// Safety (same discipline as every S84-S88 patch):
+//   * install only when the host base is the mapped 0x400000 build;
+//   * install only when the live prologue equals kSigChatSender byte for
+//     byte (client build mismatch -> SKIPPED, nothing touched);
+//   * the write is VirtualProtect + FlushInstructionCache, exactly the
+//     Raiber pattern (rix.exe .text has no CRC over itself: the S84 map
+//     showed the integrity system hashes FILES, never .text pages);
+//   * restore the stolen bytes on DLL_PROCESS_DETACH.
+// The hooks are RIX_HOOKCC fastcall (the S83 ABI trick): entry stack is
+// [ret][text] with ECX=self, exactly what __fastcall(self, dummy, text)
+// receives; __fastcall cleans its stack args (ret 4) like the thiscall
+// original. Pass-through calls the trampoline through a __thiscall
+// pointer: its own ret 4 cleans OUR pushed copy of text, and our hook's
+// ret 4 cleans the ORIGINAL caller's argument — the stack stays balanced
+// on both the swallow and the pass-through path.
+// -----------------------------------------------------------------------------
+static bool RixInstallDetour(RixDetour* d, DWORD fnVA, const void* hookFn,
+                             const char* tag, const BYTE* sig /* 8 bytes */)
+{
+    BYTE* rixBase = (BYTE*)GetModuleHandle(NULL);
+    if ((DWORD)rixBase != kRixImageBase) {
+        LogLine("detour %s SKIPPED: host base 0x%08X != mapped 0x%08X",
+                tag, (DWORD)rixBase, kRixImageBase);
+        return false;
+    }
+    BYTE* target = rixBase + (fnVA - kRixImageBase);
+    if (memcmp(target, sig, 8) != 0) {
+        LogLine("detour %s SKIPPED: prologue at 0x%08X is not the mapped "
+                "build (got %02X %02X %02X %02X...)",
+                tag, fnVA, target[0], target[1], target[2], target[3]);
+        return false;
+    }
+    d->tramp = (BYTE*)VirtualAlloc(NULL, 32, MEM_COMMIT | MEM_RESERVE,
+                                   PAGE_EXECUTE_READWRITE);
+    if (!d->tramp) {
+        LogLine("detour %s FAIL: VirtualAlloc trampoline", tag);
+        return false;
+    }
+    memcpy(d->tramp, sig, 8);
+    d->tramp[8] = 0xE9;                       // jmp fn+8
+    *(DWORD*)(d->tramp + 9) = (DWORD)(target + 8) - (DWORD)(d->tramp + 13);
+    FlushInstructionCache(GetCurrentProcess(), d->tramp, 16);
+
+    memcpy(d->orig, sig, 8);
+    DWORD oldProt = 0;
+    if (!VirtualProtect(target, 8, PAGE_EXECUTE_READWRITE, &oldProt)) {
+        LogLine("detour %s FAIL: VirtualProtect on 0x%08X", tag, fnVA);
+        VirtualFree(d->tramp, 0, MEM_RELEASE); d->tramp = NULL;
+        return false;
+    }
+    target[0] = 0xE9;                          // jmp hookFn
+    *(DWORD*)(target + 1) = (DWORD)hookFn - (DWORD)target - 5;
+    target[5] = target[6] = target[7] = 0x90;  // pad the stolen 8 bytes
+    VirtualProtect(target, 8, oldProt, &oldProt);
+    FlushInstructionCache(GetCurrentProcess(), target, 8);
+
+    d->fnVA = fnVA;
+    d->hookFn = hookFn;
+    d->installed = true;
+    LogLine("detour %s OK: 0x%08X -> 0x%08X (tramp 0x%08X)",
+            tag, fnVA, (DWORD)hookFn, (DWORD)d->tramp);
+    return true;
+}
+
+static void RixRemoveDetour(RixDetour* d, const char* tag)
+{
+    if (!d->installed) return;
+    BYTE* rixBase = (BYTE*)GetModuleHandle(NULL);
+    if ((DWORD)rixBase == kRixImageBase) {
+        BYTE* target = rixBase + (d->fnVA - kRixImageBase);
+        // only restore if the patch is still OURS (identity: the jmp must
+        // still land exactly on our hook — nobody re-patched underneath)
+        __try {
+            if (target[0] == 0xE9 && d->hookFn &&
+                (const void*)((DWORD)target + 5 +
+                              *(DWORD*)(target + 1)) == d->hookFn) {
+                DWORD oldProt = 0;
+                if (VirtualProtect(target, 8, PAGE_EXECUTE_READWRITE,
+                                   &oldProt)) {
+                    memcpy(target, d->orig, 8);
+                    VirtualProtect(target, 8, oldProt, &oldProt);
+                    FlushInstructionCache(GetCurrentProcess(), target, 8);
+                }
+            } else {
+                LogLine("detour %s NOT ours anymore (left untouched)", tag);
+            }
+        } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    }
+    d->installed = false;
+    // the trampoline stays allocated until process death on purpose: a
+    // thread may be executing it right now during shutdown.
+    LogLine("detour %s removed", tag);
+}
+
+// The hooks (forward decls — defined with the FASE 3 code below).
+static void RIX_HOOKCC Hook_SendChannelChat(void* self, void* edx,
+                                            const char* text);
+static void RIX_HOOKCC Hook_SendFieldChatTCP(void* self, void* edx,
+                                             const char* text);
 
 // -----------------------------------------------------------------------------
 // S85 INTEGRITY HASH PATCH — the REAL fix for "game closes at selection"
@@ -676,6 +1224,9 @@ static void RIX_HOOKCC Hook_SendChatDataInGame(void* self, void* /*edx*/,
     if (self) g_pCNetInstance = self;     // keep the freshest CNet (learn)
     if (flag) g_dwChatFlag = (DWORD)flag; // S87: mirror the REAL chat flag
     if (text && text[0]) {
+        // FASE 3: remember the context — replies and hotkeys route by it
+        g_eChatCtx = RIX_CTX_MATCH;
+        g_eLastChatCtx = RIX_CTX_MATCH;
         // FASE 2: try the /rix console FIRST. A consumed line is executed
         // client-side and NEVER reaches the server — which mirrors the
         // server's own Op_FieldChat behaviour (unknown "/" lines are
@@ -743,6 +1294,669 @@ static void SendInGameChat(const char* msg)
         LogLine("send-chat TX ok (flag=%d): \"%s\"", (int)g_dwChatFlag, msg);
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         LogLine("send-chat SEH exception (ignored)");
+    }
+}
+
+// -----------------------------------------------------------------------------
+// FASE 3 (S89): the LOBBY / ROOM halves.
+//
+// Hooks: the game calls SendChannelChat(0x460DF0) when a line is typed in
+// the CHANNEL chat box and SendFieldChatTCP(0x462090) for the ROOM chat
+// box (both pre-match; in-match chat is the FASE 1-2 UDP path). Our detour
+// runs on the game/UI thread: /rix lines are parsed+executed+swallowed,
+// anything else passes through to the trampoline untouched.
+// -----------------------------------------------------------------------------
+// forward decls (definitions live with the FASE 2 / S87 code below)
+static void RixPrintLocal(const char* sender, const char* text);
+static bool RixEqI(const char* a, const char* b);
+
+// rix.exe absolute VA -> runtime pointer (rebase-checked, NULL on any doubt)
+static BYTE* RixVa(DWORD absVA)
+{
+    BYTE* rixBase = (BYTE*)GetModuleHandle(NULL);
+    if (!rixBase || (DWORD)rixBase != kRixImageBase) return NULL;
+    return rixBase + (absVA - kRixImageBase);
+}
+
+// The handler object (== the world-net object). NULL until the world
+// connection is initialized; read LAZILY every time.
+static void* RixHandlerObj()
+{
+    DWORD* pp = (DWORD*)RixVa(kRixHandlerObjPtr);
+    if (!pp) return NULL;
+    DWORD obj = 0;
+    __try { obj = *pp; } __except(EXCEPTION_EXECUTE_HANDLER) { obj = 0; }
+    if (!obj) return NULL;
+    // vtable sanity: the ctor 0x426570 stores 0x600804 into [obj]
+    DWORD vt = 0;
+    __try { vt = *(DWORD*)obj; } __except(EXCEPTION_EXECUTE_HANDLER) { vt = 0; }
+    DWORD wantVt = (DWORD)RixVa(kRixVtableVA);
+    if (!vt || !wantVt || vt != wantVt) return NULL;
+    return (void*)obj;
+}
+
+static void* RixWorldNetObj()
+{
+    DWORD* pp = (DWORD*)RixVa(kRixWorldNetPtr);
+    if (!pp) return NULL;
+    DWORD obj = 0;
+    __try { obj = *pp; } __except(EXCEPTION_EXECUTE_HANDLER) { obj = 0; }
+    return obj ? (void*)obj : NULL;
+}
+
+// ---- LOCAL DISPLAY (lobby/room chat box) -----------------------------------
+// Both vt methods are STATE-GATED inside the game (channel line checks
+// screen state 0x17, room line checks 0x1F): calling them on the wrong
+// screen is a silent no-op, and both are SEH-guarded here as well.
+// slot=0 on the channel line is the "plain line, no name lookup" branch
+// (verified at 0x40D536: CTString(text) -> chatbox add 0x572470).
+static bool RixPrintChannelLine(const char* text)
+{
+    void* obj = RixHandlerObj();
+    if (!obj) return false;
+    PFN_VtChannelLine fn =
+        *(PFN_VtChannelLine*)((BYTE*)*(DWORD*)obj + kVtOff_ChannelLine);
+    if (!fn) return false;
+    __try {
+        fn(obj, 0, 0, text);
+        LogLine("lobby-print ok (vt+0x200)");
+        return true;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("lobby-print SEH (vt+0x200)");
+        return false;
+    }
+}
+
+// Room line: (our own seat -> "MyName: text" like a typed line). Seat comes
+// from engine GetMySlotNumber(GetGlobalFieldInfo()); 0 if unavailable.
+static bool RixPrintRoomLine(const char* text)
+{
+    void* obj = RixHandlerObj();
+    if (!obj) return false;
+    unsigned char seat = 0;
+    if (g_pfnGetGlobalFieldInfo && g_pfnGetMySlotNumber) {
+        __try {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) seat = g_pfnGetMySlotNumber(fi);
+        } __except(EXCEPTION_EXECUTE_HANDLER) { seat = 0; }
+    }
+    PFN_VtRoomLine fn =
+        *(PFN_VtRoomLine*)((BYTE*)*(DWORD*)obj + kVtOff_RoomLine);
+    if (!fn) return false;
+    __try {
+        fn(obj, seat, text);
+        LogLine("room-print ok (vt+0x290 seat=%d)", (int)seat);
+        return true;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("room-print SEH (vt+0x290)");
+        return false;
+    }
+}
+
+// ---- FAKE RX FRAME (thread-safe display from OUR hotkey thread) ------------
+// The game's main thread pumps the RX queue (0x470EA0) and dispatches every
+// node through 0x46F850; a code-34 node with [slot=0][flag=0][text] draws
+// exactly like a real received channel chat line, and a code-71 node with
+// [seat][text] draws like a room line. We allocate the node with the game's
+// own layout {u16 code; u16 len; char data[0x2000]; node* next} and link it
+// at the tail under the game's RX critical section — the display then
+// happens ON the game thread, so this is safe to call from ANY thread
+// (this is the ONLY display route the hotkey thread may use).
+static bool RixQueueChatLine(WORD code, const void* data, WORD dataLen)
+{
+    void* obj = RixWorldNetObj();
+    if (!obj) return false;
+    if (!data || !dataLen) return false;
+    if (dataLen > 0x2000) return false;
+    BYTE* node = (BYTE*)calloc(1, 0x2008);    // zeroed: next=NULL
+    if (!node) return false;
+    *(WORD*)(node + 0) = code;
+    *(WORD*)(node + 2) = dataLen;
+    memcpy(node + 4, data, dataLen);
+    __try {
+        EnterCriticalSection((CRITICAL_SECTION*)((BYTE*)obj +
+                                                kWorldOff_CryptoCs));
+        DWORD* pHead = (DWORD*)((BYTE*)obj + kWorldOff_RxHead);
+        DWORD* pTail = (DWORD*)((BYTE*)obj + kWorldOff_RxTail);
+        if (*pTail) *(DWORD*)(*pTail + 0x2004) = (DWORD)node;
+        else        *pHead = (DWORD)node;
+        *pTail = (DWORD)node;
+        LeaveCriticalSection((CRITICAL_SECTION*)((BYTE*)obj +
+                                                 kWorldOff_CryptoCs));
+        LogLine("rx-queue ok (code=%d len=%d)", (int)code, (int)dataLen);
+        return true;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("rx-queue SEH (node dropped)");
+        free(node);
+        return false;
+    }
+}
+
+// Queue a channel line (code 34, slot 0 = plain line, no name lookup).
+static bool RixQueueChannelLine(const char* text)
+{
+    if (!text) return false;
+    size_t n = strlen(text);
+    if (n > 120) n = 120;
+    char data[128];
+    data[0] = 0;                              // channelSlot 0
+    data[1] = 0;                              // flag 0
+    memcpy(data + 2, text, n);
+    data[2 + n] = 0;                          // CString terminator
+    return RixQueueChatLine(kLobbyCode_ChannelChat, data, (WORD)(2 + n + 1));
+}
+
+// Queue a room line (code 71, [own seat][text] — the 0x463A50 handler reads
+// data[0]=seat and data+1=text). Own seat via engine GetMySlotNumber.
+static bool RixQueueRoomLine(const char* text)
+{
+    if (!text) return false;
+    unsigned char seat = 0;
+    if (g_pfnGetGlobalFieldInfo && g_pfnGetMySlotNumber) {
+        __try {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi) seat = g_pfnGetMySlotNumber(fi);
+        } __except(EXCEPTION_EXECUTE_HANDLER) { seat = 0; }
+    }
+    size_t n = strlen(text);
+    if (n > 120) n = 120;
+    char data[128];
+    data[0] = (char)seat;
+    memcpy(data + 1, text, n);
+    data[1 + n] = 0;
+    return RixQueueChatLine(71, data, (WORD)(1 + n + 1));
+}
+
+// ASYNC echo for the hotkey thread ONLY (never touches the UI directly):
+// channel line in lobby context, room line in room context, nothing
+// elsewhere (the game state-gates the handlers anyway).
+static void RixEchoAsync(const char* text)
+{
+    char line[140];
+    snprintf(line, sizeof(line), "[RiXGM] %s", text);
+    line[sizeof(line) - 1] = 0;
+    if (g_eLastChatCtx == RIX_CTX_ROOM) RixQueueRoomLine(line);
+    else                                RixQueueChannelLine(line);
+}
+
+// ---- FASE 5 (S91): THE CREATURE ENGINE --------------------------------------
+//
+// Everything below mirrors the retail master-golem spawn code
+// (entitiesmp 0x3513032D..0x351303C5) instruction for instruction:
+//   placement from a live entity (we use OUR player instead of the
+//   "Player Start - EVENTMONSTER" marker), GetCreatureStr(slot) for the
+//   class name, CreateEventCreature(session, pl, cls), then the created
+//   entity serializes itself into a CNetMessage (vtable slot 1) and the
+//   message goes out as opcode 0x309 through SendToOtherClientReliable.
+// The receiving clients re-create the creature with the game's own code,
+// exactly like they re-create the golem every round.
+
+static bool RixIsInMatch();      // defined with the context probes below
+// Queue a NOTICE line (code 99): draws "[GM] <text>" through vt[192].
+// Unlike the channel (state 0x17) and room (state 0x1F) chat handlers,
+// the notice handler ONLY checks that the handler object exists - it
+// renders in EVERY context (that is how real /aviso notices reach you in
+// a match). Payload = [text][0] (the case-99 thunk lstrcpyA's it into a
+// 0x88 stack buffer - we cap at 120). Thread-safe by design: this uses
+// the SAME RX-queue-under-CS route as the channel/room lines.
+static bool RixQueueNoticeLine(const char* text)
+{
+    if (!text) return false;
+    size_t n = strlen(text);
+    if (n > 120) n = 120;
+    char data[128];
+    memcpy(data, text, n);
+    data[n] = 0;
+    return RixQueueChatLine(99, data, (WORD)(n + 1));
+}
+
+// Normalize a user-supplied creature id: the game's own wire format
+// carries the ITEM id (0x1F40 + slot) but GetCreatureStr takes the SLOT.
+// We accept both (>= 0x1F40 = item id, else slot) exactly like /rix spawn.
+static int RixCreatureSlotFromId(int id)
+{
+    if (id >= 0x1F40) id -= 0x1F40;
+    if (id < 0) id = 0;
+    if (id > 250) id = 250;                   // creatures.dat sanity bound
+    return id;
+}
+
+// S92 FIX (the "api de criaturas no lista" bug): re-evaluate the creature
+// api gate ON DEMAND. Cheap + idempotent: re-reads the _pNetwork global
+// (the engine fills it once the network comes up), recomputes g_pCNet-
+// Instance and the readiness flag. Called from every spawn entry point
+// and from a ~1 Hz self-heal inside the pump heartbeat, so the api turns
+// READY by itself the moment the engine is alive.
+static bool RixRefreshCreatureApi(bool bForce)
+{
+    if (g_bCreatureApiReady && !bForce) {
+        DWORD now = GetTickCount();
+        if (now - g_dwLastApiRefreshTick < 1000) return true;
+    }
+    g_dwLastApiRefreshTick = GetTickCount();
+    if (g_ppEngineNetwork) {
+        void* pNet = NULL;
+        __try { pNet = *g_ppEngineNetwork; }
+        __except(EXCEPTION_EXECUTE_HANDLER) { pNet = NULL; }
+        void* pCNet = pNet ? (void*)((BYTE*)pNet + 0x119C) : NULL;
+        if (pCNet && pCNet != g_pCNetInstance) {
+            g_pCNetInstance = pCNet;
+            LogLine("api: _pNetwork vivo (CNet=0x%08X)", (DWORD)pCNet);
+        } else if (!pCNet && g_pCNetInstance) {
+            g_pCNetInstance = NULL;             // engine tore it down
+        }
+    }
+    g_bCreatureApiReady =
+        g_pfnCreateEventCreature && g_pfnSendOtherReliable &&
+        g_pfnNetMsgCtor && g_pfnNetMsgDtor && g_pfnGetPlacement &&
+        g_pfnGetPlayerField && g_pfnGetCreatureStr &&
+        g_pfnGetGlobalFieldInfo && g_pfnIsGamePlaying &&
+        g_ppEngineNetwork && g_pCNetInstance;
+    return g_bCreatureApiReady;
+}
+
+// S92: name the ONE thing that is missing (status lines get precise).
+static const char* RixCreatureApiMissing()
+{
+    if (!g_pfnCreateEventCreature) return "CreateEventCreature (engine)";
+    if (!g_pfnSendOtherReliable)   return "SendToOtherClientReliable (engine)";
+    if (!g_pfnNetMsgCtor || !g_pfnNetMsgDtor) return "CNetMessage ctor/dtor";
+    if (!g_pfnGetPlacement)        return "GetPlacement (engine)";
+    if (!g_pfnGetPlayerField)      return "GetPlayer@FieldInfo (engine)";
+    if (!g_pfnGetCreatureStr)      return "GetCreatureStr (entitiesmp)";
+    if (!g_pfnGetGlobalFieldInfo || !g_pfnIsGamePlaying)
+                                   return "sondas FieldInfo (engine)";
+    if (!g_ppEngineNetwork)        return "_pNetwork (engine)";
+    if (!g_pCNetInstance)          return "CNet NULL (conectate primero)";
+    return "";
+}
+
+// Publish a spawn result (game thread writes; the panel polls). Also
+// logged. Called after every execute attempt.
+static void RixSpawnReport(const char* fmt, ...)
+{
+    char buf[160];
+    va_list ap; va_start(ap, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    buf[sizeof(buf) - 1] = 0;
+    if (g_bCsSpawnInit) EnterCriticalSection(&g_csSpawnResult);
+    strncpy(g_szSpawnResult, buf, sizeof(g_szSpawnResult) - 1);
+    g_szSpawnResult[sizeof(g_szSpawnResult) - 1] = 0;
+    if (g_bCsSpawnInit) LeaveCriticalSection(&g_csSpawnResult);
+    InterlockedIncrement(&g_lSpawnResultSeq);
+    LogLine("spawn: %s", buf);
+}
+
+// THE EXECUTOR - GAME THREAD ONLY (called from the /rix chat console
+// directly, or from the pump drain below). SEH-guarded end to end: any
+// surprise inside the engine simply reports and returns false.
+static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
+{
+    char rep[160];
+    if (!RixRefreshCreatureApi(true)) {          // S92: live re-check
+        RixSpawnReport("api incompleta: falta %s",
+                       RixCreatureApiMissing());
+        return false;
+    }
+    if (!RixIsInMatch()) {
+        RixSpawnReport("solo dentro de una PARTIDA (en partida se invoca)");
+        return false;
+    }
+    if (count < 1) count = 1;
+    if (count > 9)  count = 9;
+    slot = RixCreatureSlotFromId(slot);
+
+    int made = 0;
+    __try {
+        void* fi = g_pfnGetGlobalFieldInfo();
+        if (!fi) { RixSpawnReport("FieldInfo no disponible"); return false; }
+        unsigned char mySlot = 0;
+        __try { mySlot = *(unsigned char*)((BYTE*)fi + kFieldOff_MySlot); }
+        __except(EXCEPTION_EXECUTE_HANDLER) { mySlot = 0; }
+        void* me = g_pfnGetPlayerField(fi, mySlot);
+        if (!me) { RixSpawnReport("jugador propio no encontrado (slot %d)",
+                                  (int)mySlot); return false; }
+        void* pNet = NULL;
+        __try { pNet = *g_ppEngineNetwork; }
+        __except(EXCEPTION_EXECUTE_HANDLER) { pNet = NULL; }
+        if (!pNet) { RixSpawnReport("_pNetwork sin instancia"); return false; }
+        void* session = *(void**)((BYTE*)pNet + kNetOff_SessionState);
+        if (!session) { RixSpawnReport("CSessionState no disponible");
+                        return false; }
+
+        // the class name (CTString is one char* wide; GetCreatureStr
+        // CTString-constructs into our buffer - dtor it after the spawn)
+        void* cls[1] = { NULL };
+        g_pfnGetCreatureStr(cls, (unsigned long)slot);
+        const char* clsName = (const char*)cls[0];
+        LogLine("spawn: slot=%d cls=\"%s\" session=0x%08X",
+                slot, clsName ? clsName : "(null)", (DWORD)session);
+        if (!clsName || !clsName[0]) {
+            if (cls[0]) g_pfnCTStringDtor(cls);
+            RixSpawnReport("slot %d no mapea a clase (criatura inexistente?)",
+                           slot);
+            return false;
+        }
+
+        for (int i = 0; i < count; ++i) {
+            // my placement, copied out of the player entity, with a small
+            // x-offset so multi spawns do not stack inside each other
+            // (CPlacement3D = 3 floats pos + 3 floats rotation = 24 bytes)
+            BYTE pl[24];
+            void* ppl = g_pfnGetPlacement(me);
+            if (!ppl) break;
+            memcpy(pl, ppl, sizeof(pl));
+            *(float*)(pl + 0) += 2.0f * (float)i;
+
+            void* ent = g_pfnCreateEventCreature(session, pl, cls);
+            if (!ent) {
+                RixSpawnReport("CreateEventCreature devolvio NULL (slot %d, "
+                               "intento %d/%d)", slot, i + 1, count);
+                break;
+            }
+            ++made;
+            if (broadcast) {
+                // retail serialize + broadcast: entity->vt[1](msg) then
+                // SendToOtherClientReliable(CNet, 0x309, &msg)
+                void* msg = calloc(1, kCbNetMessage + 0x10);
+                if (msg) {
+                    __try {
+                        g_pfnNetMsgCtor(msg);
+                        void** vt = *(void***)ent;
+                        if (vt && vt[1])
+                            ((PFN_EntitySerialize)vt[1])(ent, msg);
+                        if (g_pCNetInstance)
+                            g_pfnSendOtherReliable(g_pCNetInstance,
+                                                   kNetCode_CreatureEvent, msg);
+                        LogLine("spawn: ent=0x%08X TX 0x309 ok",
+                                (DWORD)ent);
+                    } __except(EXCEPTION_EXECUTE_HANDLER) {
+                        LogLine("spawn: TX SEH (ent local creada, broadcast "
+                                "fallido)");
+                    }
+                    g_pfnNetMsgDtor(msg);
+                    free(msg);
+                }
+            }
+        }
+        if (cls[0]) g_pfnCTStringDtor(cls);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        RixSpawnReport("SEH dentro del motor (spawn abortado)");
+        return false;
+    }
+    if (made > 0) {
+        snprintf(rep, sizeof(rep), "OK: %d x slot %d%s", made, slot,
+                 broadcast ? " (TX 0x309)" : " (local)");
+        RixSpawnReport("%s", rep);
+        return true;
+    }
+    return false;
+}
+
+// Queue a spawn from ANY thread (panel button / hotkey). The request is
+// drained ON THE GAME THREAD by the pump detour below - entity creation
+// never runs on our threads. Returns false when a request is already
+// pending (the caller reports it).
+static bool RixQueueSpawn(int slot, int count)
+{
+    if (!RixRefreshCreatureApi(false)) return false;  // S92: live gate
+    if (count < 1) count = 1;
+    if (count > 9)  count = 9;
+    LONG packed = (LONG)((slot + 1) | (count << 16));
+    LONG prev = InterlockedExchange(&g_lSpawnPending, packed);
+    if (prev != 0) {                            // something still queued
+        InterlockedExchange(&g_lSpawnPending, prev);   // restore, not ours
+        return false;
+    }
+    return true;
+}
+
+// The pump detour hook (GAME THREAD, every frame). Drains the queue, then
+// calls the trampoline - the stack discipline is identical to the S89
+// chat detours: our hook is a plain cdecl void(void); the trampoline
+// re-executes the stolen prologue bytes (mov eax,[0x685320]; push edi;
+// xor edi,edi) and tail-jumps to fn+8, the pump's own epilogue pops the
+// edi the trampoline pushed and returns into our hook, and our ret hands
+// control back to the main loop. Balanced on every path.
+static void RixHookRxPump()
+{
+    // S92 self-heal: while the api is not ready, re-check ~1 Hz (the
+    // engine fills _pNetwork AFTER our boot init - the exact bug that
+    // kept "api de criaturas no lista" stuck in v1.7).
+    if (!g_bCreatureApiReady &&
+        GetTickCount() - g_dwLastApiRefreshTick > 1000)
+        RixRefreshCreatureApi(false);
+    LONG v = InterlockedExchange(&g_lSpawnPending, 0);
+    if (v != 0) {
+        int slot = (int)(v & 0xFFFF) - 1;
+        int count = (int)(v >> 16);
+        if (count < 1 || count > 9) count = 1;
+        if (slot >= 0) RixSpawnCreatureExecute(slot, count, true);
+    }
+    if (g_detPump.tramp) {
+        ((void(*)())g_detPump.tramp)();
+    }
+    // tramp missing = cannot happen (detour only fires when installed),
+    // but NEVER crash the main loop: falling through returns to the
+    // original caller with the pump skipped for this frame only.
+}
+
+// ---- CONTEXT-AWARE REPLY (RixReply calls this first in lobby/room) ---------
+// From the detour we are on the game thread -> direct vt call (instant).
+// From the hotkey thread -> the RX queue (next-frame display). We cannot
+// know the caller here, so try the direct call first (it is state-gated
+// anyway) and queue a fallback line if it did not land. The "[RiXGM] "
+// prefix is part of the text in the lobby/room (the game draws the raw
+// line; the PCM path adds its own "sender:" formatting).
+static void RixPrintCtx(const char* text)
+{
+    char line[140];
+    snprintf(line, sizeof(line), "[RiXGM] %s", text);
+    line[sizeof(line) - 1] = 0;
+    if (g_eChatCtx == RIX_CTX_LOBBY) {
+        if (RixPrintChannelLine(line)) return;
+        RixQueueChannelLine(line);            // fallback (async, any thread)
+        return;
+    }
+    if (g_eChatCtx == RIX_CTX_ROOM) {
+        if (RixPrintRoomLine(line)) return;
+        RixQueueRoomLine(line);               // fallback (async)
+        return;
+    }
+    RixPrintLocal("[RiXGM]", text);           // in-match / default (S87)
+}
+
+// ---- INJECTION (GM hotkeys, /rix announce, macros, F7) ---------------------
+// Calling the ORIGINAL sender entry is the safest possible injection: the
+// game builds the opcode packet, advances the seq, AES-chunks, frames and
+// flushes it with its OWN code — zero wire crafting on our side, so a seq
+// desync is impossible by construction. Entry verified against the
+// signature at install time (g_bLobbyFnVerified/g_bRoomFnVerified).
+static void RixCallLobbyChat(const char* msg)
+{
+    if (!msg || !msg[0]) return;
+    if (strlen(msg) > 120) {                  // same cap discipline as S86
+        LogLine("lobby-send dropped: len %d > 120 cap", (int)strlen(msg));
+        return;
+    }
+    BYTE* fn = RixVa(kRixFn_SendChannelChat);
+    void* self = RixWorldNetObj();
+    if (!fn || !g_bLobbyFnVerified || !self) {
+        LogLine("lobby-send skipped: fn=%p verified=%d world=0x%08X "
+                "(no world connection yet?)", fn, (int)g_bLobbyFnVerified,
+                (DWORD)self);
+        return;
+    }
+    // skip our own socket-validity gate: the sender itself is harmless when
+    // the link is down, but we avoid pointless queued frames when clearly
+    // disconnected (socket field readable and zero).
+    __try {
+        DWORD sock = *(DWORD*)((BYTE*)self + kWorldOff_Socket);
+        if (sock == 0) { LogLine("lobby-send skipped: socket down"); return; }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    __try {
+        ((PFN_RixChatSend)fn)(self, msg);
+        LogLine("lobby-send TX ok (op34): \"%s\"", msg);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("lobby-send SEH (ignored)");
+    }
+}
+
+static void RixCallRoomChat(const char* msg)
+{
+    if (!msg || !msg[0]) return;
+    if (strlen(msg) > 120) {
+        LogLine("room-send dropped: len %d > 120 cap", (int)strlen(msg));
+        return;
+    }
+    BYTE* fn = RixVa(kRixFn_SendFieldChatTCP);
+    void* self = RixWorldNetObj();
+    if (!fn || !g_bRoomFnVerified || !self) {
+        LogLine("room-send skipped: fn=%p verified=%d world=0x%08X",
+                fn, (int)g_bRoomFnVerified, (DWORD)self);
+        return;
+    }
+    __try {
+        DWORD sock = *(DWORD*)((BYTE*)self + kWorldOff_Socket);
+        if (sock == 0) { LogLine("room-send skipped: socket down"); return; }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    __try {
+        ((PFN_RixChatSend)fn)(self, msg);
+        LogLine("room-send TX ok (op71): \"%s\"", msg);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("room-send SEH (ignored)");
+    }
+}
+
+// S92: the REAL room kick. Calls the client's own op-64 sender
+// (kRixFn_SendRoomKick - the exact function the vanilla room UI uses
+// when the master kicks a seat): the game itself builds the frame,
+// advances the seq, AES-chunks and flushes - zero wire crafting. Server
+// side: opcode 64, data[0]=seat, TryKickFieldMember = master-only.
+// Thread discipline identical to every other send (SEH + socket gated).
+static bool RixSendRoomKick(int seat)
+{
+    if (seat < 0 || seat > 15) {
+        LogLine("kick-send dropped: asiento %d fuera de rango (0..15)", seat);
+        return false;
+    }
+    BYTE* fn = RixVa(kRixFn_SendRoomKick);
+    void* self = RixWorldNetObj();
+    if (!fn || !g_bKickFnVerified || !self) {
+        LogLine("kick-send skipped: fn=%p sig=%d world=0x%08X "
+                "(todavia no conectado?)", fn, (int)g_bKickFnVerified,
+                (DWORD)self);
+        return false;
+    }
+    __try {
+        DWORD sock = *(DWORD*)((BYTE*)self + kWorldOff_Socket);
+        if (sock == 0) { LogLine("kick-send skipped: socket down"); return false; }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    __try {
+        ((PFN_RixRoomKick)fn)(self, (unsigned char)seat);
+        LogLine("kick-send TX ok (op64 asiento=%d)", seat);
+        return true;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("kick-send SEH (ignorado)");
+        return false;
+    }
+}
+
+// Is a match running right now (engine FieldInfo probe)?
+static bool RixIsInMatch()
+{
+    if (g_pfnGetGlobalFieldInfo && g_pfnIsGamePlaying) {
+        __try {
+            void* fi = g_pfnGetGlobalFieldInfo();
+            if (fi && g_pfnIsGamePlaying(fi)) return true;
+        } __except(EXCEPTION_EXECUTE_HANDLER) { }
+    }
+    return false;
+}
+
+// Route a text through the right wire for the CURRENT context.
+static void RixSendText(const char* msg)
+{
+    if (g_eChatCtx == RIX_CTX_LOBBY)      RixCallLobbyChat(msg);
+    else if (g_eChatCtx == RIX_CTX_ROOM)  RixCallRoomChat(msg);
+    else                                  SendInGameChat(msg);
+}
+
+// Route a text with an explicit destination ("auto" decides with the engine
+// probe + the last chat context the hooks saw — what the user would have
+// typed into). Used by the GM hotkeys.
+static void RixSendTextWhere(const char* msg, const char* where)
+{
+    if (where && RixEqI(where, "lobby"))      RixCallLobbyChat(msg);
+    else if (where && RixEqI(where, "room"))  RixCallRoomChat(msg);
+    else if (where && RixEqI(where, "match")) SendInGameChat(msg);
+    else if (RixIsInMatch())                  SendInGameChat(msg);
+    else if (g_eLastChatCtx == RIX_CTX_ROOM)  RixCallRoomChat(msg);
+    else                                      RixCallLobbyChat(msg);
+}
+
+// ---- THE HOOKS --------------------------------------------------------------
+// Channel lines may carry the DISPLAY prefix the chat box prepends
+// ("CharName: text" — the server's own command parser accepts both
+// formats, cf. TryExtractCommand positions [0] and [colon+1]). We mirror
+// that: try the raw line first, then the part after the first ':'.
+static bool RixTryCommandRelay(const char* text)
+{
+    if (!text) return false;
+    if (RixTryCommand(text)) return true;
+    const char* c = strchr(text, ':');
+    if (c) {
+        ++c;
+        while (*c == ' ' || *c == '\t') ++c;
+        if (*c) return RixTryCommand(c);
+    }
+    return false;
+}
+
+static void RIX_HOOKCC Hook_SendChannelChat(void* self, void* /*edx*/,
+                                            const char* text)
+{
+    if (text && text[0]) {
+        g_eChatCtx = RIX_CTX_LOBBY;
+        g_eLastChatCtx = RIX_CTX_LOBBY;
+        if (RixTryCommandRelay(text)) return;   // swallowed: never leaves
+        char buf[160]; size_t i = 0;
+        for (; text[i] && i < sizeof(buf)-1; ++i) {
+            buf[i] = (text[i] >= 0x20 && text[i] < 0x7F) ? text[i] : '?';
+        }
+        buf[i] = 0;
+        LogLine("lobby-chat (op34) self=0x%08X text=\"%s\"",
+                (DWORD)self, buf);
+    }
+    if (g_detLobby.tramp) {
+        ((PFN_RixChatSend)(void*)g_detLobby.tramp)(self, text);
+    } else {
+        // cannot happen (the detour only fires when the tramp exists), but
+        // never crash the chat: drop + log.
+        LogLine("lobby-chat DROPPED: trampoline missing");
+    }
+}
+
+static void RIX_HOOKCC Hook_SendFieldChatTCP(void* self, void* /*edx*/,
+                                             const char* text)
+{
+    if (text && text[0]) {
+        g_eChatCtx = RIX_CTX_ROOM;
+        g_eLastChatCtx = RIX_CTX_ROOM;
+        if (RixTryCommandRelay(text)) return;   // swallowed: never leaves
+        char buf[160]; size_t i = 0;
+        for (; text[i] && i < sizeof(buf)-1; ++i) {
+            buf[i] = (text[i] >= 0x20 && text[i] < 0x7F) ? text[i] : '?';
+        }
+        buf[i] = 0;
+        LogLine("room-chat (op71) self=0x%08X text=\"%s\"",
+                (DWORD)self, buf);
+    }
+    if (g_detRoom.tramp) {
+        ((PFN_RixChatSend)(void*)g_detRoom.tramp)(self, text);
+    } else {
+        LogLine("room-chat DROPPED: trampoline missing");
     }
 }
 
@@ -1034,7 +2248,10 @@ static void RixReply(const char* fmt, ...)
     vsnprintf(body, sizeof(body), fmt, ap);
     va_end(ap);
     body[sizeof(body) - 1] = 0;
-    RixPrintLocal("[RiXGM]", body);
+    // FASE 3: in the lobby/room the console replies are drawn in the
+    // CORRESPONDING chat box (vt display / RX queue); in-match (and as a
+    // universal fallback) the S87 local PCM printer is used.
+    RixPrintCtx(body);
 }
 
 static int RixMacrosInUse()
@@ -1048,10 +2265,13 @@ static void RixCmdHelp()
 {
     RixReply("consola RiXGM - comandos (prefijo %s):", cfg_prefix);
     RixReply("help ver status echo test con announce f7 repeat log reload macros m1-m5");
+    RixReply("panel [on|off] - ventana GM (FASE 4, tecla INSERT)");
+    RixReply("spawn <slot|id> [n] | criaturas - criaturas FASE 5 (en partida)");
+    RixReply("kick <asiento> - kick REAL op64 (master de sala, en SALA)");
     RixReply("respuestas LOCALES (solo tu pantalla); announce/macros SI se envian");
-    RixReply("ej: %s echo hola | %s test | %s con | %s announce [EVENTO]",
+    RixReply("ej: %s echo hola | %s test | %s spawn 156 3 | %s criaturas",
              cfg_prefix, cfg_prefix, cfg_prefix, cfg_prefix);
-    RixReply("macros y prefijo se editan en RiXGM.ini ([macros] [commands])");
+    RixReply("fase 3: funciona en PARTIDA, SALA y CANAL; gmkeys en [gmkeys]");
 }
 
 static void RixCmdVersion()
@@ -1066,9 +2286,46 @@ static void RixCmdStatus()
     RixReply("hook=%d guard=%d hash=%d log=%d cnet=0x%08X",
              (int)g_bHookInstalled, (int)g_bExitGuardOn, (int)g_bHashPatched,
              (int)cfg_log, (DWORD)g_pCNetInstance);
+    RixReply("detours: canal=%d sala=%d (op34/op71) ctx=%s",
+             (int)g_detLobby.installed, (int)g_detRoom.installed,
+             g_eChatCtx == RIX_CTX_LOBBY ? "LOBBY" :
+             g_eChatCtx == RIX_CTX_ROOM  ? "ROOM"  :
+             g_eChatCtx == RIX_CTX_MATCH ? "MATCH" : "-");
+    {
+        void* world = RixWorldNetObj();
+        void* hand  = RixHandlerObj();
+        DWORD sock  = 0;
+        if (world) {
+            __try { sock = *(DWORD*)((BYTE*)world + kWorldOff_Socket); }
+            __except(EXCEPTION_EXECUTE_HANDLER) { sock = 0; }
+        }
+        RixReply("world=0x%08X handler=0x%08X socket=%d",
+                 (DWORD)world, (DWORD)hand, (int)(sock != 0));
+    }
     RixReply("prefijo=%s macros=%d/%d f7=VK%02d (%s)", cfg_prefix,
              RixMacrosInUse(), kMaxMacros, cfg_keyAnnounce,
              cfg_announceText);
+    {
+        int nGm = 0;
+        for (int i = 0; i < kMaxGmKeys; ++i)
+            if (cfg_gmKey[i] && cfg_gmCmd[i][0]) ++nGm;
+        RixReply("gmkeys=%d/%d activos (vk+cmd en [gmkeys])", nGm, kMaxGmKeys);
+    }
+    // FASE 4: the panel state
+    RixReply("panel=%s ventana=%s tecla=VK%02d",
+             cfg_panelOn ? "ON" : "off",
+             g_hPanel ? (IsWindowVisible(g_hPanel) ? "visible" : "oculta") : "sin hilo",
+             (int)cfg_panelKey);
+    // FASE 5: the creature engine state (S92: live refresh + what misses)
+    RixRefreshCreatureApi(true);
+    RixReply("criaturas: api=%d (%s) heartbeat=%d default=%d (item %d) "
+             "x%d max=%d tecla=VK%02d",
+             (int)g_bCreatureApiReady,
+             g_bCreatureApiReady ? "LISTA" : RixCreatureApiMissing(),
+             (int)g_detPump.installed,
+             RixCreatureSlotFromId(cfg_creatureSlot),
+             RixCreatureSlotFromId(cfg_creatureSlot) + 0x1F40,
+             cfg_creatureCount, cfg_creatureMax, (int)cfg_creatureKey);
     // S88: the display-source health
     void* pCon = NULL;
     if (g_ppConsole) {
@@ -1120,9 +2377,17 @@ static void RixCmdTest()
 
     RixLogConsoleState("test-after");
 
-    SendInGameChat("[RiXGM] [T3] TRANSMITIDA al campo (solo la ven los demas)");
-    RixReply("[test] T3 TX enviada flag=%d - tu no la ves (diseno del motor)",
-             (int)g_dwChatFlag);
+    // T3: transmit through the CURRENT context's wire (FASE 3: lobby op34
+    // / room op71 / in-match UDP) — the OTHER players see this one.
+    if (g_eChatCtx == RIX_CTX_LOBBY)
+        RixCallLobbyChat("[RiXGM] [T3] TRANSMITIDA al canal (la ven todos)");
+    else if (g_eChatCtx == RIX_CTX_ROOM)
+        RixCallRoomChat("[RiXGM] [T3] TRANSMITIDA a la sala (la ven todos)");
+    else
+        SendInGameChat("[RiXGM] [T3] TRANSMITIDA al campo (solo la ven los demas)");
+    RixReply("[test] T3 TX enviada (contexto=%s) - el echo lo dibuja el server",
+             g_eChatCtx == RIX_CTX_LOBBY ? "LOBBY" :
+             g_eChatCtx == RIX_CTX_ROOM  ? "ROOM"  : "MATCH");
 }
 
 // S88 - dump the engine console (the chat box's data source).
@@ -1141,8 +2406,14 @@ static void RixCmdCon()
 static void RixCmdAnnounce(const char* rest)
 {
     if (!rest[0]) { RixReply("uso: %s announce <texto>", cfg_prefix); return; }
-    SendInGameChat(rest);      // raw text, no [RiXGM] prefix: it IS the notice
-    if (cfg_echoLocal) RixPrintLocal("anuncio", rest);   // S87: GM sees the TX
+    RixSendText(rest);         // FASE 3: routes by the current chat context
+    if (cfg_echoLocal) {
+        // S87: GM sees the TX; FASE 3: draw the echo in the active box too
+        if (g_eChatCtx == RIX_CTX_LOBBY || g_eChatCtx == RIX_CTX_ROOM)
+            RixPrintCtx(rest);
+        else
+            RixPrintLocal("anuncio", rest);
+    }
     LogLine("rix announce: \"%s\"", rest);
 }
 
@@ -1176,7 +2447,7 @@ static void RixCmdRepeat(const char* rest)
     while (*pEnd == ' ' || *pEnd == '\t') ++pEnd;
     if (!*pEnd) { RixReply("uso: %s repeat <1-%d> <texto>",
                            cfg_prefix, kMaxRepeat); return; }
-    for (long k = 0; k < n; ++k) SendInGameChat(pEnd);
+    for (long k = 0; k < n; ++k) RixSendText(pEnd);
     if (cfg_echoLocal) RixPrintLocal("repeat", pEnd);    // S87: GM sees the TX
     LogLine("rix repeat x%d: \"%s\"", (int)n, pEnd);
 }
@@ -1222,8 +2493,122 @@ static void RixCmdMacro(int idx)
         return;
     }
     LogLine("rix macro m%d: \"%s\"", idx + 1, g_macros[idx]);
-    SendInGameChat(g_macros[idx]);
+    RixSendText(g_macros[idx]);          // FASE 3: context-routed
     if (cfg_echoLocal) RixPrintLocal("macro", g_macros[idx]);  // S87 TX echo
+}
+
+// FASE 4 (S90): /rix panel [on|off] - show/hide the GM panel window.
+// PostMessage only: the chat hook runs on the game thread, the window is
+// owned by the GUI thread - cross-thread ShowWindow is exactly what the
+// message queue is for (the hotkey thread discipline, same rule).
+static void RixCmdPanel(const char* rest)
+{
+    if (!cfg_panelOn) { RixReply("panel desactivado ([panel] enabled=0)"); return; }
+    if (!g_hPanel)    { RixReply("panel no activo (hilo GUI no arranco - mira RiXGM.log)"); return; }
+    int show = 2;                              // default: toggle
+    if (RixEqI(rest, "on") || RixEqI(rest, "ver") || RixEqI(rest, "1")) show = 1;
+    if (RixEqI(rest, "off") || RixEqI(rest, "ocultar") || RixEqI(rest, "0")) show = 0;
+    PostMessageA(g_hPanel, RIXP_WM_TOGGLE, (WPARAM)show, 0);
+    RixReply("panel %s (tecla INSERT=%d tambien)",
+             show == 1 ? "mostrado" : show == 0 ? "oculto" : "alternado",
+             (int)cfg_panelKey);
+    LogLine("rix panel -> %d", show);
+}
+
+// FASE 5 (S91): /rix spawn <slot|itemid> [count] - invoke creatures.
+// Runs from the chat hooks = GAME THREAD, so the executor can run
+// directly (no queue needed). Accepts the creatures.dat slot (0..165)
+// or the item id (8000+); count defaults to [creatures] count and is
+// capped by [creatures] max (the user's "limite 3").
+static void RixCmdSpawn(const char* rest)
+{
+    if (!cfg_creaturesOn) {
+        RixReply("criaturas desactivadas ([creatures] enabled=0)");
+        return;
+    }
+    if (!RixRefreshCreatureApi(true)) {          // S92: live re-check
+        RixReply("api incompleta: falta %s", RixCreatureApiMissing());
+        return;
+    }
+    char arg1[32] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(arg1)-1; ++i)
+        arg1[i] = p[i];
+    if (!arg1[0]) {
+        RixReply("uso: %s spawn <slot|id-item> [n] - ej: spawn 156 3 "
+                 "(156=AngelKnight boss, 106=lobo, 147-150=diablos)",
+                 cfg_prefix);
+        RixReply("el default del ini es slot %d (item %d)",
+                 RixCreatureSlotFromId(cfg_creatureSlot),
+                 RixCreatureSlotFromId(cfg_creatureSlot) + 0x1F40);
+        return;
+    }
+    int id = atoi(arg1);
+    if (id < 0) { RixReply("id invalido"); return; }
+    int count = cfg_creatureCount;
+    const char* p2 = p + strlen(arg1);      // p already skipped the spaces
+    while (*p2 == ' ' || *p2 == '\t') ++p2;
+    if (*p2) {
+        int n = atoi(p2);
+        if (n >= 1 && n <= 9) count = n;
+    }
+    if (count > cfg_creatureMax) {
+        RixReply("count %d > limite %d ([creatures] max) - recortado",
+                 count, cfg_creatureMax);
+        count = cfg_creatureMax;
+    }
+    RixSpawnCreatureExecute(id, count, true);
+    // the executor reported to the panel buffer + log; mirror it here so
+    // the CHAT reply shows it too (RixReply is safe: game thread)
+    if (g_bCsSpawnInit) EnterCriticalSection(&g_csSpawnResult);
+    RixReply("spawn: %s", g_szSpawnResult);
+    if (g_bCsSpawnInit) LeaveCriticalSection(&g_csSpawnResult);
+}
+
+// FASE 5 (S91): /rix criaturas - the slot cheat sheet (verified slots from
+// the repo's creatures.dat work; ANY slot in the dat is valid).
+static void RixCmdCreatures()
+{
+    RixReply("slots verificados: 9=dragon 106=loco berserker "
+             "147-150=diablos 156=AngelKnight boss");
+    RixReply("id-item = slot+8000 (ej 8156); /rix spawn <slot> [n]");
+    RixReply("F10 invoca el default %d (x%d), tecla configurable "
+             "en [creatures] spawn_key",
+             RixCreatureSlotFromId(cfg_creatureSlot), cfg_creatureCount);
+    RixReply("api=%d (%s) heartbeat=%d (0 = usa /rix spawn en el chat)",
+             (int)g_bCreatureApiReady,
+             g_bCreatureApiReady ? "LISTA" : RixCreatureApiMissing(),
+             (int)g_detPump.installed);
+}
+
+// S92: /rix kick <asiento> - the REAL op-64 room kick (no template, no
+// new server command needed: the v925 server already handles opcode 64).
+// Master of the room only, works in the room (before the match starts).
+static void RixCmdKick(const char* rest)
+{
+    while (rest && (*rest == ' ' || *rest == '\t')) ++rest;
+    if (!rest || !*rest) {
+        RixReply("uso: %s kick <asiento 0..15>", cfg_prefix);
+        RixReply("kick REAL op64: solo el MASTER de la sala, en SALA. "
+                 "Es el NUMERO de asiento, no el nombre.");
+        return;
+    }
+    char a1[32] = "";
+    for (size_t i = 0; rest[i] && rest[i] != ' ' && rest[i] != '\t' &&
+                       i < sizeof(a1) - 1; ++i) a1[i] = rest[i];
+    bool bNum = a1[0] != 0;
+    for (const char* q = a1; *q; ++q)
+        if (*q < '0' || *q > '9') { bNum = false; break; }
+    if (!bNum) {
+        RixReply("kick: \"%s\" no es un asiento - pon el numero (0..15)", a1);
+        return;
+    }
+    int seat = atoi(a1);
+    if (RixSendRoomKick(seat))
+        RixReply("kick TX ok: asiento %d (op64, solo master)", seat);
+    else
+        RixReply("kick NO enviado (sig/socket/mundo - mira RiXGM.log)");
 }
 
 // Dispatch: parse, run, report. Returns true when the line was consumed
@@ -1251,6 +2636,12 @@ static bool RixTryCommand(const char* text)
         RixCmdCon();
     else if (RixEqI(cl.cmd, "announce") || RixEqI(cl.cmd, "anuncio"))
         RixCmdAnnounce(cl.rest);
+    else if (RixEqI(cl.cmd, "spawn") || RixEqI(cl.cmd, "invocar"))
+        RixCmdSpawn(cl.rest);
+    else if (RixEqI(cl.cmd, "kick") || RixEqI(cl.cmd, "expulsar"))
+        RixCmdKick(cl.rest);
+    else if (RixEqI(cl.cmd, "criaturas") || RixEqI(cl.cmd, "creatures"))
+        RixCmdCreatures();
     else if (RixEqI(cl.cmd, "f7"))
         RixCmdSetF7(cl.rest);
     else if (RixEqI(cl.cmd, "repeat") || RixEqI(cl.cmd, "repetir"))
@@ -1261,6 +2652,8 @@ static bool RixTryCommand(const char* text)
         RixCmdReload();
     else if (RixEqI(cl.cmd, "macros"))
         RixCmdMacros();
+    else if (RixEqI(cl.cmd, "panel") || RixEqI(cl.cmd, "gui"))
+        RixCmdPanel(cl.rest);
     else if (cl.cmd[0] == 'm' && cl.cmd[1] >= '1' && cl.cmd[1] <= '9'
              && cl.cmd[2] == 0)
         RixCmdMacro((int)(cl.cmd[1] - '1'));
@@ -1272,6 +2665,11 @@ static bool RixTryCommand(const char* text)
 
 // -----------------------------------------------------------------------------
 // Hotkey loop
+// FASE 3: the F7 announce now routes by context (lobby op34 / room op71 /
+// in-match UDP), and up to 6 GM quick keys from RiXGM.ini [gmkeys] send
+// their command lines the same way (server-validated GM commands such as
+// /observer /avanzar /aviso /roominfo /addbot — the DLL only types them
+// for you; the Authority/[GM]/AllowedIps checks are unchanged server-side).
 // -----------------------------------------------------------------------------
 static bool KeyPressedOnce(DWORD vk, bool* latch)
 {
@@ -1284,13 +2682,564 @@ static bool KeyPressedOnce(DWORD vk, bool* latch)
 static void HotkeyLoop()
 {
     bool latchAnnounce = false;
+    bool latchGm[kMaxGmKeys] = { false, false, false, false, false, false };
+    bool latchCreature = false;                  // FASE 5 spawn key
     for (;;) {
         if (cfg_keyAnnounce && KeyPressedOnce(cfg_keyAnnounce, &latchAnnounce)) {
-            LogLine("hotkey announce pressed");
-            SendInGameChat(cfg_announceText);
-            if (cfg_echoLocal) RixPrintLocal("anuncio", cfg_announceText);
+            LogLine("hotkey announce pressed (ctx=%s)",
+                    g_eLastChatCtx == RIX_CTX_LOBBY ? "LOBBY" :
+                    g_eLastChatCtx == RIX_CTX_ROOM  ? "ROOM"  :
+                    g_eLastChatCtx == RIX_CTX_MATCH ? "MATCH" : "-");
+            RixSendTextWhere(cfg_announceText, "auto");
+            if (cfg_echoLocal) {
+                // HOTKEY THREAD: never touch the UI directly — async queue
+                // in lobby/room, the (locked) console printer in match.
+                if (g_eLastChatCtx == RIX_CTX_LOBBY ||
+                    g_eLastChatCtx == RIX_CTX_ROOM)
+                    RixEchoAsync(cfg_announceText);
+                else
+                    RixPrintLocal("anuncio", cfg_announceText);
+            }
+        }
+        // FASE 5 (S91): the creature spawn key. The hotkey thread only
+        // QUEUES the request - the pump detour drains it on the game
+        // thread next frame. Feedback: a code-99 "[GM]" notice (draws in
+        // every context, thread-safe RX queue) + the panel result buffer.
+        if (cfg_creaturesOn && cfg_creatureKey &&
+            KeyPressedOnce(cfg_creatureKey, &latchCreature)) {
+            int hkSlot = RixCreatureSlotFromId(cfg_creatureSlot);
+            LogLine("hotkey creature pressed (slot=%d x%d)",
+                    hkSlot, cfg_creatureCount);
+            char hk[128];
+            if (!RixRefreshCreatureApi(false)) {  // S92: live re-check
+                char hkmiss[128];
+                snprintf(hkmiss, sizeof(hkmiss),
+                         "RiXGM: api incompleta: falta %s",
+                         RixCreatureApiMissing());
+                hkmiss[sizeof(hkmiss) - 1] = 0;
+                RixQueueNoticeLine(hkmiss);
+            } else if (RixQueueSpawn(hkSlot, cfg_creatureCount)) {
+                snprintf(hk, sizeof(hk), "RiXGM: criatura en cola (slot %d)",
+                         hkSlot);
+                hk[sizeof(hk) - 1] = 0;
+                RixQueueNoticeLine(hk);
+            } else {
+                RixQueueNoticeLine("RiXGM: ya hay una invocacion en cola");
+            }
+        }
+        // FASE 3: GM quick keys
+        for (int i = 0; i < kMaxGmKeys; ++i) {
+            if (cfg_gmKey[i] && cfg_gmCmd[i][0] &&
+                KeyPressedOnce(cfg_gmKey[i], &latchGm[i])) {
+                LogLine("gmkey%d pressed (vk=%d where=%s): \"%s\"", i + 1,
+                        (int)cfg_gmKey[i], cfg_gmWhere[i], cfg_gmCmd[i]);
+                RixSendTextWhere(cfg_gmCmd[i], cfg_gmWhere[i]);
+                if (cfg_echoLocal) {
+                    char line[120];
+                    snprintf(line, sizeof(line), "gmkey%d: %s",
+                             i + 1, cfg_gmCmd[i]);
+                    line[sizeof(line) - 1] = 0;
+                    RixEchoAsync(line);   // async queue only (game thread
+                                          // draws it; state-gated no-op
+                                          // outside lobby/room)
+                }
+            }
         }
         Sleep(30);
+    }
+}
+
+// =============================================================================
+// FASE 4 (S90): THE GM PANEL — implementation.
+//
+// A trainer-style always-on-top window on OUR OWN thread. It never hooks
+// the renderer and never touches game UI directly: the only things that
+// cross threads are (a) PostMessage into our own window (the queue is
+// thread-safe by definition) and (b) chat lines handed to RixSendTextWhere
+// — the exact call the FASE 3 GM hotkeys already make from a non-game
+// thread (user-accepted in FASE 3: the game's own senders are reentrant
+// enough, SEH-guarded, socket-gated, seq-safe by construction).
+//
+// Why an external window instead of an in-game ImGui overlay: the game's
+// DirectX surface is never touched (zero crash risk against a renderer we
+// have not RE'd), it works identically in the lobby (rix.exe), the room and
+// the match (engine.dll), and the only thing the user must remember is one
+// key. Trade-off: in EXCLUSIVE fullscreen the game window loses focus when
+// the panel is used (device-lost) — run the game windowed/borderless like
+// every private-server player does, or press INSERT to hide the panel
+// before clicking back into the game.
+// =============================================================================
+
+// --- small helpers ----------------------------------------------------------
+
+// Panel status line + log (one call, two outputs).
+static void RixpStatus(const char* fmt, ...)
+{
+    if (!g_hPanelStatus) return;
+    char buf[168];
+    va_list ap; va_start(ap, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    buf[sizeof(buf) - 1] = 0;
+    SetWindowTextA(g_hPanelStatus, buf);
+    LogLine("panel: %s", buf);
+}
+
+static void RixpGetEdit(int id, char* out, size_t cap)
+{
+    out[0] = 0;
+    if (!g_hPanel) return;
+    HWND h = GetDlgItem(g_hPanel, id);
+    if (h) GetWindowTextA(h, out, (int)cap);
+}
+
+// Replace the FIRST "%s" of a template with val (MANUAL splice - a template
+// coming from an ini file is data, never a printf format string, so printf
+// injection is impossible by construction). No "%s" -> verbatim copy.
+static void RixpTemplate(const char* tmpl, const char* val,
+                         char* out, size_t cap)
+{
+    out[0] = 0;
+    if (!tmpl || cap < 2) return;
+    const char* p = strstr(tmpl, "%s");
+    if (!p) {
+        size_t n = 0;
+        for (; tmpl[n] && n < cap - 1; ++n) out[n] = tmpl[n];
+        out[n] = 0;
+        return;
+    }
+    size_t n = 0;
+    for (size_t i = 0; i < (size_t)(p - tmpl) && n < cap - 1; ++i) out[n++] = tmpl[i];
+    for (size_t i = 0; val && val[i] && n < cap - 1; ++i)      out[n++] = val[i];
+    for (size_t i = 2; p[i] && n < cap - 1; ++i)               out[n++] = p[i];
+    out[n] = 0;
+}
+
+// Build the line and hand it to the FASE 3 router (auto: match/room/channel).
+// S91 announce fix: every PLAIN-text line (no leading '/') now ALSO gets a
+// local "[GM]" notice echo (code-99 RX node: draws in every context, so
+// the GM sees what went out even in-match or when the server moderation
+// silently eats the line) plus the repeat warning - the v925 ChatModera-
+// tionEngine drops identical lines repeated within 10s (RepeatLimit 3) and
+// mutes 30s on burst (5 lines/5s); slash commands bypass moderation, which
+// is exactly why the GM buttons visibly worked while the macros "failed".
+static DWORD g_dwPanelLastSendTick = 0;
+static char  g_szPanelLastLine[160] = "";
+
+static void RixpNotePlain(const char* line)
+{
+    if (!line || !line[0]) return;
+    if (line[0] == '/') return;                 // commands: server replies
+    RixQueueNoticeLine(line);                   // "[GM] <line>" echo
+    DWORD now = GetTickCount();
+    if (g_szPanelLastLine[0] && strcmp(g_szPanelLastLine, line) == 0 &&
+        now - g_dwPanelLastSendTick < 10000) {
+        RixpStatus("[Chat] RepeatLimit 3/10s: el server puede comer esta "
+                   "linea repetida (AutoMute 30s)");
+    }
+    strncpy(g_szPanelLastLine, line, sizeof(g_szPanelLastLine) - 1);
+    g_szPanelLastLine[sizeof(g_szPanelLastLine) - 1] = 0;
+    g_dwPanelLastSendTick = now;
+}
+
+static void RixpSendTemplate(const char* tmpl, const char* val, const char* tag)
+{
+    if (!tmpl || !tmpl[0]) {
+        RixpStatus("%s: sin plantilla en RiXGM.ini [panel] - nada enviado "
+                   "(llenala cuando tu server tenga el comando)", tag);
+        return;
+    }
+    if (strstr(tmpl, "%s") && (!val || !val[0])) {
+        RixpStatus("%s: la plantilla usa %%s y el campo esta vacio", tag);
+        return;
+    }
+    char line[160];
+    RixpTemplate(tmpl, val, line, sizeof(line));
+    if (!line[0]) { RixpStatus("%s: plantilla resulto vacia", tag); return; }
+    if (strlen(line) > 120) {             // S86 cap: server Disconnect(128)
+        RixpStatus("%s: linea de %d bytes > 120 - NO enviada", tag,
+                   (int)strlen(line));
+        return;
+    }
+    RixSendTextWhere(line, "auto");
+    LogLine("panel-send %s: \"%s\"", tag, line);
+    RixpStatus("TX %s: %s", tag, line);
+    RixpNotePlain(line);                   // S91: echo + moderation warning
+}
+
+static void RixpRefreshCtx()
+{
+    if (!g_hPanelCtx) return;
+    const char* s = RixIsInMatch()                    ? "PARTIDA (chat de campo)"
+                  : (g_eLastChatCtx == RIX_CTX_ROOM)  ? "SALA (op 71)"
+                  : (g_eLastChatCtx == RIX_CTX_LOBBY) ? "CANAL (op 34)"
+                  : "sin chat todavia (auto = canal)";
+    char buf[96];
+    snprintf(buf, sizeof(buf), "Contexto de envio: %s", s);
+    buf[sizeof(buf) - 1] = 0;
+    SetWindowTextA(g_hPanelCtx, buf);
+}
+
+// --- button dispatch ---------------------------------------------------------
+
+static void RixpOnButton(int id)
+{
+    char val[128];
+    switch (id) {
+    // -- the six commands the v925 server really has (decomp-checked) --
+    case RIXP_BTN_OBSERVER: RixpSendTemplate(cfg_pCmdObserver, NULL, "observer"); break;
+    case RIXP_BTN_ADVANCE:  RixpSendTemplate(cfg_pCmdAvanzar,  NULL, "avanzar");  break;
+    case RIXP_BTN_ADDBOT:   RixpSendTemplate(cfg_pCmdAddBot,   NULL, "addbot");   break;
+    case RIXP_BTN_ROOMINFO: RixpSendTemplate(cfg_pCmdRoomInfo, NULL, "roominfo"); break;
+    case RIXP_BTN_AVISO:
+        RixpGetEdit(RIXP_ID_TEXT, val, sizeof(val));
+        RixpSendTemplate(cfg_pCmdAviso, val, "aviso");
+        break;
+    case RIXP_BTN_SRVAVISO:
+        RixpGetEdit(RIXP_ID_TEXT, val, sizeof(val));
+        RixpSendTemplate(cfg_pCmdSrvAviso, val, "aviso-server");
+        break;
+    // -- moderation: user templates (%s = the target name field) --
+    case RIXP_BTN_KICK: {
+        RixpGetEdit(RIXP_ID_TARGET, val, sizeof(val));
+        // S92: KICK IS REAL NOW. A seat NUMBER (0..15) in "Jugador" goes
+        // through the client's own op-64 sender - the exact wire the
+        // vanilla master-kick button walks (server: TryKickFieldMember,
+        // master-only, in room). Anything else (a name) keeps the old
+        // template path for the day the server grows a /kick command.
+        bool bNum = val[0] != 0;
+        for (const char* q = val; *q; ++q)
+            if (*q < '0' || *q > '9') { bNum = false; break; }
+        if (bNum) {
+            int seat = atoi(val);
+            if (seat > 15) {
+                RixpStatus("kick: asiento %d fuera de rango (0..15)", seat);
+                break;
+            }
+            if (!g_bKickFnVerified) {
+                RixpStatus("kick op64: firma no verificada (mira RiXGM.log)");
+                break;
+            }
+            if (RixSendRoomKick(seat))
+                RixpStatus("TX kick op64: asiento %d (solo MASTER, en SALA)",
+                           seat);
+            else
+                RixpStatus("kick op64 NO enviado (socket/sig - mira log)");
+            break;
+        }
+        if (!cfg_pTmplKick[0]) {
+            RixpStatus("kick: pon el NUMERO de asiento (0..15) en Jugador = "
+                       "kick real op64; o define la plantilla [panel] kick");
+            break;
+        }
+        RixpSendTemplate(cfg_pTmplKick, val, "kick");
+        break;
+    }
+    case RIXP_BTN_BAN:
+        RixpGetEdit(RIXP_ID_TARGET, val, sizeof(val));
+        RixpSendTemplate(cfg_pTmplBan, val, "ban");
+        break;
+    case RIXP_BTN_MUTE:
+        RixpGetEdit(RIXP_ID_TARGET, val, sizeof(val));
+        RixpSendTemplate(cfg_pTmplMute, val, "silenciar");
+        break;
+    case RIXP_BTN_NOCELL:
+        RixpGetEdit(RIXP_ID_TARGET, val, sizeof(val));
+        RixpSendTemplate(cfg_pTmplNoCell, val, "sin-criaturas");
+        break;
+    case RIXP_BTN_ALLOWCELL:
+        RixpGetEdit(RIXP_ID_TARGET, val, sizeof(val));
+        RixpSendTemplate(cfg_pTmplAllowCell, val, "permitir-criaturas");
+        break;
+    // -- chat --
+    // S91: "Anuncio" is now a REAL announcement by default
+    // ([panel] anuncio=/aviso %s -> the [GM] notice everyone sees). Set
+    // anuncio=%s in the ini for a plain chat broadcast instead.
+    case RIXP_BTN_ANNOUNCE:
+        RixpGetEdit(RIXP_ID_TEXT, val, sizeof(val));
+        RixpSendTemplate(cfg_pCmdAnuncio, val, "anuncio");
+        break;
+    case RIXP_BTN_MBASE + 0:
+    case RIXP_BTN_MBASE + 1:
+    case RIXP_BTN_MBASE + 2:
+    case RIXP_BTN_MBASE + 3:
+    case RIXP_BTN_MBASE + 4: {
+        int i = id - RIXP_BTN_MBASE;
+        if (i >= 0 && i < kMaxMacros && g_macros[i][0]) {
+            RixSendTextWhere(g_macros[i], "auto");
+            LogLine("panel-send m%d: \"%s\"", i + 1, g_macros[i]);
+            RixpStatus("TX m%d: %.60s", i + 1, g_macros[i]);
+            RixpNotePlain(g_macros[i]);   // S91: "[GM]" echo + repeat warn
+        } else {
+            RixpStatus("m%d no definido (RiXGM.ini [macros])", i + 1);
+        }
+        break;
+    }
+    // -- FASE 5 (S91): creatures --
+    case RIXP_BTN_SPAWN:
+    case RIXP_BTN_SPAWN3: {
+        if (!cfg_creaturesOn) {
+            RixpStatus("criaturas desactivadas ([creatures] enabled=0)");
+            break;
+        }
+        if (!RixRefreshCreatureApi(true)) {      // S92: live re-check
+            RixpStatus("api incompleta: falta %s", RixCreatureApiMissing());
+            break;
+        }
+        char cbuf[64];
+        RixpGetEdit(RIXP_ID_CREATURE, cbuf, sizeof(cbuf));
+        int cid = cbuf[0] ? atoi(cbuf) : cfg_creatureSlot;
+        if (cid < 0) { RixpStatus("id invalido"); break; }
+        int cnt = (id == RIXP_BTN_SPAWN3) ? cfg_creatureMax : cfg_creatureCount;
+        if (RixQueueSpawn(RixCreatureSlotFromId(cid), cnt))
+            RixpStatus("invocacion en cola: slot %d x%d (se ejecuta en el "
+                       "hilo del juego, 1 frame)",
+                       RixCreatureSlotFromId(cid), cnt);
+        else
+            RixpStatus("ya hay una invocacion pendiente (espera 1 frame)");
+        break;
+    }
+    // -- free command line: goes to the WIRE (the /rix console is chat-only:
+    //    its replies paint game UI, which this thread must never touch) --
+    case RIXP_BTN_CUSTOM:
+        RixpGetEdit(RIXP_ID_CUSTOM, val, sizeof(val));
+        if (!val[0]) { RixpStatus("comando: el campo esta vacio"); break; }
+        if (cfg_prefix[0] && strncmp(val, cfg_prefix, strlen(cfg_prefix)) == 0) {
+            RixpStatus("'%s...' es local: escribelo en el chat del juego "
+                       "(aqui solo se envian comandos al server)", cfg_prefix);
+            break;
+        }
+        if (strlen(val) > 120) { RixpStatus("comando: %d bytes > 120", (int)strlen(val)); break; }
+        RixSendTextWhere(val, "auto");
+        LogLine("panel-send libre: \"%s\"", val);
+        RixpStatus("TX comando: %s", val);
+        RixpNotePlain(val);              // S91: echo when it is plain text
+        break;
+    case RIXP_BTN_RELOAD:
+        if (g_szIniDir[0]) LoadConfig(g_szIniDir);
+        RixpStatus("RiXGM.ini recargado (plantillas/macros al toque; "
+                   "enabled=0 aplica al reiniciar)");
+        break;
+    case RIXP_BTN_TEST:
+        // pure Win32 popup on purpose: MessageBoxA is safe from ANY thread,
+        // so this button proves the GUI wiring without touching the engine
+        // at all (the engine's own InfoMessage popup stays in /rix test T2,
+        // which runs on the game thread where it belongs).
+        MessageBoxA(NULL,
+            "RiXGM Panel GM: boton de prueba OK.\n\n"
+            "Si lees este cuadro, el panel esta vivo.\n"
+            "Los botones envian por: PARTIDA->campo, SALA->op71, CANAL->op34.",
+            "RiXGM", MB_OK | MB_ICONINFORMATION);
+        RixpStatus("prueba: popup enviado");
+        break;
+    case RIXP_BTN_HIDE:
+        SendMessageA(g_hPanel, RIXP_WM_TOGGLE, 0, 0);
+        break;
+    }
+}
+
+// --- window procedure --------------------------------------------------------
+
+static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case RIXP_WM_TOGGLE:                    // wp: 0 hide, 1 show, 2 toggle
+        if (wp == 2) wp = IsWindowVisible(h) ? 0 : 1;
+        ShowWindow(h, wp ? SW_SHOWNA : SW_HIDE);
+        LogLine("panel: %s", wp ? "visible" : "oculto");
+        return 0;
+    case WM_TIMER:
+        if (wp == 1) {
+            if (cfg_panelKey) {
+                SHORT s = GetAsyncKeyState((int)cfg_panelKey);
+                bool down = (s & 0x8000) != 0;
+                if (down && !g_bPanelKeyLatch)
+                    SendMessageA(h, RIXP_WM_TOGGLE, 2, 0);
+                g_bPanelKeyLatch = down;
+            }
+            // FASE 5: mirror the latest spawn result into the status line
+            // (written by the GAME thread under g_csSpawnResult - this poll
+            // is the only cross-thread read, exactly the CS-guarded pattern)
+            static LONG nLastRes = 0;
+            if (g_lSpawnResultSeq != nLastRes) {
+                nLastRes = g_lSpawnResultSeq;
+                if (g_bCsSpawnInit) EnterCriticalSection(&g_csSpawnResult);
+                char rb[160];
+                strncpy(rb, g_szSpawnResult, sizeof(rb) - 1);
+                rb[sizeof(rb) - 1] = 0;
+                if (g_bCsSpawnInit) LeaveCriticalSection(&g_csSpawnResult);
+                if (rb[0] && g_hPanelStatus)
+                    SetWindowTextA(g_hPanelStatus, rb);
+            }
+            static int nTicks = 0;          // ~0.5 s: refresh the ctx line
+            if (++nTicks >= 16) { nTicks = 0; RixpRefreshCtx(); }
+        }
+        return 0;
+    case WM_CLOSE:                           // X hides; the panel never dies
+        ShowWindow(h, SW_HIDE);
+        LogLine("panel: oculto (boton X)");
+        return 0;
+    case WM_CTLCOLORSTATIC:
+        SetBkColor((HDC)wp, kPanelClrBg);
+        SetTextColor((HDC)wp, kPanelClrText);
+        return (LRESULT)g_hbrPanelBg;
+    case WM_CTLCOLOREDIT:
+        SetBkColor((HDC)wp, kPanelClrEditBg);
+        SetTextColor((HDC)wp, kPanelClrText);
+        return (LRESULT)g_hbrPanelEditBg;
+    case WM_COMMAND:
+        if (HIWORD(wp) == BN_CLICKED) RixpOnButton((int)LOWORD(wp));
+        return 0;
+    }
+    return DefWindowProcA(h, msg, wp, lp);
+}
+
+// --- the panel control table (client area 352 x 470) -------------------------
+// plain labels instead of BS_GROUPBOX on purpose: group boxes paint their
+// label background with WM_CTLCOLORBTN (not colorable without owner-draw)
+// and would show white corners on the dark panel.
+struct RixpCtrl
+{
+    const char* cls;      // "STATIC" | "EDIT" | "BUTTON"
+    const char* text;
+    DWORD ex;             // CreateWindowEx style
+    DWORD style;          // class style (WS_CHILD|WS_VISIBLE added in code)
+    int   x, y, w, h;
+    int   id;
+    bool  bold;
+};
+static const RixpCtrl kPanelCtrls[] = {
+    { "STATIC", "RiXGM Panel GM",                       0, 0,           10,   8, 240, 20, 3000, true },
+    { "STATIC", "INSERT: mostrar/ocultar  |  /rix panel", 0, 0,        10,  30, 332, 16, 3001, false },
+    { "STATIC", "Jugador:",                             0, 0,           10,  54,  58, 16, 3002, false },
+    { "EDIT",   "",                 WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,  72,  52, 270, 20, RIXP_ID_TARGET, false },
+    { "STATIC", "Texto:",                                 0, 0,        10,  78,  58, 16, 3003, false },
+    { "EDIT",   "",                 WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,  72,  76, 270, 20, RIXP_ID_TEXT, false },
+    { "STATIC", "- Comandos GM (server v925) -",         0, 0,        10, 102, 332, 16, 3004, false },
+    { "BUTTON", "Observador",   0, WS_TABSTOP, 10, 120, 108, 24, RIXP_BTN_OBSERVER, false },
+    { "BUTTON", "Clase+ (avanzar)", 0, WS_TABSTOP, 122, 120, 108, 24, RIXP_BTN_ADVANCE, false },
+    { "BUTTON", "AddBot",       0, WS_TABSTOP, 234, 120, 108, 24, RIXP_BTN_ADDBOT, false },
+    { "BUTTON", "Info sala",    0, WS_TABSTOP,  10, 148, 108, 24, RIXP_BTN_ROOMINFO, false },
+    { "BUTTON", "Aviso (texto)", 0, WS_TABSTOP, 122, 148, 108, 24, RIXP_BTN_AVISO, false },
+    { "BUTTON", "Aviso server", 0, WS_TABSTOP, 234, 148, 108, 24, RIXP_BTN_SRVAVISO, false },
+    { "STATIC", "- Moderacion (plantillas en [panel]) -", 0, 0,       10, 178, 332, 16, 3005, false },
+    { "BUTTON", "Kick",           0, WS_TABSTOP,  10, 196, 108, 24, RIXP_BTN_KICK, false },
+    { "BUTTON", "Ban",            0, WS_TABSTOP, 122, 196, 108, 24, RIXP_BTN_BAN, false },
+    { "BUTTON", "Silenciar",      0, WS_TABSTOP, 234, 196, 108, 24, RIXP_BTN_MUTE, false },
+    { "BUTTON", "Sin criaturas",  0, WS_TABSTOP,  10, 224, 160, 24, RIXP_BTN_NOCELL, false },
+    { "BUTTON", "Permitir criaturas", 0, WS_TABSTOP, 176, 224, 166, 24, RIXP_BTN_ALLOWCELL, false },
+    { "STATIC", "- Chat -",        0, 0,           10, 254, 332, 16, 3006, false },
+    { "BUTTON", "Anuncio (texto)", 0, WS_TABSTOP,  10, 272, 168, 24, RIXP_BTN_ANNOUNCE, false },
+    { "BUTTON", "m1", 0, WS_TABSTOP, 184, 272, 28, 24, RIXP_BTN_MBASE + 0, false },
+    { "BUTTON", "m2", 0, WS_TABSTOP, 214, 272, 28, 24, RIXP_BTN_MBASE + 1, false },
+    { "BUTTON", "m3", 0, WS_TABSTOP, 244, 272, 28, 24, RIXP_BTN_MBASE + 2, false },
+    { "BUTTON", "m4", 0, WS_TABSTOP, 274, 272, 28, 24, RIXP_BTN_MBASE + 3, false },
+    { "BUTTON", "m5", 0, WS_TABSTOP, 304, 272, 28, 24, RIXP_BTN_MBASE + 4, false },
+    { "STATIC", "- Criaturas (FASE 5: en partida, F10) -", 0, 0,     10, 302, 332, 16, 3008, false },
+    { "STATIC", "Slot/id:",   0, 0,                    10, 326,  50, 16, 3009, false },
+    { "EDIT",   "156",  WS_EX_CLIENTEDGE, ES_AUTOHSCROLL, 62, 324, 96, 20, RIXP_ID_CREATURE, false },
+    { "BUTTON", "Invocar", 0, WS_TABSTOP, 164, 322, 82, 24, RIXP_BTN_SPAWN, false },
+    { "BUTTON", "Invocar x3", 0, WS_TABSTOP, 252, 322, 90, 24, RIXP_BTN_SPAWN3, false },
+    { "STATIC", "- Comando libre (se envia al server) -", 0, 0,       10, 352, 332, 16, 3007, false },
+    { "EDIT",   "", WS_EX_CLIENTEDGE, ES_AUTOHSCROLL,   10, 370, 256, 20, RIXP_ID_CUSTOM, false },
+    { "BUTTON", "Enviar", 0, WS_TABSTOP, 272, 370, 70, 24, RIXP_BTN_CUSTOM, false },
+    { "BUTTON", "Recargar ini", 0, WS_TABSTOP, 10, 398, 108, 24, RIXP_BTN_RELOAD, false },
+    { "BUTTON", "Prueba popup", 0, WS_TABSTOP, 122, 398, 108, 24, RIXP_BTN_TEST, false },
+    { "BUTTON", "Ocultar", 0, WS_TABSTOP, 234, 398, 108, 24, RIXP_BTN_HIDE, false },
+    { "STATIC", "listo", 0, 0, 10, 430, 332, 18, RIXP_ID_STATUS, false },
+    { "STATIC", "Contexto de envio: -", 0, 0, 10, 450, 332, 16, RIXP_ID_CTX, false },
+};
+
+// --- the GUI thread ----------------------------------------------------------
+
+static DWORD WINAPI RixpGuiThread(LPVOID)
+{
+    g_hbrPanelBg     = CreateSolidBrush(kPanelClrBg);
+    g_hbrPanelEditBg = CreateSolidBrush(kPanelClrEditBg);
+    g_fntPanel      = CreateFontA(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0,
+                                  ANSI_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                                  DEFAULT_PITCH | FF_DONTCARE, "Tahoma");
+    g_fntPanelTitle = CreateFontA(-16, 0, 0, 0, FW_BOLD, 0, 0, 0,
+                                  ANSI_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                                  DEFAULT_PITCH | FF_DONTCARE, "Tahoma");
+    if (!g_fntPanel)      g_fntPanel      = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+    if (!g_fntPanelTitle) g_fntPanelTitle = g_fntPanel;
+
+    WNDCLASSA wc;
+    memset(&wc, 0, sizeof(wc));
+    wc.style         = CS_HREDRAW | CS_VREDRAW;
+    wc.lpfnWndProc   = RixpPanelProc;
+    wc.hInstance     = (HINSTANCE)&__ImageBase;
+    wc.hCursor       = LoadCursorA(NULL, (LPCSTR)IDC_ARROW);
+    wc.hbrBackground = g_hbrPanelBg;
+    wc.lpszClassName = "RiXGMPanelClass";
+    if (!RegisterClassA(&wc)) {
+        LogLine("panel: RegisterClassA FAIL (GUI no arranca, todo lo demas sigue)");
+        return 0;
+    }
+
+    RECT rc; SetRect(&rc, 0, 0, 352, 470);
+    AdjustWindowRect(&rc, WS_CAPTION | WS_SYSMENU, FALSE);
+    int w = rc.right - rc.left;
+    int hgt = rc.bottom - rc.top;
+    int sw = GetSystemMetrics(SM_CXSCREEN);
+    g_hPanel = CreateWindowExA(WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+        "RiXGMPanelClass", "RiXGM Panel GM  " RIXGM_VERSION,
+        WS_POPUP | WS_CAPTION | WS_SYSMENU,
+        sw - w - 24, 56, w, hgt, NULL, NULL, (HINSTANCE)&__ImageBase, NULL);
+    if (!g_hPanel) {
+        LogLine("panel: CreateWindowExA FAIL gle=%u (GUI no arranca)", 
+                (unsigned)GetLastError());
+        return 0;
+    }
+
+    for (unsigned i = 0; i < sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0]); ++i) {
+        const RixpCtrl* c = &kPanelCtrls[i];
+        HWND hc = CreateWindowExA(c->ex, c->cls, c->text,
+            c->style | WS_CHILD | WS_VISIBLE,
+            c->x, c->y, c->w, c->h, g_hPanel, (HMENU)(size_t)c->id,
+            (HINSTANCE)&__ImageBase, NULL);
+        if (hc) SendMessageA(hc, WM_SETFONT,
+            (WPARAM)(c->bold ? g_fntPanelTitle : g_fntPanel), TRUE);
+        if (hc && c->id == RIXP_ID_STATUS) g_hPanelStatus = hc;
+        if (hc && c->id == RIXP_ID_CTX)    g_hPanelCtx    = hc;
+    }
+
+    SetTimer(g_hPanel, 1, 30, NULL);
+    RixpRefreshCtx();
+    if (cfg_panelShow) {
+        ShowWindow(g_hPanel, SW_SHOWNA);
+        LogLine("panel: visible (show_on_start=1)");
+    }
+    LogLine("panel: GUI listo (352x470, %d controles, toggle VK%d)",
+            (int)(sizeof(kPanelCtrls) / sizeof(kPanelCtrls[0])),
+            (int)cfg_panelKey);
+
+    MSG msg;
+    while (GetMessageA(&msg, NULL, 0, 0) > 0) {
+        TranslateMessage(&msg);
+        DispatchMessageA(&msg);
+    }
+    if (g_hPanel) KillTimer(g_hPanel, 1);
+    if (g_hPanel) DestroyWindow(g_hPanel);
+    g_hPanel = NULL; g_hPanelStatus = NULL; g_hPanelCtx = NULL;
+    LogLine("panel: hilo GUI terminado");
+    return 0;
+}
+
+// Start the panel (called from InitThread once the hooks are live).
+static void RixPanelStart()
+{
+    if (g_hPanelThread) return;
+    g_hPanelThread = CreateThread(NULL, 0, RixpGuiThread, NULL, 0,
+                                  &g_dwPanelThreadId);
+    if (g_hPanelThread) {
+        LogLine("panel: hilo GUI iniciado (id %u)", (unsigned)g_dwPanelThreadId);
+    } else {
+        LogLine("panel: CreateThread FAIL gle=%u (sin GUI, todo lo demas sigue)",
+                (unsigned)GetLastError());
     }
 }
 
@@ -1436,6 +3385,72 @@ static void LoadConfig(const char* dir)
         strncpy(g_macros[i], buf, sizeof(g_macros[i])-1);
         g_macros[i][sizeof(g_macros[i])-1] = 0;
     }
+
+    // FASE 3 (S89): lobby/room detours + GM quick keys
+    cfg_hookChannel = GetPrivateProfileIntA("lobby", "hook_channel", 1, ini) != 0;
+    cfg_hookRoom    = GetPrivateProfileIntA("lobby", "hook_room",    1, ini) != 0;
+    for (int i = 0; i < kMaxGmKeys; ++i) {
+        char key[16], ckey[16], wkey[16];
+        snprintf(key,  sizeof(key),  "key%d",   i+1);
+        snprintf(ckey, sizeof(ckey), "cmd%d",   i+1);
+        snprintf(wkey, sizeof(wkey), "where%d", i+1);
+        cfg_gmKey[i] = GetPrivateProfileIntA("gmkeys", key, 0, ini);
+        GetPrivateProfileStringA("gmkeys", ckey, "", buf, sizeof(buf), ini);
+        strncpy(cfg_gmCmd[i], buf, sizeof(cfg_gmCmd[i])-1);
+        cfg_gmCmd[i][sizeof(cfg_gmCmd[i])-1] = 0;
+        GetPrivateProfileStringA("gmkeys", wkey, "auto", buf, sizeof(buf), ini);
+        strncpy(cfg_gmWhere[i], buf, sizeof(cfg_gmWhere[i])-1);
+        cfg_gmWhere[i][sizeof(cfg_gmWhere[i])-1] = 0;
+    }
+
+    // FASE 4 (S90): the GM panel ([panel]). Moderation templates default
+    // EMPTY on purpose: the v925 server has no /kick //ban by chat - the
+    // buttons stay inert (with a clear status message) until the user
+    // fills them with the real syntax of their server.
+    cfg_panelOn   = GetPrivateProfileIntA("panel", "enabled", 1, ini) != 0;
+    cfg_panelKey  = GetPrivateProfileIntA("panel", "toggle_key", 45, ini);
+    cfg_panelShow = GetPrivateProfileIntA("panel", "show_on_start", 0, ini) != 0;
+    GetPrivateProfileStringA("panel", "kick",      "", buf, sizeof(buf), ini);
+    strncpy(cfg_pTmplKick, buf, sizeof(cfg_pTmplKick)-1);
+    cfg_pTmplKick[sizeof(cfg_pTmplKick)-1] = 0;
+    GetPrivateProfileStringA("panel", "ban",       "", buf, sizeof(buf), ini);
+    strncpy(cfg_pTmplBan, buf, sizeof(cfg_pTmplBan)-1);
+    cfg_pTmplBan[sizeof(cfg_pTmplBan)-1] = 0;
+    GetPrivateProfileStringA("panel", "mute",      "", buf, sizeof(buf), ini);
+    strncpy(cfg_pTmplMute, buf, sizeof(cfg_pTmplMute)-1);
+    cfg_pTmplMute[sizeof(cfg_pTmplMute)-1] = 0;
+    GetPrivateProfileStringA("panel", "nocell",    "", buf, sizeof(buf), ini);
+    strncpy(cfg_pTmplNoCell, buf, sizeof(cfg_pTmplNoCell)-1);
+    cfg_pTmplNoCell[sizeof(cfg_pTmplNoCell)-1] = 0;
+    GetPrivateProfileStringA("panel", "allowcell", "", buf, sizeof(buf), ini);
+    strncpy(cfg_pTmplAllowCell, buf, sizeof(cfg_pTmplAllowCell)-1);
+    cfg_pTmplAllowCell[sizeof(cfg_pTmplAllowCell)-1] = 0;
+    struct { const char* key; char* dst; const char* def; } panelCmds[] = {
+        { "cmd_observer", cfg_pCmdObserver, "/observer" },
+        { "cmd_avanzar",  cfg_pCmdAvanzar,  "/avanzar"  },
+        { "cmd_aviso",    cfg_pCmdAviso,    "/aviso %s" },
+        { "cmd_srvaviso", cfg_pCmdSrvAviso, "/servidor %s" },
+        { "cmd_roominfo", cfg_pCmdRoomInfo, "/roominfo" },
+        { "cmd_addbot",   cfg_pCmdAddBot,   "/addbot"   },
+        { "anuncio",      cfg_pCmdAnuncio,  "/aviso %s" },   // S91
+    };
+    for (unsigned i = 0; i < sizeof(panelCmds)/sizeof(panelCmds[0]); ++i) {
+        GetPrivateProfileStringA("panel", panelCmds[i].key, panelCmds[i].def,
+                                 buf, sizeof(buf), ini);
+        strncpy(panelCmds[i].dst, buf, 95);
+        panelCmds[i].dst[95] = 0;
+    }
+
+    // FASE 5 (S91): the creature engine configuration.
+    cfg_creaturesOn  = GetPrivateProfileIntA("creatures", "enabled", 1, ini) != 0;
+    cfg_creatureKey  = GetPrivateProfileIntA("creatures", "spawn_key", VK_F10, ini);
+    cfg_creatureSlot = GetPrivateProfileIntA("creatures", "default", 156, ini);
+    cfg_creatureCount= GetPrivateProfileIntA("creatures", "count", 1, ini);
+    cfg_creatureMax  = GetPrivateProfileIntA("creatures", "max", 3, ini);
+    if (cfg_creatureCount < 1) cfg_creatureCount = 1;
+    if (cfg_creatureCount > 9) cfg_creatureCount = 9;
+    if (cfg_creatureMax < 1)   cfg_creatureMax   = 1;
+    if (cfg_creatureMax   > 9) cfg_creatureMax   = 9;
 }
 
 // -----------------------------------------------------------------------------
@@ -1545,6 +3560,17 @@ static DWORD WINAPI InitThread(LPVOID)
         { kSym_g_FieldInfo,       NULL },
         { kSymCreateEventCreature, NULL },
         { kSymIsObserverFieldInfo, NULL },
+        // FASE 3: context probes (in-match detection, own room seat)
+        { kSymGetGlobalFieldInfo, (FARPROC*)&g_pfnGetGlobalFieldInfo },
+        { kSymIsGamePlaying,     (FARPROC*)&g_pfnIsGamePlaying },
+        { kSymGetMySlotNumber,   (FARPROC*)&g_pfnGetMySlotNumber },
+        // FASE 5 (S91): the creature engine (engine.dll portion)
+        { kSymCreateEventCreature, (FARPROC*)&g_pfnCreateEventCreature },
+        { kSymSendOtherReliable,   (FARPROC*)&g_pfnSendOtherReliable },
+        { kSymNetMsgCtor,          (FARPROC*)&g_pfnNetMsgCtor },
+        { kSymNetMsgDtor,          (FARPROC*)&g_pfnNetMsgDtor },
+        { kSymGetPlacement,        (FARPROC*)&g_pfnGetPlacement },
+        { kSymGetPlayerField,      (FARPROC*)&g_pfnGetPlayerField },
     };
     for (unsigned i = 0; i < sizeof(api)/sizeof(api[0]); ++i) {
         FARPROC p = GetProcAddress(hEng, api[i].name);
@@ -1592,28 +3618,115 @@ static DWORD WINAPI InitThread(LPVOID)
         }
     }
 
+    // 4b. FASE 3: verify + install the two LOBBY/ROOM chat detours. The
+    //     byte-signature check doubles as the injection gate (the raw
+    //     entry is only ever called when its prologue matched).
+    {
+        BYTE* fnL = RixVa(kRixFn_SendChannelChat);
+        BYTE* fnR = RixVa(kRixFn_SendFieldChatTCP);
+        g_bLobbyFnVerified = (fnL && memcmp(fnL, kSigChatSender,
+                                            sizeof(kSigChatSender)) == 0);
+        g_bRoomFnVerified  = (fnR && memcmp(fnR, kSigChatSender,
+                                            sizeof(kSigChatSender)) == 0);
+        LogLine("fase3 sig: SendChannelChat@0x%08X %s  SendFieldChatTCP@0x%08X %s",
+                kRixFn_SendChannelChat,
+                g_bLobbyFnVerified ? "OK" : "MISMATCH (no lobby /rix, no inject)",
+                kRixFn_SendFieldChatTCP,
+                g_bRoomFnVerified  ? "OK" : "MISMATCH (no room /rix, no inject)");
+        if (cfg_hookChannel && g_bLobbyFnVerified)
+            RixInstallDetour(&g_detLobby, kRixFn_SendChannelChat,
+                             (const void*)Hook_SendChannelChat, "channel(op34)",
+                             kSigChatSender);
+        else if (!cfg_hookChannel)
+            LogLine("detour channel SKIPPED by ini ([lobby] hook_channel=0)");
+        if (cfg_hookRoom && g_bRoomFnVerified)
+            RixInstallDetour(&g_detRoom, kRixFn_SendFieldChatTCP,
+                             (const void*)Hook_SendFieldChatTCP, "room(op71)",
+                             kSigChatSender);
+        else if (!cfg_hookRoom)
+            LogLine("detour room SKIPPED by ini ([lobby] hook_room=0)");
+        // S92: the op-64 kick entry (same prologue family - NOT detoured,
+        // we only CALL it). A mismatch = Kick button and /rix kick fall
+        // back to the [panel] kick template and say so.
+        BYTE* fnK = RixVa(kRixFn_SendRoomKick);
+        g_bKickFnVerified = (fnK && memcmp(fnK, kSigChatSender,
+                                           sizeof(kSigChatSender)) == 0);
+        LogLine("fase5 sig: SendRoomKick@0x%08X %s (kick real op64)",
+                kRixFn_SendRoomKick,
+                g_bKickFnVerified ? "OK" :
+                "MISMATCH (kick cae a la plantilla)");
+    }
+
     // 5. resolve the CNet instance the same way the game does
     //    (rix.exe:0x59739C: ecx = *(_pNetwork) + 0x119C)
     FARPROC ppNet = (FARPROC)GetProcAddress(hEng, kSym_pNetwork);
     if (ppNet) {
+        g_ppEngineNetwork = (void**)ppNet;   // FASE 5: keep &the global
         void* pNet = *(void**)ppNet;         // the CNetworkLibrary instance
         if (pNet) {
             g_pCNetInstance = (void*)((BYTE*)pNet + 0x119C);
-            LogLine("CNetworkLibrary=0x%08X -> CNet(+0x119C)=0x%08X",
-                (DWORD)pNet, (DWORD)g_pCNetInstance);
+            LogLine("CNetworkLibrary=0x%08X -> CNet(+0x119C)=0x%08X "
+                    "CSessionState(+0x24)=0x%08X",
+                (DWORD)pNet, (DWORD)g_pCNetInstance,
+                (DWORD)*(void**)((BYTE*)pNet + 0x24));
         }
     }
 
-    LogLine("RiXGM %s fase2 ready. buddy_orig=0x%08X chatHook=%d prefix=%s "
-            "localPrint=%d (pcm=0x%08X cprintf=0x%08X)",
+    // 5b. FASE 5 (S91): the creature engine - the entitiesmp symbol, the
+    //     readiness gate and the game-thread heartbeat (RX-pump detour).
+    {
+        FARPROC pg = (FARPROC)GetProcAddress(hEnt, kSymGetCreatureStr);
+        g_pfnGetCreatureStr = (PFN_GetCreatureStr)pg;
+        LogLine("api %-60s -> %s", kSymGetCreatureStr,
+                pg ? "OK" : "MISSING");
+        RixRefreshCreatureApi(true);   // S92: live re-check from now on
+        LogLine("fase5 creature api: %s (falta: %s)",
+                g_bCreatureApiReady ? "READY" : "PENDIENTE",
+                g_bCreatureApiReady ? "-" : RixCreatureApiMissing());
+        if (!g_bCreatureApiReady)
+            LogLine("fase5 creature api: se reevalua al vuelo (S92) - "
+                    "espera a conectar y vuelve a intentar");
+        if (!g_bCsSpawnInit) {
+            InitializeCriticalSection(&g_csSpawnResult);
+            g_bCsSpawnInit = true;
+        }
+        // the pump detour: sig-gated exactly like the chat detours. If the
+        // prologue mismatches, the panel button/F10 fall back to reporting
+        // "usa /rix spawn en el chat" (the chat hooks are game thread).
+        BYTE* fnP = RixVa(kRixFn_RxPump);
+        bool bPumpVerified = (fnP && memcmp(fnP, kSigRxPump, 8) == 0);
+        LogLine("fase5 sig: RxPump@0x%08X %s", kRixFn_RxPump,
+                bPumpVerified ? "OK" : "MISMATCH (sin heartbeat, /rix spawn "
+                                        "sigue funcionando)");
+        if (cfg_creaturesOn && bPumpVerified)
+            RixInstallDetour(&g_detPump, kRixFn_RxPump,
+                             (const void*)RixHookRxPump, "rxpump(heartbeat)",
+                             kSigRxPump);
+        else if (!cfg_creaturesOn)
+            LogLine("detour pump SKIPPED by ini ([creatures] enabled=0)");
+    }
+
+    LogLine("RiXGM %s fase5 ready. buddy_orig=0x%08X chatHook=%d prefix=%s "
+            "detours=%d/%d lobbyFn=%d roomFn=%d creatureApi=%d pump=%d "
+            "kickOp64=%d (pcm=0x%08X cprintf=0x%08X)",
         RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled, cfg_prefix,
-        (int)(cfg_localPrint && g_pfnPrintChatMessage),
+        (int)g_detLobby.installed + (int)g_detRoom.installed +
+        (int)g_detPump.installed, 3,
+        (int)g_bLobbyFnVerified, (int)g_bRoomFnVerified,
+        (int)g_bCreatureApiReady, (int)g_detPump.installed,
+        (int)g_bKickFnVerified,
         (DWORD)g_pfnPrintChatMessage, (DWORD)g_pfnCPrintF);
 
     // S88: baseline console snapshot right after init (before any /rix use)
     RixLogConsoleState("startup");
 
     if (cfg_announceOnLoad) SendInGameChat(cfg_announceText);
+
+    // FASE 4 (S90): the GM panel - own thread, own window, own message loop.
+    // Started AFTER the hooks so /rix panel and the send router are live
+    // by the time the user can click anything.
+    if (cfg_panelOn) RixPanelStart();
+    else LogLine("panel disabled by RiXGM.ini [panel]");
 
     // 6. serve hotkeys forever
     HotkeyLoop();
@@ -1678,8 +3791,17 @@ BOOL APIENTRY DllMain(HINSTANCE hinst, DWORD reason, LPVOID lpReserved)
     else if (reason == DLL_PROCESS_DETACH) {
         LogLine("---- RiXGM detach (process exiting: %s) ----",
                 (lpReserved != NULL) ? "yes" : "no (FreeLibrary)");
+        // FASE 4 (S90): stop the GUI thread first (PostThreadMessage is the
+        // documented cross-thread way; GetMessage returns 0 for WM_QUIT).
+        if (g_dwPanelThreadId)
+            PostThreadMessageA(g_dwPanelThreadId, WM_QUIT, 0, 0);
         if (g_bHookInstalled) UnhookRixIat(kIAT_SendChatDataInGame, g_pfnOrigIatChat);
+        RixRemoveDetour(&g_detLobby, "channel(op34)");   // FASE 3
+        RixRemoveDetour(&g_detRoom,  "room(op71)");      // FASE 3
+        RixRemoveDetour(&g_detPump,  "rxpump(heartbeat)"); // FASE 5 (S91)
         if (g_hBuddyOrig) FreeLibrary(g_hBuddyOrig);
+        if (g_hPanelThread) { CloseHandle(g_hPanelThread); g_hPanelThread = NULL; }
+        if (g_bCsSpawnInit) { DeleteCriticalSection(&g_csSpawnResult); g_bCsSpawnInit = false; }
         if (g_bCsLogInit) { DeleteCriticalSection(&g_csLog); g_bCsLogInit = false; }
     }
     return TRUE;   // NEVER fail: we are a load-bearing import of the game exe

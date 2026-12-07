@@ -115,17 +115,37 @@
   NPC1-3 slot/level validation — FASE 4 target), lobby/room UI inside rix.exe
   (FASE 3 RE target), GameGuard dead.
 
-**PENDING TASKS** (updated S80):
-  0. **FASE 1 acceptance (user)**: compile with build-msvc.bat, install per
-     LEEME-RiXGM-INSTALAR.txt, run client, check Bin\RiXGM.log for "fase1
-     ready" + a logged in-match chat line + F7 announce visible in-room.
+**PENDING TASKS** (updated S91):
+  0. **FASE 5 acceptance (user)**: per LEEME-S91 P1-P8 (anuncio [GM], m1
+     echo + repeat warning, /rix spawn 156 in a no-cell round, second
+     client sees the creatures, panel Invocar/x3, F10, regressions).
   1. User in-game test of v42 (see WORKLOG S73): boss anim x1.35 visible + retail
      angels/wolf retail + slow combines + stability. On confirmation -> verified
      entry #6.
-  2. FASE 2-4 build-out on the RiXGM skeleton (features: HUD, imparable/speed
-     runtime recipes, lobby GM hotkeys after rix.exe lobby-chat RE, creature
-     spawn + ReportUseInvalidCreature neutralization).
+  2. FASE 6 candidates: HUD (Raiber P925 patterns), FASE 3b RX opcode
+     logger, server-side moderation commands (/kick in WorldServer +
+     panel templates already wired).
   3. OPTIONAL (S65 finding): add 8147/8148 (Red/Black Diablo) to creaturebook.xml.
+
+## 4d. CURRENT STATE ADDENDUM (S91 — 2026-12-07 — FASE 5 CRIATURAS + announce fix)
+
+- **FASES 1-4 ACCEPTED in-game** (user: "todo al 85%": GM commands + GM
+  panel work; the announce/macros complaint was root-caused and fixed —
+  see WORKLOG S91: server-side ChatModerationEngine on plain lines +
+  transmit-only in-match display; fix = /aviso template + code-99
+  "[GM]" local echo + repeat warning + m4/m5 defaults).
+- **FASE 5 DELIVERED (v1.7-fase5, pending user test)**: creature spawn
+  engine mirroring the retail master-golem recipe (CreateEventCreature +
+  entity vt[1] serialize + SendToOtherClientReliable 0x309 — server
+  relays 0x309 with NO payload validation); /rix spawn <slot|id> [n],
+  panel "Criaturas" section, F10 hotkey; game-thread discipline via the
+  RX-pump detour (0x470EA0, per-frame heartbeat, sig A1 20 53 68 00 57
+  33 FF). Verified s91_verify.py 186/186 (BINARY TRUTH section: the sig
+  typo 0x688520→0x685320 was CAUGHT by the check).
+- Key new RE (details in WORKLOG S91 + dictionary §15): CSessionState =
+  *(CNetworkLibrary+0x24); GetCreatureStr(entitiesmp, cdecl sret, SLOT
+  id); CNetMessage 0x3F0/ctor +0x3EA; notice vt192 state-gate-free =
+  universal code-99 echo; pump called from main loop 0x59924B.
 
 ## 5. KEY KNOWLEDGE — DAMAGE CHAIN (the core discovery of v32)
 
@@ -247,3 +267,16 @@ Fire → child CIceWind (0x56a01) with event EIceWind {owner=sword, target=drago
   geometry documented (DICCIONARIO-CLIENTE-RIX.txt). FASE 1 skeleton delivered
   as reviewed SOURCE (work/s80/RiXGM/, no Windows compiler in sandbox).
   New dictionary + LEEME-S80-FASE0-CLIENTE.txt. No game files modified.
+
+- S81-S90 (2026-12-07, compacted): RiXGM FASES 1-4 built and ACCEPTED
+  in-game. S84 client self-integrity kills + S85 baked-MD5 patch;
+  S86/S87 the /rix console + local display (chat is transmit-only);
+  S88 self-verifying console reads; S89 the lobby/room chat detours +
+  GM hotkeys + context auto-routing; S90 the trainer-style GM PANEL
+  (INSERT). Full details: WORKLOG S84-S90.
+
+- S91 (2026-12-07): FASE 5 CRIATURAS + the announce fix (see 4d).
+  Creature spawn engine = the retail golem recipe mirrored; heartbeat
+  = the RX-pump detour; announce/macros fixed (server ChatModeration
+  + code-99 universal echo). s91_verify 186/186 with BINARY-TRUTH
+  checks (caught a real sig typo). Delivered, pending user test.

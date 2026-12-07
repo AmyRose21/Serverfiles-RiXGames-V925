@@ -1,0 +1,129 @@
+LEEME-S89-INSTALAR.txt — RiXGM v1.5-fase3 (S89: /rix en LOBBY y SALA + hotkeys GM)
+================================================================================
+Continuación de LEEME-S88. Tu validación de FASE 2 cerró el ciclo: el popup
+T2 de InfoMessage apareció ("el display del motor funciona") y la consola
+del motor quedó viva en partida (las líneas PCM aterrizan y el chat box las
+dibuja como espejo de la consola). FASE 2 = ACEPTADA. Esta entrega es la
+FASE 3 completa: /rix funciona TAMBIÉN en el canal (lobby) y en la sala
+(antes de la partida), y añade TECLAS GM que escriben los comandos por ti.
+
+QUÉ SE DESCUBRIÓ EN S89 (ingeniería inversa COMPLETA del lobby de rix.exe):
+----------------------------------------------------------------------------
+1. El chat de canal NO pasa por engine.dll: rix.exe ni siquiera importa
+   SendChat@CNetworkLibrary. Todo el protocolo lobby/mundo vive DENTRO de
+   rix.exe (la clase que llamamos CRakionWorldNet): objeto en el puntero
+   0x685320 (mismo objeto repetido en 0x68B698 como handler de UI/red,
+   vtable 0x600804 instalada por el ctor 0x426570).
+2. LA CLAVE AES ESTÁ EN EL CÓDIGO: se construye en pila en 0x45F5A1
+   (9F 2A A5 12 6B BE AE 02 FC C1 E8 7E 76 24 D5 7D — la MISMA key de la
+   sesión v925 de tu servidor, IV 0xC47F) dentro del init 0x45F570. Es
+   decir: todo lo del DICCIONARIO-PROTOCOLO-V925 está confirmado en el
+   binario del cliente. Socket en obj+0x22CF4, seq u16 en obj+0x22CEA.
+3. EL EMISOR de todos los ops del lobby: 0x45F710 SendEncrypted(this,
+   [u16 opcode][texto], len, seqMode, logFlag). Construye [op][seq][data],
+   avanza el seq +3 con saturación >65000->0 (REGLA EXACTA del servidor),
+   cifra AES en bloques y encola [totalLen][H3=flagLog][cifrado] en el
+   ring obj+0xECE6; el flusher 0x45F320 lo manda por send().
+4. NUESTROS DOS EMISORES (de los 197+ que hay):
+   - 0x460DF0 SendChannelChat(this, char* texto) = op 34, chat de CANAL
+     (lo llama el UI del chat del canal vía vtable slot 32).
+   - 0x462090 SendFieldChatTCP(this, char* texto) = op 71, chat de SALA
+     (vtable slot 73). Ambos thiscall(this, texto) ret 4 y AMBOS con el
+     prólogo idéntico "55 8B EC B8 04 20 00 00".
+5. EL LADO RX (display): recv 0x4686D0 -> descifra 0x45DB90 -> Huffman
+   0x45E640 -> nodos {code,len,data} en la cola obj+0xACDC -> la bomba del
+   hilo principal 0x470EA0 -> dispatch 0x46F850 con jump table 0x470930.
+   Los handlers de display son métodos del MISMO objeto (0x68B698):
+   - código 34 -> 0x463370 -> vt+0x200 (slot, flag, texto)  = línea de canal
+   - código 71 -> 0x463A50 -> vt+0x290 (asiento, texto)     = línea de sala
+   - código 99 -> 0x463EA0 -> vt+0x300 (prefijo, texto)     = aviso [GM]
+   Los tres están PROTEGIDOS POR ESTADO dentro del juego (solo dibujan en
+   su pantalla: canal=0x17, sala=0x1F) — llamarlos fuera de su pantalla es
+   un no-op silencioso, nunca un crash.
+6. El chat del canal viaja con el prefijo de pantalla "Nombre: texto"
+   (el servidor lo parsea así: TryExtractCommand acepta la posición 0 Y la
+   de tras de los dos puntos). Nuestro parser de /rix acepta AMBOS formatos
+   (prueba la línea cruda y luego la parte tras el ':').
+
+QUÉ CAMBIÓ EN EL DLL (v1.5-fase3):
+-----------------------------------
+A) DOS DETOURS (parche de 8 bytes + jmp + trampolín, la técnica de siempre
+   pero ahora sobre rix.exe .text):
+   - SendChannelChat (op 34): /rix en el CHAT DEL CANAL. Las líneas que no
+     son /rix pasan intactas.
+   - SendFieldChatTCP (op 71): /rix en el CHAT DE SALA.
+   Solo se instalan si el prólogo real coincide byte a byte con la firma
+   (si tu rix.exe fuera otro build: SKIPPED y el chat queda 100% intacto).
+   Se restauran al cerrar el juego. Nada toca el disco.
+B) RESPUESTAS LOCALES en cada contexto:
+   - En partida: como siempre (PCM + consola, S87/S88).
+   - En canal: llamada directa a la función de línea del chat del canal
+     (estamos en el hilo del juego al venir del detour) — la respuesta
+     "[RiXGM] ..." aparece EN TU CHAT DEL CANAL.
+   - En sala: igual con la función de línea de sala (usa TU asiento: se ve
+     "TuNombre: [RiXGM] ...").
+   - Desde el hilo de hotkeys (teclas): NUNCA se toca la UI directamente;
+     se inyecta un nodo falso en la cola RX del juego (formato idéntico al
+     de un mensaje recibido) y lo dibuja el hilo del juego — a prueba de
+     carreras (thread-safe) por diseño.
+C) INYECCIÓN SEGURA: para announce/macros/repeat/teclas GM en lobby/sala
+   llamamos a las funciones EMISORAS ORIGINALES (0x460DF0/0x462090). El
+   juego construye el paquete, avanza el seq, cifra y envía con SU PROPIO
+   código: cero fabricación de paquetes nuestra, desincronización de seq
+   IMPOSIBLE por construcción.
+D) TECLAS GM ([gmkeys], hasta 6): keyN=VK, cmdN=texto, whereN=auto|lobby|
+   room|match. "auto" detecta con el motor (IsGamePlaying) y el último
+   contexto de chat visto. Por defecto: F8=/observer, F9=/avanzar.
+   Los comandos SIGUEN validándose en el servidor (Authority + [GM] Enabled
+   + AllowedIps): el DLL solo te ahorra el tipeo, como pide la FASE 3.
+E) /rix announce, macros, repeat y la tecla F7 ahora ENRUTAN por contexto
+   (canal op34 / sala op71 / partida UDP). /rix test muestra el contexto
+   activo. /rix status añade detours/world/handler/socket/gmkeys.
+F) OJO con /roominfo EN EL CANAL: es el único comando que el servidor solo
+   reconoce con prefijo ("TuNombre: /roominfo 5"). En sala/partida funciona
+   pelado. Los defaults del ini usan comandos que funcionan pelados en
+   ambos contextos.
+
+INSTALACIÓN (igual que siempre):
+--------------------------------
+1. Abre RiXGM.sln con VS y compila (o build-msvc.bat). El DLL resultante
+   reemplaza Bin\Buddy2.dll (Buddy2_orig.dll ya renombrado, como siempre).
+2. RiXGM.ini actualizado junto al DLL: secciones nuevas [lobby] y [gmkeys]
+   (todas con defaults válidos — no hay claves obligatorias nuevas).
+
+PRUEBA DE ACEPTACIÓN FASE 3 (en orden):
+---------------------------------------
+1. Entra al CANAL, abre el chat (Enter) y escribe:  /rix ver
+   -> "[RiXGM] 1.5-fase3 ..." DEBE aparecer en el chat del canal.
+2. /rix echo hola y /rix help (varias líneas en el chat del canal).
+3. Entra a una SALA (sin empezar partida) y escribe /rix ver en el chat
+   de sala -> la respuesta sale en el chat de la sala.
+4. Pulsa F8 (=/observer) en el canal: si tu cuenta es GM, el servidor te
+   pone observador (el echo "[RiXGM] gmkey1: /observer" se ve en el chat).
+   F9 = /avanzar (necesita Authority).
+5. Chatea normal en canal y sala ("hola") -> TODOS lo ven igual que antes
+   (pase íntegro por el detour: el log registra "lobby-chat (op34)").
+6. En partida, /rix ver sigue funcionando como en FASE 2 (regresión).
+7. RiXGM.log: "fase3 sig: ... OK OK", "detour channel(op34) OK",
+   "detour room(op71) OK", "lobby-chat (op34) ...", "room-chat (op71) ...".
+
+ROLLBACK:
+---------
+Borra Buddy2.dll (el RiXGM) y restaura el Buddy2.dll original (renombra
+Buddy2_orig.dll de vuelta). No hay ningún otro cambio: los detours viven
+en memoria y mueren con el proceso. Para desactivar SOLO la fase 3 sin
+desinstalar: RiXGM.ini [lobby] hook_channel=0 / hook_room=0.
+
+DIAGNÓSTICO SI ALGO NO SALE:
+----------------------------
+* "/rix no responde en el canal" -> mira el log: ¿"detour channel(op34)
+  OK"? ¿"MISMATCH"? Mismatch = rix.exe distinto al mapeado (avísame).
+* "la respuesta no se ve" -> ¿"lobby-print ok (vt+0x200)" en el log? Si
+  dice ok pero no se ve: estabas en una pantalla que no es la del canal
+  (el display está gated por estado). Prueba el /rix desde el chat del
+  canal, con el chat del canal abierto.
+* "F8 no hace nada" -> ¿"gmkey1 pressed" en el log? Si aparece y no pasa
+  nada: el servidor ignoró el comando (tu cuenta no es GM o [GM] Enabled
+  off) — eso es correcto: la validación es del servidor.
+* Crash al chatear en canal -> IMPOSIBLE por diseño (firma verificada +
+  pase íntegro), pero si pasa: [lobby] hook_channel=0 y mándame RiXGM.log.

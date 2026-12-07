@@ -693,3 +693,83 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   * Engine chat exports to remember: PrintChatMessage@CSessionState,
     CPrintF, CTString ctor/dtor (all name-resolved at runtime; ctor/dtor
     STORED since S87 - were NULL before).
+
+## 21. S89 — FASE 3 DONE: /rix in lobby+room + gmkeys (v1.5-fase3)
+- STATUS: FASE 2 ACCEPTED by the user (the T2 InfoMessage popup was the
+  display proof; the 1.4 log shows the console ALIVE in-game and PCM
+  lines landing in it — the S88 VERIFY "NOT in console" was a probe
+  false-negative). FASE 3 delivered: full rix.exe lobby stack RE'd
+  (see DICCIONARIO-CLIENTE-RIX §14), detours + context display + gmkeys.
+- QUICK FACTS (details in DICCIONARIO-CLIENTE-RIX §14):
+  * World-net obj ptr 0x685320 == handler 0x68B698, vtable 0x600804.
+  * AES v925 key built at 0x45F5A1 (IV 0xC47F push 0x45F5DB) — the
+    client binary CONFIRMS the server protocol dictionary.
+  * Universal sender 0x45F710 (seq +3 saturate, H3 = logFlag byte);
+    ours: 0x460DF0 op34 channel / 0x462090 op71 room, both
+    thiscall(this,char*) ret 4, prologue 55 8B EC B8 04 20 00 00.
+  * Display vt slots (state-gated): 128 channel line / 164 room line /
+    192 notice; RX queue +0xACDC under CS +0x22CF8; pump 0x470EA0;
+    dispatch 0x46F850 + jump table 0x470930.
+  * Channel chat wire carries "CharName: text"; GM commands parse bare
+    AND prefixed (only /roominfo needs the prefix in channel).
+- DLL v1.5-fase3: 8-byte prologue detours (sig-gated, restored on
+  detach), RixTryCommandRelay (raw + after-colon), context display
+  (vt direct on game thread / fake RX node from hotkey thread),
+  injection by CALLING the original senders (seq-safe), [gmkeys]
+  key1..6+cmd+where, /rix announce|macros|repeat|F7 context-routed.
+  Verify: scripts/s89_verify.py 128/128 (binary truth + detour math
+  emulated with capstone + S86 regression + S84-S88 markers).
+- NEXT: FASE 4 (CreateEventCreature spawn + ReportUseInvalidCreature
+  xref @RVA 0x20070A) or FASE 3b (RX logger; recv IAT 0x5FF2D4 hook +
+  client-side AES decrypt now that the key is confirmed in-binary).
+
+## 22. S90 — FASE 4 DONE: GM PANEL GUI (v1.6-fase4)
+- STATUS: FASE 3 ACCEPTED by the user ("la fase 3 funciona a la
+  perfeccion"). User asked for FASE 4 = GM commands + a TRAINER-STYLE
+  GUI PANEL + answered the negative-effects architecture doubt.
+- ARCHITECTURE ANSWER (baked into the source header + LEEME-S90):
+  ban/kick/restrictions execute SERVER-side against the target's
+  connection — the target needs NO DLL; the gate is the GM's OWN
+  account authority (user.Authority + [GM] Enabled + AllowedIps).
+  No client DLL can force another client; what would need code on the
+  other clients = purely local visual effects.
+- SERVER TRUTH re-verified (v925 decomp): chat knows ONLY
+  /observer /observador /spectator /avanzar /aviso(>=2) /servidor(>=3)
+  /roominfo /addbot. NO /kick /ban /mute /nocell by chat (kick =
+  room-master op64 FieldKick by SEAT, HandleRoomKick @ClientSession
+  7054; ban = web panel/DB). Room "basic/normal" = room creation
+  option, no chat command; PERSONAL basic->normal = /avanzar.
+- DLL v1.6-fase4 additions (work/s80/RiXGM/src/rixgm.cpp ~3000L,
+  single file kept):
+  * Win32 panel window (WS_EX_TOPMOST|WS_EX_TOOLWINDOW, 352x420
+    client, dark trainer theme), OWN THREAD (RixpGuiThread) + message
+    loop; toggled by INSERT ([panel] toggle_key, edge-latch) or
+    /rix panel [on|off] (PostMessage RIXP_WM_TOGGLE=WM_APP+1).
+  * 34 controls from kPanelCtrls table: fields Jugador/Texto/Comando
+    libre; buttons = the 6 real v925 commands + 5 moderation templates
+    (kick/ban/mute/nocell/allowcell, EMPTY by default, %s=Jugador) +
+    Anuncio + m1..m5 + Enviar + Recargar ini + Prueba popup (pure
+    MessageBoxA) + Ocultar; status + context lines.
+  * ALL sends via RixSendTextWhere(line,"auto") — the proven FASE 3
+    gmkey router (original senders, seq-safe, 120B cap). Template
+    splice is MANUAL (RixpTemplate: strstr %s, no printf of ini data).
+  * Thread discipline kept: GUI block has ZERO game-UI painters (only
+    RixSendTextWhere + own-window calls); free-command box refuses
+    "/rix" lines (local console is chat-only); WM_CLOSE hides; detach
+    = PostThreadMessage(WM_QUIT) + CloseHandle.
+  * No BS_GROUPBOX (WM_CTLCOLORBTN not colorable): plain SS_LEFT
+    section labels; dark bg via class brush + WM_CTLCOLORSTATIC/
+    WM_CTLCOLOREDIT.
+- Ini: [panel] enabled/toggle_key/show_on_start + 5 empty moderation
+  templates + 6 fixed cmd_* (real commands); documents the server
+  truth inline. LoadConfig reads all 14 keys.
+- Verify: scripts/s90_verify.py 162/162 ALL PASS (structure, ini<->
+  code, symbolic-id resolution + unique ids + table<->case cross-check
+  + 352x420 bounds, thread-discipline block scan, ASCII, S86 pure
+  block + /rix panel vectors, S84-S89 markers, g++ -fsyntax-only with
+  winstub extended with S90 GUI stubs).
+- NEXT: FASE 5 = creatures engine work (CreateEventCreature spawn +
+  ReportUseInvalidCreature neutralization + broadcast) as originally
+  planned, now driven from the panel; or server-side moderation
+  commands (kick/ban/nocell need SERVER code — the panel templates are
+  ready the day they exist).

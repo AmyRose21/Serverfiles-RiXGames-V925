@@ -647,3 +647,130 @@
    `void* s[1]` array decays and converts to void* implicitly, making the
    4-byte CTString constructible without any struct decl; ctor/dtor pair
    exported by engine.dll keeps buffer ownership engine-side.
+
+## S88 lessons (measure, don't assume; null-gated APIs)
+1. **A silently null-gated API produces exactly "no crash + no effect".**
+   CPrintF checks _pConsole and returns silently when NULL; every CON_*
+   helper null-guards the same way. The S87 symptom ("local-print ok" 4x,
+   nothing on screen) was fully compatible with a dead console — the log
+   line only proved the CALL returned, never that the OUTPUT pipeline
+   lived. RULE: before reusing an engine API as a display path, find its
+   NULL gates and read the gate's global live.
+2. **Make every synthesized output self-verifying.** Reading the console
+   back after each local print (CON_GetLastLine + substring match) turns
+   "the user says nothing shows" into a log fact — the field loop shrinks
+   from "rebuild + eyeball" to "read the log". Cheap readback > more
+   guesses.
+3. **UI toolkits hide behind RTTI + imports.** ChatWindow had no direct
+   callers: it is a csComponent (UIToolKit.dll) subclass invoked through
+   the component tree (vtable 0x100452BC via VA-style COL 0x1004BAE4 —
+   VC7-era x86 RTTI uses full VAs, NOT RVAs: COL {sig,off,cd,TD-VA,
+   BCA-VA}). When a renderer is virtual-only, find the vtable through
+   the type descriptor, not call-site scans.
+4. **The same numeric constant can mean different things per module.**
+   rix.exe pushes 0x30E as a LANGUAGE-TABLE id (GetLanguageStr from
+   EntitiesMP), while engine.dll pushes 0x30E as the chat datagram
+   opcode. Confirm each constant against its consumer before wiring
+   anything to it.
+5. **A modal hammer beats an invisible channel for field tests.** The
+   engine's own InfoMessage (CPrintF + MessageBoxA) is intrusive, but as
+   a one-shot diagnostic it proves the pipeline unconditionally — popups
+   cannot hide behind a DirectX renderer.
+
+## S89 lessons (FASE 3: the lobby stack; detours from a DLL)
+
+1. **The highest-value API is sometimes inside the EXE, not the DLLs.**
+   rix.exe does not even import SendChat@CNetworkLibrary — the whole
+   lobby/world protocol (crypto, seq, opcode wrappers, RX queue, display
+   dispatch) is internal. "Which module exports the function I need" is
+   the wrong first question; "who calls send()" is. And send() itself
+   was called THROUGH A REGISTER (mov ebx,[IAT]; call ebx) — FF15 IAT
+   scans miss register-indirect calls; always ALSO scan for the raw IAT
+   pointer bytes (A1/mov reg,[addr]) in .text.
+2. **The hardcoded crypto key is findable without touching crypto.**
+   We never broke AES: we searched .text for the IV immediate 0xC47F
+   (from OUR OWN server decomp) and the key dwords were being built on
+   the stack right beside it. Cross-referencing the client against the
+   server's own constants turns "RE the cipher" into "grep the constant".
+3. **Inject at the highest layer the game already owns.** FASE 3 sends
+   GM text by CALLING the game's own opcode-sender functions (0x460DF0/
+   0x462090) instead of crafting wire frames: the game then computes
+   seq, AES, H3, framing and flushing itself. Result: the sequence-
+   desync hazard documented in the protocol dictionary is IMPOSSIBLE by
+   construction. Same principle for display: fake RX nodes into the
+   game's own queue instead of painting anything.
+4. **State-gated display methods are free safety.** The lobby/room chat
+   line functions no-op outside their screen (state checks 0x17/0x1F
+   inside the game). Calling the wrong one is silent, never a crash —
+   verify the state gate exists, then call freely (still SEH-wrap).
+5. **Thread discipline for UI calls: only the game thread paints.** A
+   detour hook runs on the caller's (game/UI) thread -> direct vt calls
+   are fine. Our hotkey polling thread must NEVER touch the chat box
+   directly -> queue a fake RX node instead (the game's pump owns the
+   draw). Two display paths chosen by "which thread am I on", not by
+   convenience.
+6. **Inline detour hygiene on MSVC thiscall functions.** Steal only
+   whole position-independent instructions (55 8B EC B8 imm32 = 8
+   bytes), leave the E8-relative __chkstk call in the original body (no
+   relocations), pad with NOPs, verify the LIVE prologue equals the
+   expected bytes before patching (build gate), and restore on detach
+   after proving the jmp still lands on OUR hook. The __fastcall
+   S83 trick models thiscall hooks exactly (ret 4 both ways); the
+   pass-through call to the trampoline must go through a __thiscall
+   typedef so ITS ret 4 cleans our pushed arg while OUR ret 4 cleans
+   the original caller's.
+7. **Server source settles wire-format folklore.** The channel chat
+   carries "CharName: text" (display prefix on the wire) and the GM
+   command parser accepts both bare and prefixed forms — except
+   /roominfo, which is only parsed after the colon. Two minutes in the
+   server decomp beat an hour of client-side guessing; mirror the
+   server's exact acceptance logic in the client hook (RixTryCommand-
+   Relay tries the raw line, then the part after ':').
+8. **Unit-test harnesses must match the block's own declarations.**
+   The S89 pure-block regression failed twice for harness reasons (the
+   '=' rule lines of the markers must be stripped; the block already
+   declares RixCmdLine — do not re-declare it in the harness; the cmd
+   is copied RAW, only the prefix match is case-insensitive). Extract
+   verbatim, strip markers, trust the block's own declarations.
+
+## S90 lessons (FASE 4: the GM panel)
+1. **Answer the architecture doubt before building the feature.** The
+   user assumed negative-effect commands need the DLL on the TARGET
+   ("verdad?"). Wrong in a way that changes design: moderation is a
+   SERVER action — the target never needs anything, the sender needs
+   ACCOUNT authority. Writing this into the source header + LEEME +
+   CACHE means the next session can never re-derive it wrong.
+2. **Ship empty, not invented.** The v925 server has no /kick //ban by
+   chat. Shipping the moderation buttons with made-up syntax would LOOK
+   functional and silently do nothing (the exact "log says ok, game
+   silent" trap of S87). Empty templates + a clear "sin plantilla"
+   status + the server-truth table in the ini = honest UI: the panel is
+   ready for commands that do not exist yet, and never lies about them.
+3. **An external Win32 trainer window beats an in-game overlay when the
+   renderer is unreversed.** ImGui-style overlays need a DX hook on a
+   surface we never RE'd; a WS_EX_TOPMOST window on our own thread
+   works identically in lobby/room/match, touches zero game code paths,
+   and fails soft (RegisterClass/CreateWindow FAIL -> panel off, game
+   unaffected). Trade-off to document: exclusive fullscreen = focus
+   loss (device-lost); windowed/borderless is fine.
+4. **The thread rules from S89 scale to GUI threads unchanged.** The
+   panel thread obeys the hotkey-thread discipline: never paint game
+   UI, cross-thread window control goes through the message queue
+   (PostMessage WM_APP+n), sends ride the proven router. New rule
+   discovered while wiring /rix panel: the free-command EDIT must
+   REFUSE /rix-prefixed lines — the local console's replies paint game
+   UI and are chat-thread-only, so "convenience routing" there would
+   reintroduce the exact race the discipline exists to prevent.
+5. **BS_GROUPBOX is the dark-theme trap.** Group-box label backgrounds
+   are drawn with WM_CTLCOLORBTN (not colorable without owner-draw):
+   on a dark panel they show white corners. Plain SS_LEFT section
+   labels give the same structure with full WM_CTLCOLORSTATIC control.
+   Also: control tables + symbolic #define ids + a verify-script
+   cross-check (every case has a table row; ids unique; bounds fit)
+   turn layout bugs into compile-adjacent failures.
+6. **Test buttons should prove the WIRING, not the engine.** The panel
+   test button uses pure MessageBoxA (thread-safe by Win32 contract)
+   instead of the engine's InfoMessage: from the GUI thread we want to
+   prove the button dispatch works, not re-test engine display (that
+   is /rix test T2, which already runs on the game thread where it
+   belongs).

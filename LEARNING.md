@@ -676,3 +676,59 @@
    engine's own InfoMessage (CPrintF + MessageBoxA) is intrusive, but as
    a one-shot diagnostic it proves the pipeline unconditionally — popups
    cannot hide behind a DirectX renderer.
+
+## S89 lessons (FASE 3: the lobby stack; detours from a DLL)
+
+1. **The highest-value API is sometimes inside the EXE, not the DLLs.**
+   rix.exe does not even import SendChat@CNetworkLibrary — the whole
+   lobby/world protocol (crypto, seq, opcode wrappers, RX queue, display
+   dispatch) is internal. "Which module exports the function I need" is
+   the wrong first question; "who calls send()" is. And send() itself
+   was called THROUGH A REGISTER (mov ebx,[IAT]; call ebx) — FF15 IAT
+   scans miss register-indirect calls; always ALSO scan for the raw IAT
+   pointer bytes (A1/mov reg,[addr]) in .text.
+2. **The hardcoded crypto key is findable without touching crypto.**
+   We never broke AES: we searched .text for the IV immediate 0xC47F
+   (from OUR OWN server decomp) and the key dwords were being built on
+   the stack right beside it. Cross-referencing the client against the
+   server's own constants turns "RE the cipher" into "grep the constant".
+3. **Inject at the highest layer the game already owns.** FASE 3 sends
+   GM text by CALLING the game's own opcode-sender functions (0x460DF0/
+   0x462090) instead of crafting wire frames: the game then computes
+   seq, AES, H3, framing and flushing itself. Result: the sequence-
+   desync hazard documented in the protocol dictionary is IMPOSSIBLE by
+   construction. Same principle for display: fake RX nodes into the
+   game's own queue instead of painting anything.
+4. **State-gated display methods are free safety.** The lobby/room chat
+   line functions no-op outside their screen (state checks 0x17/0x1F
+   inside the game). Calling the wrong one is silent, never a crash —
+   verify the state gate exists, then call freely (still SEH-wrap).
+5. **Thread discipline for UI calls: only the game thread paints.** A
+   detour hook runs on the caller's (game/UI) thread -> direct vt calls
+   are fine. Our hotkey polling thread must NEVER touch the chat box
+   directly -> queue a fake RX node instead (the game's pump owns the
+   draw). Two display paths chosen by "which thread am I on", not by
+   convenience.
+6. **Inline detour hygiene on MSVC thiscall functions.** Steal only
+   whole position-independent instructions (55 8B EC B8 imm32 = 8
+   bytes), leave the E8-relative __chkstk call in the original body (no
+   relocations), pad with NOPs, verify the LIVE prologue equals the
+   expected bytes before patching (build gate), and restore on detach
+   after proving the jmp still lands on OUR hook. The __fastcall
+   S83 trick models thiscall hooks exactly (ret 4 both ways); the
+   pass-through call to the trampoline must go through a __thiscall
+   typedef so ITS ret 4 cleans our pushed arg while OUR ret 4 cleans
+   the original caller's.
+7. **Server source settles wire-format folklore.** The channel chat
+   carries "CharName: text" (display prefix on the wire) and the GM
+   command parser accepts both bare and prefixed forms — except
+   /roominfo, which is only parsed after the colon. Two minutes in the
+   server decomp beat an hour of client-side guessing; mirror the
+   server's exact acceptance logic in the client hook (RixTryCommand-
+   Relay tries the raw line, then the part after ':').
+8. **Unit-test harnesses must match the block's own declarations.**
+   The S89 pure-block regression failed twice for harness reasons (the
+   '=' rule lines of the markers must be stripped; the block already
+   declares RixCmdLine — do not re-declare it in the harness; the cmd
+   is copied RAW, only the prefix match is case-insensitive). Extract
+   verbatim, strip markers, trust the block's own declarations.

@@ -323,3 +323,130 @@ D. RiXGM 1.3-fase2b usage: replies = LOCAL via PrintChatMessage(mask=0,
    announce/macros/repeat/F7 = SendInGameChat(flag=g_dwChatFlag=1) +
    local echo; /rix test = one line per path. ini [commands]
    local_print/echo_local.
+
+14. S89 — THE LOBBY/WORLD STACK OF rix.exe (COMPLETE MAP, FASE 3)
+---------------------------------------------------------------------
+A. THE OBJECT (call it CRakionWorldNet): malloc'd at rix.exe:0x592FE1
+   (caller chain of the net-init 0x45F570), ptr stored at 0x685320 AND
+   (the same ptr) at 0x68B698 (UI/net handler). ctor 0x426570 installs
+   vtable 0x600804 at [obj+0]. Fields:
+     +0x22CF0  AES crypto ctx (used for BOTH TX 0x45DAD0 and RX 0x45DB90)
+     +0x22CEC  second ctx (key 807B0CDDC387D2571D1F1AD052902E99, IV
+               0x1A7C9) — set up at init, NEVER used by .text
+     +0x22CF4  SOCKET (0 = disconnected; recv loop/flush check it)
+     +0x22CEA  TX seq u16 (+= 3 per frame, saturate >0xFDE8 -> 0)
+     +0x22CF8  CRITICAL_SECTION guarding the RX queue (Enter/Leave via
+               rix.exe IAT 0x5FEBC8/0x5FEBC4 — a real Win32 CS, our
+               kernel32 EnterCriticalSection works on it directly)
+     +0x22D10  CRITICAL_SECTION guarding the send path
+     +0xECE6   TX ring 0xA000 bytes (wIdx +0x22CE8, rIdx +0x22CE6)
+     +0xACE4   RX ring (wIdx +0xECE4) — recv thread appends raw wire
+     +0xACDC/  RX frame QUEUE (head/tail) of malloc'd 0x2008 nodes
+     +0xACE0     {u16 code; u16 len; char data[0x2000]; node* next}
+                (next at +0x2004). Pump never frees nodes.
+B. THE AES KEY IS IN THE CODE: net-init 0x45F570 builds the v925 session
+   key ON THE STACK (0x45F5A1: 0x12a52a9f/0x2aebe6b/0x7ee8c1fc/
+   0x7dd52476 = 9F2AA512 6BBEAE02 FCC1E87E 7624D57D) + pushes IV
+   0xC47F -> 0x45DC70(ctx alloc) + 0x45B7A0(key, 0x10, 3, ctx).
+   Confirms DICCIONARIO-PROTOCOLO-V925 against the client binary.
+C. THE UNIVERSAL SENDER: 0x45F710 SendEncrypted(this, packet, plainLen,
+   seqMode, logFlag) ret 0x10 (thiscall + 4 stack args).
+   plain = [u16 opcode][u16 seq][data]; wire = [u16 totalLen=cipherLen+3]
+   [u8 H3=logFlag][AES]. 197+ call sites = the per-opcode wrappers.
+   OURS: 0x460DF0 SendChannelChat(this, char*) = OP 34 (channel chat,
+   UI wrapper 0x409080 = vtable slot 32: CTString copy -> EntitiesMP
+   Filter_AbuseStr 0x5FE62C/0x5FE628 -> TrimRight(0x80) 0x5FE564 ->
+   sender); 0x462090 SendFieldChatTCP(this, char*) = OP 71 (room chat,
+   UI wrapper 0x409130 = vtable slot 73). Both thiscall(this, char*)
+   ret 4, prologue 55 8B EC B8 04 20 00 00 + E8 (chkstk).
+   The flusher 0x45F320 calls send() THROUGH EBX (mov ebx,[0x5FF2A4])
+   — FF15 IAT scans miss it.
+D. RX: recv thread 0x4686D0 (recv@0x5FF2D4) -> decrypt 0x45DB90 ->
+   Huffman 0x45E640 (ctx 0x6936D0; error strings "Error
+   BufferOverFlow - TOKEN NUM(%d)" 0x60ED48 / "Error
+   REFACTORING_HUFFMAN_ALL" 0x60ED70) -> node queue -> PUMP 0x470EA0
+   (main thread) -> 0x46F850 Dispatch(code, data, len) -> jump table
+   0x470930 (index = code-0xD, valid 0..0x15B).
+E. DISPLAY METHODS (vtable 0x600804 of the handler object; all
+   state-gated — silent no-ops outside their screen):
+     vt[32]  0x409080 channel-chat SUBMIT (UI entry, CTString arg)
+     vt[73]  0x409130 room-chat SUBMIT (UI entry, CTString arg)
+     vt[128] 0x40D500 channel chat LINE: (u8 slot, u8 flag, char* text)
+             ret 0xC. slot==0 -> plain line, no name lookup. Channel
+             screen state check (0x4B0D30() == 0x17; chatbox UI global
+             *[0x6AA49C]+0x1B4).
+     vt[164] 0x4246B0 room chat LINE: (u8 seat, char* text) ret 8.
+             seat->GetCharacterInfo@0x5FE480 name; room state 0x1F.
+     vt[192] 0x40D590 NOTICE line: (char* prefix, char* text) —
+             server code 99 ("/aviso") renders "[GM] text"
+             (prefix baked string 0x60EDFC).
+   RX dispatch cases: 34->0x46FA5C->0x463370->vt128; 71->0x46FC62->
+   0x463A50->vt164 (payload [u8 seat][CString]); 99->0x46FD88->
+   0x463EA0->vt192.
+F. PROTOCOL QUIRK (server decomp): channel chat lines carry the display
+   prefix "CharName: text" (TryExtractCommand accepts [0] AND
+   [colon+1]; IsSlashCommand treats "Name: /x" as a command = dropped).
+   BARE "/roominfo N" in the CHANNEL is silently dropped (parsed only
+   after the colon); every other GM command works bare everywhere.
+G. FASE 3 IMPL (v1.5-fase3): detours on 0x460DF0+0x462090 (8-byte steal,
+   sig-gated, restored at detach), /rix in all 3 contexts, context
+   display (vt direct on game thread / fake RX node from the hotkey
+   thread), injection via the ORIGINAL senders (seq-safe by design),
+   [gmkeys] up to 6 keys. See WORKLOG S89 for the full design.
+
+15. S91 — FASE 5: THE CREATURE SPAWN SYSTEM (complete map)
+---------------------------------------------------------------------
+A. THE RETAIL RECIPE (what the game itself runs to spawn the master
+   golem; entitiesmp 0x3513032D..0x351303C5, CMapItem event handler):
+     CPlacement3D pl(pos@[edi+0xC], rot@[edi+0x18]);
+     GetCreatureStr(&cls, [edi+8]);            // entitiesmp, cdecl sret
+     CSessionState* s = *(_pNetwork + 0x24);   // rix fn1 0x412A0C, fn2
+                                               // 0x412D75, ent 0x35130365
+     CEntity* e = CreateEventCreature(s, &pl, &cls);   // engine export,
+                                               // thiscall, ret 0xC
+     if (e) { CNetMessage m; e->vt[1](&m);     // serialize (vtable+4)
+              SendToOtherClientReliable(_pNetwork+0x119C, 0x309, &m); }
+   RiXGM mirrors this byte for byte (RixSpawnCreatureExecute).
+B. IDS: the wire word = ITEM id 0x1F40+slot; GetCreatureStr takes the
+   SLOT (fn1: sub ecx,0x1F40). GetCreatureStr = entitiesmp export
+   ?GetCreatureStr@@YA?AVCTString@@K@Z @0x35345FA0, cdecl with sret;
+   registry = std::map-like static @0x358F25D0 (thunk 0x354752D0).
+C. TRANSPORT: SendToOtherClientReliable@CNet engine 0x36117910
+   (thiscall (WORD,CNetMessage&) ret 8). Dual mode: broker relay if
+   [global 0x3630FEC0]+0x28 != 0 (then slots[mySlot]+0x179 != 0 -> pure
+   relay), else P2P UDP per slot (state==3, [slot+0x37]==0, connection
+   array at FieldInfo+0x772F+4*i; types 0x306..0x309 also delivered via
+   the server when no direct connection). SERVER v925: UdpGameplay.
+   RelayToField validates ONLY source seat + rate -> forged creature
+   events replicate to every client.
+D. CNetMessage = 0x3F0 bytes (ctor ??0CNetMessage@@QAE@XZ @0x36118970
+   only zeroes [this+0x3EA]; dtor = plain ret). Heap-allocate 0x400.
+E. RECEIVERS: rix.exe fn1 0x4127D0 (vt[166]) / fn2 0x412B10 (vt[167])
+   = the 13-byte field-state handlers (slot state, cells, golem flags;
+   the create branch is [m+8]>0 && IsMasterSlot, entity placement from
+   the "Player Start - EVENTMONSTER" marker 0x60011C/0x600138); called
+   via 0x469870 (mov eax,[vt+0x29C]; call eax). CRakionWorldNet vtable
+   = 0x600804, 526+ slots: fn1=166, fn2=167, dispatcher 0x412EE0=184,
+   ReportUseInvalidCreature 0x423A60=519 (validation: [edi+0x38ac]
+   slot + level [edi+0x7c8] vs GetCharacterInfo(+0x59+slot*56)
+   entitlements; report via vt[349]).
+F. THE HEARTBEAT: RX pump 0x470EA0 runs EVERY FRAME on the main thread
+   (single caller = the main loop at 0x59924B; prologue
+   A1 20 53 68 00 57 33 FF = mov eax,[0x685320]; push edi; xor edi,edi).
+   RiXGM detour #3 (sig-gated) drains the spawn queue here => entity
+   creation always on the game thread. NOTE (S91 lesson): the FIRST
+   draft of the sig had 20 85 68 00 (0x688520) — a digit typo that the
+   s91_verify BINARY-TRUTH check caught; always verify sigs against
+   the file bytes, never against a hand-transcribed disassembly.
+G. THE UNIVERSAL ECHO: notice line vt[192] 0x40D590 (prefix "[GM]"
+   @0x60EDFC, text): its ONLY gate is handler-object != NULL ([0x6AA49C]
+   +0x1B4) — NO screen-state call — so a fake code-99 RX node
+   ([text][0], queue at obj+0xACDC under obj+0x22CF8 CS) draws
+   "[GM] text" in channel AND room AND match. The channel (state 0x17)
+   and room (state 0x1F) handlers ARE state-gated; 99 is not.
+H. SERVER CHAT MODERATION (why plain-text macros "die"): WorldConfig
+   ChatConfig (Enabled/Burst=5/WindowSeconds=5/RepeatLimit=3/
+   RepeatWindowSeconds=10/AutoMuteSeconds=30) runs on every NON-slash
+   chat line (channel+field+whisper) BEFORE broadcast; slash commands
+   are intercepted earlier => always pass. In-match chat is also
+   transmit-only for the sender (S87).
