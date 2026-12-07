@@ -29,7 +29,7 @@
 //            check. Kill-switch: RiXGM.ini [integrity] exit_guard=0.
 // Fix S85 : user test "me saco apenas entre a la seleccion" — TWO root
 //            causes, both RE-verified against the live log + the binary:
-//            (1) the second check 0x43F2B0 (verdict 0x43DF00) MD5s 18 Bin\
+//            (1) the second check 0x43F2B0 (verdict 0x43DF00) MD5s 18 Bin
 //            files and compares against the BAKED .rdata table — the baked
 //            strings are swap-tuples-obfuscated (verified live: swap(
 //            "A03A9A44...") == MD5(original Buddy2.dll) 30AA9AC4...). Our
@@ -45,6 +45,74 @@
 //            the EXE dir/CWD, NOT our folder — "buddy_orig MISSING" in every
 //            run meant CreateBuddy2 fell back to the NULL stub -> the buddy
 //            system is dead -> crash at the selection/lobby screen).
+// FASE 2 (S86): the /rix COMMAND CONSOLE. Lines typed in the IN-MATCH chat
+//            that start with the configurable prefix (RiXGM.ini [commands]
+//            prefix, default "/rix") are parsed and executed CLIENT-SIDE
+//            and swallowed (the original send is never called, the server
+//            never sees them). Behaviour-compatible with the server: the
+//            v925 world server's Op_FieldChat (opcode 71 — the exact
+//            consumer of this chat path) silently DROPS every unknown
+//            "/" line (IsSlashCommand), so "/rix ..." was never broadcast
+//            anyway. Commands: help ver status echo announce f7 repeat log
+//            reload macros m1-m5. Feedback goes through the same verified
+//            SendChatDataInGame path as the F7 key, capped at 120 bytes
+//            (the server DISCONNECTS code 128 any field chat of 129+
+//            bytes — verified in Op_FieldChat). Client-side QoL only: this
+//            console does NOT grant GM powers — the real GM commands are
+//            validated server-side (user.Authority + [GM] Enabled +
+//            AllowedIps; /observer /aviso /servidor /addbot work TODAY
+//            from a GM account without any DLL).
+// Fix S87 (v1.3-fase2b): "aparece en el log pero no en el juego" - ROOT
+//            CAUSE FOUND BY FULL engine.dll RE: CNet::SendChatDataInGame
+//            (char*,int) is TRANSMIT-ONLY. It packs [mySlot][flag][len]
+//            [text] into a CNetMessage, relays it through the broker comm
+//            interface (type 0x30E) when a server link exists, and/or UDP
+//            P2P datagrams to every OTHER slot in state 3 - the loop
+//            EXPLICITLY SKIPS THE SENDER'S OWN SLOT. Your own typed lines
+//            are drawn by the rix.exe chat box itself, never by this
+//            function. So the FASE-2 replies ("send-chat ok" in the log)
+//            went out on the air and nobody drew them when testing alone.
+//            FIX, two halves: (1) console replies are now printed LOCALLY
+//            with the engine's own chat printer,
+//            CSessionState::PrintChatMessage(mask, CTString&, CTString&)
+//            - engine export, 'this' never read (verified), mask=0 = no
+//            player-array walk; it fills cmd_strChatSender/cmd_strChat-
+//            Message, runs the persistent cmd_cmdOnChat shell command if
+//            one is registered, and CPrintF()s "sender: text" (white) to
+//            the console - exactly what system messages do. (2) announce /
+//            macros / repeat still TRANSMIT (flag=1, the value every real
+//            line observed) and ALSO echo locally so the GM sees the TX.
+//            /rix test walks every path once for field diagnostics.
+//
+// Fix S88 (v1.4-fase2c): the S87 replies still do not show ("aqui esta" log:
+//            "local-print ok" 4x, chat box silent). FULL display-path RE:
+//            the Rakion in-match chat box IS the SeriousEngine console
+//            mirror — gamemp.dll's ChatWindow (a csComponent subclass of
+//            UIToolKit) draws CON_GetLastLine(i) lines with CDrawPort::
+//            PutText (render 0x1000CAA0 + the fading 0x1000D0A0 + the
+//            "Croteam Messenger" MP HUD 0x1001C440). Chat lines reach it
+//            through CPrintF -> _pConsole->AddString. CRITICAL FIND:
+//            CPrintF is a NO-OP while the engine global _pConsole is NULL
+//            (checked at engine+0x2DDE3; the console API functions all
+//            null-guard: CON_GetLastLine returns "", NumberOfLinesAfter
+//            returns 0), so "no crash + no display" is exactly a NULL
+//            console. The engine DOES create the console at init
+//            (write to _pConsole at engine+0x920C) — so v1.4 MEASURES the
+//            live state instead of guessing: _pConsole (exported global),
+//            CON_NumberOfLinesAfter(3600), CON_GetLastLine(0..1) content,
+//            and the shell symbol cmd_cmdOnChat (engine+0x33184C, the
+//            persistent OnChat command PCM executes — if the UIToolKit
+//            chat registered one, we SEE it in the log). Every local print
+//            now VERIFIES itself: after PCM we read the console back and
+//            log whether our line landed ("local-print verify"). /rix test
+//            adds TWO more visible routes: direct CPrintF and the engine's
+//            own InfoMessage() — RE'd as CPrintF + MessageBoxA(NULL, text,
+//            Translate("ETRSInformation"), 0x12040) — a real WINDOWS POPUP
+//            that cannot hide behind the renderer. New /rix con dumps the
+//            last 6 console lines. The hook now also logs the RETURN
+//            ADDRESS of every ingame-chat caller (the chat-box send site
+//            vs the golem-mode strategy sites in rix.exe — tells us who
+//            is really talking).
 //
 // VERIFIED FACTS BAKED INTO THIS FILE (session S80, client rix.exe MD5
 // BAE5928C657CC4BC2A41E88FFC85C94F, engine.dll AE5791BC..., entitiesmp v48
@@ -79,13 +147,15 @@
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
+#include <cstdlib>       // strtol (FASE 2 /rix repeat)
 
 // linker-provided module base (works in MSVC and MinGW)
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 
-// vs2010-era CRT has no C99 snprintf
+// vs2010-era CRT has no C99 snprintf/vsnprintf
 #if defined(_MSC_VER) && _MSC_VER < 1900
-#define snprintf _snprintf
+#define snprintf  _snprintf
+#define vsnprintf _vsnprintf
 #endif
 
 // Calling conventions for the CNet thiscall API (x86):
@@ -108,11 +178,21 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 #define RIX_HOOKCC   __attribute__((fastcall))
 #endif
 
+// S88: return-address capture for the chat hook (caller-site diagnostics —
+// the rix.exe chat-box send site vs the golem-mode strategy sites).
+#if defined(_MSC_VER)
+#include <intrin.h>
+#pragma intrinsic(_ReturnAddress)
+#define RIX_RETADDR() _ReturnAddress()
+#else
+#define RIX_RETADDR() __builtin_return_address(0)
+#endif
+
 // -----------------------------------------------------------------------------
 // Module identity
 // -----------------------------------------------------------------------------
 #define RIXGM_NAME     "RiXGM"
-#define RIXGM_VERSION  "1.1-fase1"
+#define RIXGM_VERSION  "1.4-fase2c"
 #define RIXGM_INI      "RiXGM.ini"
 #define RIXGM_LOG      "RiXGM.log"
 #define BUDDY_ORIG_DLL "Buddy2_orig.dll"
@@ -148,9 +228,43 @@ static const char* kSym_g_FieldInfo       = "?g_Field_Info@@3VFieldInfo@@A";
 static const char* kSymCreateEventCreature =
     "?CreateEventCreature@CSessionState@@QAEPAVCEntity@@AAVCPlacement3D@@VCTString@@@Z";
 static const char* kSymIsObserverFieldInfo = "?IsObserver@FieldInfo@@QAEHE@Z";
+// S87: the LOCAL display pair (see the S87 header note).
+static const char* kSymPrintChatMessage =
+    "?PrintChatMessage@CSessionState@@QAEXKABVCTString@@0@Z";
+static const char* kSymCPrintF = "?CPrintF@@YAXPBDZZ";
+// S88: the console/display diagnostics (see the S88 header note).
+static const char* kSym_pConsole          = "?_pConsole@@3PAVCConsole@@A";
+static const char* kSymCONGetLastLine     = "?CON_GetLastLine@@YA?AVCTString@@J@Z";
+static const char* kSymCONNumberOfLinesAfter =
+    "?CON_NumberOfLinesAfter@@YAJM@Z";
+static const char* kSymInfoMessage        = "?InfoMessage@@YAXPBDZZ";
+static const char* kSymWarningMessage     = "?WarningMessage@@YAXPBDZZ";
 
 // --- thiscall helpers (x86) ----------------------------------------------------
 typedef void (RIX_THISCALL *PFN_SendChatDataInGame)(void* self, char* text, int flag);
+
+// S87: LOCAL chat display. PrintChatMessage is a __thiscall member by
+// mangling, but the disassembly shows 'this' is NEVER read (no ecx save,
+// no member access) - any non-null pointer works. ret 0xC: (DWORD mask,
+// CTString& sender, CTString& text). mask==0 -> the sender line is used
+// verbatim and the player-array walk is skipped entirely.
+typedef void (RIX_THISCALL *PFN_PrintChatMessage)(void* self, DWORD mask,
+                                                   void* pSender, void* pText);
+// CTString is one char* wide. The ctor/dtor pair is __thiscall (the ctor
+// returns this in EAX, which we do not need).
+typedef void* (RIX_THISCALL *PFN_CTStringCtor)(void* self, const char* src);
+typedef void  (RIX_THISCALL *PFN_CTStringDtor)(void* self);
+// cdecl varargs console printer - the S87 fallback display path.
+typedef void  (__cdecl *PFN_CPrintfVararg)(const char* fmt, ...);
+// S88: CON_GetLastLine is cdecl returning CTString BY VALUE — the hidden
+// sret pointer is the first parameter: (CTString* out, long iLine).
+// iLine 0 = newest complete line. The returned char* is a StringDuplicate
+// owned by the caller -> destroy with the CTString dtor (StringFree).
+typedef void  (__cdecl *PFN_CONGetLastLine)(void** sretOut, long iLine);
+// long cdecl CON_NumberOfLinesAfter(float seconds) — lines added in window.
+typedef long  (__cdecl *PFN_CONLinesAfter)(float fSeconds);
+// cdecl varargs, engine system-message popup (RE: CPrintF + MessageBoxA).
+typedef void  (__cdecl *PFN_InfoMessage)(const char* fmt, ...);
 
 // -----------------------------------------------------------------------------
 // Globals
@@ -160,6 +274,23 @@ static HMODULE g_hEntitiesDll   = NULL;
 static HMODULE g_hBuddyOrig     = NULL;
 static FARPROC g_pfnOrigCreateBuddy2 = NULL;
 static PFN_SendChatDataInGame g_pfnSendChatDataInGame = NULL;
+static PFN_PrintChatMessage g_pfnPrintChatMessage = NULL;  // S87 local chat
+static PFN_CTStringCtor   g_pfnCTStringCtor   = NULL;      // S87
+static PFN_CTStringDtor   g_pfnCTStringDtor   = NULL;      // S87
+static PFN_CPrintfVararg  g_pfnCPrintF        = NULL;      // S87 fallback
+// S88 console/display diagnostics
+static void** g_ppConsole         = NULL;   // &_pConsole (engine data sym)
+static PFN_CONGetLastLine  g_pfnCONGetLastLine     = NULL;
+static PFN_CONLinesAfter   g_pfnCONLinesAfter      = NULL;
+static PFN_InfoMessage     g_pfnInfoMessage       = NULL;
+static PFN_InfoMessage     g_pfnWarningMessage    = NULL;
+// S88: engine .data offsets (RVA from the engine base — engine rebases at
+// runtime, so everything is computed from g_dwEngineBase).
+static const DWORD kEngOff_cmd_strChatSender = 0x331844; // CTString global
+static const DWORD kEngOff_cmd_strChatMessage= 0x331848; // CTString global
+static const DWORD kEngOff_cmd_cmdOnChat     = 0x33184C; // CTString global
+static const DWORD kEngOff_chatCounter       = 0x33173C; // DWORD counter
+static DWORD g_dwChatFlag = 1;   // S87: flag REAL chat lines use (observed 1)
 static void*    g_pCNetInstance = NULL;       // captured CNet (base+0x119C)
 static DWORD    g_dwEngineBase = 0, g_dwEngineSize = 0;
 static bool     g_bHookInstalled = false;
@@ -181,6 +312,19 @@ static bool  cfg_patchHash    = true;   // S85: patch the baked Buddy2 MD5
 static bool  cfg_announceOnLoad = false;
 static DWORD cfg_keyAnnounce  = VK_F7;   // announce/test key
 static char  cfg_announceText[128] = "[RiXGM] modo GM activo";
+
+// FASE 2 (S86): /rix console configuration
+static const int kMaxMacros = 5;         // m1..m5 in RiXGM.ini [macros]
+static const int kMaxRepeat = 5;         // /rix repeat <n> hard cap
+static bool  cfg_commandsOn = true;      // [commands] enabled
+static char  cfg_prefix[24] = "/rix";    // [commands] prefix
+static char  g_macros[kMaxMacros][96] = { "", "", "", "", "" };
+static char  g_szIniPath[MAX_PATH] = ""; // full ini path (reload, /rix f7)
+static char  g_szIniDir[MAX_PATH]  = ".";// ini directory (LoadConfig arg)
+static bool  g_bHashPatched  = false;    // S85 hash-patch result (status)
+// S87 display configuration ([commands] local_print / echo_local)
+static bool  cfg_localPrint = true;      // replies via PrintChatMessage
+static bool  cfg_echoLocal  = true;      // local copy of transmitted lines
 
 // -----------------------------------------------------------------------------
 // Logging (append, flushed per line; located next to our DLL)
@@ -221,7 +365,7 @@ static int __cdecl NullStub_CreateBuddy2() { return 0; }
 static void __cdecl RixOnCreateBuddy2NoOrig()
 {
     LogLine("CreateBuddy2 called WITHOUT Buddy2_orig -> returning NULL "
-            "(buddy UI dead — game may crash at buddy init; see the "
+            "(buddy UI dead - game may crash at buddy init; see the "
             "buddy_orig load lines above)");
 }
 
@@ -482,7 +626,7 @@ static bool PatchBuddy2ExpectedHash()
     char* slot = (char*)(rix + (kRixBuddy2HashVA - kRixImageBase));
     if (memcmp(slot, kRixBakedBuddy2, 32) != 0) {
         LogLine("hash-patch SKIPPED: baked slot @0x%08X is not the retail "
-                "A03A9A44.. (client build mismatch) — exit-guard still on",
+                "A03A9A44.. (client build mismatch) - exit-guard still on",
                 kRixBuddy2HashVA);
         return false;
     }
@@ -506,7 +650,7 @@ static bool PatchBuddy2ExpectedHash()
     memcpy(slot, self, 32);
     VirtualProtect(slot, 32, oldProt, &oldProt);
     FlushInstructionCache(GetCurrentProcess(), slot, 32);
-    LogLine("integrity-hash: Bin\\Buddy2.dll expected patched — the check "
+    LogLine("integrity-hash: Bin\\Buddy2.dll expected patched - the check "
             "now passes honestly (self-hash)");
     return true;
 }
@@ -522,25 +666,59 @@ static bool PatchBuddy2ExpectedHash()
 // the game still calls this IAT slot with the thiscall protocol, which the
 // fastcall signature receives exactly (see the RIX_HOOKCC comment above).
 // -----------------------------------------------------------------------------
+// FASE 2 (S86): RixTryCommand is defined with the other FASE 2 code below —
+// forward-declared here because the hook comes first in the file.
+static bool RixTryCommand(const char* text);
+
 static void RIX_HOOKCC Hook_SendChatDataInGame(void* self, void* /*edx*/,
                                                char* text, int flag)
 {
-    if (g_pCNetInstance == NULL) g_pCNetInstance = self;   // capture (learn)
+    if (self) g_pCNetInstance = self;     // keep the freshest CNet (learn)
+    if (flag) g_dwChatFlag = (DWORD)flag; // S87: mirror the REAL chat flag
     if (text && text[0]) {
-        // log plain ASCII chat, clip long strings
+        // FASE 2: try the /rix console FIRST. A consumed line is executed
+        // client-side and NEVER reaches the server — which mirrors the
+        // server's own Op_FieldChat behaviour (unknown "/" lines are
+        // silently dropped there anyway, IsSlashCommand).
+        if (RixTryCommand(text)) return;
+
+        // log plain ASCII chat, clip long strings. S88: also log the RETURN
+        // ADDRESS (rix.exe call site) — typed chat comes from the chat-box
+        // send site, engine events ("Let's move to our territory...") come
+        // from the golem-mode sites; one glance at the log now tells them
+        // apart.
         char buf[160]; size_t i = 0;
         for (; text[i] && i < sizeof(buf)-1; ++i) {
             buf[i] = (text[i] >= 0x20 && text[i] < 0x7F) ? text[i] : '?';
         }
         buf[i] = 0;
-        LogLine("ingame-chat flag=%d len=%d text=\"%s\" cnet=0x%08X",
-                flag, (int)strlen(text), buf, (DWORD)self);
+        LogLine("ingame-chat flag=%d len=%d caller=0x%08X text=\"%s\" "
+                "cnet=0x%08X",
+                flag, (int)strlen(text), (DWORD)(size_t)RIX_RETADDR(),
+                buf, (DWORD)self);
     }
-    g_pfnSendChatDataInGame(self, text, flag);              // pass-through
+    // pass-through — resolve the original defensively: the captured IAT
+    // content is the same engine function GetProcAddress gave us. If both
+    // are somehow missing, drop the line and log — NEVER crash the chat.
+    PFN_SendChatDataInGame pfn = g_pfnSendChatDataInGame;
+    if (!pfn && g_pfnOrigIatChat)
+        pfn = (PFN_SendChatDataInGame)g_pfnOrigIatChat;
+    if (!pfn) {
+        LogLine("chat dropped: original SendChatDataInGame unresolved");
+        return;
+    }
+    pfn(self, text, flag);                                   // pass-through
 }
 
 // -----------------------------------------------------------------------------
 // Synthesized GM chat (FASE 3 target: lobby path; FASE 1 uses in-game path)
+//
+// S87 TRUTH (full engine RE): this call ONLY TRANSMITS. It never draws
+// anything on the sender's screen and the P2P loop inside the engine skips
+// YOUR OWN slot - the rix.exe chat box draws your own typed lines itself.
+// Every call here is "on the air": other players see it, you alone do not.
+// (That is why FASE-2 replies logged "send-chat ok" while the chat window
+// stayed silent. The DISPLAY half now lives in RixPrintLocal below.)
 // -----------------------------------------------------------------------------
 static void SendInGameChat(const char* msg)
 {
@@ -548,12 +726,548 @@ static void SendInGameChat(const char* msg)
         LogLine("send-chat skipped: cnet/func not ready yet");
         return;
     }
+    if (!msg || !msg[0]) return;
+    if (strlen(msg) > 120) {
+        // S86: the v925 server DISCONNECTS (code 128) any field-chat line
+        // of 129+ bytes (Op_FieldChat, GameText.ByteCount >= 129) — the
+        // chat box itself keeps typed lines short, but our SYNTHESIZED
+        // sends bypass the box, so we enforce the cap here.
+        LogLine("send-chat dropped: len %d > 120 cap", (int)strlen(msg));
+        return;
+    }
     __try {
-        g_pfnSendChatDataInGame(g_pCNetInstance, (char*)msg, 0);
-        LogLine("send-chat ok: \"%s\"", msg);
+        // S87: flag=1 in every REAL chat line observed (player text AND the
+        // golem event notice). The flag travels INSIDE the datagram, so we
+        // transmit with exactly what the game itself uses, never a guess.
+        g_pfnSendChatDataInGame(g_pCNetInstance, (char*)msg, (int)g_dwChatFlag);
+        LogLine("send-chat TX ok (flag=%d): \"%s\"", (int)g_dwChatFlag, msg);
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         LogLine("send-chat SEH exception (ignored)");
     }
+}
+
+// -----------------------------------------------------------------------------
+// FASE 2 (S86): the /rix command console (client-side, in-match chat only)
+//
+// Lines typed in the IN-MATCH chat box that start with the configurable
+// prefix (RiXGM.ini [commands] prefix, default "/rix") are parsed and
+// executed HERE, and swallowed — the original SendChatDataInGame is never
+// called, so the server never receives them. Behaviour-compatible with
+// the server: the v925 world server's Op_FieldChat (opcode 71, the exact
+// consumer of this chat path) silently drops every unknown "/" line
+// (WorldHandlers.cs IsSlashCommand) — with or without us, "/rix ..." is
+// never broadcast to the room.
+//
+// S87: replies are drawn LOCALLY (RixPrintLocal -> the engine chat
+// printer: cmd_strChatSender/cmd_strChatMessage + cmd_cmdOnChat + CPrintF)
+// - only YOUR screen, nothing transmitted, no server round trip. The
+// announce / macros / repeat commands still TRANSMIT through SendInGame-
+// Chat (each line capped at 120 bytes - server Disconnect(128) on 129+
+// byte field chat) and additionally echo locally. All reply strings are
+// pure ASCII on purpose: chat bytes travel in the client codepage, so
+// accents stay reserved for the user's own macros.
+//
+// Scope: IN-MATCH chat only (SendChatDataInGame is the in-field send);
+// lobby/channel chat is FASE 3 (SendChat). The /rix console is a
+// client-side QoL layer — it does NOT grant GM powers; the real GM
+// commands are validated server-side (user.Authority + [GM] Enabled +
+// AllowedIps in worldserver.ini).
+// -----------------------------------------------------------------------------
+static void LoadConfig(const char* dir);   // defined below (RixCmdReload)
+
+// ==== RIX_CMD_PURE_BEGIN ====================================================
+// PURE string logic — no Win32, no globals, no side effects. This block is
+// extracted VERBATIM by scripts/s86_verify.py and unit-tested on Linux
+// with g++. Keep the markers and the purity; handlers live below.
+struct RixCmdLine
+{
+    char cmd[24];    // subcommand token (compare with RixEqI)
+    char rest[224];  // RAW remainder (arguments), byte-preserved
+};
+
+static char RixLowerAscii(char c)
+{
+    return (c >= 'A' && c <= 'Z') ? (char)(c + ('a' - 'A')) : c;
+}
+
+// case-insensitive ASCII equality (null-safe)
+static bool RixEqI(const char* a, const char* b)
+{
+    if (!a || !b) return false;
+    while (*a && *b) {
+        if (RixLowerAscii(*a) != RixLowerAscii(*b)) return false;
+        ++a; ++b;
+    }
+    return *a == 0 && *b == 0;
+}
+
+// Parse a console line. Returns true (and fills `out`) when the line is
+// addressed to the console — the caller then OWNS the line (swallow it).
+// Rules: case-insensitive prefix; the prefix must match as a WHOLE token
+// ("/rixfoo" is NOT ours); leading blanks tolerated; `rest` keeps the raw
+// argument bytes (accents survive for echo/announce/macros).
+static bool RixParseLine(const char* text, const char* prefix, RixCmdLine* out)
+{
+    if (!text || !prefix || !out) return false;
+    out->cmd[0] = 0;
+    out->rest[0] = 0;
+
+    size_t i = 0;
+    while (text[i] == ' ' || text[i] == '\t') ++i;
+    size_t n = 0;
+    while (prefix[n]) {
+        if (!text[i + n] ||
+            RixLowerAscii(text[i + n]) != RixLowerAscii(prefix[n]))
+            return false;                     // not our prefix
+        ++n;
+    }
+    if (text[i + n] != 0 && text[i + n] != ' ' && text[i + n] != '\t')
+        return false;                         // "/rixfoo" is not ours
+    i += n;
+    while (text[i] == ' ' || text[i] == '\t') ++i;
+
+    // subcommand token — the WHOLE token is consumed even if it overflows
+    // cmd (a 30-char "command" arrives truncated, rest starts clean)
+    size_t c = 0;
+    while (text[i] && text[i] != ' ' && text[i] != '\t') {
+        if (c < sizeof(out->cmd) - 1) out->cmd[c++] = text[i];
+        ++i;
+    }
+    out->cmd[c] = 0;
+    while (text[i] == ' ' || text[i] == '\t') ++i;
+
+    // RAW remainder — arguments, byte-preserved, bounded copy
+    size_t r = 0;
+    while (text[i] && r < sizeof(out->rest) - 1) out->rest[r++] = text[i++];
+    out->rest[r] = 0;
+    return true;
+}
+// ==== RIX_CMD_PURE_END ======================================================
+
+// S87 - console printer fallback (cdecl varargs, engine console).
+static void RixCPrintf(const char* fmt, ...)
+{
+    if (!g_pfnCPrintF) return;
+    char line[200];
+    va_list ap; va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    line[sizeof(line) - 1] = 0;
+    g_pfnCPrintF("%s", line);       // single %s: no re-processing of the body
+}
+
+// ---------------------------------------------------------------------------
+// S88 - LIVE CONSOLE STATE (the display source of the in-match chat box)
+//
+// RE facts (engine.dll, session S88):
+//   * ?_pConsole@@3PAVCConsole@@A (engine RVA 0x31DC9C) — the console
+//     instance pointer. CPrintF checks it: NULL -> CPrintF is a NO-OP and
+//     CON_GetLastLine returns "" (the null paths are IN the disassembly).
+//     The engine init writes it at engine+0x920C; shutdown nulls it.
+//   * ?CON_GetLastLine@@YA?AVCTString@@J@Z — cdecl, CTString by value
+//     (sret first arg), iLine 0 = newest line. Caller frees the char* with
+//     the CTString dtor.
+//   * ?CON_NumberOfLinesAfter@@YAJM@Z — cdecl, float seconds -> line count.
+//   * cmd_cmdOnChat (engine RVA 0x33184C) — a CTString holding a persistent
+//     shell command; PrintChatMessage Execute()s it on every chat line when
+//     non-empty. If the UIToolKit chat box registers one, this is the REAL
+//     UI feed — logging its value is the key UI-side diagnostic.
+// ---------------------------------------------------------------------------
+
+// One console line fetched safely; returns false on SEH/no-api.
+// The caller must NOT free anything: the dtor runs inside (SEH frames
+// without C++ unwinding).
+static bool RixConsoleGetLine(long iLine, char* out, size_t cap)
+{
+    out[0] = 0;
+    if (!g_pfnCONGetLastLine || !g_pfnCTStringDtor) return false;
+    void* slot = NULL;                    // CTString = { char* str }
+    __try {
+        g_pfnCONGetLastLine(&slot, iLine);
+        const char* s = (const char*)slot;
+        if (s && s[0]) {
+            size_t i = 0;
+            for (; s[i] && i < cap - 1; ++i) {
+                out[i] = (s[i] >= 0x20 && s[i] < 0x7F) ? s[i] : '?';
+            }
+            out[i] = 0;
+        }
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        out[0] = 0;
+        g_pfnCTStringDtor(&slot);
+        return false;
+    }
+    g_pfnCTStringDtor(&slot);             // owns the StringDuplicate buffer
+    return true;
+}
+
+// Dump _pConsole, line counts, the last lines and cmd_cmdOnChat. Every
+// /rix test and status run records this — one log line per fact.
+static void RixLogConsoleState(const char* tag)
+{
+    if (!g_ppConsole) {
+        LogLine("con[%s]: _pConsole unresolved (api missing)", tag);
+        return;
+    }
+    void* pCon = NULL;
+    __try { pCon = *(void**)g_ppConsole; }
+    __except(EXCEPTION_EXECUTE_HANDLER) {
+        LogLine("con[%s]: _pConsole read SEH", tag);
+        return;
+    }
+    if (!pCon) {
+        // THE S87 SYMPTOM: a NULL console makes CPrintF (and every reply)
+        // silently invisible while everything else keeps working.
+        LogLine("con[%s]: _pConsole=NULL -> CPrintF NO-OP (display dead)",
+                tag);
+        return;
+    }
+    long n1h = g_pfnCONLinesAfter ? g_pfnCONLinesAfter(3600.0f) : -1;
+    long n5s = g_pfnCONLinesAfter ? g_pfnCONLinesAfter(5.0f) : -1;
+    LogLine("con[%s]: _pConsole=0x%08X lines(1h)=%d lines(5s)=%d",
+            tag, (DWORD)pCon, (int)n1h, (int)n5s);
+    char line[160];
+    for (long i = 0; i < 2; ++i) {
+        if (RixConsoleGetLine(i, line, sizeof(line)))
+            LogLine("con[%s]: last[%d]=\"%s\"", tag, (int)i, line);
+        else
+            LogLine("con[%s]: last[%d]=<unavailable>", tag, (int)i);
+    }
+    // cmd_cmdOnChat — the shell command PCM executes per chat line
+    if (g_dwEngineBase) {
+        char onChat[96]; onChat[0] = 0;
+        __try {
+            const char* s =
+                *(const char**)(g_dwEngineBase + kEngOff_cmd_cmdOnChat);
+            if (s && s[0]) {
+                size_t i = 0;
+                for (; s[i] && i < sizeof(onChat)-1; ++i)
+                    onChat[i] = (s[i] >= 0x20 && s[i] < 0x7F) ? s[i] : '?';
+                onChat[i] = 0;
+            }
+        } __except(EXCEPTION_EXECUTE_HANDLER) { onChat[0] = 0; }
+        if (onChat[0])
+            LogLine("con[%s]: cmd_cmdOnChat=\"%s\" (UI feed ACTIVE)",
+                    tag, onChat);
+        else
+            LogLine("con[%s]: cmd_cmdOnChat=(empty - no UI feed registered)",
+                    tag);
+    }
+}
+
+// S88: did OUR text land in the console? Checks the two newest lines for a
+// marker substring. Returns 1 = landed, 0 = not found, -1 = cannot tell.
+static int RixConsoleHasText(const char* marker)
+{
+    if (!g_pfnCONGetLastLine || !g_ppConsole) return -1;
+    void* pCon = NULL;
+    __try { pCon = *(void**)g_ppConsole; }
+    __except(EXCEPTION_EXECUTE_HANDLER) { return -1; }
+    if (!pCon) return 0;
+    char line[160];
+    for (long i = 0; i < 2; ++i) {
+        if (!RixConsoleGetLine(i, line, sizeof(line))) return -1;
+        if (line[0] && strstr(line, marker)) return 1;
+    }
+    return 0;
+}
+
+// S87 - the missing DISPLAY half of the console. Mirrors the engine's own
+// chat printer: CSessionState::PrintChatMessage(mask, sender, text) fills
+// the shell symbols cmd_strChatSender / cmd_strChatMessage, executes the
+// persistent cmd_cmdOnChat command if one is registered, and CPrintF()s
+// "sender: text" to the console - the same route system messages take.
+// NOTHING is transmitted: the line exists only on THIS client.
+// RE facts baked in: 'this' is never read by the function (no ecx save,
+// no member access - full disassembly); ret 0xC = (DWORD, CTString&,
+// CTString&); mask==0 uses the sender string verbatim and skips the
+// player-array walk; CTString is one char* wide, built with the exported
+// ctor/dtor pair so the engine owns the buffers exactly like its callers.
+static void RixPrintLocal(const char* sender, const char* text)
+{
+    if (!text || !text[0]) return;
+    if (!sender || !sender[0]) sender = "RiXGM";
+    LogLine("local-print: \"%s: %s\"", sender, text);
+    if (cfg_localPrint && g_pfnPrintChatMessage && g_pfnCTStringCtor) {
+        void* sSender[1] = { NULL };          // CTString = { char* str; }
+        void* sText[1]   = { NULL };
+        g_pfnCTStringCtor(sSender, sender);
+        g_pfnCTStringCtor(sText,   text);
+        __try {
+            // 'this' is never dereferenced; pass the live CNet pointer so
+            // even a hypothetical member read hits valid engine memory.
+            g_pfnPrintChatMessage(
+                g_pCNetInstance ? g_pCNetInstance : (void*)sSender,
+                0, sSender, sText);
+            LogLine("local-print ok (PrintChatMessage)");
+        } __except(EXCEPTION_EXECUTE_HANDLER) {
+            LogLine("local-print SEH -> CPrintF fallback");
+            RixCPrintf("[RiXGM] %s\n", text);
+        }
+        if (g_pfnCTStringDtor) {
+            g_pfnCTStringDtor(sText);
+            g_pfnCTStringDtor(sSender);
+        }
+        // S88: SELF-VERIFICATION — read the console back and see whether
+        // the line actually landed (PCM ends in CPrintF -> _pConsole->
+        // AddString; a NULL _pConsole makes it a silent no-op).
+        int v = RixConsoleHasText(text);
+        if (v == 1)
+            LogLine("local-print VERIFY: line IS in the engine console "
+                    "(chat box should draw it)");
+        else if (v == 0)
+            LogLine("local-print VERIFY: line NOT in console "
+                    "(_pConsole dead or PCM dropped it) - see /rix test");
+        else
+            LogLine("local-print VERIFY: console API unavailable");
+    } else {
+        RixCPrintf("[RiXGM] %s\n", text);   // S87 fallback: console only
+    }
+}
+
+// One console reply line - LOCAL ONLY since S87 (the GM sees the answers,
+// nothing is broadcast, nothing hits the server).
+static void RixReply(const char* fmt, ...)
+{
+    char body[112];
+    va_list ap; va_start(ap, fmt);
+    vsnprintf(body, sizeof(body), fmt, ap);
+    va_end(ap);
+    body[sizeof(body) - 1] = 0;
+    RixPrintLocal("[RiXGM]", body);
+}
+
+static int RixMacrosInUse()
+{
+    int n = 0;
+    for (int i = 0; i < kMaxMacros; ++i) if (g_macros[i][0]) ++n;
+    return n;
+}
+
+static void RixCmdHelp()
+{
+    RixReply("consola RiXGM - comandos (prefijo %s):", cfg_prefix);
+    RixReply("help ver status echo test con announce f7 repeat log reload macros m1-m5");
+    RixReply("respuestas LOCALES (solo tu pantalla); announce/macros SI se envian");
+    RixReply("ej: %s echo hola | %s test | %s con | %s announce [EVENTO]",
+             cfg_prefix, cfg_prefix, cfg_prefix, cfg_prefix);
+    RixReply("macros y prefijo se editan en RiXGM.ini ([macros] [commands])");
+}
+
+static void RixCmdVersion()
+{
+    RixReply("%s - hook=%s buddy_orig=%s cnet=0x%08X", RIXGM_VERSION,
+             g_bHookInstalled ? "ON" : "OFF",
+             g_hBuddyOrig ? "OK" : "off", (DWORD)g_pCNetInstance);
+}
+
+static void RixCmdStatus()
+{
+    RixReply("hook=%d guard=%d hash=%d log=%d cnet=0x%08X",
+             (int)g_bHookInstalled, (int)g_bExitGuardOn, (int)g_bHashPatched,
+             (int)cfg_log, (DWORD)g_pCNetInstance);
+    RixReply("prefijo=%s macros=%d/%d f7=VK%02d (%s)", cfg_prefix,
+             RixMacrosInUse(), kMaxMacros, cfg_keyAnnounce,
+             cfg_announceText);
+    // S88: the display-source health
+    void* pCon = NULL;
+    if (g_ppConsole) {
+        __try { pCon = *(void**)g_ppConsole; }
+        __except(EXCEPTION_EXECUTE_HANDLER) { pCon = (void*)-1; }
+    }
+    RixReply("consola motor: _pConsole=%s (display %s)",
+             (pCon == (void*)-1) ? "SEH" :
+             (pCon ? "OK" : "NULL"),
+             (pCon && pCon != (void*)-1) ? "vivo" : "MUERTO (CPrintF no-op)");
+    LogLine("status: _pConsole=0x%08X pcm=0x%08X conget=0x%08X linesafter=0x%08X",
+            (DWORD)pCon, (DWORD)g_pfnPrintChatMessage,
+            (DWORD)g_pfnCONGetLastLine, (DWORD)g_pfnCONLinesAfter);
+}
+
+static void RixCmdEcho(const char* rest)
+{
+    if (!rest[0]) { RixReply("uso: %s echo <texto>", cfg_prefix); return; }
+    RixReply("echo: %s", rest);
+}
+
+// S88 - field diagnostics: one line through EACH display/transport path so
+// the user can SEE which route works in their client (and the log records
+// all of them): T0 = the engine chat printer (local console), T1 = CPrintF
+// direct (local console), T2 = the engine InfoMessage (console + a real
+// WINDOWS POPUP - cannot hide), T3 = the field transmit (everyone else,
+// not you). The console state is dumped before and after every step.
+static void RixCmdTest()
+{
+    RixLogConsoleState("test-before");
+
+    RixReply("[T0] PrintChatMessage local: si ves T0 el chat box dibuja consola");
+
+    RixCPrintf("[RiXGM] [T1] CPrintF directo: si ves T1 la consola vive\n");
+    LogLine("test T1: CPrintF directo enviado");
+
+    if (g_pfnInfoMessage) {
+        __try {
+            g_pfnInfoMessage("%s",
+                "[RiXGM] [T2] InfoMessage: ventana emergente de diagnostico "
+                "- si lees ESTE cuadro el display del motor funciona");
+            LogLine("test T2: InfoMessage enviado (popup + consola)");
+        } __except(EXCEPTION_EXECUTE_HANDLER) {
+            LogLine("test T2: InfoMessage SEH (ignorado)");
+        }
+    } else {
+        LogLine("test T2: InfoMessage NO resuelto (api missing)");
+    }
+
+    RixLogConsoleState("test-after");
+
+    SendInGameChat("[RiXGM] [T3] TRANSMITIDA al campo (solo la ven los demas)");
+    RixReply("[test] T3 TX enviada flag=%d - tu no la ves (diseno del motor)",
+             (int)g_dwChatFlag);
+}
+
+// S88 - dump the engine console (the chat box's data source).
+static void RixCmdCon()
+{
+    RixLogConsoleState("con");
+    char line[160];
+    for (long i = 0; i < 6; ++i) {
+        if (RixConsoleGetLine(i, line, sizeof(line)))
+            RixReply("con[%d] %.80s", (int)i, line);
+        else
+            RixReply("con[%d] <no disponible>", (int)i);
+    }
+}
+
+static void RixCmdAnnounce(const char* rest)
+{
+    if (!rest[0]) { RixReply("uso: %s announce <texto>", cfg_prefix); return; }
+    SendInGameChat(rest);      // raw text, no [RiXGM] prefix: it IS the notice
+    if (cfg_echoLocal) RixPrintLocal("anuncio", rest);   // S87: GM sees the TX
+    LogLine("rix announce: \"%s\"", rest);
+}
+
+static void RixCmdSetF7(const char* rest)
+{
+    if (!rest[0]) {
+        RixReply("texto F7 actual: %s", cfg_announceText);
+        return;
+    }
+    strncpy(cfg_announceText, rest, sizeof(cfg_announceText) - 1);
+    cfg_announceText[sizeof(cfg_announceText) - 1] = 0;
+    if (g_szIniPath[0]) {
+        WritePrivateProfileStringA("messages", "announce_text",
+                                   cfg_announceText, g_szIniPath);
+    }
+    LogLine("rix f7-text set: \"%s\"%s", cfg_announceText,
+            g_szIniPath[0] ? " (guardado en ini)" : " (ini no disponible)");
+    RixReply("texto F7 actualizado - prueba la tecla");
+}
+
+static void RixCmdRepeat(const char* rest)
+{
+    if (!rest[0]) { RixReply("uso: %s repeat <1-%d> <texto>",
+                             cfg_prefix, kMaxRepeat); return; }
+    char* pEnd = NULL;
+    long n = strtol(rest, &pEnd, 10);
+    if (n < 1 || n > kMaxRepeat) {
+        RixReply("uso: %s repeat <1-%d> <texto>", cfg_prefix, kMaxRepeat);
+        return;
+    }
+    while (*pEnd == ' ' || *pEnd == '\t') ++pEnd;
+    if (!*pEnd) { RixReply("uso: %s repeat <1-%d> <texto>",
+                           cfg_prefix, kMaxRepeat); return; }
+    for (long k = 0; k < n; ++k) SendInGameChat(pEnd);
+    if (cfg_echoLocal) RixPrintLocal("repeat", pEnd);    // S87: GM sees the TX
+    LogLine("rix repeat x%d: \"%s\"", (int)n, pEnd);
+}
+
+static void RixCmdLog(const char* rest)
+{
+    bool on  = (RixEqI(rest, "on")  || RixEqI(rest, "1") || RixEqI(rest, "si"));
+    bool off = (RixEqI(rest, "off") || RixEqI(rest, "0") || RixEqI(rest, "no"));
+    if (!on && !off) {
+        RixReply("uso: %s log on|off (ahora: %s)", cfg_prefix,
+                 cfg_log ? "ON" : "OFF");
+        return;
+    }
+    LogLine("rix log -> %s", on ? "ON" : "OFF");   // log BEFORE flipping
+    cfg_log = on;
+    RixReply("log=%s", on ? "ON" : "OFF");
+}
+
+static void RixCmdReload()
+{
+    if (g_szIniDir[0]) LoadConfig(g_szIniDir);
+    LogLine("rix reload: config re-read from %s", g_szIniPath);
+    RixReply("RiXGM.ini recargado (enabled aplica al reiniciar)");
+}
+
+static void RixCmdMacros()
+{
+    RixReply("macros %d/%d - se definen en RiXGM.ini [macros] m1..m%d",
+             RixMacrosInUse(), kMaxMacros, kMaxMacros);
+    for (int i = 0; i < kMaxMacros; ++i) {
+        if (g_macros[i][0]) RixReply("m%d: %.70s", i + 1, g_macros[i]);
+    }
+}
+
+static void RixCmdMacro(int idx)
+{
+    if (idx < 0 || idx >= kMaxMacros) {
+        RixReply("uso: %s m1..m%d", cfg_prefix, kMaxMacros);
+        return;
+    }
+    if (!g_macros[idx][0]) {
+        RixReply("m%d no definido en el ini", idx + 1);
+        return;
+    }
+    LogLine("rix macro m%d: \"%s\"", idx + 1, g_macros[idx]);
+    SendInGameChat(g_macros[idx]);
+    if (cfg_echoLocal) RixPrintLocal("macro", g_macros[idx]);  // S87 TX echo
+}
+
+// Dispatch: parse, run, report. Returns true when the line was consumed
+// (the hook then skips the original send — the server never sees it).
+static bool RixTryCommand(const char* text)
+{
+    if (!cfg_commandsOn) return false;
+
+    RixCmdLine cl;
+    if (!RixParseLine(text, cfg_prefix, &cl)) return false;
+
+    LogLine("rix-cmd: \"%s\"", text);
+
+    if (!cl.cmd[0] || RixEqI(cl.cmd, "help") || RixEqI(cl.cmd, "ayuda"))
+        RixCmdHelp();
+    else if (RixEqI(cl.cmd, "ver") || RixEqI(cl.cmd, "version"))
+        RixCmdVersion();
+    else if (RixEqI(cl.cmd, "status") || RixEqI(cl.cmd, "estado"))
+        RixCmdStatus();
+    else if (RixEqI(cl.cmd, "echo"))
+        RixCmdEcho(cl.rest);
+    else if (RixEqI(cl.cmd, "test"))
+        RixCmdTest();
+    else if (RixEqI(cl.cmd, "con") || RixEqI(cl.cmd, "consola"))
+        RixCmdCon();
+    else if (RixEqI(cl.cmd, "announce") || RixEqI(cl.cmd, "anuncio"))
+        RixCmdAnnounce(cl.rest);
+    else if (RixEqI(cl.cmd, "f7"))
+        RixCmdSetF7(cl.rest);
+    else if (RixEqI(cl.cmd, "repeat") || RixEqI(cl.cmd, "repetir"))
+        RixCmdRepeat(cl.rest);
+    else if (RixEqI(cl.cmd, "log"))
+        RixCmdLog(cl.rest);
+    else if (RixEqI(cl.cmd, "reload") || RixEqI(cl.cmd, "recargar"))
+        RixCmdReload();
+    else if (RixEqI(cl.cmd, "macros"))
+        RixCmdMacros();
+    else if (cl.cmd[0] == 'm' && cl.cmd[1] >= '1' && cl.cmd[1] <= '9'
+             && cl.cmd[2] == 0)
+        RixCmdMacro((int)(cl.cmd[1] - '1'));
+    else
+        RixReply("comando desconocido \"%s\" - usa %s help", cl.cmd, cfg_prefix);
+
+    return true;    // consumed: never forwarded, never broadcast
 }
 
 // -----------------------------------------------------------------------------
@@ -574,6 +1288,7 @@ static void HotkeyLoop()
         if (cfg_keyAnnounce && KeyPressedOnce(cfg_keyAnnounce, &latchAnnounce)) {
             LogLine("hotkey announce pressed");
             SendInGameChat(cfg_announceText);
+            if (cfg_echoLocal) RixPrintLocal("anuncio", cfg_announceText);
         }
         Sleep(30);
     }
@@ -597,14 +1312,6 @@ static void HotkeyLoop()
 //   0x5916C9  'rakion.bin' read failure   (shows a MessageBox first)
 //   0x599411  XTrap-era theEncryptMemory/CODE:1121 (dead, files absent)
 // ---------------------------------------------------------------------------
-#if defined(_MSC_VER)
-#include <intrin.h>
-#pragma intrinsic(_ReturnAddress)
-#define RIX_RETADDR() _ReturnAddress()
-#else
-#define RIX_RETADDR() __builtin_return_address(0)
-#endif
-
 typedef void (__cdecl* PFN_crt_exit)(int);   // the REAL CRT exit (cdecl, never returns)
 
 // S85 NOTE — the guards themselves are __stdcall ON PURPOSE. rix.exe calls
@@ -693,6 +1400,11 @@ static void LoadConfig(const char* dir)
     char ini[MAX_PATH];
     snprintf(ini, sizeof(ini), "%s\\%s", dir, RIXGM_INI);
     ini[sizeof(ini)-1] = 0;
+    // FASE 2: remember the ini path/dir so /rix reload and /rix f7 can use it
+    strncpy(g_szIniPath, ini, sizeof(g_szIniPath)-1);
+    g_szIniPath[sizeof(g_szIniPath)-1] = 0;
+    strncpy(g_szIniDir, dir, sizeof(g_szIniDir)-1);
+    g_szIniDir[sizeof(g_szIniDir)-1] = 0;
     char buf[256];
     cfg_enabled   = GetPrivateProfileIntA("RiXGM", "enabled", 1, ini) != 0;
     cfg_log       = GetPrivateProfileIntA("RiXGM", "log", 1, ini) != 0;
@@ -705,6 +1417,25 @@ static void LoadConfig(const char* dir)
         "[RiXGM] modo GM activo", buf, sizeof(buf), ini);
     strncpy(cfg_announceText, buf, sizeof(cfg_announceText)-1);
     cfg_announceText[sizeof(cfg_announceText)-1] = 0;
+
+    // FASE 2 (S86): the /rix console — gate, prefix, macros m1..m5
+    cfg_commandsOn = GetPrivateProfileIntA("commands", "enabled", 1, ini) != 0;
+    GetPrivateProfileStringA("commands", "prefix", "/rix",
+                              buf, sizeof(buf), ini);
+    if (buf[0]) {
+        strncpy(cfg_prefix, buf, sizeof(cfg_prefix)-1);
+        cfg_prefix[sizeof(cfg_prefix)-1] = 0;
+    }
+    // S87: display switches - local replies + TX echo for announce/macros
+    cfg_localPrint = GetPrivateProfileIntA("commands", "local_print", 1, ini) != 0;
+    cfg_echoLocal  = GetPrivateProfileIntA("commands", "echo_local",  1, ini) != 0;
+    for (int i = 0; i < kMaxMacros; ++i) {
+        char key[8];
+        snprintf(key, sizeof(key), "m%d", i+1);
+        GetPrivateProfileStringA("macros", key, "", buf, sizeof(buf), ini);
+        strncpy(g_macros[i], buf, sizeof(g_macros[i])-1);
+        g_macros[i][sizeof(g_macros[i])-1] = 0;
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -765,8 +1496,8 @@ static DWORD WINAPI InitThread(LPVOID)
                 g_hBuddyOrig = NULL;
             }
         } else {
-            LogLine("buddy_orig MISSING — expected at <our folder>\\Buddy2_orig.dll "
-                    "— buddy chat dead, RiXGM still alive (S85)");
+            LogLine("buddy_orig MISSING - expected at <our folder>\\Buddy2_orig.dll "
+                    "- buddy chat dead, RiXGM still alive (S85)");
         }
     }
 
@@ -790,7 +1521,7 @@ static DWORD WINAPI InitThread(LPVOID)
     IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)((BYTE*)hRix +
         ((IMAGE_DOS_HEADER*)hRix)->e_lfanew);
     if ((DWORD)hRix != kRixImageBase) {
-        LogLine("note: host base 0x%08X (mapped base is 0x%08X) — "
+        LogLine("note: host base 0x%08X (mapped base is 0x%08X) - "
                 "IAT absolute VAs will be rebased", (DWORD)hRix, kRixImageBase);
     }
     LogLine("host rix.exe base=0x%08X size=0x%X engine=0x%08X-0x%08X",
@@ -801,8 +1532,15 @@ static DWORD WINAPI InitThread(LPVOID)
     struct { const char* name; FARPROC* slot; } api[] = {
         { kSymSendChatDataInGame, (FARPROC*)&g_pfnSendChatDataInGame },
         { kSymSendChat,           NULL },  // logged, used in FASE 3
-        { kSymCTStringFromChar,   NULL },
-        { kSymCTStringDtor,       NULL },
+        { kSymCTStringFromChar,   (FARPROC*)&g_pfnCTStringCtor },
+        { kSymCTStringDtor,       (FARPROC*)&g_pfnCTStringDtor },
+        { kSymPrintChatMessage,   (FARPROC*)&g_pfnPrintChatMessage },
+        { kSymCPrintF,            (FARPROC*)&g_pfnCPrintF },
+        // S88: console/display diagnostics
+        { kSymCONGetLastLine,     (FARPROC*)&g_pfnCONGetLastLine },
+        { kSymCONNumberOfLinesAfter, (FARPROC*)&g_pfnCONLinesAfter },
+        { kSymInfoMessage,        (FARPROC*)&g_pfnInfoMessage },
+        { kSymWarningMessage,     (FARPROC*)&g_pfnWarningMessage },
         { kSym_pNetwork,          NULL },
         { kSym_g_FieldInfo,       NULL },
         { kSymCreateEventCreature, NULL },
@@ -812,6 +1550,26 @@ static DWORD WINAPI InitThread(LPVOID)
         FARPROC p = GetProcAddress(hEng, api[i].name);
         if (api[i].slot) *api[i].slot = p;
         LogLine("api %-60s -> %s", api[i].name, p ? "OK" : "MISSING");
+    }
+
+    // S88: the console instance pointer (exported DATA symbol — the slot
+    // address IS the global). The engine init creates the console (write
+    // verified at engine+0x920C); this read tells us the LIVE state, which
+    // decides whether CPrintF-based display can work at all.
+    {
+        FARPROC ppCon = GetProcAddress(hEng, kSym_pConsole);
+        if (ppCon) {
+            g_ppConsole = (void**)ppCon;
+            void* pCon = NULL;
+            __try { pCon = *g_ppConsole; }
+            __except(EXCEPTION_EXECUTE_HANDLER) { pCon = NULL; }
+            LogLine("_pConsole global=0x%08X value=0x%08X (%s)",
+                    (DWORD)ppCon, (DWORD)pCon,
+                    pCon ? "console ALIVE" :
+                           "NULL -> CPrintF no-op, display dead");
+        } else {
+            LogLine("_pConsole export MISSING (build mismatch?)");
+        }
     }
 
     // 4. version gate: the rix.exe IAT slot of SendChatDataInGame must
@@ -846,8 +1604,14 @@ static DWORD WINAPI InitThread(LPVOID)
         }
     }
 
-    LogLine("RiXGM %s fase1 ready. buddy_orig=0x%08X chatHook=%d",
-        RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled);
+    LogLine("RiXGM %s fase2 ready. buddy_orig=0x%08X chatHook=%d prefix=%s "
+            "localPrint=%d (pcm=0x%08X cprintf=0x%08X)",
+        RIXGM_VERSION, (DWORD)g_hBuddyOrig, (int)g_bHookInstalled, cfg_prefix,
+        (int)(cfg_localPrint && g_pfnPrintChatMessage),
+        (DWORD)g_pfnPrintChatMessage, (DWORD)g_pfnCPrintF);
+
+    // S88: baseline console snapshot right after init (before any /rix use)
+    RixLogConsoleState("startup");
 
     if (cfg_announceOnLoad) SendInGameChat(cfg_announceText);
 
@@ -899,7 +1663,7 @@ BOOL APIENTRY DllMain(HINSTANCE hinst, DWORD reason, LPVOID lpReserved)
         // broker-login layer, which runs long after all DllMains). Pure
         // kernel32 file I/O + an embedded MD5 — no loader-lock risk here.
         if (cfg_patchHash) {
-            PatchBuddy2ExpectedHash();
+            g_bHashPatched = PatchBuddy2ExpectedHash();
         } else {
             LogLine("hash-patch disabled by RiXGM.ini [integrity]");
         }

@@ -637,3 +637,59 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   (retail baked + path string), VirtualProtect + FlushInstructionCache,
   ini [integrity] patch_buddy2_hash. Embedded RFC-1321 MD5 verified
   against hashlib (s85_verify.py 44/44).
+
+## 17. S86 — FASE 2 /rix CONSOLE + SERVER CHAT-COMMAND MAP (from decomp)
+- CLIENT SIDE (rixgm.cpp 1.2-fase2): /rix console in the in-match chat
+  hook (SendChatDataInGame IAT 0x5FE094). Prefix from ini [commands]
+  prefix (default "/rix", case-insensitive, whole-token). Commands:
+  help|ayuda ver|version status|estado echo announce|anuncio f7 <texto>
+  repeat <1-5> <texto> log on|off reload|recargar macros m1-m5. Consumed
+  = never sent to server. Feedback = "[RiXGM] ..." lines through
+  SendInGameChat (F7 path, server echo). Pure parser block marked
+  RIX_CMD_PURE_BEGIN/END; unit-tested verbatim (s86_verify.py 40/40).
+  Macros: [macros] m1..m5 (<=95B, raw bytes, accents OK if ini saved as
+  ANSI). All literals ASCII.
+- SERVER SIDE COMMAND MAP (v925 decomp, authoritative):
+  * Op_FieldChat (op 71, IN-MATCH — the path our hook feeds):
+    /observador /observer /spectator (toggle GM observer, needs IsGm);
+    /aviso <texto> (Authority>=2); /servidor <texto> (Authority>=3);
+    /addbot <facil|easy|normal|dificil|hard|...> [count]; ANY other
+    "/"-leading text silently dropped (IsSlashCommand). Guards:
+    len>=129B -> Disconnect(128); user.Status not in {2,3} ->
+    Disconnect(127).
+  * Op_ChannelChat (op 34, LOBBY/CHANNEL): /roominfo /avanzar /aviso
+    /servidor /addbot + same swallow.
+  * GM gates: IsGm => Authority>0 (DB user row); GmAuthorization:
+    1=read/query, 2=notice+vars-write, 3=server-notice+lock; ini
+    [GM] Enabled + AllowedIps (WorldConfig 296-300, live-reloadable,
+    WorldServer.cs 3944).
+- ARCHITECTURE (user expectation settled): the DLL = client QoL console
+  (macros/announce/status). GM powers = server files + DB Authority +
+  [GM] ini — already available TODAY without any DLL. FASE 3 = lobby
+  SendChat hook (commands in channel too + gmkeys F8/F9). FASE 4 =
+  CreateEventCreature spawn.
+
+## 18. S87 — CHAT DISPLAY vs TRANSMIT (the FASE 2 invisible-replies fix)
+- ROOT CAUSE (engine.dll RVA map, all verified by full disassembly):
+  * SendChatDataInGame@CNet (RVA 0x117A30) = TRANSMIT-ONLY. Packet
+    [slot][flag][len][text]; server relay via comm virtual (type 0x30E=782,
+    gate global 0x3630FEC0+0x28, relay-only if slots[me].0x179!=0) and/or
+    P2P UDP SendData_Unreliable to every OTHER slot state 3 (SKIPS OWN
+    SLOT). Never displays anything on the sender. Real chat lines use
+    flag=1 (both player text and the golem event notice observed).
+  * Display = CSessionState::PrintChatMessage (RVA 0x122B50): __thiscall
+    (DWORD mask, CTString& sender, CTString& text) ret 0xC, 'this' UNUSED
+    (safe to call with any pointer), mask==0 = plain line (mask!=0 appends
+    player names of bits set, array global 0x363316A8+0x18 stride 0x100).
+    Writes shell symbols cmd_strChatSender (0x36331844) / cmd_strChat-
+    Message (0x36331848), executes persistent cmd_cmdOnChat (0x3633184C,
+    "" = none registered) via _pShell->Execute, then CPrintF("%s:
+    ^o^cFFFFFF%s^r\n", sender, text) + counter 0x3633173C++.
+  * rixgm.cpp 1.3-fase2b: RixReply/RixPrintLocal = LOCAL display (nothing
+    sent); SendInGameChat = transmit with the mirrored real flag
+    (g_dwChatFlag, default/observed 1); announce/macros/repeat/F7
+    transmit + local echo; /rix test walks all three paths; ini
+    [commands] local_print / echo_local.
+  * Engine chat exports to remember: PrintChatMessage@CSessionState,
+    CPrintF, CTString ctor/dtor (all name-resolved at runtime; ctor/dtor
+    STORED since S87 - were NULL before).

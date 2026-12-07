@@ -587,3 +587,63 @@
   inline checker swallowed the next function's prologue). Anchor on E8/E9
   call targets + epilogue patterns + int3 padding to get real spans
   before trusting any "function" analysis.
+
+## S86 — lessons
+- HIT (design): before building a client-side command console, READ the
+  server's chat handler first. Op_FieldChat (opcode 71) ALREADY silently
+  drops every unknown "/" line (IsSlashCommand) — so a client-side
+  "/rix" swallow is behaviour-identical to the server's own path, the
+  prefix can never collide with anything, and the "does the room see my
+  commands?" question answers itself. The server decomp is the spec.
+- HIT (safety): the same handler gave the hard limits for free —
+  ByteCount>=129 -> Disconnect(128), Status must be 2..3 -> the 120-byte
+  cap in SendInGameChat and the "in-match only" scope note are not
+  guesses, they are decoded server rules. Synthesized sends bypass the
+  client chat box, so the DLL must enforce the wire limits itself.
+- HIT (testability): marking a pure block in the production source
+  (RIX_CMD_PURE_BEGIN/END) and extracting it VERBATIM into a g++ unit
+  test gives real coverage of the shipped bytes — no duplicate code, no
+  drift. 18 parser vectors (token boundary, case, tabs, 23-char cmd cap,
+  223-char rest cap, raw-byte rest) all pass on the exact code the user
+  will compile.
+- HIT (i18n discipline): every chat-visible literal is pure ASCII. The
+  2012 client + MSVC-without-/utf-8 pipeline means a UTF-8 em dash in a
+  string literal becomes CP1252 mojibake (S80-S85 log lines had 6; now
+  fixed). Rule: non-ASCII belongs in user-editable DATA (ini macros,
+  CP1252/ANSI) never in compiled literals.
+- MISS (tooling, self-inflicted): my verify script searched string
+  content inside the string-STRIPPED 'code' variable (an S85 habit) —
+  5 checks failed for that reason, not because the C++ was wrong. And a
+  typo'd f'{bal["("}' (missing ']') produced a confusing far-away
+  SyntaxError. LESSON: verification scripts need the same care as the
+  code they verify; check WHERE a needle can exist (src vs stripped
+  code) and prefer % formatting over clever f-strings in check lines.
+- RULE: a swallowed hook path must still log the swallowed input —
+  "rix-cmd: ..." in RiXGM.log is the remote-debug channel when the user
+  reports "nothing happens in chat".
+
+## S87 lessons (chat display vs transmit)
+1. **"Logged OK" is not "displayed": verify the full semantics of a hooked
+   API before reusing it as a display path.** FASE 2 called
+   CNet::SendChatDataInGame for console replies assuming a server echo
+   would show them. Full disassembly proved the function is TRANSMIT-ONLY
+   and its P2P loop explicitly SKIPS THE SENDER'S OWN SLOT (the rix.exe
+   chat box draws your own typed lines). Alone in a room, our replies were
+   literally on the air with no receiver. The log said "ok" because the
+   transmit itself succeeded.
+2. **In this engine, DISPLAY functions live beside SEND functions.**
+   CSessionState::PrintChatMessage (shell symbols cmd_strChatSender /
+   cmd_strChatMessage + persistent cmd_cmdOnChat + CPrintF) is the chat
+   printer; SendChatDataInGame is the wire. 'this' being unread in
+   PrintChatMessage (verified: no ecx save, no member access) made the
+   local call possible WITHOUT capturing any CSessionState instance - a
+   full function read turned a "need instance capture" problem into a
+   "just call it" one.
+3. **Match parameters of synthesized traffic to observed traffic, not to
+   guesses.** flag=0 was invented; every real line observed (player chat,
+   golem system notice) uses flag=1 and the flag travels inside the
+   datagram. Now mirrored from the hook (g_dwChatFlag, default 1).
+4. **msvc __thiscall-on-pointer + void* array as CTString**: a
+   `void* s[1]` array decays and converts to void* implicitly, making the
+   4-byte CTString constructible without any struct decl; ctor/dtor pair
+   exported by engine.dll keeps buffer ownership engine-side.

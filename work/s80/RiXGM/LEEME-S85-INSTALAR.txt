@@ -1,0 +1,112 @@
+================================================================================
+LEEME-S85 — EL CIERRE EN LA SELECCIÓN: CAUSA REAL ENCONTRADA (3 cosas)
+RiXGames — Rakion v925 — Sesión S85 — 2026-12-07
+================================================================================
+
+RESPUESTA CORTA
+----------------
+Tu RiXGM.log lo dijo todo: "buddy_orig MISSING ... buddy_orig=0x00000000"
+en TODAS las corridas, y una sola línea exit(1) interceptada
+(caller 0x426AAE) justo al entrar a la selección. Eran TRES problemas
+encadenados, y los tres quedan arreglados en esta versión (1.1-fase1):
+
+1) EL CHEQUEO DE INTEGRIDAD FALLABA DE VERDAD (esta es la causa raíz).
+   Descompilé a fondo el "segundo chequeo" de rix.exe (función 0x43F2B0):
+   hashea con MD5 18 DLL del Bin\ (Buddy2.dll incluido) y los compara con
+   una tabla interna. DESCUBRIMIENTO: los valores de esa tabla están
+   OFUSCADOS con un intercambio de caracteres (swap de s[i]<->s[i-2] cada
+   3 posiciones). Lo comprobé con TU archivo original:
+       swap("A03A9A44CC8623C57F9567435A0A4D5C")  (lo que dice la tabla)
+     = 30AA9AC4468CC32F756593470A5D4A5C          (el MD5 REAL de tu
+                                                    Buddy2.dll original)
+   O sea: tu Buddy2 original SIEMPRE pasó el chequeo (por eso el juego
+   funcionaba), y nuestro DLL compilado (MD5 7FE149CD...) NUNCA iba a
+   pasar. Por eso el exit(1) — y aunque el guard de S84 lo tragaba:
+
+2) EL GUARD DE S84 TENÍA UN BUG DE PILA. Los sitios donde rix.exe llama
+   exit(1) son "noreturn": el llamante NUNCA limpia el argumento que
+   empujó. Nuestro guard era __cdecl y DEVOLVÍA el control → la pila
+   quedaba 4 bytes corrida para el resto de la función de conexión →
+   el juego se moría igual rato después ("me sacó apenas entré a la
+   selección"). Ahora el guard es __stdcall: devuelve la pila EXACTA
+   como el flujo normal espera.
+
+3) BUDDY2_ORIG NUNCA SE CARGÓ. El LoadLibrary por nombre simple busca en
+   la carpeta del EXE y el directorio actual — NO en la carpeta de
+   nuestro DLL. Resultado: en tus 4 corridas el original nunca cargó,
+   CreateBuddy2 devolvía NULL, el sistema de amigos quedaba muerto y el
+   juego reventaba al inicializarlo (justo en la selección/lobby).
+   Ahora se carga por RUTA COMPLETA deducida de nuestra propia ubicación
+   (LoadLibraryEx + LOAD_WITH_ALTERED_SEARCH_PATH) y si falla te
+   escribe en el log la ruta exacta que intentó + el código de error de
+   Windows (gle=126 = no está ahí, etc.).
+
+--------------------------------------------------------------------------------
+LA SOLUCIÓN DE VERDAD (no solo tapar el exit): "hash-patch"
+--------------------------------------------------------------------------------
+En vez de dejar que el chequeo falle y tragarnos el exit(1), el DLL nuevo
+arregla la causa: al arrancar (antes de que el juego pueda chequear nada):
+
+  * Calcula el MD5 de SÍ MISMO (del archivo Buddy2.dll nuevo en disco,
+    con un MD5 embebido — verificado contra hashlib, 44/44 pruebas).
+  * Lo ofusca con el MISMO swap que usa rix.exe.
+  * Lo escribe en MEMORIA (VirtualProtect) sobre el valor esperado de
+    Bin\Buddy2.dll de la tabla interna de rix.exe (VA 0x60136C).
+
+Resultado: el chequeo compara MD5(nuestro DLL) con esperado(nuestro MD5)
+→ COINCIDEN → el juego sigue como si tuvieras el DLL original. Cero
+exit(1), cero parches en disco, la huella del servidor NO cambia (esa se
+calcula con otros archivos: los 9 DLL libres + los XFS), no hay que
+aprobar nada en el servidor. Y como el MD5 se calcula EN RUNTIME, sigue
+funcionando cada vez que recompiles el DLL.
+
+Seguridad: antes de escribir verifica que en esa dirección está el valor
+retail original ("A03A9A44...") y el string "Bin\Buddy2.dll" — si tu
+cliente fuera otra versión, NO toca nada y solo deja el guard de S84
+(que sigue activo como red de seguridad). Se puede apagar con
+RiXGM.ini → [integrity] patch_buddy2_hash=0.
+
+--------------------------------------------------------------------------------
+QUÉ HACER (rebuild + reinstalar)
+--------------------------------------------------------------------------------
+1. Recompila igual que siempre:  build.bat   (VS, x86).
+   El ZIP trae solo los archivos que cambian: src/rixgm.cpp y RiXGM.ini.
+   Copia el rixgm.cpp nuevo sobre el tuyo (o usa los dos del ZIP).
+
+2. En el Bin\ del juego deben quedar ASÍ (las 3 juntas):
+       Bin\Buddy2.dll         = el RECIÉN compilado (S85 / 1.1-fase1)
+       Bin\Buddy2_orig.dll    = tu ORIGINAL de 189 KB (189440 bytes)
+       Bin\RiXGM.ini          = el del ZIP (trae la clave nueva)
+   ⚠ Revisa el nombre con "Mostrar extensiones" activado: debe ser
+     exactamente "Buddy2_orig.dll" — que no quede "Buddy2_orig.dll.dll".
+
+3. Arranca y entra a la selección. En Bin\RiXGM.log debes ver (nuevo):
+       [..] ---- RiXGM 1.1-fase1 loading (buddy2 slot) ----
+       [..] exit-guard ON: ...
+       [..] integrity-hash: Bin\Buddy2.dll expected patched — ...
+       [..] buddy_orig loaded: CreateBuddy2=0x........
+       [..] host rix.exe ... / api ... OK / hook OK ...
+       [..] RiXGM 1.1-fase1 fase1 ready. buddy_orig=0x........ chatHook=1
+   Y NO debe aparecer ninguna línea "integrity-guard: exit(1)".
+   Si sale "hash-patch SKIPPED: ..." → mándame esa línea + tu rix.exe.
+   Si sale "buddy_orig: LoadLibraryEx(...) FAILED gle=126" → el archivo
+   no está en esa carpeta o el nombre no es exacto (el log te dice la
+   ruta exacta que intentó).
+
+4. Si ya no se cierra: FASE 1 completa → prueba el chat dentro de una
+   partida (debe salir "ingame-chat ..." en el log) y la tecla F7
+   (anuncio). Con eso validado, seguimos a FASE 2 (/rix).
+
+--------------------------------------------------------------------------------
+LO QUE YA SABEMOS DEL TEMA "COMANDOS GM" (para calibrar expectativas)
+--------------------------------------------------------------------------------
+Los comandos "/" (/observer, /avanzar, /aviso, /addbot...) los interpreta
+y valida el SERVIDOR (tu Authority en la DB + [GM] del ini +
+GmOperationAllowedIps). El cliente solo MANDA el texto del chat. Por eso
+el DLL cliente no puede "darte" comandos nuevos: lo que sí puede (y es el
+plan de FASE 2) es ser tu panel: macros, teclas rápidas que envían los
+comandos que ya tienes, registro de chat, avisos programados. Si quieres
+comandos GM NUEVOS, el camino correcto es ampliar el servidor (tienes los
+archivos) — y eso lo podemos hacer también.
+
+================================================================================

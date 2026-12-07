@@ -1217,3 +1217,146 @@ the new Buddy2.dll), expects in RiXGM.log: "integrity-hash: ... patched"
 Then FASE 1 acceptance (in-match chat line + F7 announce) -> FASE 2.
 **Delivery**: RiXGames-GMDLL-SELECTIONFIX-S85.zip (rixgm.cpp + RiXGM.ini +
 LEEME-S85-INSTALAR.txt + WORKLOG; memory updated in repo).
+
+## S86 — 2026-12-07 — FASE 2: the /rix COMMAND CONSOLE (delivered, pending in-game test)
+**User message**: "ok funciono la fase 1 podemos ir a la fase 2" (S85 build works:
+no crash at selection, FASE 1 chat hook + F7 announce accepted).
+
+**RE performed (server decomp, feeds the design + docs)**:
+- Op_FieldChat (WorldHandlers.cs, opcode 71 = THE consumer of our hooked
+  client path SendChatDataInGame): parses slash commands IN-MATCH:
+  /observador|/observer|/spectator -> ToggleGmObserver (user.IsGm);
+  /aviso -> notice as player (Authority>=2); /servidor -> notice as server
+  (Authority>=3); /addbot <facil|...|count>; else IsSlashCommand(text)
+  -> STARTS WITH '/' = SILENTLY DROPPED (return, no broadcast, no error).
+  Guards: GameText.ByteCount>=129 -> Disconnect(128); user.Status must be
+  2..3 else Disconnect(127); ModerateChat filter.
+- Op_ChannelChat (opcode 34, lobby/channel): /roominfo, /avanzar, /aviso,
+  /servidor, /addbot + same IsSlashCommand swallow.
+- IsGm => Authority > 0 (DB user table); GmAuthorization.IsAllowed:
+  auth>=1 read/query, >=2 notice+write, >=3 server-notice/lock; gated by
+  worldserver.ini [GM] Enabled + GmOperationAllowedIps (WorldConfig.cs 296-300).
+- KEY ARCHITECTURE FACT: client-swallowing "/rix ..." is EXACTLY what the
+  server does with unknown "/" lines anyway -> zero interference, the /rix
+  prefix can never collide (it is dropped server-side if it ever leaks).
+
+**The FASE 2 build (rixgm.cpp 1.2-fase2)**:
+- Parser: pure block RIX_CMD_PURE_BEGIN/END (RixCmdLine{cmd[24],rest[224]},
+  RixLowerAscii, RixEqI, RixParseLine: case-insensitive prefix, whole-token
+  boundary ("/rixfoo" is not ours), leading blanks tolerated, RAW rest
+  bytes preserved) — extracted VERBATIM by scripts/s86_verify.py and unit
+  tested on Linux (18 vectors: boundaries/case/tabs/overflow-23-cap/
+  rest-223-cap/raw-rest).
+- Dispatch RixTryCommand runs FIRST in the hook: consumed lines never call
+  the original send (server never sees them); every command logged as
+  "rix-cmd: ...". Commands: help|ayuda, ver|version, status|estado, echo,
+  announce|anuncio, f7 <texto> (sets+persists announce_text via
+  WritePrivateProfileStringA), repeat <1-5> <texto>, log on|off|si|no,
+  reload|recargar, macros, m1-m5, unknown -> help hint. Bare "/rix" = help.
+- Feedback: RixReply("[RiXGM] %s", ...) via the VERIFIED SendInGameChat
+  path (same as F7; server echoes it back as room chat). body[112]+line[128]
+  keeps every line <= 120 bytes (server Disconnect(128) at 129+; cap also
+  enforced in SendInGameChat for announce/repeat/macros).
+- Hardening: hook pass-through now falls back to g_pfnOrigIatChat if
+  GetProcAddress failed (never a NULL call); CNet instance refreshed on
+  every hook call (was capture-once); g_bHashPatched captured for status.
+- ini: [commands] enabled/prefix (default /rix, case-insensitive, <=23
+  chars) + [macros] m1..m5 (<=95 bytes each, sent raw by /rix mN). All
+  rixgm.cpp literals + RiXGM.ini now pure ASCII (6 FASE-1-era em dashes
+  in log literals replaced with '-'; em dash in MSVC-without-/utf-8
+  sources = CP1252 mojibake).
+- Scope documented: IN-MATCH chat only; lobby chat = FASE 3. /rix is a
+  client-side QoL console, NOT a GM power source (server validates
+  Authority/[GM]/AllowedIps; /observer /aviso /servidor /addbot work
+  TODAY from a GM account with zero DLLs).
+
+**Verification: scripts/s86_verify.py 40/40 ALL PASS** (structure, ASCII,
+pure-block unit tests, MD5-vs-hashlib regression, S84/S85 structure
+regression, g++ -fsyntax-only full file with winstub; winstub gained
+WritePrivateProfileStringA).
+NOTE (tooling): the sandbox Python changed since S85 (3.12.16) — the
+s85-style f'{bal["("]}' lines broke (my own typo'd variant
+f'{bal["("}' missing the ']' exposed how brittle those are; all such
+checks rewritten as % formatting and moved to `src` — the S85 habit of
+searching string content in the string-stripped `code` variable was a
+latent bug class, now corrected).
+
+**Delivery**: RiXGames-GMDLL-FASE2-S86.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S86-INSTALAR.txt + memory + s86_verify.py + winstub).
+**Next**: user rebuilds (build.bat), in-match acceptance: /rix ver ->
+"[RiXGM] 1.2-fase2 ..." line in chat; /rix echo hola; /rix m1; /rix
+status; RiXGM.log "rix-cmd:" lines. Then FASE 3 (lobby SendChat hook ->
+/rix works in channel too + gmkeys) or FASE 4 (creature spawn).
+
+## S87 — 2026-12-07 — FASE 2 display bug SOLVED: SendChatDataInGame is TRANSMIT-ONLY (delivered 1.3-fase2b)
+**User report**: "aparece en el log pero no en el juego" (RiXGM.log
+attached: /rix ver|echo|help all ran, "send-chat ok" logged, nothing in the
+chat window; F7 announce same).
+
+**RE performed (engine.dll repo copy AE5791BC == user's live DLL, 6 scripts
+s87_engine_chat_re / s87b_deep_branches / s87c_pcm_xrefs / s87d_pcm_
+semantics / s87e_strings_refs / s87f_callers / s87g_shell_decl)**:
+1. CNet::SendChatDataInGame (export RVA 0x117A30) FULLY disassembled:
+   builds CNetMessage [mySlot(1, FieldInfo+0x75E6)][flag(1, arg2)]
+   [len(1)][text]; branch A: if global 0x3630FEC0->[0x28]!=0 (server link
+   present) -> fn 0x361D8560(this, 0x30E, msg) wraps [type:2][payload] and
+   ships it through a VIRTUAL comm interface (broker relay, type 782); then
+   fn 0x361D8670(slot) = FieldInfo->slots[slot].0x179 -> if !=0 RETURN
+   (relay-only mode). Branch B: P2P loop over FieldInfo->slots
+   (+0x142, stride 0x5D5, 20 slots) state==3 -> CNet::SendData_Unreliable
+   per slot, EXPLICITLY SKIPPING MY OWN SLOT. => TRANSMIT-ONLY: never draws
+   anything locally; your own typed line is drawn by the rix.exe chat box.
+   THE root cause of the invisible replies (tested alone -> nobody drew them).
+2. CSessionState::PrintChatMessage
+   (export ?PrintChatMessage@CSessionState@@QAEXKABVCTString@@0@Z RVA
+   0x122B50) FULLY decoded: void __thiscall (DWORD mask, CTString& sender,
+   CTString& text) ret 0xC; 'this' NEVER read (no ecx save, no member
+   access); mask==0 -> line=sender verbatim, mask!=0 -> append
+   GetPlayerName of every player with bit i set (", " separated, global
+   0x363316A8 +0x18 array, stride 0x100). Then: g 0x36331844
+   (shell "user CTString cmd_strChatSender") = dup(line); g 0x36331848
+   ("user CTString cmd_strChatMessage") = dup(text); if cmd_cmdOnChat
+   (persistent shell CTString at 0x3633184C) != "" -> _pShell->Execute
+   (it); if text != "" -> CPrintF("%s: ^o^cFFFFFF%s^r\n", sender, text);
+   g 0x3633173C (line counter)++. Engine chat display = shell symbols +
+   cmd_cmdOnChat + console line. Declared at engine init 0x36107B56
+   ("persistent user CTString cmd_cmdOnChat;").
+3. Server cross-check: Op_FieldChat BroadcastField(71, [seat][CString])
+   has NO 'except' -> includes the sender (so echo-dedup theory is not
+   needed: the missing display is fully explained by transmit-only).
+4. No module imports PrintChatMessage (engine internal indirect or dead
+   in retail; Rakion UI likely draws received opcode-71 frames itself via
+   FieldInfo::GetCharacterName import 0x5FE084). CPrintF exported
+   (?CPrintF@@YAXPBDZZ) and imported by rix.exe 0x5FE588 + entitiesmp +
+   gamemp + gameguimp = the classic console path.
+
+**The fix (rixgm.cpp 1.3-fase2b)**:
+- NEW display half: RixPrintLocal(sender, text) -> builds the two CTStrings
+  with the exported ctor (??0CTString@@QAE@PBD@Z, dtor ??1...), calls
+  PrintChatMessage(cnet-as-dummy-this (unused by RE), mask=0, sender, text)
+  under SEH, CPrintF fallback on SEH/missing. NOTHING transmitted: the
+  line exists only on the GM's screen.
+- RixReply -> RixPrintLocal("[RiXGM]", body): ALL console replies local.
+- SendInGameChat: flag now g_dwChatFlag (mirrors the last REAL flag seen
+  by the hook, default 1 - the value every observed real line uses; the
+  flag travels inside the datagram). Announce/repeat/macros/F7 still
+  transmit + echo locally ("anuncio"/"repeat"/"macro" sender, ini
+  [commands] echo_local=1).
+- /rix test NEW: one line per path (PrintChatMessage / CPrintF / field
+  transmit) for field diagnostics.
+- ini [commands] local_print=1 (kill switch -> CPrintF) + echo_local=1.
+- API table now STORES CTString ctor/dtor (was NULL/NULL logged-only) +
+  PrintChatMessage + CPrintF; ready log line prints localPrint state.
+
+**Verification: scripts/s87_verify.py 45/45 ALL PASS** (structure, ASCII,
+pure-block 17 vectors regression, S85 MD5 regression, S84/S85 structure,
+g++ -fsyntax-only winstub). Winstub synced from the S86 delivery (repo copy
+had missed WritePrivateProfileStringA).
+
+**Delivery**: RiXGames-GMDLL-FASE2B-S87-DISPLAYFIX.zip (rixgm.cpp +
+RiXGM.ini + LEEME-S87-INSTALAR.txt + s87 RE/verify scripts + winstub +
+memory).
+**Next**: user rebuilds (build.bat), in-match: /rix test (expect the 2
+local lines IN THE CHAT WINDOW + TX in the log), /rix ver, /rix announce
+with a 2nd account to confirm the broadcast, then FASE 3 (lobby SendChat)
+or FASE 4.

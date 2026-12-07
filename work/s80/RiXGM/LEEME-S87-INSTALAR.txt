@@ -1,0 +1,94 @@
+RiXGM 1.3-fase2b - S87: ARREGLO "aparece en el log pero no en el juego"
+========================================================================
+
+QUE PASABA (causa raiz, verificada desensamblando engine.dll completo)
+----------------------------------------------------------------------
+CNet::SendChatDataInGame(texto, flag) - la funcion que usabamos para
+mostrar las respuestas de /rix - resulto ser SOLO UN TRANSMISOR:
+    * arma el datagrama [slot][flag][len][texto]
+    * lo reenvia al broker/servidor (tipo 0x30E) y/o lo manda por UDP
+      P2P a cada OTRO jugador del campo...
+    * ...y el bucle P2P SALTA EXPRESAMENTE TU PROPIO SLOT. Nunca dibuja
+      nada en TU pantalla: tu propia linea de chat la dibuja la caja de
+      chat de rix.exe cuando presionas Enter.
+Por eso el log decia "send-chat ok" (la transmision si ocurrio) y en el
+juego no aparecia nada: probando solo en la sala, nadie recibio la linea.
+No era el hook, no era la compilacion: era la semantica de la funcion.
+
+QUE CAMBIO EN 1.3-fase2b
+------------------------
+1. RESPUESTAS LOCALES: /rix help, ver, status, echo, log, reload, etc.
+   ahora se dibujan en TU pantalla con el impresor de chat del propio
+   motor: CSessionState::PrintChatMessage (llena cmd_strChatSender /
+   cmd_strChatMessage, ejecuta cmd_cmdOnChat si hay uno registrado y
+   ademas hace CPrintF "remitente: texto" - la misma ruta que usan los
+   mensajes del sistema). NADA se envia al servidor: solo tu lo ves.
+2. ANNOUNCE / MACROS / REPEAT / F7: siguen TRANSMITIENDOSE de verdad al
+   campo (para que los demas los vean) con flag=1 (el valor que usa todo
+   chat real observado; antes mandabamos flag=0 inventado) y ADEMAS te
+   muestran una copia local ("anuncio: ...") para que veas que salio.
+3. /rix test NUEVO: diagnostico en vivo - imprime una linea por cada ruta
+   (impresor local / consola directa / transmision al campo).
+4. RiXGM.ini [commands] dos llaves nuevas:
+     local_print=1  (0 = usar solo el impresor de consola CPrintF)
+     echo_local=1   (0 = announce/macros transmiten sin copia local)
+
+INSTALACION (identica a fases anteriores)
+------------------------------------------
+1. Compila: doble clic en build.bat (o build-msvc.bat en VS 2026).
+   Debe producir Buddy2.dll (~130 KB; el original eran 189 KB).
+2. En Bin\ del juego deben quedar:
+     Buddy2.dll        <- el nuevo RiXGM compilado
+     Buddy2_orig.dll   <- el original renombrado (sin el, la pantalla de
+                          seleccion se cuelga)
+     RiXGM.ini         <- el de este zip (tiene las llaves nuevas; con
+                          valores por defecto funciona igual que antes)
+     RiXGM.log         <- se crea solo
+3. Arranca el cliente y entra a una partida.
+
+PRUEBA DE ACEPTACION (5 minutos)
+--------------------------------
+PASO 1 - dentro de la partida abre el chat (Enter) y escribe:
+    /rix test
+    RESULTADO ESPERADO EN LA VENTANA DE CHAT:
+      [RiXGM]: [test] LOCAL PrintChatMessage: si lees esto el display funciona
+      [RiXGM] [test] CPrintF directo: segunda ruta de display
+      (y una tercera linea TRANSMITIDA que solo veran los demas jugadores)
+    RESULTADO ESPERADO EN RiXGM.log:
+      rix-cmd: "/rix test"
+      local-print: "[RiXGM]: [test] ..."
+      local-print ok (PrintChatMessage)
+      send-chat TX ok (flag=1): "[RiXGM] [test] TRANSMITIDA ..."
+
+PASO 2 - /rix ver  y  /rix echo hola  -> las respuestas deben salir
+AHORA en la ventana de chat (solo para ti).
+
+PASO 3 - announce con publico: entra con una segunda cuenta (o un amigo)
+a la misma sala y escribe /rix announce prueba de anuncio. El otro
+jugador debe ver "[RiXGM] prueba de anuncio" como linea de chat tuya, y
+tu ves la copia local "anuncio: ...". F7 hace lo mismo con el texto del
+ini. (/rix m1 tambien transmite la macro m1.)
+
+PASO 4 - si algo no se ve, mira el log: cada linea ahora deja rastro
+     local-print ok (PrintChatMessage)   -> el motor recibio la linea
+     local-print SEH -> CPrintF fallback -> cayo al plan B
+     send-chat TX ok (flag=1)            -> la transmision salio
+
+NOTAS
+-----
+* Las respuestas de la consola son SOLO TUYAS (no molestan a nadie, no
+  viajan). announce/macros/repeat SI viajan a los demas: para eso son.
+* Recuerda: /rix no da poderes GM. Los comandos GM (/observer /aviso
+  /servidor /addbot) los valida el SERVIDOR con tu Authority en la DB +
+  [GM] Enabled del worldserver.ini.
+* Si las letras acentuadas de las macros se ven raras: guarda el ini en
+  ANSI (no UTF-8).
+
+ARCHIVOS DEL ZIP
+----------------
+  work/s80/RiXGM/src/rixgm.cpp         fuente 1.3-fase2b (S87)
+  work/s80/RiXGM/RiXGM.ini             ini con local_print / echo_local
+  work/s80/RiXGM/LEEME-S87-INSTALAR.txt  este archivo
+  scripts/s87*.py                      RE + verificacion de la sesion
+  scripts/winstub/windows.h            stub para el chequeo g++
+  memory/*.md, memory/DICCIONARIO-*.txt  memoria actualizada

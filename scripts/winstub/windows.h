@@ -80,9 +80,34 @@ inline DWORD GetModuleFileNameA(HMODULE, char*, DWORD) { return 0; }
 inline UINT GetPrivateProfileIntA(const char*, const char*, int, const char*) { return 0; }
 inline DWORD GetPrivateProfileStringA(const char*, const char*, const char*,
     char*, DWORD, const char*) { return 0; }
+// S86 (FASE 2): /rix f7 persists the announce text
+inline BOOL WritePrivateProfileStringA(const char*, const char*, const char*,
+    const char*) { return 1; }
 inline SHORT GetAsyncKeyState(int) { return 0; }
+
+// ---- S85 additions ----
+#define LOAD_WITH_ALTERED_SEARCH_PATH 8
+inline HMODULE LoadLibraryExA(const char*, void*, DWORD) { return 0; }
+inline DWORD GetLastError() { return 0; }
+#define GENERIC_READ           0x80000000L
+#define FILE_SHARE_READ        1
+#define FILE_SHARE_WRITE       2
+#define FILE_SHARE_DELETE      4
+#define OPEN_EXISTING          3
+#define FILE_ATTRIBUTE_NORMAL  0x80
+inline HANDLE CreateFileA(const char*, DWORD, DWORD, void*, DWORD, DWORD, void*) { return 0; }
+#define INVALID_HANDLE_VALUE ((HANDLE)(long)-1)
+inline BOOL ReadFile(HANDLE, void*, DWORD, DWORD*, void*) { return 0; }
 
 #define VK_F7 0x76
 #define PAGE_READWRITE 0x04
 #define DLL_PROCESS_ATTACH 1
 #define DLL_PROCESS_DETACH 0
+
+// ---- S88 additions: SEH shim (syntax-only) + intrinsic ----
+#define EXCEPTION_EXECUTE_HANDLER 1
+#define __try       if (true)
+#define __except(x) else if (x)
+#ifndef IMAGE_DIRECTORY_ENTRY_IMPORT
+struct _IMAGE_IMPORT_DESCRIPTOR; 
+#endif

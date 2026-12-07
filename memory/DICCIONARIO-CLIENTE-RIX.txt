@@ -274,3 +274,52 @@ G. ORIGINAL Buddy2.dll FORENSICS (upload buddy2.dll, 189440B, 2012-11-07):
    - WS2_32 23 imports, KERNEL32 76, USER32 10.
    => FASE-1 DLL loader mechanics were NEVER the problem; the crash was
       the integrity system (F above).
+
+13. S87 — IN-MATCH CHAT, COMPLETE MAP (engine.dll AE5791BC, full RE)
+---------------------------------------------------------------------
+A. SEND (wire) — CNet::SendChatDataInGame, export
+   ?SendChatDataInGame@CNet@@QAEXPADH@Z, RVA 0x117A30 (VA 0x36117A30):
+   void __thiscall (char* text, int flag), ret 8.
+   - this = CNet = CNetworkLibrary + 0x119C (as before).
+   - mySlot = GetGlobalFieldInfo()->[0x75E6] (byte).
+   - msg = CNetMessage: Write(&mySlot,1); Write(&flag,1); [strlen];
+     Write(&len,1); Write(text,strlen)  => [slot][flag][len][text].
+   - server-relay branch: if global[0x3630FEC0]+0x28 != 0:
+       0x361D8560(this=global, 0x30E, &msg): wraps [type:2=0x30E][payload],
+       Read()s it into a 0x200 buffer and calls vt[1](count, buf) on the
+       global's comm vtable = broker relay (782). Then
+       0x361D8670(slot) = FieldInfo->slots[slot].0x179; !=0 -> RETURN
+       (pure relay mode, no P2P).
+   - P2P branch: for slot i in 0..19: skip i==mySlot; if slots[i].state
+     (slots base = FieldInfo+0x142, stride 0x5D5, state byte at +0) == 3:
+     CNet::SendData_Unreliable(ushortRef 0x3628D784, &mySlot, &i, msg).
+   => TRANSMIT-ONLY. Never displays on the sender. flag: 1 in every real
+   line observed (player text + golem event notice); travels in the
+   datagram.
+B. DISPLAY — CSessionState::PrintChatMessage, export
+   ?PrintChatMessage@CSessionState@@QAEXKABVCTString@@0@Z, RVA 0x122B50:
+   void __thiscall (DWORD mask, const CTString& sender, const CTString&
+   text), ret 0xC. 'this' NEVER read (no ecx save, no member access).
+   - mask==0: line = sender.str (verbatim).
+   - mask!=0: line = "" then for each player i with (mask>>i)&1 and
+     entity!=NULL (array global 0x363316A8 -> +0x18, count via 0x360B2760,
+     stride 0x100, entity at [base+i*0x100]): if line!="" line+=", ";
+     line += CPlayerEntity::GetPlayerName(entity).
+   - 0x36331844 ("user CTString cmd_strChatSender") = dup(line);
+     0x36331848 ("user CTString cmd_strChatMessage") = dup(text).
+   - if 0x3633184C ("persistent user CTString cmd_cmdOnChat") != "":
+     _pShell->Execute(cmd_cmdOnChat)  (UI hookup point; declared at engine
+     init 0x36107B56).
+   - if text != "": CPrintF("%s: ^o^cFFFFFF%s^r\n", sender, text)
+     (white text, SE1 color codes) + 0x3633173C (chat line counter)++.
+   - helper exports: CPrintF (?CPrintF@@YAXPBDZZ, cdecl varargs),
+     CTString ctor ??0CTString@@QAE@PBD@Z / dtor ??1CTString@@QAE@XZ
+     (CTString = one char*, 4 bytes).
+C. SERVER (v925 decomp cross-check): Op_FieldChat (op 71) reads
+   CString(129); slash-commands; BroadcastField(71, [seat][CString]) with
+   NO 'except' (sender included in the echo set).
+D. RiXGM 1.3-fase2b usage: replies = LOCAL via PrintChatMessage(mask=0,
+   "[RiXGM]", body) with cnet as dummy this + SEH + CPrintF fallback;
+   announce/macros/repeat/F7 = SendInGameChat(flag=g_dwChatFlag=1) +
+   local echo; /rix test = one line per path. ini [commands]
+   local_print/echo_local.

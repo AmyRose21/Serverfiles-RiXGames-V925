@@ -1,0 +1,86 @@
+LEEME-S88-INSTALAR.txt — RiXGM v1.4-fase2c (S88: diagnóstico de display)
+=========================================================================
+Continuación de LEEME-S87. El síntoma actual: "aparece en el log pero no
+en el juego" SIGUE — el log S87 decía "local-print ok" 4 veces pero el
+chat box seguía mudo. El S88 re-ingenieró la ruta de display COMPLETA y
+ahora RiXGM MIDE el estado real del motor en vez de suponerlo.
+
+QUÉ SE DESCUBRIÓ EN S88 (ingeniería inversa de engine.dll/gamemp.dll):
+-----------------------------------------------------------------------
+1. El chat box DENTRO de partida ES un espejo de la CONSOLA del motor
+   (SeriousEngine): la clase ChatWindow de gamemp.dll (subclase de
+   csComponent de UIToolKit.dll) dibuja las últimas líneas de la consola
+   con CON_GetLastLine(i) + CDrawPort::PutText. Toda línea de chat llega
+   ahí vía CPrintF -> _pConsole->AddString.
+2. HALLAZGO CLAVE: CPrintF es un NO-OP mientras el global _pConsole sea
+   NULL (comprobación en engine+0x2DDE3). Todas las funciones de consola
+   se protegen contra NULL devolviendo ""/0 — por eso "no crashea y no
+   muestra nada" es EXACTAMENTE el síntoma de una consola muerta. El
+   motor SÍ crea la consola al inicializar (escritura verificada en
+   engine+0x920C), así que v1.4 mide el valor VIVO en tu cliente.
+3. PrintChatMessage (la ruta S87) termina SIEMPRE en ese mismo CPrintF —
+   si la consola está muerta, ambas rutas son invisibles sin error.
+4. InfoMessage (export del motor): CPrintF + MessageBoxA — una VENTANA
+   EMERGENTE de Windows real (imposible de no ver). /rix test la usa
+   como "martillo" diagnóstico.
+5. El mensaje "Let's move to our territory and protect the Master
+   Golem." que ves pasar por el hook NO es un eco: es el propio motor
+   TRANSMITIENDO el aviso estratégico del modo golem por el mismo canal
+   (desde el código de modo golem de rix.exe). El hook ahora registra la
+   DIRECCIÓN del que llama (caller=0x...) para distinguir de un vistazo
+   el chat del teclado vs los avisos del motor.
+
+QUÉ CAMBIÓ EN EL DLL (v1.4-fase2c):
+------------------------------------
+- Al arrancar, RiXGM lee y registra _pConsole VIVO: "console ALIVE" o
+  "NULL -> CPrintF no-op, display dead" + el número de líneas de consola
+  de la última hora + las 2 últimas líneas + el valor de cmd_cmdOnChat
+  (el comando shell que el motor ejecuta por cada línea de chat — si el
+  UI registró uno, lo VEREMOS en el log).
+- Cada respuesta local ahora SE AUTOVERIFICA: tras PrintChatMessage,
+  RiXGM relee la consola y registra "local-print VERIFY: line IS in the
+  engine console" o "... NOT in console". El log deja de mentir.
+- /rix test ahora es una batería T0..T3:
+    T0 = PrintChatMessage (ruta de chat del motor)
+    T1 = CPrintF directo (consola)
+    T2 = InfoMessage → VENTANA EMERGENTE + consola (dale a Aceptar)
+    T3 = transmisión al campo (los demás)
+  con volcado de consola antes y después de cada paso.
+- /rix con (nuevo): vuelca las últimas 6 líneas de la consola del motor.
+- /rix status ahora dice "consola motor: _pConsole=OK/NULL (display
+  vivo/MUERTO)".
+- El hook registra el caller de cada línea de chat.
+
+INSTALACIÓN (igual que siempre):
+--------------------------------
+1. Abre la solución (RiXGM.sln) con VS y compila (o build-msvc.bat).
+   El DLL resultante reemplaza Bin\Buddy2.dll (el original ya debe estar
+   renombrado como Buddy2_orig.dll).
+2. RiXGM.ini junto al DLL (se incluye el actualizado, sin claves nuevas
+   obligatorias).
+
+PROTOCOLO DE PRUEBA (importante, 5 minutos):
+---------------------------------------------
+1. Entra a UNA partida (solo, vale).
+2. Abre el chat (Enter) y escribe:   /rix test
+   - MIRA LA PANTALLA: tiene que aparecer una VENTANA EMERGENTE con el
+     texto "[RiXGM] [T2] InfoMessage..." (dale Aceptar). Esa ventana es
+     la prueba de que el display del motor funciona.
+   - Anota si además ves T0/T1 en el chat box o no.
+3. Escribe:   /rix con
+4. Sal del juego y mándame Bin\RiXGM.log completo.
+5. (MUY ÚTIL) Máname también una copia de Bin\UIToolKit.dll — el chat
+   box real de Rakion vive ahí (csComponent). Con ese archivo puedo
+   mapear la función exacta que añade líneas al chat y, si la consola
+   está muerta en tu cliente, llamar a ESA directamente en v1.5.
+
+CÓMO LEER EL LOG NUEVO:
+-----------------------
+- "_pConsole global=... value=... (console ALIVE)"  → consola viva: si
+  además "VERIFY: line IS in the engine console", la línea llegó y el
+  problema es el RENDER del chat box (paso 5 arriba lo resuelve).
+- "value=0x... NULL -> CPrintF no-op"  → consola muerta: ahí está la
+  causa raíz; v1.5 conectará el chat box por otra vía.
+- "con[...]: last[0]=..." muestra qué hay de verdad en la consola.
+- "caller=0x5xxxxx" en cada ingame-chat: la dirección en rix.exe del
+  emisor (chat del teclado vs eventos del motor).

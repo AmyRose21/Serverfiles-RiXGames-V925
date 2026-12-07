@@ -1,0 +1,154 @@
+================================================================================
+LEEME-S86 — FASE 2: LA CONSOLA DE COMANDOS "/rix" (lista para probar)
+RiXGames — Rakion v925 — Sesión S86 — 2026-12-07
+================================================================================
+
+QUÉ ES ESTO
+----------------
+FASE 1 quedó validada (el DLL entra, no crashea, el chat se registra y la
+tecla F7 anuncia). FASE 2 le suma al mismo DLL una CONSOLA DE COMANDOS:
+
+Dentro de una partida, abres el chat (Enter) y escribes:
+
+    /rix help
+
+...y el DLL interpreta el comando EN EL CLIENTE, lo ejecuta y te contesta
+con líneas "[RiXGM] ..." en el mismo chat. La línea /rix NUNCA llega al
+servidor: la interceptamos antes de enviarla (y está verificado en el
+código de tu propio servidor que cualquier línea que empiece con "/" que
+no es un comando conocido se descarta en silencio igual — o sea, nuestro
+comportamiento es idéntico al del servidor; nadie en la sala ve tus
+comandos).
+
+Los comandos (todos funcionan DENTRO de una partida; el chat del lobby
+es FASE 3):
+
+    /rix                  o  /rix help      -> lista de comandos
+    /rix ver              o  /rix version   -> versión + estado del hook
+    /rix status           o  /rix estado    -> estado completo (hook, guard,
+                                               hash, log, macros, texto F7)
+    /rix echo <texto>                      -> prueba: te contesta el texto
+    /rix announce <texto>  o  /rix anuncio  -> envía el texto tal cual al chat
+                                               (anuncio inmediato, sin prefijo)
+    /rix f7 <texto>                        -> cambia el texto de la tecla F7
+                                               (y lo GUARDA en RiXGM.ini)
+    /rix repeat <1-5> <texto> o  /rix repetir -> envía el texto N veces
+    /rix log on|off                        -> prende/apaga el log en caliente
+    /rix reload           o  /rix recargar  -> relee RiXGM.ini sin reiniciar
+    /rix macros                             -> lista tus macros
+    /rix m1 ... /rix m5                    -> envía el macro correspondiente
+
+Todo es configurable en RiXGM.ini (secciones nuevas [commands] y
+[macros]). El prefijo se puede cambiar (por ejemplo prefix=/gm y todo
+pasa a ser /gm help, /gm m1...). Los textos de los macros admiten
+acentos SI guardas el .ini como ANSI (Bloc de notas: Guardar como ->
+Codificación ANSI).
+
+CÓMO FUNCIONA (2 ideas)
+----------------
+1) TRAGAR LA LÍNEA: el hook de FASE 1 (SendChatDataInGame) ahora revisa
+   primero si la línea empieza con el prefijo /rix. Si es así: ejecuta el
+   comando y NO llama a la función original → el servidor jamás la ve.
+   Si no es un /rix: todo pasa igual que siempre (chat normal + log).
+
+2) CONTESTARTE: la respuesta va por el MISMO camino ya verificado de la
+   tecla F7 (el DLL llama a la función original de chat con el texto
+   "[RiXGM] ..." y el servidor te lo regresa como chat de sala). Por eso
+   las respuestas las ve la sala — es el único canal de salida que tenemos
+   comprobado al 100%. Cada línea la cortamos en 120 bytes porque tu
+   servidor DESCONECTA (código 128) cualquier chat de 129+ bytes (eso
+   está en el Op_FieldChat descompilado: chat.length >= 129 ->
+   Disconnect(128)). Sin ese corte, un announce largo te echaría del
+   servidor.
+
+VERIFICACIÓN: 40/40 pruebas pasadas (scripts/s86_verify.py). El parser
+fue compilado y testeado línea por línea con 18 casos (mayúsculas,
+tabs, prefijos parecidos como "/rixfoo" que NO se tragan, textos
+larguísimos que se recortan bien, etc.), el MD5 embebido sigue
+coincidiendo con hashlib, y todo el archivo compila limpio.
+
+--------------------------------------------------------------------------------
+QUÉ HACER (rebuild + reinstalar + PRUEBA DE ACEPTACIÓN)
+--------------------------------------------------------------------------------
+1. Recompila igual que siempre:  build.bat   (VS, x86).
+   El ZIP trae solo lo que cambia: src/rixgm.cpp y RiXGM.ini.
+   Copia ambos sobre los tuyos.
+
+2. En el Bin\ del juego deben quedar ASÍ (igual que en S85):
+       Bin\Buddy2.dll         = el RECIÉN compilado (S86 / 1.2-fase2)
+       Bin\Buddy2_orig.dll    = tu ORIGINAL de 189 KB (189440 bytes)
+       Bin\RiXGM.ini          = el del ZIP (trae [commands] y [macros])
+
+3. Entra a una partida (solo o con gente) y prueba EN ORDEN:
+
+   a) /rix ver
+      → en el chat debe aparecer:  [RiXGM] 1.2-fase2 - hook=ON buddy_orig=OK cnet=0x...
+      → en RiXGM.log debe aparecer: rix-cmd: "/rix ver"
+
+   b) /rix echo hola mundo
+      → [RiXGM] echo: hola mundo
+
+   c) /rix m1
+      → [RiXGM] Bienvenidos a RiXGames!   (el macro de ejemplo del ini)
+
+   d) Presiona F7 → el texto configurado; luego /rix f7 Evento a las 20:00
+      → presiona F7 de nuevo → ahora sale el texto NUEVO (y quedó
+        guardado en el ini: ciérralo y revísalo).
+
+   e) /rix status   → debe decir hook=1 guard=1 hash=1 log=1
+
+   f) /rix announce [EVENTO] PvP ahora!   → la línea sale tal cual (sin
+      prefijo [RiXGM]).
+
+4. Si algo NO responde: abre Bin\RiXGM.log y busca la línea
+   "rix-cmd: ..." — si está, el comando se ejecutó (el problema es solo
+   de la respuesta); si no está, la línea llegó al servidor (revisa que
+   el /rix vaya en el chat DENTRO de la partida, no en el lobby).
+   En cualquier caso mándame el RiXGM.log y lo diagnostico.
+
+--------------------------------------------------------------------------------
+LOS COMANDOS GM "DE VERDAD" (lo que ya funcionan HOY, sin DLL)
+--------------------------------------------------------------------------------
+Para calibrar expectativas (esto ya lo hablamos en S84, ahora con el mapa
+completo sacado de TU servidor descompilado):
+
+EL SERVIDOR (no el cliente) interpreta los "/". Lo que existe en tu
+v925, DENTRO de una partida (Op_FieldChat):
+
+    /observador (o /observer o /spectator)  -> modo espectador GM
+                                                (requiere cuenta GM)
+    /aviso <texto>      -> aviso como jugador    (Authority >= 2)
+    /servidor <texto>   -> aviso como SERVIDOR   (Authority >= 3)
+    /addbot <dificultad> [cantidad]  -> añade bots (facil/normal/dificil...)
+
+y en el LOBBY/canal (Op_ChannelChat):
+
+    /roominfo, /avanzar, /aviso, /servidor, /addbot
+
+CÓMO ACTIVA UNA CUENTA GM (es tu servidor, lo tienes):
+    * DB: user.Authority > 0 en la fila del usuario (1 = consulta,
+      2 = avisos, 3 = avisos de servidor + bloqueos).
+    * worldserver.ini: [GM] Enabled=1  (y AllowedIps si lo usas; se
+      recarga en caliente).
+Con eso, /observer, /aviso, /servidor y /addbot funcionan HOY con
+cualquier cliente, sin DLL. La consola /rix no "crea" poderes GM: es tu
+panel de calidad de vida (macros, avisos rápidos, estado) y el puente
+para FASE 3 (teclas rápidas que envían esos comandos por ti) y FASE 4
+(spawn de criaturas). Si quieres comandos GM NUEVOS, el camino correcto
+es ampliar el servidor (tienes los fuentes descompilados) — se puede.
+
+--------------------------------------------------------------------------------
+NOTAS FINAS
+----------------
+* /rix solo responde DENTRO de partida (el chat in-match es el único
+  camino capturado). En el lobby la línea /rix iría al servidor y este
+  la descarta en silencio (no la verás). FASE 3 cubre el lobby.
+* /rix repeat manda las N líneas seguidas — no hay anti-flood de chat en
+  tu servidor (verificado en el decomp), pero sé razonable.
+* Los comandos son insensibles a mayúsculas (/RIX HELP funciona) y se
+  tragan espacios de más ("/rix    help" también).
+* Cambios en caliente: /rix reload relee el ini (macros nuevos al toque,
+  sin reiniciar); solo "enabled" aplica al reiniciar.
+* Todo comando queda registrado en RiXGM.log (auditable).
+
+================================================================================

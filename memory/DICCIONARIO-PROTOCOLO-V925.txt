@@ -144,3 +144,29 @@ implement Huffman decode if full frame dumps are needed (FASE 3).
 3. send() it on the game's TCP socket from our thread;
 4. REWRITE the game's next frames' seq to keep the +3 chain intact.
 UDP: seal as above with the static UDP key; sendto from the game socket.
+
+=== S86 ADDENDUM: SLASH-COMMAND MAP (server decomp, chat paths) =============
+Op_FieldChat (opcode 71, IN-MATCH chat — the path the client's
+CNet::SendChatDataInGame feeds; THIS is what RiXGM's FASE-2 hook sees):
+  /observador | /observer | /spectator  -> ToggleGmObserver (user.IsGm;
+        whisper reply "Observador Activado / Observer ON")
+  /aviso <texto>    -> player notice    (Authority >= 2)
+  /servidor <texto> -> server notice    (Authority >= 3)
+  /addbot <d> [n]   -> difficulty facil|fácil|easy|normal|dificil|hard,
+        count default 1
+  ANY other text starting with '/' (also "Name: /cmd" form) ->
+        IsSlashCommand = true -> SILENTLY DROPPED (return; no broadcast,
+        no error, no whisper). RiXGM's client-side "/rix" swallow mirrors
+        this exactly -> zero interference by design.
+  Hard guards: GameText.ByteCount >= 129 -> Disconnect(128);
+  user.Status not in {2,3} -> Disconnect(127); ModerateChat filter runs
+  first (ChatScope.Field).
+Op_ChannelChat (opcode 34, lobby/channel chat): /roominfo /avanzar
+  /aviso /servidor /addbot + the same IsSlashCommand swallow. This is
+  FASE 3 territory (client lobby send = ?SendChat@CNetworkLibrary@@...,
+  already resolved by name in RiXGM's api table).
+GM gates (GmAuthorization.cs + WorldConfig.cs 296-300): IsGm =>
+  Authority > 0 (DB user row); permissions: >=1 VariablesRead/QueryEntry,
+  >=2 VariablesWrite + notices, >=3 ServerLock/ClientHashWrite; global
+  gate worldserver.ini [GM] Enabled + AllowedIps (live-reloadable,
+  WorldServer.cs:3944 "modo GM ... worldserver.ini recargado").

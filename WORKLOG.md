@@ -1,0 +1,1448 @@
+# WORKLOG — RAKION MOD (RiXGames) — session-by-session progress
+> Golden Rule #8/#9: never lose context of any section of the advance. Newest at the bottom.
+> English on purpose. Update at the end of EVERY session.
+
+---
+
+## S58 (pre-history, from recovered chat)
+- Boss sword-rain work; sword init event 0x56a0008 → handler 0x3515b2e0 identified (anchor "S58" in memory files).
+- v25→v30 iterations; v30 killed by team-check on attacker; v31 poison-tick-copy failed (attacker=sword rejected).
+
+## S59 — v32 AIRTOUCH-FIRECHAIN (delivered, WORKING in-game)
+**User request**: "the sword only passes through the dragon — Plan B: use Nak bombs / Blazer bombs as reference for what the projectile needs to damage."
+
+**Reverse engineering performed (Plan B)**:
+1. Located projectile classes via strings: bomb_nak @0x353b3a72, NpcBombNakBase cluster @0x3524bfd4; class dispatch by name (NpcNakBase, NpcBombNakBase, NpcTwinHeadDragonBase...).
+2. Projectile model registry: 0x1f529 FireBall Blazer, 0x1f52b ThrowStone Golem, 0x1f52c FireBall Dragon, 0x1f52d Arrow, 0x1f52e PR_Arrow. Loader 0x350171e0 (velocity [this+0x12c]) ← single caller 0x3501e70f.
+3. Decoded init recipe: InitAsSkaModel + SetPhysicsFlags(0xa0000204) + SetCollisionFlags(0xa3ac08) + SetSkaModel(id). Weapon-type map [ent+0x368]: 0x4e Blazer FB, 0x50 Golem stone (flags 0x40000207!), 0x51 arrows, 0x52 Succubus, 0x53 BerserkerWolf, 0x54 Medusa, 0x57 Dragon FB.
+4. Projectile Main dispatcher 0x352d4360 (switch on [edi+4], events 0x50003..0x50011); ELaunchProjectile {handler, global, id 0x1f5001a, param}: owner, weapon type, velocity, string, 120-byte DI template → [weapon+0x59c].
+5. Impact: 0x352cf0f0(weapon, [weapon+0x544]) common explosion (Blazer 0x4e + Dragon 0x58/0x5a): area scan radius 3.5 ([0x354cc0b8], sqrt), per-entity 0x352ca7b0, spawns dealer CreateEntity(placement, 0x1f504) + SetParent + Initialize(event family 0x25b: 0000→0x3503f6f0, 0001→0x3503f900, 0002→0x3503ec00, tick→0x3503eca0; attacker +0x20, radius +0x10..0x18, mode +0x8). Dealer = pure logical entity (physics=0, collision=0).
+6. Root cause v31: poison tick 0x35214d60 passes attacker=THIS(owner NPC); v31 passed attacker=sword → rejected by receiver validation.
+7. Fire retail recipe decoded: Fire 0x3515c1e0 → child CIceWind 0x56a01 + EIceWind {owner, target, range 50, DI byte-copy} (ctor 0x35110500, family 0x49a0000, DI +0x14; handlers 0x49a0001→0x3510fb90, 0002→0x3510fdc0, 0003→0x3510fc20). IceBall touch filter: ignore owner, ignore projectile classes, TeamCheck(toucher, owner) → vt[104].
+8. Fire call site: push [esi+0x7c4] (state=1), push 50.0 (@0x354c2580), push &bonePos ("R Hand" via 0x35166ef0), push &[esi+0x368] (target), ecx=esi, call vt[158].
+
+**v32 build**: stub 336 bytes / 89 instructions in .exp2; air-touch detection from v31 reused; on hit → build retail DI + EIceWind + spawn CIceWind via real thunks (CreateEntity/Initialize); ground fire preserved; 1 air hit per sword; boss slot 156 only.
+**Emulation**: 17/17 ALL PASS (fixed: memset IAT mock missing (thunk 0x353feab0), memset cdecl double-cleanup stack shift, float typo 0x42420000→0x42480000; SIGPIPE from `head` killed builder once — re-run).
+**Static verification**: ALL OK (expectation fixes: E8 hook byte unchanged; stub zeros == pre-existing zeros; 8 calls + final jmp).
+**Delivery**: RiXGames-AngelKnightExp-BOSS-v32-AIRTOUCH-FIRECHAIN.zip (modified DLL + manifest + scripts + memory). User confirmed WORKING.
+
+**Also this session**: full discussion of "decompile the DLL to source & rebuild" — verdict: not viable for native C++; SE1 v1.10 public sources (Croteam, GPLv2 2016) + openrakion v258 RE docs = the golden dictionary; Rakion 925 keeps skeleton, addresses differ. Rakion damage is client-side authoritative with replication (EPlayerDamage unused in normal play).
+
+## S60 — v33 IMPULSAR (delivered DLL; stats+rename PENDING)
+**User request**: rename AngelKingHexP → "Grand Paladin Angel"; unstoppable mode (like Musketeer King/Diablo: no pain animation on damage); queen protector concept; Energy 1050→3000; damage +65%; recovery 1.5; SpeedDist +100%; AttackSpeedDist +100%; vision +40%; movement speed UNCHANGED.
+
+**RE performed**:
+1. Golem exemption pattern in NPC ReceiveDamage (RVA 0x15c840): IsOfClass(this, "NpcMasterGolem"/"NpcGoldGolem") in effect branches → no stagger. Stagger = RVA 0x175690 (pain anim + knockdown + hit VFX). Damage applied AFTER dispatch (vt slot 0x258 + tail math) → skipping stagger is HP-safe.
+2. Boss vtable copy slot[68] = RVA 0x176b10 (angel family own override; shared with musketeer king). Branch 0x72 (player weapons) → damage saved → golem exemptions → call stagger 0x175690 at RVA 0x176c10 (5 bytes).
+3. 13 stagger call sites in DLL (one per NPC family); only boss site hooked.
+4. .exp2 free zone @0x9a9a60 (between v32 stub and runtime node zone 0x9a9b00).
+
+**v33 build**: hook 5 bytes @0x176c10 + 18-byte stub with slot-156 gate. Static 18/18; unicorn 5/5 (2 relocated bases, balanced stack). DLL MD5 prefix ddcc30a9.
+**Stats + rename**: editors coded (creatures.dat stat editor with auto layout detection + gates; items.dat renamer with exact client parser; creaturebook.xml/creaturelist.txt). PENDING user uploads: creatures.dat (DataSetup root copy is the important one; ideally all 3), items.dat (server+client), creaturebook.xml, creaturelist.txt. Sandbox lost data trees (only DLL line survived).
+**Delivery**: RiXGames-GrandPaladinAngel-BOSS-v33-IMPULSAR.zip (v33 DLL, retail models, scripts, manifest, full memory).
+
+## S61 — 2026-12-05 — CONTEXT RECOVERY + MEMORY REBUILD (this session)
+**User message**: golden rules 1-12 (restated; see PROJECT_MEMORY.md §2) + shared chat link + support links + "pendientes: mejora del angel y el cambio de nombre".
+
+**Actions**:
+1. Fetched the shared chat (chat.z.ai/s/8b678bb1...) — API GET 403 → recovered full 47K text via agent-browser headless (document.body.innerText after JS render). Full session S59+S60 content recovered.
+2. Golden Rule #1 fetches: openrakion master (structure + docs/audits/entity-class-census.md + re-status-summary.md contents confirmed — 116 classes, 10 NPC family bases, damage opcodes; Ghidra scripts NOT found in current master tree — census produced by DumpEntityClassCensus.py at runtime dump). Croteam SE1 Sources structure confirmed (Engine, EntitiesMP, GameMP, Ecc present).
+3. Sandbox had been recycled — NOTHING survived. Rebuilt full memory base from recovered context: PROJECT_MEMORY.md, CACHE.md, LEARNING.md, WORKLOG.md, HEXDICT.txt (all English, all under /home/z/my-project/rakion/).
+4. NO DLLs in sandbox. v33 stats+rename remain blocked on user uploading: creatures.dat, items.dat, creaturebook.xml, creaturelist.txt (and EntitiesMP.dll v33 if a rebuild is needed).
+
+**PENDING (top of stack for next session)**:
+- [ ] v33 stats: Energy 1050→3000, damage ×1.65, recovery 1.5, SpeedDist ×2, AttackSpeedD ×2, vision +40%, movement speed UNCHANGED (creatures.dat, series/slot 156).
+- [ ] v33 rename: AngelKingHexP → "Grand Paladin Angel" (items.dat rebuild + creaturebook.xml + creaturelist.txt).
+- [ ] User to test v33 DLL (unstoppable boss) in-game and report.
+
+**S61 addendum (user's follow-up correction)**: the user pointed out a missing golden rule — on every task: FIRST make a copy of the input files and work on the copy, then IMMEDIATELY start executing the ordered task on that copy (no re-asking for known context). Recorded as **Golden Rule #12** in PROJECT_MEMORY.md and as an S61 lesson in LEARNING.md. Reason why nothing was executed this turn: upload/ is still empty (no creatures.dat / items.dat / DLL present in this sandbox), and git history confirms nothing from the previous sandbox survived — there are no input files to copy and no binary to patch yet. The moment the files arrive, the workflow is: copy to a work area → run lineage verification → apply stats+rename on the copy → verify → deliver.
+
+## S62 — 2026-12-05 — v34 IMPARABLE-FIX (entregado; reemplaza al gate v33)
+**User report**: v33 (IMPULSAR) no producía el modo imparable en juego — el boss seguía con animación de dolor. DLLs del repo re-subidas (engine, enginegui nuevas).
+**RE performed (deep9..deep18, ~8 scripts persistidos)**:
+1. ReceiveDamage 0x35176b10 COMPLETO: ebx==this confirmado en hook site 0x176c10 (hipótesis B descartada); guard temprano [this+0x39a0]!=0; stagger call en rama 0x72 con exenciones IsOfClass("NpcMasterGolem"/"NpcGoldGolem") justo antes.
+2. Stagger 0x35175690 completo: guard 0x3920/0x391c (si ya hay pain-child activo, actualiza); crea entity 0x44d09 (pain VFX/knockdown), copia placement 0x13c..0x238, physics 0x400002c7.
+3. CENSO 0x38ac: CERO writes en el DLL → **el campo del gate v33 no existe** = causa raíz del fallo.
+4. IsOfClass (engine.dll 0x139890): strcmp del nombre de clase vía entity->[0x78]->[0x20]->[0x20].
+5. Identidad del boss: export CNpcAngelKnight1Exp_DLLClass (rva 0x9a94c0) → ECC {1,-1,Initialize 0x35156430,...}; string 'NpcAngelKnight1Exp' @0x9a9500; esqueleto 'NpcSkeletonMusketeer2'; base CNpcAngelKnightBase.
+6. VTABLE del clon: .exp2 RVA 0x9a9000 (única en .exp2 con slot[68]=0x35176b10); su ctor RVA 0x9a9420 la instala con `mov [esi], 0x359a9000` (reloc @0x9a948e) → gateable por PUNTERO.
+**v34 build** (work/v34/entitiesmp_v34.dll, MD5 6689e77cee50e9b31afa69919d9f8028):
+- Hook idéntico al v33 (0x176c10 → stub 0x9a9a60) — solo cambia el CUERPO del stub (14 B).
+- Stub: `cmp [ecx],0x359a9000 ; je ret ; jmp stagger ; ret`.
+- Reloc HIGHLOW nuevo en page-block 0x9a9000 (entry 0x3a62) para el imm (ASLR-safe).
+**Verificación 13/13 ALL PASS**: A1 disasm, A2 reloc presente, A3 sin dup tipo3 + block válido + pefile parse, A4 diff 20 B confinado, A5 hook/vtable intactos; B unicorn 2 bases: boss RET-directo (stack/eax intactos) y NPC-normal jmp stagger.
+**Entrega**: RiXGames-GrandPaladinAngel-BOSS-v34-IMPARABLE.zip (DLL v34 + LEEME + memoria + manifiesto). Pendiente: prueba en juego del usuario; si pide, stats creatures.dat ya aplicados en v33-COMPLETA siguen vigentes.
+
+## S63 — 2026-12-05 — DIABLO DEEP-RE + v35 IMPARABLE-REAL (entregado)
+**User report**: v34 no producía inmunidad en juego ("el angel recibe stagger"); "averigua hasta lo último del Diablo: modelo, animación, etc." + reacción 1.5→0.5.
+**RE performed (d63 family, ~8 scripts)**:
+1. Diablo census: strings CNpcDiablo/NpcDiabloBase -> descriptors (CNpcDiablo id 0x566, CNpcDiabloBase id 0x565, + BlackDiablo/Diablo3/Diablo4) -> factories -> ctors -> 5 vtables (.rdata 0x4ec3c4..0x4ecef4) todas con slot[68]=0x351a31d0.
+2. CNpcDiablo::ReceiveDamage (0x1a31d0, 608 instrs) desensamblado COMPLETO: 22 calls directos, NINGUNO al stagger. Hace daño (vt 0x258), knockback (0x3516f380 + SetDesiredTranslation), sonido (0x3515e850=PlaySoundA), VFX. Inmune por AUSENCIA de stagger.
+3. Diablo data: npcdiablo*.ecl (Package TFNM Bin\Entities.dll, Class CNpcDiablo/BlackDiablo/DiabloBase), creaturelist 147-150, creatures.dat slots 147-150 (s10=5.0 curva, s4 8000), modelo modelssv/npc/diablo (ba/bm/bs/smc/tex + 3 variantes de color).
+4. Angel RD re-análisis: 5 rutas de stagger (0x72/0x7f/0x70/0x81/0x83) a 5 funciones distintas con pain-children 0x44d09/0a/0b/0c/0e. v34 cubría solo 0x72.
+5. Bug latente v34 descubierto: stub je+6 caía 1 byte tras el ret (padding). v35: je+5.
+**v35 build** (work/v35/entitiesmp_v35.dll, MD5 a28e49f856e3e461f75afaaa48b7bdc3):
+- 5 hooks (0x176c10/54/a4/e5/d2b) -> 5 stubs .exp2 (0x9a9a60/70/7e/8c/9a), je+5, identity-gate [ecx]==0x359a9000.
+- 4 relocs nuevas (0x3a72/0x3a80/0x3a8e/0x3a9c); block 374->380; terminator movido en padding (sin shift del tail — bug del build inicial que pisó la vtable, corregido).
+- Checks: estática 7/7 + unicorn 20/20 (2 bases x 5 rutas x boss/npc). PC-final approach (emu hasta RET_MARK/stagger_va).
+**v35 data**: creatures.dat reacción s10 1.5->0.5 en 4 copias (raíz, DataSetup, datos de rakion, client-data), MD5 be1d0bd9... idénticos; stats v33 intactos (gates s4=3000/s16=4.95 verificadas ANTES de escribir).
+**Instalación**: rix-server/entitiesmp.dll = v35 (a28e49f8).
+**Entrega**: RiXGames-GrandPaladinAngel-BOSS-v35-IMPARABLE-5RUTAS.zip (DLL + creatures.dat + LEEME + manifest + scripts + memoria).
+**Pendiente**: prueba en juego del usuario (todas las armas/daños: melee, proyectiles, skills).
+
+## S64 — 2026-12-05 — VENENO ROTO: diagnóstico y v36 (convención real)
+**User report**: "creo que la has cagado... el veneno mortal no lo hace" + subió su zip v23 FUSION (31afe1ec, espadas v13 + veneno v17 funcionando) como referencia.
+**Diagnóstico**:
+1. v23 extraído y comparado: ficha ECC veneno + thunks .text (0x49a669/70/89/c0, 0x4b8f66) + nodos-runtime idénticos en el linaje v34/v35 => el veneno NUNCA se perdió de los bytes.
+2. Causa real: hooks v35 #2-5 instalados como JMP. Callees callee-cleanup (ret 4 / ret 0x7c / ret). Sin call => el ret N consume un ARG como retaddr => stack corruption en toda NPC dañada por ramas 0x7f/0x70/0x81/0x83 => la nube del veneno (tick de daño en NPCs) murió.
+**v36 build** (sobre v34, MD5 04524894bab51c240107a5dbfcbc51b7):
+- 5 hooks CALL (convención retail intacta) -> 5 stubs .exp2 (0x9a9a60/80/98/c0/e0):
+  cmp [ecx],0x359a9000; je->ret N (cleanup EXACTO por callee: c3/4/0x7c/4/c3); jmp stagger.
+- relocs 0x3a82/0x3a9a/0x3ac2/0x3ae2 (+0x3a62 v34); block 374->382.
+**Verificación**: estática 8/8 (incluye: ficha ECC veneno == v23 byte a byte, thunks == v23, vtable clon intacta, diff v34->v36 confinado 104 B); unicorn 20/20 convención REAL (boss: PC==retaddr, ESP+4+N, eax intacto; npc: entrada al stagger con [esp]==retaddr del call y args intactos).
+**Instalación**: rix-server/entitiesmp.dll = v36. creatures.dat sin cambios (reacción 0.5 del v35 sigue).
+**Entrega**: RiXGames-GrandPaladinAngel-BOSS-v36-IMPARABLE-VENENO.zip.
+**Pendiente**: prueba en juego: (1) veneno de la nube, (2) espadas, (3) imparable del angel con todo tipo de daño, (4) NPCs normales se tambalean igual que siempre.
+
+## S65 — 2026-12-05 — DIABLO FULL BREAKDOWN (read-only research, delivered)
+**User request**: "investigate EVERYTHING about the Diablo NPC — from stats to effects, attacks and more (even whether it has special states like anti-stagger — fully verified whether it exists or not)". Golden rules re-applied (fetch first, zip = only created/modified, worklog+cache+learning mandatory, test to 100%).
+
+**State worked on**: repo HEAD 132a95de (cloned fresh + deepened 40 commits — the checkout was 2 commits behind: 099cefc7/132a95de contain S62-S64's v34-v36 work; first pass of this session ran against stale bac3f138=v33 DLL, then EVERYTHING was re-run and re-verified against the LIVE v36 DLL 04524894 + creatures.dat v35-data be1d0bd9). 24/24 checks on the v36 binaries.
+
+**NEW over S63's diablo core RE** (S63 found the 5 vtables + own ReceiveDamage; this session completes the mob sheet):
+1. STATS COMPLETE: all 25 series x 99 levels for blocks 147-150 dumped + compared (angel/king/nak references). Red = HP 8000/15840/23680 (13-14.5x the color variants), STR 100/345/590 (+5/nv), dmg-mult s16=5.0 (angel 1.5, king 0). Variants differ ONLY in s0(dead)/s1(EXP)/s2(STR)/s4(HP)/s17/s18 (s18=20xs17 always). s13 cone=300°(clamp), s5 melee range=1.0, s9 detect 70->168, s23/s24 ground+sky attack BOTH = 1, s22 flying = 0 (ground unit that hits air).
+2. DAMAGE TABLE DECODED (the missing piece — the secondary region is NOT zero for Diablos; the old S18 note was wrong): 363 B/slot = 11 skills x 33 B {u16 hit2, u16 hit1(DI+2 HP dmg), u16 hit4, u16 hit3, u8 flag, 6xf32 geometry}. File->memory mapping proven from loader 0x3a9990 (DmgParam @NPCData+0x3390+skill*80, stride slot 0x3710). Formula verified: damage = hitN x STR x 0.01 (GetDamageInfoParam 0x168af0). Red skill 6 (Range_Attack_03) = hit1 100 -> 100 dmg nv1 / 590 nv99. Full 8-skill table per variant in LEEME + DICCIONARIO-DIABLO.
+3. ATTACK STATE MACHINE: [0x828] states 1-10 <- SendEAttack/ERangeAttack/EEffectAttack/ELongDistanceAttack/EOverallAttack events; anims Attack_01/02, Range_Attack_01/02/03, Distance_Attack_01, Effect_Attack_01, Overall_Attack_01; Main vt[73]=0x19ce00 dispatches by ANIMATION BONE FLAGS (HIT_Flag->vt[156] states 1,2,4 = 3-blade traces over Blade_Start/End00-02; FIRE_Flag+state 7+substate 4 -> vt[158] = flame projectile from FIRE_Point bone, scale 40.0, CreateEntity EID 0x56502 + ELaunchProjectile; R_WEAPON -> vt[159] state 5, vt[160] states 9,10; vt[157] state 6 = strongest, spawns area effect).
+4. POLYMORPHIC ENTITY: class 0x565 (NpcDiabloBase DLLClass id 1381) serves as summon AND flame projectile (EID 0x56502 = (classId<<8)|serial 2) AND area effect (EID 0x56500, ESpawnEffect type 0x47, size at [ent+0x244]). EID format (classId<<8)|serial + class events (classId<<16)|code CONFIRMED (0x5650026 EffectAttack etc.; cross-checked vs CNpcWatcher 0x44d01 and FreeFall 0x45f01).
+5. FLAME SYSTEM: FlameThrowerGradient.tex hardcoded [0x39b0], RGB (2.5,2.5,2.5) [0x39b8-0x39c0], intensity 8.0 [0x39c4], scalar 6.0; ctor memsets 3 x 0x3C arrays at [0x39d0]/[0x3a0c]/[0x3a48] (per-subentity data).
+6. s15 semantics SETTLED (the v1.4 "F13" knob): InitializeVar copies row+0x4c -> [0x7e0]; consumed at 0x19d6a8 as the FSM state-transition DELAY when [0x7dc]==2 => cycle/aggression timer (lower = faster). The v1.4 ramp 2.0->0.9 already in all 4 blocks.
+7. ANTI-STAGGER FORMALIZED (beyond S63's discovery): verification battery verifica_diablo.py 24/24 on v36 — all 5 Diablo vtables vt[68]=0x351a31d0; ZERO calls to stagger/AcidPoison/Weakening/Stun/Tried (=> immune to pain anim AND poison AND stun AND weaken); DOES apply damage + AddCP + KickEntity knockback (scaled by DI+0xc/0x10/0x14) + blood (gam_iBlood); own skip-gates [0x83c]/[0x7ec] (damage windows) + [0x3920]/[0x3948] (kick suppression while staggered — defensive code, never set by its own RD). Model HAS Struck_Back/Front/Left/Right anims + NoDamage_Switch bone — immunity is CODE-side, not model-side.
+8. CONTENT: Diablo = BOSS in chaosdungeon61-69 (9 rooms, level 50, "dropitem, marked as boss"); items 8147-8150 (level req 90, type 8, class 63, portraits OK, iteminfo rows OK); **GAP FOUND: creaturebook.xml (both copies) only lists 8149/8150 — the RED Diablo (8147) and BlackDiablo (8148) are MISSING from the creature book** (trivial fix if user wants).
+9. Tools delivered: scripts/re_diablo_{stats,raw,vtables,vt2,vt3,secondary,scan}.py + scripts/verifica_diablo.py (24/24); evidence dumps work/s65/*.txt (15 files: full RD disasm, Main, 5 attack handlers, spawner, setters, scan, series, readnpcdata parser).
+10. PENDING (noted, not requested): MusketeerKing (slot 52, npcskeletonmusketeer2.ecl) uses the SHARED vt[68] — its "no pain" is NOT vtable-based (unlike Diablo); if the user ever wants the same treatment for another creature, the Diablo pattern (class-level vt[68] override) or the v36 stubs pattern are the two proven routes.
+
+**Deliverable**: LEEME-DIABLO-RESEARCH.txt + memory/DICCIONARIO-DIABLO.txt + updated WORKLOG/PROJECT_MEMORY/HEXDICT/LEARNING + zip RiXGames-DIABLO-RESEARCH-S65.zip (only created/modified files).
+
+## S66 — 2026-12-05 — v37 IMPARABLE NATIVO (patrón Diablo) para el Grand Paladin Angel
+**User request**: "ok ahora podemos añadir el anti stagger a angel paladin?" — after reading the
+S65 Diablo research (its native anti-stagger), the user wants the same treatment for the boss.
+
+**Decision (the important one)**: the boss ALREADY had hook-based anti-stagger (v33→v36 saga, in
+the shared angel RD 0x176b10), but the S65 research proved the retail-native mechanism is a
+class-level vt[68] override with ZERO control routes. v37 REPLACES the fragile shared-dispatch
+hooks with the native pattern + restores the shared dispatch to retail:
+  1. clone vtable (.exp2 0x9a9000) slot[68]: 0x35176b10 (angel RD) -> 0x351a31d0 (Diablo retail
+     RD, the exact code all 4 Diablo variants run). ONE dword @0x9a9110; its .reloc fixup already
+     existed (entry 0x9a9110, type 3) so ASLR relocates it like the loader always did.
+  2. The 5 v36 hook call sites inside the shared angel RD 0x176b10 restored to RETAIL bytes
+     (E8 rel32 -> pain fn). After this the ENTIRE shared dispatch is byte-identical to the user's
+     v23 gold (verified S3). The 5 v36 stubs in .exp2 (0x9a9a60..0x9a9aef) become unreachable
+     dead bytes — left intact with their relocs (nothing executes them; verified in emulation).
+  3. NO other changes. v37-vs-v36 diff = exactly 21 bytes (18 rel32 bytes + 3 vtable dword bytes).
+**Semantic diff angel RD vs Diablo RD (verified exhaustively this session)**: the ONLY behavioral
+differences are (a) the 5 pain routes (+ golem exemptions) which the angel has and Diablo lacks,
+and (b) one angel-extra SendEvent(EDamage,0) self-notification gated by the NoAnimation_Switch
+bone check (0x166e10) + [0x81c]==0 + kind not 0x32/0x80. Everything else is IDENTICAL: same
+validation (IsFlagOn(this,8) via 0x16a660), same [0x83c]/[0x7ec] no-damage windows, same HP math
+([0x270]-=DI[2], [0x278]-=DI[4] via getter/setter), same kick suppression [0x3920]/[0x3948], same
+MdlHitEffect skip 0x32/0x80, same kick (0x16f380 + CalcPlaneDelta + DI+0xc/0x10/0x14 scaling),
+same death/CP/net-notify/blood tail, same `ret 8`. Losing the EDamage self-notification makes
+the boss FULLY Diablo-behaved (even fewer damage reactions) — retail-proven by every Diablo.
+**Route census (complete)**: 46 direct call sites of the 5 pain functions in the whole .text =
+13 family-RD copies (0x15c840 base + 12 family overrides) + 2 dead branches in the CNpcBase FSM
+dispatcher 0x1745d0 (states 0x19A502E/0x19A502F -> Tried/Weakening: ZERO senders anywhere in
+entitiesmp/engine/gamemp = dead code). => the ReceiveDamage routes are the ONLY live CC path;
+a boss that never enters them cannot be staggered/weakened/poisoned/stunned at all.
+**Verification**:
+  - STATIC 18/18 (scripts/v37_static_verify.py): diff scope 21B; 5 sites == gold; whole angel RD
+    == gold; slot68 == 0x351a31d0; other 199 slots untouched (slot73 sword stub 0x359a9700 intact);
+    reloc block identical + entry present + no dups; Diablo RD bytes untouched; stub zone intact;
+    v37-vs-gold == v36-vs-gold minus sites plus slot68 (no unexpected deltas); PE/sections/
+    exports identical to v36.
+  - UNICORN 10/10 (scripts/v37_unicorn_battery.py): REAL sections + REAL HIGHLOW relocs + 2
+    ASLR bases; IAT mocked like the loader; the FULL retail RD executed from entry to its final
+    `ret 8`:
+      boss (0x72/0x70/0x83 x2 bases): NEVER enters any of the 5 pain functions nor the angel RD
+        nor the dead stubs; HP setter receives EXACTLY 900.0f (1000-100); secondary setter EXACTLY
+        -50.0f (0-50); knockback (KickEntity) reached; returns to the caller with PC==retaddr and
+        ESP == entry+8 (ret 8 convention, stack balanced).
+      npc control (0x72/0x81 x2 bases): the restored retail dispatch reaches the stagger/Weakening
+        functions via the RETAIL CALL with the exact retail return address on the stack
+        (0x176c15/0x176cea+base) — normal NPCs stagger exactly as retail.
+**New reverse-engineered knowledge (recorded in HEXDICT + LEARNING)**:
+  - ReceiveDamage thiscall signature CONFIRMED: arg1=[ebp+8]=ATTACKER, arg2=[ebp+0xc]=DamageInfo*,
+    ret 8. (First time the full RD was executed in emulation.)
+  - The Xenesis anti-cheat property system: CNpcBase fields ([0x270] HP, [0x278], [0x83c],
+    [0x3920], [0x3948]...) are 8-byte HOPPING properties {u32 enc_value, u32 key} accessed via
+    getter 0x29af0 / setter 0x158f40 / dispatcher 0x4aa00 -> xHoppingMemory::get/set imports,
+    with KEY ROTATION on every access (obfuscated walkers 0x15d560/0x15d5a0/0x15d5c0 + PRNG
+    0xb08c0 + a lazy 4.4MB static table). See LEARNING S66 for the full emulation recipe.
+**Build**: work/s66/entitiesmp_v37.dll, MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0.
+Base: repo HEAD 132a95de entitiesmp.dll (v36, 04524894bab51c240107a5dbfcbc51b7).
+**Install**: repo entitiesmp.dll = v37. creatures.dat UNTOUCHED (reacción 0.5 v35 stays).
+**Delivery**: RiXGames-GrandPaladinAngel-BOSS-v37-IMPARABLE-NATIVO.zip (entitiesmp.dll v37 +
+LEEME + MANIFEST + memory/ + scripts/).
+**Pendiente**: user in-game test: (1) pégale al angel con TODO (melee, flechas, skills, magia):
+jamás animación de dolor/aturdimiento/veneno/debilitamiento, pero SÍ retrocede, pierde vida y
+da CP; (2) NPCs normales siguen tambaleándose igual que siempre (retail); (3) veneno de la nube
+y espadas siguen como en v36 (byte lineage intact by construction: v37 = v36 - 25 hook bytes
++ 1 dword, all far from the poison/sword zones).
+
+## S67 — 2026-12-06 — v37 VERIFIED IN-GAME + verified-findings registry created
+**User report**: "ok Verificado tu movimiento v37 apuntando a lo que pone los diablos funciono.
+Guardalo en datos encontrados verificados."
+**Meaning**: the v37 native anti-stagger (clone vtable vt[68] -> Diablo RD 0x351a31d0) WORKS
+IN-GAME on the Grand Paladin Angel — no pain animation. The Diablo-pattern transplant is
+confirmed by the user on the live server.
+**Identity proof (this session)**: repo HEAD be15a53e entitiesmp.dll == delivered v37
+byte-for-byte (cmp OK, MD5 d87e9d97a4237b16cfafcaa3c1f8c1b0). What the user tested IS the
+delivered build. (be15a53e = user's upload of the full v37 zip contents; 55fb30d8 = the S65
+diablo-research upload before it.)
+**Golden Rule #1 fetches**: repo cloned fresh (HEAD be15a53e); openrakion HEAD f3867bb0,
+Serious-Engine HEAD b408e88a (no changes affecting us).
+**Actions**:
+1. CREATED memory/DATOS-ENCONTRADOS-VERIFICADOS.txt — the registry of IN-GAME-VERIFIED
+   findings (user-requested). Entry #1 = v32 AIRTOUCH-FIRECHAIN (S59 confirmation);
+   entry #2 = v37 (this session, full technical detail + replication recipe + "what was NOT
+   explicitly tested" note: normal-NPC retail stagger / poison cloud / sword rain have no
+   failure report but no formal confirmation either).
+2. Status updates: CACHE.md lineage + new §6c (v37 geometry + recipe); PROJECT_MEMORY.md §4/§11;
+   LEARNING.md S67 lessons; HEXDICT.txt §S67 verified stamp; LEEME v37 + MANIFEST-MD5-v37.txt
+   verification notes.
+3. rakion/memory/ synced to the delivered set (single live source of truth).
+4. Zip regenerated: RiXGames-GrandPaladinAngel-BOSS-v37-IMPARABLE-NATIVO.zip (DLL unchanged
+   d87e9d97; memory refreshed; now carries DATOS-ENCONTRADOS-VERIFICADOS.txt).
+**Status**: v37 = WORKING IN-GAME. Nothing blocking. Backlog: creaturebook.xml 8147/8148 gap
+(S65); the three not-explicitly-confirmed side-checks above.
+
+## S68 — 2026-12-06 — v38 BERSERKER WOLF: BUFFASO + IMPARABLE DIABLO (entregado)
+**User request**: buff the Berserker Wolf — "racha HORRIBLE: lento, poco daño, y su maldito
+aturdimiento (le pegaban pam, pal suelo y se quedaba ahí)". Specs: Energy 220→385, attack 45→65,
+attack speed 1.2 (escalable por nivel), ranged attack speed 2.0→1.5, speed (distance) 4.0→3.0,
+recovery 2.5→1.9 + el imparable de Diablo ("por algo es berserker, a diferencia de golden wolf y
+white wolf").
+**Identity**: BerserkerWolf = creatures.dat slot 106, item 8106 (creaturebook line 41), class
+CNpcBerserkerWolf (ECC id 0x52d) → CNpcBerserkerWolfBase (0x52c) → CNpcBase. SEPARATE branch from
+GoldenWolf (0x527)/WhiteWolf (0x526) → CNpcWolfBase (0x525): the berserker shares NOTHING with
+the other wolves (user's intuition CORRECT — they don't even share the base class).
+**Panel-label calibration (the key find)**: Rakion Fandom wiki "Dragon (Original)" lists the
+panel labels (Attack/Energy/Speed/Attack Speed/Vision Range/Speed (distance)/Attack Speed (d.)/
+Recovery Time) = 90/260/3.0/8.0/100/6.0/6.0/0.15; our dragon dump (slot 9) matches EXACTLY:
+s2=Attack, s4=Energy, s8=Attack Speed, s9=Vision, s10=Speed (distance), s12=Attack Speed (d.),
+s15=Recovery Time, s20=Speed (s7/s11 are internal, NOT panel labels). All 5 values the user cited
+matched block 106 100% (220/45/2.0/4.0/2.5). MAPPING CORRECTION: s10 is Speed (distance), NOT
+recovery; recovery = s15 (S60/S63 had it wrong; the angel's v35 "reacción 0.5" actually edited
+speed (distance) — angel is in-game-verified so no action, map corrected only).
+**Vtable find (critical method lesson)**: the RUNTIME vtable is NOT the ECC-mirror: the real New
+(0x3517c560: sizeof 0x39b0 → common ctor 0x351777a0) installs 0x354e6b2c with `mov [esi], imm`;
+slot[68] @RVA 0x4e6c3c was 0x35176b10 = the SHARED RD (the 5 pain routes — why the wolf fell).
+The ECC-mirror vtable (0x4e694c) with a 49-instr stub (0x3517cd20) at offset 0x110 was a DECOY
+(that stub actually lives in SLOT 106 of the real vtables — same number as the dat slot, pure
+coincidence).
+**v38 DLL**: ONE dword @RVA 0x4e6c3c: 0x35176b10 → 0x351a31d0 (Diablo RD retail — the same
+in-game-verified v37 pattern). Pre-existing .reloc (type 3, single entry). GoldenWolf (0x4f1d84),
+WhiteWolf (0x50875c), BerserkerWolfBase (0x4e69c4) vtables untouched. MD5
+cd9fe450b68b78bade3293cc4e6c6844 (diff v37 = 3 bytes — both VAs share the 0x35 high byte).
+**creatures.dat v38** (root lineage be1d0bd9, angel gates verified BEFORE writing): block 106
+only, 6 series only: s4 +165 whole curve (220→385 nv1, 1463 nv99), s2 +20 (45→65, 261 nv99),
+s8 linear 1.2→0.5 (retail floor), s12 linear 1.5→0.5 (retail delta -1.0), s10 -1.0 whole curve
+(4.0→3.0, 12.8 nv99), s15 flat 1.9. Angel 156 / golden 137 / white 138 blocks + secondary damage
+table byte-identical. MD5 f0dd5fb0d2a239f3424981467e512197.
+**Verification**: static 31/31 (v38_static_verify.py) + unicorn 10/10 (v38_unicorn_battery.py,
+2 ASLR bases): berserker dispatch → Diablo retail RD complete to ret 8; HP setter exactly 900.0
+(1000-100), secondary -50.0; kick reached; ZERO pain-function/shared-RD entries; positive
+controls (npc_072/081) reach stagger/Weakening via the retail CALL with the retail retaddr;
+relocated-image checks: berserker slot68 == RD Diablo, golden == 0x169030, white == 0x171dd0,
+basewolf == 0x176b10.
+**Repo note**: the 3 non-root creatures.dat copies are a3b179b4 (angel with reacción 1.5 =
+pre-v35-data state); v38 derives from the ROOT and the LEEME instructs installing it in all 4
+paths to unify the lineage.
+**Install**: repo entitiesmp.dll = v38; repo creatures.dat (root) = v38.
+**Delivery**: RiXGames-BerserkerWolf-BUFF-v38-IMPARABLE.zip (DLL + creatures.dat + LEEME +
+MANIFEST + memory incl. new DICCIONARIO-BERSERKER.txt + scripts + work/s68 evidence).
+**Pendiente**: user in-game test: (1) berserker NEVER staggers/falls/stunned/poisoned (melee,
+arrows, magic, skills) but loses HP, knocks back, gives CP; (2) panel 385/65/1.2/1.5/3.0/1.9 and
+visibly stronger/faster; (3) golden/white wolf behave retail; (4) angel/poison/swords like v37.
+On confirmation → DATOS-ENCONTRADOS-VERIFICADOS entry #3.
+
+## S69 — 2026-12-06 — v39 BERSERKER: RECOVERY TIME A RETAIL (fix bug de ataque)
+**User report (in-game test of v38)**: "devuelvele su recovery time a como estaba
+ya note que si es menor entonses se bugea al atacar. osea hace 1 ataque bug o en
+si es como que hace el ataque (el 2 ataque) pero no sale."
+**Meaning**: recovery 1.9 (< retail 2.5) BUGS the berserker attack chain in-game:
+the 2nd attack animates but never comes out. VERIFIED BY USER IN-GAME (negative
+finding, recorded as DATOS-ENCONTRADOS-VERIFICADOS entry #3).
+**Golden Rule #1 fetches**: git lineages re-read; retail creatures.dat = cac239b4
+(e8540aa8), pre-v38 = 099cefc7 (be1d0bd9), current repo = v38 (f0dd5fb0 dat +
+cd9fe450 DLL). No reference-repo changes needed (data-only session).
+**The fix (v39, creatures.dat ONLY — DLL stays v38 untouched)**:
+block 106 series s15 (Recovery Time @off 5148, float, 99 levels): flat 1.9 ->
+flat 2.5, copied BYTE A BYTE from retail (verified: retail s15 == 2.5 flat all
+99 levels; golden 137/white 138 have s15=20 flat — context only).
+Everything else from v38 STAYS: s4 Energy 385, s2 Attack 65, s8 1.2->0.5,
+s12 1.5->0.5, s10 3.0 (whole curve), + the Diablo imparable in the DLL.
+**Build**: scripts/v39_build.py (gates angel checked BEFORE writing; retail
+series copied verbatim, not re-derived). work/s69/creatures_v39.dat,
+MD5 6b176e86ebcb497b2d75e1fe4fc6e0d5.
+**Verification**: static 21/21 (scripts/v39_static_verify.py):
+s15 flat 2.5 == retail byte-identical == pre-v38 byte-identical; the other 5
+buff series byte-identical vs v38; angel block 156 byte-identical vs v38; gates
+s4=3000/s10=0.5/s16=4.95; golden 137 + white 138 byte-identical vs retail;
+diff v39-vs-v38 = EXACTLY 99 dwords all inside s15@block106 (nothing else);
+diff vs pre-v38 = only the 6 series of block 106; diff vs retail = only blocks
+106+156; DLL still v38. No unicorn needed (zero code bytes changed).
+**Install**: repo creatures.dat (root) = v39. entitiesmp.dll stays v38.
+**Delivery**: RiXGames-BerserkerWolf-BUFF-v39-RECOVERY-RETAIL.zip (creatures.dat
+v39 ONLY — the DLL is unchanged, golden rule #2: no intact files in the zip;
+LEEME explains: keep the v38 DLL installed) + LEEME + MANIFEST-MD5-v39 + memory/
+(incl. DICCIONARIO-BERSERKER.txt now synced to live memory/) + scripts + work/s69.
+**Pendiente**: user in-game test: (1) attack chain FIXED (2nd golpe sale normal,
+sin bug) con recovery 2.5; (2) resto del buff intacto (panel 385/65/1.2/1.5/3.0,
+pegando mas fuerte/rapido); (3) imparable sigue (espada/flechas/magia/stun/veneno
+nunca lo tiran); (4) golden/white retail; (5) angel igual que v37.
+On confirmation -> verified entry #4 (imparable berserker) and v39 = working.
+
+## S70 — 2026-12-06 — RESEARCH: ANIMACION vs ATTACK SPEED + anillo Deathblow (no changes)
+**User question**: "ya puse mas velocidad de ataque pero la animacion no parece
+acelerarse (como seria con los jugadores) xq? es algo malo que no configure? o es
+que las animaciones de las criaturas estan disenadas para no acelerarse...?
+analicemos el anillo Deathblow que su efecto es acelerar al personaje."
+**Golden Rule #1 fetches**: repo unchanged (dat v39 6b176e86 + DLL v38 cd9fe450);
+tools capstone/pefile/unicorn OK. Research-only session: ZERO file changes.
+**ANSWER (100% static-verified, see memory/DICCIONARIO-ANIMACION.txt + work/s70/)**:
+1. NOT user error. creatures.dat s8 (Attack Speed)->[npc+0x588] / s12->[npc+0x58c]
+   are consumed ONLY in FireOrHit (0x35172fbc / 0x3517314f) as the NEXT-HIT DELAY
+   multiplier ([0x5bc] = base*[0x588]+off) — cadence, never animation.
+2. The NPC ANIM speed = [npc+0x814], a DIVISOR (engine 0x36174961 does
+   time_scale=1/speed), read by ALL 4 ChangeAnimation variants (0x16ac00/
+   0x16ac70/0x16ab20/0x172190; 242 call sites) and HARDCODED to 1.0 for every
+   creature in CNpcBase::SetDefaultProperties 0x35167ee3 (fld1; fstp [esi+0x814]).
+   No creatures.dat column feeds it; no NPC combat path writes it (only Read_t
+   stream-restore + Fuss). [0x7dc]==2 forces 1.0 but [0x7dc] is only ever 0 in
+   live play (writers: SetDefaultProperties=0 + copy-ctor copy).
+3. The Deathblow ring (items 19542/19543 type 7 + 19070 type 6, names in
+   services/Panel/item_names.tsv) accelerates the PLAYER via a per-item LUA:
+   scripts/item/<id>.lua `Deathblow<itemid> = {SwingDrawSpeed=0.05,
+   SwingShootSpeed=0.05}` (dev comments in Korean: 0.2=+20%).
+   Chain: CPlayer::Main+0xc8b -> CPlayer::SwingShotTimeResetRing (0x3528b360)
+   loops the 17 equipment slots (stride 0x38, cap 0x3b8), sprintf("Deathblow%d",
+   itemid), lua reads, accumulates via hopping get/set (0x29af0/0x4aa00) into
+   [player+0x2f14]/[player+0x2f1c]; consumed by per-class ANIMATORS
+   (?UpdateAttackStateChangeAnimationChild@CSwordManAnimator 0x35314 5d0,
+   @CNinjaAnimator 0x351502d0) as t = t*(1+speed) -> the swing PHASE (model pose
+   timeline) advances faster. Players have this system; creatures DON'T.
+**v40 patch design (NOT applied, awaiting user's value choice)**: write
+[npc+0x814]=1.3/1.5/1.67 in CNpcBerserkerWolf::SetDefaultProperties (0x3517c2f0,
+berserker-exclusive) after the base call; .exp2 stub WITHOUT new reloc (push
+imm32 1.3f; fld [esp]; fstp [esi+0x814]; pop eax; ret). 1.67 = exact visual match
+to the buffed cadence (s8 2.0->1.2). Caveats documented (affects ALL wolf anims;
+[0x7dc]==2 branch dead in live play). Evidence: work/s70/01..09*.txt; scripts
+an_*.py (10 scripts).
+**Delivery**: RiXGames-ANIMSPEED-RESEARCH-S70.zip (LEEME + DICCIONARIO-ANIMACION +
+evidence + scripts + memory). NO binary/data changes — v39 install untouched.
+**Pendiente**: user decision on v40 (value 1.3/1.5/1.67) + v39 in-game test still
+pending (attack chain fix + imparable).
+
+## S71 — 2026-12-06 — v40 BERSERKER: ANIMACION DE ATAQUE x1.5 (SOLO ATAQUE) + respuesta slow-icewind
+**User**: "Me interesa solamente el de ataque... eso no puede escalar por nivel no? es un sistema que
+de por si deberia estar asi solo... xq el slow de la icewind (black icewind) puede ralentizar las
+animaciones? el efecto le afecta tanto al jugador como criatura pero no existen buff de speed para
+las mismas, no tiene sentido... aplicale el buff de speed al berserker... tampoco seria chistoso
+ver que su animacion vaya a millon."
+**Golden Rule #1 fetches**: repo = dat v39 (6b176e86) + DLL v38 (cd9fe450) intactos. S70 research
+recovered from memory/DICCIONARIO-ANIMACION.txt + work/s70/.
+**Answers (100% estatico, evidencia en scripts an_s71_*.py + work/s71/)**:
+1. Escala por nivel: NO existe ni en retail: ninguna columna de creatures.dat alimenta [npc+0x814]
+   (set 1.0 fijo en CNpcBase::SetDefaultProperties 0x35167ee3); retail s8 baja 2.0->0.5 (4x cadencia)
+   con anim SIEMPRE 1.0 — Softnyx jamas acoplo anim con nivel/stat. Los stats s8/s12 solo escalan
+   la CADENCIA (FireOrHit 0x35172fbc/0x3517314f).
+2. Slow vs haste (la asimetria que el usuario detecto — correcta): el slow es un SISTEMA DE ESTADO
+   compartido: la entidad de estado se cuelga de la victima ([status+0x540]=host) y registra OVERRIDES
+   sobre la propiedad de la victima — el sistema de propiedades es xHoppingMemory@Xenesis (setter
+   ?set@xHoppingMemory@Xenesis@@QAEXAAVxIndexer@2@K@Z via IAT 0x354be700/thunk 0x3504aa15; las
+   propiedades NPC: +0x2f8..+0x758 stride 0xa0 y +0x814). Evidencia: detach 0x350cedc0
+   (lea ecx,[host+0x814]; call unregister 0x350d4f00), CEnemyBase::Read_t 0x350d38a1 (getter 0x3504aff0
+   sobre host+0x814), lista de overrides con prioridad [ovr+0x548] (iterador 0x3514bfd0), dtor de
+   propiedades 0x3514cbb8/0x3514ccd3. Como [npc+0x814] existe en TODAS las entidades, el slow afecta
+   a jugadores Y criaturas por el mismo camino. El haste del jugador NO es un estado: es el sistema
+   per-item LUA (Deathblow 19542/19543/19070 -> [player+0x2f14]/[0x2f1c] -> animators t*(1+speed)).
+   Nadie construyo nunca un writer que SUBA [npc+0x814] — por eso slow si, haste no. Hallazgos extra:
+   [player+0x2ec8]+=SlowProbability y [player+0x2ecc]+=FreezeProbability (encantos de hielo del
+   equipo, mismo loop de equipamiento 0x3528ada0-0x3528afc9); IceBullet (CIceWind vtable 0x354c8ad4,
+   string 'IceBullet' 0x354c8ac4) dispara children eventos 0x4f/0x50 (slot105 0x35110160, = la
+   cadena EIceWind+child replicada en v32); CBlackIceWind vtable 0x354c8c84; clases de estado:
+   CFreeze/CStun/CWeakening/CTried (ecl 1182)/CBloodSucking.
+3. [0x7dc]==2 (speed forzado 1.0) = estado "Struck" (el dispatcher de eventos del lobo 0x3517c8e0
+   lo setea; writers reales si existen — S70 decia "siempre 0" y era impreciso para struck).
+**v40 design (APLICADO)**: el lobo reproduce Attack_01/Attack_02 por exactamente 4 caminos (censo
+completo region 0x3517c000-0x35184000): A-sites 0x3517d62c (evento 0x052c000b) + 0x3517dfdc
+(evento 0x052c0008) llaman variante A (0x3516ac00); D-sites 0x3517fdd7 (fn 0x3517fd80: anim+sonido+
+timers, [0x39a8]=3) + 0x3517fef5 llaman variante D (0x35172190 -> C 0x3516ab20). Tabla de estados
+del lobo en .data 0x35635090+ (entradas (evento 0x052c00XX, next, fn, 0x354c0ea0)); [0x644] = anim
+del ultimo evento del dispatcher (Struck_Left/Right, Rise...), replay site 0x3517cf68 — NO es ataque.
+Otros anims del lobo: Idle00/01/02 (site 0x3517cb4d), Rise_Front (0x3517d27b), Idle00-D (0x3517fd15/
+0x3517ffc5), 'Die' (str2animID 0x3517fba4), Run (0x35180a31 D), Recall (0x35181b41/0x351826f1) —
+todos retail. Firma real de D: (CTString 8B BY VALUE, float M) ret 0xc; C: (CTString 8B, 1.0, M,
+speed) ret 0x14 — el "K" de S70 era el dword alto del CTString placeholder (el ctor escribe 8 bytes
+encima). Cambio UNICO: clones de A y D en el hueco de .exp2 (padding de alineacion VA 0x359a9aee-
+0x359aa000, verificado 0x300 ceros + sin relocs) con speed = [npc+0x814] * 1.5 (0x3FC00000); 4 call
+sites redirigidos E8 rel32 (5 bytes cada uno). [0x814] JAMAS se escribe (slow intacto y combinable:
+0.5*1.5=0.75). Clones 100% posicion-independientes (ASLR-safe, 0 relocs): push imm32 para constantes,
+thunks jmp [IAT] para imports (ctor CTString 0x353fd5cc, dtor 0x354bd8b5, from-char* 0x353fd1fa,
+AddAnimation 0x353fd24e, IsAnimationPlaying 0x353fd9bc — tabla de thunks en .text 0x353fd2xx-
+0x353fdaxx + 0x3547dxxx + 0x354bxxxx), rel32 para calls internos, frame SEH del clon D omitido
+(cadena FS intacta = seguro bajo excepciones). Constante A: [0x354c145c] = 0.05f = 0x3D4CCCCD
+(corregido de la evidencia S70 que decia "0.05" — el raw real).
+**Build**: scripts/v40_build.py (mini-ensamblador 2 pasadas) -> work/s71/entitiesmp_v40.dll
+MD5 e1f8b3f76852b3d12d51cba2a2279da1. **Verificacion**: estatica 60/60 PASS
+(v40_static_verify.py: diff v40-vs-v38 == exactamente 4x5 bytes .text + rangos cave; caves lineales
+completos sin int3; sites redirigidos; 8 anim sites no-ataque intactos; sin absolutos en caves;
+sin relocs en rango; constantes correctas) + unicorn 21/21 PASS (v40_unicorn_battery.py: CAVE_A
+arg6=1.5/0.75/1.2 con base 1.0/0.5/0.8, forzado 1.0 con [0x7dc]=2, guard bail intacto, 16 corridas
+sin fuga x87/stack, [0x814] intacto; CAVE_D pasa a C (CTString marker 8B, 1.0, M, speed*1.5), dtor
+del caller en &arg1). LAS BATERIAS ATRAPARON 3 BUGS ANTES DE ENTREGAR: fmul codificado D8 04 24
+(=fadd!) en vez de D8 0C 24; fst codificado D9 1C 24 (=fstp, desapilaba el 1.0 del arg3) en vez de
+D9 14 24; constante 0.05f escrita 0x3DCCCCCD (=0.1f) en vez de 0x3D4CCCCD (transposicion de digito
+hex). Los 3 habrian pasado inspeccion visual: unicorneallos siempre.
+**Install**: repo/entitiesmp.dll = v40; creatures.dat INTACTO v39 (6b176e86).
+**Delivery**: RiXGames-BerserkerWolf-ANIMACION-ATAQUE-v40.zip (entitiesmp.dll v40 SOLO — regla de
+oro #2: el dat no cambia, no va en el zip) + LEEME (con offsets hex 0x6DD75C/0x6DD79D para tunear
+el multiplicador y tabla 1.3..1.67) + MANIFEST-MD5-v40 + memory/ + scripts/ + work/s71.
+**Pendiente**: test in-game del usuario: (1) attack anims 1.5x visible; (2) idle/walk/run/die normal;
+(3) slow se combina (0.75 con icewind); (4) golden/white/angel/diablo retail; (5) estabilidad.
+On confirmation -> verified entry #4. Opcional v41: formula stat-driven (leer [npc+0x588]) si el
+usuario quiere que siga al stat por nivel.
+
+## S72 — 2026-12-06 — CRASH v40: causa raiz (pool de nodos runtime) + v41 geometria corregida
+**User**: "Pues adivina crash. se pego y de cerro el juego" (testeando v40 en juego).
+**Recuperacion del contexto**: sandbox reciclado — memory/scripts/work restaurados del zip v40
+(rakion/ intacto: repo = dat v39 6b176e86 + DLL v40 e1f8b3f7; retail/v37/v38 recuperados del git).
+**Auditoria S72 (todo lo que la bateria v40 NO verifico)**:
+1. PE: .exp2 = RWX, caves cubiertos por VirtSize+RawSize, checksum campo=0 tambien en v38 (el juego
+   no lo verifica), ASLR+DEP on. Q6 vista loader: bytes de caves intactos en imagen mapeada.
+2. Relocs MANUAL completo (el check 6 del v40 habia fallado al parsear 'PageRVA' y dio PASS VACUO
+   con "0 hits"): 295,396 entries — 0 dentro de caves/sites. QUIRK: el ULTIMO bloque (pagina .exp2
+   0x9A9000, 185 entries) sobresale 4-8 bytes del Size declarado del directorio — retail lo tolera;
+   parsear hasta fin de seccion, no del directorio.
+3. Diff linaje: retail ddcc30a9 -> v37 d87e9d97 (4B .text @0x35176C13 + .reloc +71B + stubs .exp2
+   0x9A9A61-0x9A9AEE) -> v38 cd9fe450 (3B .rdata slot68 imparable) -> v40 (4 sites + caves .exp2).
+   => LA TECNICA (retarget .text + stubs .exp2) ESTABA PROBADA por v37 verificado in-game.
+4. Thunks 0x353fd5cc/0x354bd8b5 == jmp [0x354be308]/[0x354be248] = MISMOS IAT que los originales.
+5. Diff clon-vs-original instruccion a instruccion: CAVE_A == ORIGINAL A + 2 inserciones exactas;
+   CAVE_D == happy path identico (SEH/cookie/spill omitidos = solo ruta de excepciones).
+   CONCLUSION: el CODIGO v40 era correcto byte a byte.
+**CAUSA RAIZ ENCONTRADA — POOL DE NODOS RUNTIME**: CACHE.md §2.1 (linea 42, era v32) decia
+"runtime node zone starts 0x9a9b00" y el builder del v40 puso los caves JUSTO en 0x359A9B00.
+PRUEBA: .text contiene 0x359A9B00 en 2 instrucciones (file 0x499A71->VA 0x3549A671, 0x4B836B->VA
+0x354B8F6B) + 1 puntero en las tablas .exp2 (0x6DD0D8); y punteros a los slots 0x359A9B18 y
+0x359A9B30 (stride 0x18 = nodos de 24B). El pool 0x9A9B00-0x9AA000 esta EN CEROS en el archivo
+(por eso el builder lo leyo como "padding libre") pero el juego lo LLENA DE NODOS en runtime
+(xHoppingMemory/status) -> escribieron encima de los clones -> el lobo ataca -> ejecuta nodos como
+codigo -> freeze + crash. "Se pego y cerro" = el proceso del server murio. Los stubs v32..v37
+siempre vivieron ANTES de 0x9A9B00 (0x9A9A61-0x9A9AEE) — por eso funcionan.
+**v41 FIX GEOMETRICO**: caves a la COLA EXTENDIDA de .exp2 — VA 0x359BB400/0x359BB490 (archivo
+0x6EF000/0x6EF090), dentro del SizeOfImage YA reservado (0x359BC000) pero mas alla de TODO el
+contenido (verificado: 0 referencias a [0x359BB400,0x359BC000) en todo el archivo, 0 relocs, .exp2
+ultima seccion con raw == EOF). Header: .exp2 VirtualSize/SizeOfRawData 0x12400->0x12600 (+0x200 al
+archivo). Pool de nodos INTACTO byte a byte vs retail; stubs v37 intactos. Mismo clon exacto, MULT
+1.25 (conservador tras el crash; 1.5 tunable por hex). Build de CONTROL incluido: ctrl x1.0
+(misma arquitectura, comportamiento retail — diagnostico diferencial arquitectura vs valor).
+**Verificacion**: estatica 74/74 x2 + unicorn 21/21 x2 (work/s72/): diff exacto vs v38 (4 sites +
+2 dwords header + cola nueva), clon==original semantico, thunks, relocs COMPLETAS, vista loader
+con .exp2 extendida, pool intacto, cero refs a la zona nueva, multiplicadores correctos.
+**Install**: repo/entitiesmp.dll = v41 19d20ecf860eb0d827c22f3c6e7fb51d; creatures.dat INTACTO v39.
+**Delivery**: RiXGames-BerserkerWolf-ANIMACION-ATAQUE-v41-CRASHFIX.zip (v41 + ctrl x1.0 + rollback
+v38 + LEEME con escalon de pruebas + MANIFEST + memory + scripts + work/s72).
+**Pendiente**: test in-game con el ESCALON: (1) ctrl x1.0 estable (valida geometria); (2) v41 x1.25
+anim visible; (3) si algo sale mal -> rollback v38 incluido. On confirmation -> entry #4.
+
+## S73 — 2026-12-06 — v41 VERIFICADO EN JUEGO + v42 GRAND PALADIN ANGEL ANIM-ATAQUE x1.35 (BOSS-ONLY)
+**User**: "Succed fue exitosa. Ahora si funciono. apliquemos esa misma tematica al angel
+el aumento de velocidad de ataque. colocale 1.35 osea la velocidad de animacion o haste
+al paladin." (confirmacion v41 + pedido del angel con MULT 1.35)
+**v41 = VERIFICADO EN JUEGO** -> verified entry #5 (geometria cola extendida segura +
+tecnica clon-A acelera anims de ataque sin crash; v39 recovery e imparable lobo sin
+fallos en la misma prueba). Receta reutilizable registrada en el entry.
+
+**INVESTIGACION S73 — FSM del angel (todo sobre v41, evidencia work/s73/ + scripts s73_*)**:
+1. El boss NpcAngelKnight1Exp (slot 156, ecl 1216) = clon de CNpcAngelKnight1: vtable
+   .exp2 0x359A9000 = COPIA de retail 0x354E4784 con solo 3 slots distintos: 68 (RD
+   Diablo, v37), 73 Main (clone 0x359A9700 -> llama retail Main 0x35158520 + logica
+   veneno/sword-rain boss-gated) y 130 (clone 0x359A9270 = retail 0x35156280 re-gateado
+   0x67->0x9C). Todo lo demas SON las funciones retail de la familia AngelKnight.
+2. Tablas de estado de la familia (formato 16B: {fn, tag 0x354C0EA0, evento, next}):
+   TABLA A @0x356339C8-0x35633B28 (20 estados, eventos 0x045F0001-0x045F0014, base
+   AngelKnight 1119=0x45F) = ANGELKNIGHT1/ANGELKNIGHT2/BOSS. TABLA B @0x35633C18
+   (eventos 0x056A000X, base ArchangelBase 1386=0x56A) = ARCHANGEL SOLO.
+   Registro: record @0x35633B28 {0x3565BBF0, 2, 0x356339C0, 0x16}; el walker vive en
+   .text ~0x354987A9 (push 0x3565BBF0).
+3. Ataques de la familia (tabla A): evento 0x045F0009 -> fn 0x35158540 (Attack_01,
+   site 0x351585A7) y evento 0x045F000C -> fn 0x35158670 (Attack_02, site 0x351586F4).
+   Ambos: CTString('Attack_01'/'Attack_02') -> GetAnimID 0x3515ef30 -> ChangeAnimation
+   A(animID, flags 8). Son los UNICOS 2 sites de ataque (censo: 10 sites A en la region
+   angel 0x35150000-0x35164000: idle x2, replay-[0x644] x2, Rise_Front x2, Attack_01/02
+   (los 2 nuestros), Archangel Attack_01/Attack_0%d (tabla B, no boss); + 10 sites del
+   wrapper name-based 0x35172220 todos Walk/Idle/Run; + 1 site C en toda la DLL).
+4. **[npc+0x38ac] = SLOT DE CRIATURA** (censo 0x38ac: 163 instrucciones .text + 4 .exp2):
+   cada Initialize escribe el suyo (retail AngelKnight1 0x67=103 @0x35156284; AngelKnight2
+   0x73=115; Archangel 0x97=151; BerserkerWolf 0x6A=106; el clone vt130 del boss escribe
+   0x9C=156 @0x359A9274). El clone Main y el fn sword-rain ya gatean ==0x9C (in-game
+   probado desde v32+). CORRECCION IMPORTANTE: la conclusion S62 "[0x38ac] nunca se
+   escribe" era ERRONEA — el bug real de v34 era el je off-by-one (hallado en v35); el
+   v32+ lo demuestra gateando el veneno/espadas con ese campo todo este tiempo.
+5. Nombres de anim via strings .rdata: 'Attack_01' 0x354C6E90, 'Attack_02' 0x354E4FF4,
+   'Idle00/01/02' 0x354E4E80/88/98, 'Rise_Front' 0x354E4F60, 'Walk' 0x354CCA24,
+   'Run' 0x354CCA1C; wrapper name-based 0x35172220(CTString, flags) -> GetAnimID -> A.
+   Getter GetAnimID 0x3515EF30(this, CTString-by-value 8B) ret 4.
+6. COMPARTIDO: los 2 sites de ataque son compartidos AngelKnight1(8103)/AngelKnight2
+   (8115)/BOSS -> v42 NECESITA GATE. Gate elegido: cmp [esi+0x38ac], 0x9C (constante
+   inmediata, position-independent, cero relocs, probado in-game por v32+).
+
+**v42 APLICADO (entitiesmp.dll v41 -> v42)**:
+- CAVE_ANGEL @ .exp2 cola extendida VA 0x359BB600 (file 0x6EF200), 141 bytes = clon
+  variante A (identico al CAVE_A lobo v41 verificado) + gate en la rama spd814:
+  fld [0x814]; cmp [esi+0x38ac], 0x9C; jne retail (skip push+fmul+add = 11B);
+  push 1.35f; fmul [esp]; add esp,4; retail: fstp [esp]; fld1. NO-boss => velocidad
+  RETAIL EXACTA (misma formula, sin multiplicar).
+- 2 sites E8 retarget: 0x351585A7 + 0x351586F4 -> 0x359BB600.
+- .exp2 header VirtSize/RawSize 0x12600->0x12800; archivo 0x6EF200->0x6EF400.
+- Cave del lobo/pool de nodos/stubs v37/tabla A/sites no-ataque: INTACTOS.
+- MULT 1.35f = 0x3FACCCCD @ file 0x6EF268 (UN solo punto de tuneo, hex).
+- Lecciones de conteo: fmul [esp] = D8 0C 24 = 3 bytes (no 2) => el salto del gate
+  salta 11 bytes, el mini-ensamblador por labels lo calculo bien (los checks hechos
+  a mano con 10 bytes fallaban; SIEMPRE dejar que el assembler mida los labels).
+**Build**: scripts/v42_build.py + v42_static_verify.py + v42_unicorn_battery.py ->
+work/s73/entitiesmp_v42.dll MD5 9ecc346c7bb4f3cba1f739d3a2b3a3f6 (x1.35) y
+entitiesmp_v42_ctrl10.dll MD5 102a813de8aa39617735c8172eb5c518 (control x1.0).
+**Verificacion**: estatica 23/23 x2 (geometria, gate, cave==lobo estructural,
+sin absolutos, relocs intactos y sin entries nuevas, caves lobo intactos, sites
+lobo intactos, fns de estado intactas salvo el call, tabla A intacta, 19 dd-refs
+al cave = 0, PE loader OK) + unicorn 26/26 x2 (BOSS 1.35/0.675/1.08 con bases
+1.0/0.5/0.8; RETAIL 0x67/0x73/0x97/0x6A y retail+slow => velocidad RETAIL;
+struck [0x7dc]==2 forzado 1.0 boss y retail; guards bail; animID -1 bail; 16
+corridas esp/x87 estables; REGRESION lobo 1.25 intacta en v42).
+**Install**: repo/entitiesmp.dll = v42; creatures.dat INTACTO v39 (6b176e86).
+**Delivery**: RiXGames-GrandPaladinAngel-ANIMACION-ATAQUE-v42-HASTE.zip (v42 +
+ctrl x1.0 + rollback v41-verificado + LEEME + MANIFEST + memory + scripts/s73+v42 +
+work/s73). El lobo sigue x1.25 dentro del mismo DLL (ambas features conviven).
+**Pendiente**: test in-game del usuario: (1) boss pega con anim de ataque VISIBLEMENTE
+mas rapida (x1.35), idle/walk del boss retail, espadas/lluvia + veneno igual que
+siempre; (2) retail angel knights (8103/8115) y archangel 8151 RETAIL (anim normal);
+(3) lobo sigue x1.25 (regresion); (4) slow de icewind al boss se combina
+(0.5x1.35=0.675); (5) estabilidad. On confirmation -> verified entry #6.
+
+## S74 — 2026-12-05 — TIMERSYNC: lobo (nuevo) + paladin (v43 reconstruido) — v44
+**User**: "Necesito que arregles el timersyc para el berserker wolf como hisiste
+con el paladin." (aplicar al lobo la misma receta TimerSync del v43 del chat
+d5d77ecb — fix de la pausa/congelado post-ataque del paladin).
+**Contexto**: el repo termina en v42; el v43 (zip del chat, FIX-PAUSA del angel)
+NO llego al repo -> se RECONSTRUYE desde v42 con la receta documentada en ese
+chat y se le suma el pedido nuevo del lobo = v44.
+
+**INVESTIGACION S74 (todo sobre v42, evidencia work/s74 + scripts s74_*)**:
+1. CAUSA RAIZ (identica a la del paladin): cada estado de ataque agenda su fin
+   con CRationalEntity::SetTimerAfter(GetAnimLength(anim)) — IAT 0x354be278,
+   thunk jmp [IAT] @ .text 0x353FD4FA (ff2578e24b35) — con la duracion RETAIL
+   de la anim. Con la anim acelerada (lobo x1.25 / angel x1.35), el modelo
+   termina el gesto antes y queda CONGELADO en el ultimo frame hasta que vence
+   el timer: pausa = len*(1-1/MULT) (~20% lobo, ~26% angel). La cadencia real
+   nunca se acelero — solo lo visual.
+2. Los 4 sites (censo completo de call [0x354be278] en ambas regiones +
+   clasificacion por anim-string 'Attack_0X' via [0x354be074]+GetAnimID 0x3515ef30):
+   ANGEL tabla A (familia AngelKnight1/2 + BOSS, eventos 0x045F000X):
+     Attack_01 = evento 0x045F0009 -> fn 0x35158540 -> site 0x35158623;
+     Attack_02 = evento 0x045F000C -> fn 0x35158670 -> site 0x35158AEA
+     (el handler de Attack_02 ADEMAS lanza las 10 espadas de la lluvia —
+     loop cmp eax,0xa con call [0x354be068] ANTES del timer: "el ataque que
+     lanza las espadas" del resumen v43 ES Attack_02, no un 3er estado).
+     Los fns 0x3515b2e0 ('Attack_01') y 0x3515bfc0 ('Attack_0%d') son de la
+     tabla B = ARCHANGEL (eventos 0x056A000X) — NO se tocan.
+   LOBO tabla @0x35635090 (eventos 0x052C000X — formato {event,next,fn,tag}):
+     Attack_01 = evento 0x052C000B -> fn 0x3517d5d0 -> site 0x3517d6a8;
+     Attack_02 = evento 0x052C0008 -> fn 0x3517df80 -> site 0x3517e06d.
+     Handlers EXCLUSIVOS de la familia BerserkerWolf (xref unico desde su
+     tabla; Golden/WhiteWolf = familia NpcWolfBase 1317-1319, OTRA tabla).
+   Patron thiscall identico en los 4 sites: fld [ebp-X]; push ecx; mov
+   ecx,esi; fstp [esp]; call [0x354be278] (callee-clean ret 4).
+3. Otros sites SetTimerAfter de la region NO tocados (quedan retail): angel
+   0x35157371/0x35157502/0x35157684/0x351598e1/0x35159a72/0x35159bf4/0x3515b3d7/
+   0x3515c0f6/0x351600bd/0x35161ba2 (idle/rise/archangel/base), lobo
+   0x3517cf81 (Struck [0x644]-replay — su anim va a 1.0 forzado, timer retail
+   correcto)/0x3517d112/0x3517d294 (Rise_Front)/0x3518046b.
+4. .exp2 NO contiene ningun call a SetTimerAfter (los fns clon del boss
+   0x359a9700/0x359a9270 tampoco): la cobertura del boss = exactamente los
+   2 sites de la tabla A.
+
+**v44 APLICADO (entitiesmp.dll v42 -> v44)**:
+- CAVE_TIMER_ANGEL @ VA 0x359BB800 (file 0x6EF400, 42B): gate
+  cmp [ecx+0x38ac],0x9C; si pasa: truco EIP (call $+5/pop eax) +
+  mov eax,[eax-0x1A9] lee el MISMO dword MULT 1.35f del CAVE_ANGEL
+  (VA 0x359BB668 = file 0x6EF268); fld [esp+4]; push eax; FDIV dword [esp]
+  (D8 34 24); fstp [esp+8]; pop eax; tail-jmp al thunk 0x353FD4FA. No-boss ->
+  jmp directo al thunk (retail exacto).
+- CAVE_TIMER_WOLF @ VA 0x359BBA00 (file 0x6EF600, 42B): identico, gate 0x6A
+  (slot 106), MULT <- dword 1.25f del CAVE_A del lobo (VA 0x359BB45C =
+  file 0x6EF05C). UN punto de tuneo por criatura que controla anim Y timer
+  (lobo: 0x6EF05C anim-A+timer + 0x6EF09D anim-D; angel: 0x6EF268 todo).
+- 4 sites: E8 rel32 (call cave) + 90 (footprint 6B == FF 15 IAT que reemplaza).
+- .exp2 header 0x12800 -> 0x12C00; EOF 0x6EF400 -> 0x6EF800. Caves lobo/angel
+  v41/v42, pool de nodos, stubs v37: INTACTOS byte a byte.
+- RESULTADO: el estado de ataque termina justo cuando termina la anim (sin
+  congelado) y la cadencia pasa a ser REALMENTE x1.25 (lobo) / x1.35 (angel).
+- Build: scripts/v44_build.py + v44_static_verify.py + v44_unicorn_battery.py
+  -> work/s74/entitiesmp_v44.dll MD5 ca2a2d8e9a85cfe8078586474273f408 y
+  entitiesmp_v44_ctrl10.dll MD5 18474e14387de391b895f5c2284694b0 (3 MULT a
+  1.0 => TODO retail con la misma arquitectura; probado en emulacion 2.0->2.0).
+**Verificacion**: estatica 97/97 x2 builds (geometria/loader, caves decodifican
+lineal 11 insns, deltas resuelven EXACTOS a los dwords MULT, 0 absolutos, 0
+relocs en 295,395 entries parseadas hasta fin de seccion, 4 sites E8+90 con
+contexto intacto, 14 otros sites SetTimerAfter intactos, diff v42 == exacto
+4x6B + 2 dwords + cola) + unicorn 28/28 (ANGEL boss 2.0->1.4815 = 2.0/1.35
+IDENTICO al valor documentado del v43; LOBO 2.0->1.6; retail slots 0x67/0x73/
+0x97/0x6A/0x9C SIN CAMBIOS; retune LIVE del dword MULT probado; los 4 SITES
+reales ejecutados desde .text con thiscall ret 4 limpiando el arg; x87 TOP
+balanceado; edx/ebp/esi/edi/ecx preservados; esp bajo de pagina ok; 16
+corridas estables).
+**BUG ATRAPADO POR LA BATERIA (antes de entregar)**: codifique D8 24 24
+(FSUB [esp] — ModRM reg=/4) en vez de D8 34 24 (FDIV /6 con SIB) — el cave
+habria RESTADO el MULT en vez de dividir. Cuarto bug x87 de la saga (v40:
+FADD/FMUL, FST/FSTP, 0.3DCCCCCD; v43-chat: FDIVR/FDIV; S74: FSUB/FDIV). LA
+BATERIA SIEMPRE GANA.
+**Install**: repo/entitiesmp.dll = v44; creatures.dat INTACTO v39 (6b176e86).
+**Delivery**: RiXGames-BerserkerWolf-TIMERSYNC-v44-LOBO-PALADIN.zip (v44 +
+ctrl x1.0 + rollback v42-verificado + LEEME + MANIFEST + memory + scripts +
+work/s74).
+**Pendiente**: test in-game: (1) lobo sin la pausita del final del bocado
+(ataques seguidos, cadencia realmente x1.25); (2) paladin igual que v43 (sin
+congelado, mas golpes por minuto); (3) resto de criaturas retail (angel
+knights 8103/8115, archangel, golden/white wolf, diablo); (4) slow de icewind
+se sigue combinando con la anim; (5) estabilidad. On confirmation ->
+verified entry #7.
+
+## S75 — 2026-12-05 — GHOSTFIX v45: el ataque fantasma (suena, camina, no pega)
+**User**: "hay ocasiones que se escucha el sonido del ataque pero la criatura no
+hace su animacion de ataque si no que camina... se la pasa caminando el tiempo
+en el que se supone que deberia estar haciendo el ataque... deja vendida al
+paladin y al berserker. tendra que ver con el recovery time?"
+**Diagnostico (NO es el recovery time)**: la variante C de ChangeAnimation
+(0x3516ab20, la unica ruta by-NAME, con un solo caller: el wrapper D 0x35172190
+compartido por TODAS las familias — 64 sites) hace 4 bails: hopGet(npc+0x3920)
+[lock freeze/stun], hopGet(npc+0x3948) [lock], **IsAnimationPlaying(animID,-1)
+[EL FANTASMA]** y animID==-1; luego NewClearState(M,-1) + vt[0xB](animID, str,
+1.0, 1, -1, speed, 0.05, 0x29). Los bloques de GOLPE piden el anim POR NOMBRE:
+lobo = giant-Main 0x3517fd80/0x3517fec0 ('Attack_01/02' via CAVE_D->C + PlaySoundA
++ [0x39ac]/[0x39d0] hit timers); boss = Exp AI 0x351a96c7/0x351a9940 ('Attack_01/
+02' via D RETAIL->C). Si una instancia previa de la MISMA anim sigue en el set
+"playing" (ataque tras ataque sin un frame de persecucion que la reemplace con
+'Run'), el pedido se descarta EN SILENCIO — el SONIDO y los timers corren igual
+=> fantasma. La cadencia apretada de v44 (timer estado = len/MULT) + los timers
+de agresion rapidos hacen caer el proximo golpe dentro de esa ventana. El lobo
+ademas tiene el giant-Main 0x3517eae0-0x351812xx: switch de eventos 0x44D000X
+(jump table 0x351811D4) que rutea a RUNFN 0x35180a00 / STRIKE1 / STRIKE2 con
+[0x39a8]=accion (2=chase,3/4=strike,5=struck) y [0x7c4]=comboIdx. El recovery
+(s15/[0x7e0] cycleDelay en 0x3517efba) solo pacea CUANDO viene la decision.
+**v45 APLICADO (entitiesmp.dll v44 -> v45, MD5 f8a548a862e61599242dd724db34818e)**:
+1. CAVE_C_NDEDUP @ VA 0x359BBC00 (file 0x6EF800, 160B): clon de la variante C
+   con el chequeo IsAnimationPlaying OMITIDO (los 2 locks freeze/stun hopGet se
+   CONSERVAN retail; SEH omitido estilo CAVE_D; thunks CTString-copy 0x353FD5CC
+   / NewClearState 0x353FD9B6 / CTString-dtor 0x354BD8B5; 0.05f como inmediato
+   estilo CAVE_A; firma thiscall ret 0x14 identica) => el anim de ataque SIEMPRE
+   arranca fresco (NewClearState + add = restart limpio del engine).
+2. CAVE_D (lobo v41): su call interno a C (VA 0x359BB4CC) -> CAVE_C_NDEDUP.
+   Los 2 sites de golpe del lobo ya no se deduplican (siguen x1.25).
+3. CAVE_D_ANGEL @ VA 0x359BBE00 (file 0x6EFA00, ~108B): clon del wrapper D con
+   gate [npc+0x38ac]==0x9C; boss => speed=[0x814]xMULT(1.35f, leido del MISMO
+   dword de tuneo 0x6EF268 via truco EIP, delta -1973) + C_NDEDUP; NO-boss =>
+   pop esi; pop ebp; jmp wrapper D retail (0x35172190) = byte-exacto.
+4. 2 sites del boss redirigidos: 0x351A96C7 ('Attack_01') + 0x351A9940
+   ('Attack_02') — E8 rel32, mismo tamano.
+5. .exp2 header 0x12C00 -> 0x13000; EOF 0x6EF800 -> 0x6EFC00.
+NO tocado (documentado): King_Attack sites del boss (0x351a9807/0x351a9a05 —
+anim distinto, no hay cross-dedup con Attack_*), Idle/Run de todos, TODOS los
+sites D de los retail knights (0x351dc1xx) y del resto del zoo, los deadlines
+de golpe [0x39d0] (lobo: 6 refs, 2 sin trazar) / [0x39cc] (boss: 17 refs) —
+posible follow-up de hit-timing, y creatures.dat (v39 intacto).
+**Verificacion**: estatica 38/38 (caves decodifican lineal; SIN llamada a
+IsAnimationPlaying en C_NDEDUP; hopGet x2 conservado; gate 0x9C; delta EIP
+resuelve EXACTO; tail-jmp retail; los otros 20 sites D intactos; stores
+[0x39d0] intactos; v44 byte-identico; 0 relocs; 0 absolutos) + unicorn 14/14:
+**LA PRUEBA A/B DEL FANTASMA** (con IsAnimationPlaying=1: C RETAIL => vt NO
+alcanzado [reproduce el bug]; C_NDEDUP => vt alcanzado [lo arregla]); locks
+freeze/stun conservados (hopGet=1 => ambos bail); CAVE_D lobo full-path =>
+speed 1.25; CAVE_D_ANGEL gate (boss 1.35 / retail dedup intacto); retune live;
+regresion v44 (2.0->1.4815/1.6); 8 corridas estables.
+**BUGS ATRAPADOS POR LAS BATERIAS (3 en S75!)**: (1) el parche del delta EIP se
+aplicaba a una copia bytearray desechable => el archivo salia con disp32=0
+(statica lo cazo); (2) la rama retail del CAVE_D_ANGEL saltaba al wrapper D con
++8 bytes de stack (mi prologo push ebp/esi sin deshacer) => el ret del retail
+caia a 0x0 (unicorn lo cazo); (3) en las BATERIAS: mocks solapados (ISANIM 23B
+no cabia en 0x10; CTCOPY 17B + CTDTOR a 0x10 => el ret 4 quedaba C2 04 FF =
+ret 0xFF04!) y el mock de xHoppingMemory::get necesita ret 4 (thiscall 1 arg).
+**Install**: repo/entitiesmp.dll = v45; creatures.dat INTACTO (6b176e86).
+**Delivery**: RiXGames-BerserkerWolf-PALADIN-FIX-GHOST-v45.zip (v45 + rollback
+v44 + LEEME + MANIFEST + memory + scripts s75_*/v45_* + work/s75).
+**Pendiente**: test in-game: (1) lobo y paladin sin ataques fantasma (cada
+ataque con sonido = con anim y golpe visible); (2) ataque tras ataque (back-to-
+back) se ve como golpes rapidos de verdad; (3) retail knights/archangel/
+golden-white/diablo sin cambios; (4) stun/freeze sigue bloqueando anims (locks
+conservados); (5) estabilidad. On confirmation -> verified entry #8.
+
+## S76 — 2026-12-06 — BETA CLOCK PALADIN (v46-beta): test de la hipotesis del usuario
+**User**: probo v45 y el ataque fantasma SIGUE ("sigue causando el problema").
+Hipotesis del usuario a testear: el clock de seguridad del estado de ataque
+(el SetTimerAfter que v44 sincronizo a len/1.35) es lo que traba el encadenado
+— si el clock acaba ANTES de que termine el ataque, la FSM vuelve a Active
+antes y encadena mas golpes. Solo PALADIN (el lobo queda en v45).
+**DATO CLAVE DEL TEST v45**: el no-dedup de los strike D-plays NO elimino el
+fantasma => o los sites que suenan no son los parcheados, o el bloqueo esta en
+los locks hopping [0x3920]/[0x3948] (que v45 CONSERVO intencionalmente), o el
+fantasma es otra cosa. SIGUIENTES SOSPECHOSOS si el beta falla: (1) census de
+PlaySoundA en la region Exp del boss (0x351a9xxx) para confirmar que el sonido
+viene de los sites 0x351a96c7/0x351a9940; (2) los locks hopping — test de bypass
+para el path de ataque; (3) trace de quien llama los sites D del boss durante
+el fantasma.
+**v46-beta APLICADO (v45 -> v46, MD5 24f591da46a078e756bf39bf862e600a; MISMO
+tamano de archivo, ni el header cambia)**: reescritura IN PLACE del
+CAVE_TIMER_ANGEL @ VA 0x359BB800 (file 0x6EF400, 42B -> 63B):
+  - gate [ecx+0x38ac]==0x9C intacto (retail knights = retail exacto)
+  - timer = len / (MULT x BETA) con DOS fdiv y DOS lecturas EIP:
+    deltaM -> 0x359BB668 (el inmediato 1.35f del push en CAVE_ANGEL — el
+    MULT compartido anim+timer de siempre, file 0x6EF268) y
+    deltaB -> 0x359BB850 (dword NUEVO BETA_CLOCK, file 0x6EF450, = 2.0f)
+  - BETA_CLOCK: 1.0 = exactamente v45; 2.0 = clock a la MITAD del anim x1.35
+    (37% del retail); 3.0 = un tercio. Editable con hex editor + reinicio (NO
+    requiere rebuild). NO poner 0 ni negativo (SetTimerAfter(inf) = traba).
+**Verificacion**: estatica 24/24 (diff v45->v46 == solo el bloque del cave +
+el dword; deltas EXACTOS; lobo/caves v45/sites/header 0 relocs 0 absolutos) +
+unicorn 10/10 (2.0/(1.35x2)=0.7407; BETA=1 -> 1.4815=v45 EXACTO; BETA=3;
+MULT+BETA live; retail knight passthrough 2.0 intacto; lobo 1.6 intacto;
+regresion ghostfix v45: CAVE_D lobo sin dedup speed 1.25 + CAVE_D_ANGEL boss
+1.35 + no-boss dedup retail; 8 corridas estables).
+**Delivery**: RiXGames-PALADIN-BETA-CLOCK-v46.zip (v46-beta + rollback v45).
+**Pendiente**: test in-game del usuario con BETA=2.0: (1) el paladin encadena
+mas golpes sin trabarse? (2) el fantasma desaparece o persiste? (3) el estado
+termina "demasiado pronto" (se ve raro/corta el swing)? Con el resultado:
+- SI FUNCIONA -> convertir a estable + considerar el lobo.
+- SI NO FUNCIONA -> siguiente test: confirmar el origen del SONIDO (PlaySoundA
+  census en 0x351a9xxx) + el bypass de los locks hopping para el path de
+  ataque del boss.
+
+## S77 — 2026-12-06 — v47: BETA 1.10 (el "poquitin antes") + DATO CONFIRMADO in-game
+**User**: probo v46-beta (BETA=2.0): "el ataque termina a mitad del ataque"
+= el swing se corto justo a la mitad. LO ELIGIO COMO BUENA SENAL Y ES UN
+DATO CONFIRMADO IN-GAME: el estado de ataque muere EXACTAMENTO cuando muere
+el ETimer (2.0 => mitad del anim) — la FSM NO espera la completitud del
+anim. El clock es el gobernador del fin de estado (prediction v46 verificada).
+**MECANISMO QUE ESTO EXPLICA (hipotesis fuerte del porque v44/v45 trababa)**:
+en v44/v45 clock == anim EXACTAMENTE (ambos len/1.35). Con cuantizacion por
+frames (el anim completa en frames discretos, el timer dispara en segundos
+continuos), el timer puede caer 1-3 frames DESPUES de que el anim ya acabo =>
+ventana muerta: estado comprometido sin animacion que mostrar => el boss se
+queda "parado/caminando" mientras el estado vive => SE TRABA. El fix del
+usuario (clock estrictamente < anim) elimina la carrera de raiz.
+**v47 APLICADO (v46 -> v47, MD5 c78a19bc86da49e7d1f4f6ed01073d1e; diff = 4
+BYTES, solo el dword BETA_CLOCK @ 0x6EF450: 2.0f -> 1.10f)**:
+  clock = len/(1.35 x 1.10) = 90.9% del anim x1.35 (margen 9.1% ~ 3 frames a
+  30fps). El swing se ve completo (el 9% final es la cola de recovery) y el
+  estado se libera ANTES de que acabe el anim => sin ventana muerta.
+**Tabla de tuneo (float LE en 0x6EF450)**: 1.00=00 00 80 3F (v45 exacto) |
+1.05=66 66 86 3F (margen 4.8%) | 1.10=CD CC 8C 3F (DEFAULT v47, 9.1%) |
+1.25=00 00 A0 3F (20%) | 2.00=00 00 00 40 (mitad, el que probo el usuario).
+**Pregunta del usuario respondida (vel de ataque)**: NO hace falta escalar el
+clock por stat de velocidad de ataque: ya es proporcional a la duracion REAL
+de cada swing (len se lee por ataque del modelo) y al MULT de anim (1.35) —
+BETA es solo un margen constante. Unico caso borde: la propiedad slow/haste
+[0x814] (si el boss es ralentizado por un efecto, el anim se alarga pero el
+clock no) — raro; si pasa en el server, hacer que el cave lea [0x814] y lo
+pliegue. CONCLUSION DEL USUARIO (correcta): con el clock no-bindante, el
+ritmo pasa a controlarlo la vel de ataque / logica de IA del propio juego —
+nuestro parche deja de ser el cuello de botella.
+**Verificacion v47**: estatica 13/13 (diff==4 bytes del dword; cave intacto
+17 insns 2 fdiv deltas exactos; lobo/caves v45/sites/header 0 relocs) +
+unicorn 10/10 (baked 1.10: 2.0->1.3468; BETA=1.0->1.4815=v45 EXACTO; retunes
+1.05/1.25; retail passthrough; lobo 1.6; ghostfix v45 vivo; 6 corridas).
+**Pendiente**: test in-game del usuario con BETA=1.10: (1) el swing se ve
+completo? (2) encadena sin trabarse? (3) el fantasma (audio sin golpe)
+desaparece? Si el encadenado sigue limitado DESPUES de esto, el limitador es
+la cadencia de la IA (think timer / cooldown de ataque / stats de
+creatures.dat) — investigacion aparte.
+
+## S78 — 2026-12-06 — v48: ESTRATEGIA CONFIRMADA APLICADA AL BERSERKER WOLF
+**User**: "Exitoso. el metodo funciona a la perfeccion" (v47 paladin
+CONFIRMADO — entry #10 verificado) + "aplica lo mismo para el berserker wolf".
+**v48 APLICADO (v47 -> v48, MD5 aaae85aa3b820bea6f2dee361bf915b5; MISMO tamano
+de archivo, ni el header cambia)**: reescritura IN PLACE del CAVE_TIMER_WOLF
+@ VA 0x359BBA00 (file 0x6EF600, 42B -> 63B) con la MISMA receta v46/v47:
+  - gate [ecx+0x38ac]==0x6A intacto (solo BerserkerWolves; retail knights y
+    angel pasan por su propio camino)
+  - timer = len / (MULT x BETA) con DOS fdiv y DOS lecturas EIP:
+    deltaM -> 0x359BB45C (el dword 1.25f compartido animA+timer del lobo,
+    file 0x6EF05C — el MULT de siempre) y
+    deltaB -> 0x359BBA50 (dword NUEVO BETA_WOLF, file 0x6EF650, = 1.10f)
+  - BETA_WOLF: 1.0 = exactamente v47 para el lobo (len/1.25); 1.10 = clock al
+    90.9% del anim x1.25 (el mismo margen ~3 frames confirmado en el paladin).
+    Editable con hex editor + reinicio (float LE @ 0x6EF650). NO poner 0.
+  - PALADIN: SIN CAMBIOS (BETA angel 1.10 confirmado, @ 0x6EF450 intacto).
+**Verificacion**: estatica 18/18 (diff v47->v48 == solo el bloque del cave del
+lobo + el dword BETA_WOLF; deltas EXACTOS 0x359BB45C/0x359BBA50; angel
+byte-identico; caves v45/sites x6/header 0 relocs 0 absolutos) + unicorn 12/12
+(lobo baked 1.10: 2.0->1.4545; BETA_W=1.0->1.6 EXACTO ancla; retunes
+1.05/1.25; MULT lobo 2.0+BETA 2.0->0.5; paladin regression 1.3468 intacto;
+slot 0x67 passthrough por AMBOS caves; ghostfix v45 vivo; 6 corridas).
+**Delivery**: RiXGames-LOBO-PALADIN-CLOCK-MARGIN-v48.zip (v48 + rollback v47
+= el confirmado del usuario).
+**Pendiente**: test in-game del usuario del LOBO con BETA_WOLF=1.10: encadena
+sin trabarse como el paladin? Nota: el lobo tiene 2 estados de ataque (2
+sites de timer) y su MULT de animA (1.25) es compartido anim+timer — el
+margen BETA solo afecta el clock (el anim queda a 1.25).
+
+---
+
+## S79 — 2026-12-07 — GM SYSTEM RESEARCH + version.dll (Raiber) UNPACKED + GM DLL DESIGN
+**User request**: investigate how GM commands work + feasibility of an additional
+"GM mode" DLL (auto-inject, give cells, remove room restrictions, spawn
+creatures, basic<->super mode switch, everything server commands can't do).
+Uploaded: client Bin\version.dll (UPX-packed proxy).
+
+**Fetches (Golden Rule #1)**: V925 repo (2.7 GB, 34,047 files, full serverfiles
+pack), openrakion (reference), Serious-Engine API-checked (not cloned; 93 MB,
+read-only dictionary already distilled in PROJECT_MEMORY §9).
+
+**version.dll UNPACKED (the big unlock of this session)**:
+- It is NOT a stock proxy: it is "Raiber" — RiXGames LLC's own client
+  enhancement platform (UPX 3.9x, MSVC 14.44), full sheet in
+  memory/DICCIONARIO-RAIBER.txt.
+- Unpacked via unicorn emulation (scripts/upx_unpack3.py recipe): the stub
+  checks DLL_PROCESS_ATTACH ([esp+8]==1) BEFORE decompressing; API fakes =
+  int3 pages + UC_HOOK_INTR; OEP = first block in UPX0. 829,417 blocks.
+  The LoadLibrary/GetProcAddress log recovered the original imports (144).
+- Raiber architecture (the vehicle the GM DLL will copy): proxy exports ->
+  CreateThread(init @0x9120) -> waits for modules -> patches
+  KeyHook.dll+0x1090=0xEB (Alt+Tab unlock) -> IAT hooks on Engine.dll/
+  EngineGUI.dll/GameMP.dll/UIToolKit.dll + d3d9/d3d8 + reads its INIs
+  (RaiberGraficos.ini, RaiberPantalla.ini, RiXLanguage.ini, RiXData.on,
+  Filtros\*.hlsl) + P925 UI expansion (23 equipment rows, K925 panel) +
+  RAIBER_SEGUNDO_CLIENTE multi-client.
+- Cross-validated against openrakion's client-compat doc (same
+  version.dll 17-export proxy pattern + KeyHook neutralization).
+
+**GM SYSTEM FULLY MAPPED (server, decompiled source work/s17/decomp)**:
+- Authority 1/2/3 in table `user`; GmPermission matrix; chat commands
+  /observer, /avanzar (class advance = the basic->super mechanism),
+  /aviso, /servidor, /roominfo, /addbot; protocol ops 0x41F060 ServerOpenClose,
+  0x429030 SetVars, 0x41F5C0 QueryEntry (room entry bypass, needs Status 5),
+  0x429140 GetVars, 0x41F480 SetClientMd5, 0x4283A0 GmOperation (IP-gated,
+  subStatus 0x34). Dictionary: memory/DICCIONARIO-GM-COMANDOS.txt.
+- Opcode 0x4283A0 matches openrakion's Ghidra ENTRY 0x004283A0 exactly
+  (v925 server == openrakion lineage confirmed at protocol level).
+
+**GM DLL DESIGN (LEEME-S79-GMDLL-INVESTIGACION.txt, full blueprint)**:
+- Vehicle options: (A) chain-load from Raiber (user may have its source),
+  (B) second proxy slot — needs rakion.exe import table (PENDING: user must
+  upload rakion.exe/rakion.bin), (C) loader stub.
+- Feature matrix mapped to: local client patches (proven v32-v48 entitiesmp
+  recipes apply at runtime via VirtualProtect, keeping files/fingerprint
+  clean), lobby frame injection (hotkeys for every GM command), in-room
+  client-authoritative P2P power (movement/combat/summon datagrams), and
+  server-side relaxations (user owns the server).
+- MD5 fingerprint risk assessed: file-hash system only -> process-memory
+  DLL injection is invisible to it.
+
+**No game files were modified this session. Deliverable = research +
+design + dictionaries + memory updates only.**
+
+## S80 — 2026-12-07 — FASE 0 (client) EXECUTED + FASE 1 SOURCE DELIVERED
+**User**: delivered the FASE 0 data requested in S79 ("eso son todos los dll
+que hay"): rix.exe, Bin.rar (32 DLLs), loose keyhook/shaders/uitoolkit/
+version.dll. Repo fetch (rule #1) pulled a new user commit ("aqui no!"):
+config/huellas-v925.txt (71 approved fingerprints), live server logs,
+version.dll at repo root (same MD5 as client's).
+**Restoration**: S79 memory state restored from the S79 zip into repo memory/
+(the previous session's zip was newer than the repo copy; CACHE 470L,
+WORKLOG 852L) before any new work.
+**FASE 0 findings** (full detail: memory/DICCIONARIO-CLIENTE-RIX.txt):
+1. Client Bin DLLs == repo-root DLLs BYTE-IDENTICAL (entitiesmp = v48
+   AAAE85AA = current patched) => all s65-s78 entitiesmp offsets valid
+   client-side; CAPA-A recipes directly reusable.
+2. rix.exe = custom v925 "rakion.bin" lineage (PDB C:\Rakion\vs2010\
+   Src_patch\Scavenger\Release_RIS\Rakion.pdb; .raib section = Raiber boot
+   stub; entry 0x1CAA55; base 0x400000). NOT v258: disassembled the
+   openrakion-documented anchors 0x4124A0/0x411760 — code mismatches their
+   semantics => openrakion docs transfer as protocol semantics ONLY.
+3. 18 imported DLLs; load order ... EntitiesMP(253), GameMP(3), Engine(385),
+   MSVCP100, UIToolKit(179), IMM32, Buddy2(1), MSVCR100, VERSION(3).
+   PROXY VEHICLE DECIDED: Buddy2.dll (only import slot in Bin\ that Raiber
+   never touches; CreateBuddy2 = single export, 1-arg call verified at
+   rix.exe:0x4907B9). Install: Buddy2.dll->Buddy2_orig.dll + ours in place.
+4. Fingerprint system settled: client's own CMD5CheckSum hashes XFS files
+   (per MD5.ini; strings 'CMD5CheckSum XFS : %s'); server Fingerprint925-
+   Policy just string-matches the report. => Bin\ DLL changes DO NOT change
+   the fingerprint (no re-approval, no client rejection risk).
+5. Client API by NAME (engine.dll exports, version-safe): SendChatDataInGame
+   (void thiscall (char*,int)) in-match chat; SendChat@CNetworkLibrary
+   (lobby, FASE 3); CTString ctor/dtor; CreateEventCreature@CSessionState
+   (CPlacement3D&, CTString)->CEntity* = the "throw creatures in maps"
+   primitive; CreateMasterGolem; g_Field_Info & _pNetwork & _pRakionBrokerNet
+   DATA symbols; IsObserver@FieldInfo; entitiesmp 7053 exports (ESpawnNpc/
+   EMapItemSpawnMapNpc/ENetSpawnEntity/ELaunchProjectile family).
+   CNet embedded at +0x119C inside CNetworkLibrary (verified at call site
+   rix.exe:0x59739C). IAT slots (abs VA): CreateBuddy2 0x5FE010, RecvData
+   0x5FE060, SendChatDataInGame 0x5FE094, CreateEventCreature 0x5FE4E8,
+   SendToOtherClientReliable 0x5FE4EC, IsObserver@FieldInfo 0x5FE5A0,
+   _pNetwork data slot 0x5FE57C.
+6. Client-side gates for the GM features: 'ReportUseInvalidCreature'
+   (string RVA 0x20070A — creature slot/level validation, FASE 4 must NOP
+   the report or use server entitlements); lobby UI/room locks inside
+   rix.exe (CRakionChatBox/CRakionWorldNet RTTI — FASE 3 RE target);
+   GameGuard dead; 'Quit Rakion due to program damage' self-check strings
+   inert in practice (Raiber + v48 run fine).
+**FASE 1 delivered as SOURCE** (sandbox has no Windows compiler — verified:
+no mingw/wine, no sudo): work/s80/RiXGM/ = rixgm.cpp (455L: buddy2 naked
+thunk + null stub, init thread w/ module wait (Raiber pattern), RiXGM.ini
+reader, RiXGM.log, name-resolved API table w/ OK/MISSING logging, IAT chat
+hook w/ engine.dll-range version gate + CNet capture, F7 announce hotkey
+= E2E test of the whole chain, unhook on detach), RiXGM.def (thunk) +
+RiXGM-fwd.def (loader forwarder), RiXGM.ini, build-msvc.bat, build-mingw.bat,
+LEEME-RiXGM-INSTALAR.txt (2-step install, acceptance criteria, failure
+diagnosis, 10-second rollback). Static verification: brace/paren balance,
+7/7 baked export names checked against engine.dll, both call-site signatures
+disassembly-confirmed, forwarder/thunk dual-build paths documented.
+**Delivery**: RiXGames-GMDLL-FASE0-S80.zip (LEEME-S80-FASE0-CLIENTE.txt +
+work/s80/RiXGM/* + memory updates). NO game files modified.
+**Pendiente**: FASE 1 acceptance test by the user (compile -> install ->
+RiXGM.log "fase1 ready" -> in-match chat line logged -> F7 announce visible).
+Then FASE 2 (HUD + runtime recipes) / FASE 3 (lobby chat RE in rix.exe +
+RecvData opcode logger) / FASE 4 (creature spawn + ReportUseInvalidCreature
+neutralization).
+
+---
+## S81 — VS 2026 PROJECT FOR RiXGM + PROTOCOL DICT (2026-12-07)
+**User request**: "tengo el visual studio 2026... puedes hacer una que use
+eso?" — deliver the GM DLL as a VS 2026 IDE project (build by pressing F7,
+not by .bat). Repos fetched (rule #1; only local CACHE.md dirty pre-work).
+**Verified VS 2026 facts** (web): ships v145 platform toolset = MSVC Build
+Tools 14.50+, solution header "# Visual Studio Version 18" (Format 12.00).
+**Delivered** (FASE 1 source untouched, byte-identical rixgm.cpp):
+- work/s80/RiXGM/RiXGM.sln (VS 18 format, single project, Win32 configs).
+- work/s80/RiXGM/src/RiXGM.vcxproj (+ .filters): DynamicLibrary, Win32
+  ONLY (game is x86), PlatformToolset v145, /W4, /EHsc, static CRT
+  (/MT Release, /MTd Debug), MultiByte, TargetName=Buddy2,
+  ModuleDefinitionFile=src\RiXGM.def (thunk mode; fwd.def switchable via
+  Linker->Input property, documented), deps only kernel32+user32,
+  OutDir=$(SolutionDir)build\<cfg>\, .gitignore build/.
+- work/s80/RiXGM/LEEME-VS2026-COMPILAR.txt (Spanish: open sln -> Release
+  + Win32 -> Ctrl+Shift+B -> build\Release\Buddy2.dll; requirements,
+  v143/v142 fallback if v145 missing, Debug attach notes, troubleshooting).
+- LEEME-RiXGM-INSTALAR.txt updated: compile options now C) VS2026 sln
+  (recommended) / A) MSVC bat / B) MinGW bat.
+**Static validation (19/19 PASS)**: XML well-formed x2, sln<->vcxproj GUID
+match, only-Debug/Release-Win32 configs, v145 both cfgs, TargetName=Buddy2,
+ModuleDefinitionFile both cfgs, DynamicLibrary, static CRT, def exports
+CreateBuddy2 = naked thunk present in source, MSVC-version guards in code
+(snprintf + naked x86) fine for v145.
+**Knowledge bonus** (this session's decomp dive, FASE 3/4 fuel): full V925
+wire protocol extracted from work/s17/decomp + openrakion PacketCrypto ->
+new memory/DICCIONARIO-PROTOCOLO-V925.txt (lobby AES key/IV + 12->16 block
+layout, client/server frame layouts, seq rule, full opcode table with GM
+ops 3/5/8/9/10/11/100 + Authority gates, chat/whisper formats + "/" command
+list, UDP static key + CRC16_8005 seal, NPC-create datagram types 33543/44/45
++ MapNpcCreateRequest 33552 layout, UDP handshake 513/514, Huffman on
+S->C bodies). Sandbox still has NO Windows compiler (S80 finding stands) —
+user compiles in their VS 2026.
+**Delivery**: RiXGames-GMDLL-VS2026-S81.zip (sln/vcxproj/filters + LEEME
+VS2026 + updated INSTALAR + .gitignore + DICCIONARIO-PROTOCOLO-V925.txt +
+CACHE/WORKLOG/LEARNING updates).
+**Pendiente**: FASE 1 acceptance on user's machine (now buildable via VS
+2026 in 3 clicks); then FASE 2 HUD / FASE 3 lobby chat+frames (dict ready) /
+FASE 4 creature spawn (CreateEventCreature by name + 33552 datagram).
+
+---
+
+## S82 — 2026-12-07 — build.bat: ONE-CLICK FULL BUILD AUTOMATION
+**User**: "y si pones un bat que haga todo ese operativo de compilacion?..."
+— the whole compile operation (find VS -> prepare env -> MSBuild -> DLL) in
+one double-clicked .bat; nothing to open, no prompt to launch first.
+**Repos fetched (rule #1)**: both clean, no new commits. Memory restored
+from the S81 zip (the sandbox recycle wiped work/s80/s81 staging; latest
+memory lived inside the delivered zips — extraction order matters: overlay
+S80 FIRST, then S81 memory/, else S80's older memory clobbers S81's).
+**Delivered**: work/s80/RiXGM/build.bat (NEW, ~180 lines, ASCII+CRLF):
+- Flow: arg parse (default Release|Win32; debug | clean | mingw) -> project
+  presence check -> env detect (cl+msbuild in PATH = Developer Prompt, skip
+  discovery) -> vswhere (component VC.Tools.x86.x64, then any product) ->
+  hardcoded scan (folders 18/2026/17/2022/16/2019 x Community/Professional/
+  Enterprise/BuildTools/Preview x both ProgramFiles) -> vcvarsall x86 ->
+  MSBuild ON RiXGM.sln (never the bare vcxproj: $(SolutionDir) drives
+  OutDir=build\<cfg>\) /t:Rebuild /p:Configuration=%CFG% /p:Platform=Win32
+  /m /v:m /flp:LogFile=build\msbuild-<cfg>.log -> verify Buddy2.dll ->
+  size + MD5 (certutil) -> install hints -> pause only when double-clicked
+  (cmdcmdline "/c" probe) -> exit /b RC.
+- Toolset resilience: pass 1 = project default v145; on toolset-ish failure
+  (findstr gate "toolset"/MSB8036/MSB8022 in the log) auto-retry v143 then
+  v142 -> VS 2019-2026 all build WITHOUT editing the vcxproj.
+- cmd hygiene: linear goto style (no paren blocks around var sets — parse
+  time expansion footgun), set "VAR=val", pushd (UNC-safe), no pipes/parens
+  in echo text, `if defined`/`if errorlevel` (live-eval) as the only in-
+  block predicates.
+- build-msvc.bat -> thin redirector to build.bat (old docs keep working);
+  build-mingw.bat hygiene-fixed (was LF + UTF-8 em-dashes in rem; now CRLF
+  + ASCII; logic untouched).
+- Docs: LEEME-VS2026-COMPILAR.txt rewritten around METODO 1 = build.bat
+  (METODO 2 = IDE unchanged); LEEME-RiXGM-INSTALAR.txt compile options now
+  0) build.bat / C) IDE / A) redirector / B) MinGW; vcxproj + filters list
+  ..\build.bat (visible in Solution Explorer).
+**Verification (28/28 PASS, scripts/s82_verify.py)**: ASCII+CRLF on all 3
+bats; goto/call label resolution (18 labels / 33 gotos / 8 calls); XML
+well-formed vcxproj+filters; sln<->vcxproj GUID match; Win32-only configs;
+v145/TargetName=Buddy2/def/MT assertions; msbuild-on-sln; rixgm.cpp byte-
+identical to S80 (md5 9836acc5437d6fc213f1354f73143633). Sandbox still has
+NO cmd.exe/MSVC (S80 finding stands): the bat's runtime behavior lands on
+the user's VS 2026; every interface it chains (vswhere/vcvarsall/msbuild
+switches) is documented-stable, and the code it compiles is the same
+rixgm.cpp the S80 static analysis validated.
+**Delivery**: RiXGames-GMDLL-BUILD-BAT-S82.zip (LEEME-S82 + build.bat +
+build-msvc.bat + build-mingw.bat + 2 LEEME + vcxproj/filters + memory
+updates; new/modified files only). NO game files touched; rixgm.cpp
+untouched.
+**Pendiente**: user acceptance — double-click build.bat on their VS 2026 ->
+build\Release\Buddy2.dll + MD5 on screen; then FASE 1 install test
+(RiXGM.log "fase1 ready" -> in-match chat line -> F7 announce); then
+FASE 2 HUD / FASE 3 lobby chat+frames / FASE 4 creature spawn per S81 plan.
+
+---
+
+## S83 — 2026-12-07 — C3865 FIX: MSVC refuses __thiscall on free functions
+**User**: build.bat on their VS 2026 failed: rixgm.cpp(224,26) error C3865
+"'__thiscall': solamente se puede utilizar en funciones miembro nativas".
+First REAL-compiler run of the S80 source (S80-S82 were static-verified
+only — the oracle finally spoke).
+**Root cause**: Hook_SendChatDataInGame was declared `static void
+RIX_THISCALL ...(...)` — a FREE function. MSVC allows __thiscall ONLY on
+native member functions; on FUNCTION POINTER types it is legal since
+VS2015 (proof: the line-91 typedef produced no error, only line 224 did).
+**Fix (+29/-3 lines, 4 surgical hunks, nothing else touched)**:
+1. Hook redeclared with the canonical thiscall-hook trampoline:
+   RIX_HOOKCC = __fastcall (MSVC) / __attribute__((fastcall)) (MinGW)
+   + dummy 2nd parameter (void* /*edx*/). ABI identical to the thiscall
+   slot the game calls: ECX=self (fastcall arg 1), EDX=scratch (arg 2,
+   thiscall callers never set it), text/flag on stack, callee-cleans
+   both conventions ("ret 8"). Works on MSVC AND MinGW x86.
+2. RIX_THISCALL macro now documented as FUNCTION-POINTER-TYPES-ONLY
+   (long comment: the C3865 rule + why line 91 is legal).
+3. #define _CRT_SECURE_NO_WARNINGS 1 before includes (fopen/strncpy
+   C4996 noise at /W4 silenced; no /WX in the vcxproj — never an error).
+4. Header comment "Fix S83" note.
+**Verification**: scripts/s83_verify.py 25/25 (brace/paren balance, ZERO
+__thiscall-on-free-function left, exact trampoline signature, pass-through
+call (self,text,flag) intact, diff-vs-S80 removals == exactly the 3
+replaced lines, 7/7 engine.dll symbol names, thunk/stub/SEH/IAT constants
+intact). NEW capability: g++ -fsyntax-only + scripts/winstub/windows.h +
+sed-transform of __try/__except = real-compiler parse on Linux (exit 0,
+-Wall -Wextra clean apart from expected x86-attribute-ignored warnings on
+x64). Still NO MSVC in the sandbox — the user's VS 2026 is the oracle.
+**Known limitation registered**: the MinGW path CANNOT compile rixgm.cpp
+as-is: GCC has no MS SEH (__try/__except in SendInGameChat, S80 legacy;
+the naked thunk is already _MSC_VER-guarded). User is on MSVC v145, so
+the fallback stays dormant — guard it with #if defined(_MSC_VER) before
+ever relying on build-mingw.bat.
+**Delivery**: RiXGames-GMDLL-C3865FIX-S83.zip (src/rixgm.cpp + 2-line fix
+in LEEME-VS2026-COMPILAR.txt + LEEME-S83-C3865-FIX.txt + scripts/
+s83_verify.py + scripts/winstub/windows.h + memory updates). NO game
+files touched; .sln/.vcxproj/.def/.ini/build.bat untouched.
+**Pendiente**: user re-runs build.bat -> build\Release\Buddy2.dll (MD5 on
+screen) -> FASE 1 acceptance (RiXGM.log "fase1 ready" -> in-match chat
+line logged -> F7 announce visible) -> then FASE 2 HUD / FASE 3 lobby
+chat + frames (protocol dict ready) / FASE 4 creature spawn.
+
+---
+
+## S83b — 2026-12-07 — USER BUILD VERIFIED + DLL identity (no code changes)
+**User**: uploaded 2 DLLs asking "con el buddy2 ya tengo los comandos gm?"
+  upload/Buddy2.dll  130560 B md5 7fe149cd17a3a4f7b03294d22cd5b251
+  upload/buddy2.dll  189440 B md5 30aa9ac4468cc32f756593470a5d4a5c
+**Identification (pefile, scripts/s83b_identify.py)**:
+- Buddy2.dll (UPPERCASE) = THE USER'S RiXGM BUILD: link time 2026-12-06
+  21:41 UTC (one minute after the S83 zip landed), x86, exports
+  CreateBuddy2 BY NAME, imports ONLY kernel32(82)+user32(1) exactly per
+  the S81 vcxproj, sections .text/.rdata/.data/.fptable/.rsrc/.reloc,
+  ALL FASE-1 markers present (RiXGM.log/.ini, Buddy2_orig.dll,
+  "[RiXGM] modo GM activo", "fase1 ready", "ingame-chat",
+  "buddy_orig loaded").  => C3865 FIX CONFIRMED WORKING: FASE 1 IS
+  COMPILED. S83 acceptance step 1/4 DONE (compile).
+- buddy2.dll (lowercase) = the ORIGINAL game DLL (link 2012-11-07,
+  WS2_32 x23 imports = buddy chat networking, zero RiXGM strings).
+**Answer given**: NO GM commands in FASE 1 — it is the FOUNDATION (chat
+hook + logging + CNet capture + F7 announce hotkey). GM commands =
+FASE 2 ("/rix ..." command parser on the working hook), FASE 3 (lobby
+chat/frames), FASE 4 (creature spawn). Quick-win told to user: the
+server already parses "/" chat commands with NO dll needed (/observer
+/observador /spectator /avanzar /aviso /servidor /roominfo /addbot) —
+requires DB user.Authority + server ini [GM] Enabled=1 (dict lines
+77-82, 100-108).
+**Pendiente**: FASE 1 in-game acceptance steps 2-4 (install: original ->
+Buddy2_orig.dll + build Buddy2.dll + RiXGM.ini in Bin\; RiXGM.log
+"fase1 ready"; in-match chat line logged; F7 announce visible). Then
+FASE 2 command parser.
+**Delivery**: RiXGames-GMDLL-BUILDOK-S83b.zip (memory only — no code,
+no game files).
+
+---
+
+## S83c — 2026-12-07 — user fear "I lose the chat?" -> doc gap fixed (no code)
+**User**: "espera!! pero si el buddy chat... eso es el chat del juego. Si eso
+lo descompone no podre usar el chat no?" — fear that the Buddy2 proxy kills
+the game chat. Answered NO with the S80 design facts; the doubt revealed a
+documentation gap: LEEME-RiXGM-INSTALAR.txt explained the mechanics but not
+the TWO-CHAT distinction upfront.
+**Fix**: new section "NO PIERDES NINGUN CHAT - POR QUE" at the TOP of
+LEEME-RiXGM-INSTALAR.txt (right after QUE ES ESTO): proxy vs destructive
+replacement, jmp pass-through to Buddy2_orig.dll, the two chats (buddy
+social -> Buddy2.dll proxy; MATCH chat -> CNet::SendChatDataInGame in
+engine.dll, NOT Buddy2 at all — hook is pass-through observe+forward),
+safety nets (missing orig => only buddy window dies, 10-s rollback,
+zero disk modifications). No code changed.
+**Lesson**: install docs for game-modding tools must preempt the #1 fear
+("will this break my game?") BEFORE the steps; mechanics sections alone
+do not reassure.
+**Delivery**: RiXGames-GMDLL-CHAT-DOC-S83c.zip (LEEME-RiXGM-INSTALAR.txt +
+memory). NO code, NO game files.
+
+## S84 — FASE 1 CRASH SOLVED: rix.exe self-integrity exit-guard
+**User report**: installed the compiled Buddy2.dll (+ original renamed to
+Buddy2_orig.dll) -> "se cierra de una el juego" (instant close, no dialog).
+Also asked whether GM commands live client-side with server validation.
+
+**Root cause (100% static-RE verified, no Windows needed)**:
+rix.exe has a live CMD5CheckSum self-integrity system: checker fn 0x43EA10
+MD5s Bin\ DLLs + XFS files against a baked .rdata table (Bin\Buddy2.dll ->
+expected MD5 A03A9A44...); six call sites (0x426A4D/0x4273E3/0x42A0EC/
+0x42A6FF broker-login + 0x589866/0x59E8C3 startup-init) compare the result
+and kill with SILENT MSVCR100!exit(1) (0x426A8B-91; second gate 0x426AA6 via
+0x43F2B0). Replacing Buddy2.dll trips it. The "IAT Check - 0x00400000/1"
+strings turned out to be save.dat/rakion.bin EXISTENCE checks (MessageBox +
+exit), not anti-hook; NO anti-IAT-hook check exists (Raiber's .raib call
+redirect survives). FASE-1 loader mechanics were perfect: rix.exe imports
+CreateBuddy2 BY NAME (IAT 0x5FE010), original exports ordinal 1 by name,
+call site 0x4907B9 is cdecl 1-arg (caller cleans at 0x4907D2), nobody else
+imports Buddy2.dll, original has no self-load strings xrefs.
+
+**Fix delivered (S84)**: integrity exit-guard in rixgm.cpp — installed in
+DllMain (guaranteed before any check runs): rix.exe IAT slots 0x5FEE98
+(exit) / 0x5FED04 (_exit) -> Guard_exit/Guard_uexit; non-zero code = log
+caller VA + RETURN (the check's success path continues); zero = forward to
+the real CRT (normal shutdown intact). Install is build-verified (slot must
+equal GetProcAddress(crt,"exit")) and has an ini kill-switch
+([integrity] exit_guard). RiXGM.ini gained the [integrity] section.
+Verification: scripts/s84_verify.py 23/23 (guard + full S80-S83 regression
++ g++ -fsyntax-only; winstub extended with GetModuleHandleExA).
+RE toolkit saved: scripts/s84_client_scan.py + s84b/c/d/e/f/g.py.
+Memory: DICCIONARIO-CLIENTE-RIX.txt §12 (full integrity map), CACHE.md §15,
+LEARNING.md S84.
+
+**Also answered**: GM commands are SERVER-side (user.Authority in DB +
+[GM] ini + GmOperationAllowedIps); like /observer, the client just sends
+chat text. The DLL (FASE 2 /rix) will be a command launcher/QoL, not a
+power source; server-side "/" commands work TODAY without any DLL.
+
+**Next**: user rebuilds (build.bat), reinstalls, expects either a clean
+start or RiXGM.log lines "integrity-guard: exit(1) intercepted, caller
+0x...". If login is rejected by the fingerprint policy ->
+.\servidor.ps1 approve-fingerprint <md5>. THEN FASE 1 acceptance steps
+2-4 (chat log line + F7) -> FASE 2 (/rix parser on the existing hook).
+
+## S85 — 2026-12-07 — "me saco apenas entre a la seleccion" SOLVED (3 root causes)
+**User report**: S84 build installed, game reaches the server/character
+selection and closes. RiXGM.log (uploaded) shows: FASE-1 init perfect in
+every run, exit-guard ON, exit(1) intercepted at caller 0x426AAE (kill #2,
+once, exactly at selection time), and — the smoking gun —
+"buddy_orig MISSING / buddy_orig=0x00000000" in EVERY run.
+
+**Root causes (all verified by fresh static RE, scripts s85*.py)**:
+1. INTEGRITY KILL (real): the "second check" 0x43F2B0 (called at all 4
+   broker-login connect sites 0x426A9D/0x42753C/0x42A24C/0x42A857; body
+   spans 0x43F2B0..0x440B2C, plain ret, ecx=checker obj) builds 18
+   {full-path, expected} pairs from the baked .rdata table
+   (file 0x201274..0x201704) and hands them to verdict 0x43DF00.
+   0x43DF00 walks the 0x38-byte pairs: 0x43DCD0 MD5s the file on disk
+   (CreateFileA/GetFileSize/malloc/ReadFile; missing file -> empty string
+   -> also fails) and compares via 0x440BE0 strncmp + length equality.
+   ANY mismatch -> AL=0 -> caller does push 1; call [exit] (0x426AA8).
+   THE OBFUSCATION (solved live): expected = swapTuples(baked) where
+   swapTuples swaps s[i]<->s[i-2] for i=2,5,8..<32 (an INVOLUTION).
+   PROOF: swapTuples("A03A9A44CC8623C57F9567435A0A4D5C") ==
+   30AA9AC4468CC32F756593470A5D4A5C == MD5(user's original buddy2.dll).
+   So the original always passed; our compiled DLL (7FE149CD...) never.
+   (This also closes the S83b open question: the user's 2012 buddy2.dll
+   IS the expected file — the table entry was simply obfuscated.)
+2. S84 GUARD ABI BUG: the guards were __cdecl and RETURNED from a call
+   site compiled as noreturn (`push 1; call [exit]`, caller never cleans)
+   -> every swallow left ESP 4 bytes short for the rest of the connect
+   function. Guards are now __stdcall (ret 4) -> swallowed kill returns
+   with the stack exactly as the pass path expects.
+3. BUDDY_ORIG NEVER LOADED: bare-name LoadLibraryA("Buddy2_orig.dll")
+   searches the EXE dir/CWD, not necessarily our DLL's folder ->
+   CreateBuddy2 fell back to the NULL stub -> buddy object NULL ->
+   crash at the buddy UI init (selection/lobby). Now loaded by FULL PATH
+   derived from our own module (GetModuleFileName + LoadLibraryExA +
+   LOAD_WITH_ALTERED_SEARCH_PATH), with GetLastError logged, and the
+   naked thunk logs when CreateBuddy2 is invoked without the orig.
+
+**The S85 FIX (rixgm.cpp, version 1.1-fase1)**:
+- PRIMARY — honest pass: at DllMain (before any check can run) rewrite
+  the 32 baked chars at rix.exe VA 0x60136C with
+  swapTuples(MD5(our own file on disk, uppercase hex)). The embedded
+  RFC-1321 MD5 is compiled+verified against Python hashlib (44/44 checks
+  in scripts/s85_verify.py, incl. padding edges 55..65/127/128 and a
+  chunked file hash). Verified-then-written: retail baked value + the
+  "Bin\Buddy2.dll" path string at 0x601390 are content-checked first;
+  build mismatch -> SKIPPED + logged (guard still covers). Ini gate
+  [integrity] patch_buddy2_hash=0. Rebuild-proof (self-hash at runtime).
+  Memory-only: disk MD5s unchanged, huella unchanged (it hashes the 9
+  name-only DLLs + XFS, not this 18-entry table) — no server approval.
+- Guard ABI fix (above), orig path fix (above), NULL-stub logging thunk,
+  version bump, winstub extended (CreateFileA/ReadFile/LoadLibraryExA/
+  GetLastError), s85_integrity_deep/b/c/d/e/f/g/h/i.py RE toolkit saved.
+
+**Corrected S84 map (the dictionary §12 had wrong function spans)**:
+0x43EA10 = the FINGERPRINT/huella builder (9 name-only DLLs + XFS),
+span ~0x43EA10..0x43F2AF; 0x43F2B0 = the file-hash check (18 entries,
+span 0x43F2B0..0x440B2C, ends `ret`); 0x43DF00 = the verdict
+(thiscall, ret 4, resets obj+0x54=0 on the pass path); 0x43DCD0 = the
+per-file MD5; 0x43E4B0 = the swapTuples expected transform;
+0x440BE0 = strncmp helper; 0x441D20 = pair-list push (0x38 stride).
+
+**Next**: user rebuilds (build.bat), reinstalls (Buddy2_orig.dll next to
+the new Buddy2.dll), expects in RiXGM.log: "integrity-hash: ... patched"
++ "buddy_orig loaded: CreateBuddy2=0x..." and NO exit(1) at selection.
+Then FASE 1 acceptance (in-match chat line + F7 announce) -> FASE 2.
+**Delivery**: RiXGames-GMDLL-SELECTIONFIX-S85.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S85-INSTALAR.txt + WORKLOG; memory updated in repo).
+
+## S86 — 2026-12-07 — FASE 2: the /rix COMMAND CONSOLE (delivered, pending in-game test)
+**User message**: "ok funciono la fase 1 podemos ir a la fase 2" (S85 build works:
+no crash at selection, FASE 1 chat hook + F7 announce accepted).
+
+**RE performed (server decomp, feeds the design + docs)**:
+- Op_FieldChat (WorldHandlers.cs, opcode 71 = THE consumer of our hooked
+  client path SendChatDataInGame): parses slash commands IN-MATCH:
+  /observador|/observer|/spectator -> ToggleGmObserver (user.IsGm);
+  /aviso -> notice as player (Authority>=2); /servidor -> notice as server
+  (Authority>=3); /addbot <facil|...|count>; else IsSlashCommand(text)
+  -> STARTS WITH '/' = SILENTLY DROPPED (return, no broadcast, no error).
+  Guards: GameText.ByteCount>=129 -> Disconnect(128); user.Status must be
+  2..3 else Disconnect(127); ModerateChat filter.
+- Op_ChannelChat (opcode 34, lobby/channel): /roominfo, /avanzar, /aviso,
+  /servidor, /addbot + same IsSlashCommand swallow.
+- IsGm => Authority > 0 (DB user table); GmAuthorization.IsAllowed:
+  auth>=1 read/query, >=2 notice+write, >=3 server-notice/lock; gated by
+  worldserver.ini [GM] Enabled + GmOperationAllowedIps (WorldConfig.cs 296-300).
+- KEY ARCHITECTURE FACT: client-swallowing "/rix ..." is EXACTLY what the
+  server does with unknown "/" lines anyway -> zero interference, the /rix
+  prefix can never collide (it is dropped server-side if it ever leaks).
+
+**The FASE 2 build (rixgm.cpp 1.2-fase2)**:
+- Parser: pure block RIX_CMD_PURE_BEGIN/END (RixCmdLine{cmd[24],rest[224]},
+  RixLowerAscii, RixEqI, RixParseLine: case-insensitive prefix, whole-token
+  boundary ("/rixfoo" is not ours), leading blanks tolerated, RAW rest
+  bytes preserved) — extracted VERBATIM by scripts/s86_verify.py and unit
+  tested on Linux (18 vectors: boundaries/case/tabs/overflow-23-cap/
+  rest-223-cap/raw-rest).
+- Dispatch RixTryCommand runs FIRST in the hook: consumed lines never call
+  the original send (server never sees them); every command logged as
+  "rix-cmd: ...". Commands: help|ayuda, ver|version, status|estado, echo,
+  announce|anuncio, f7 <texto> (sets+persists announce_text via
+  WritePrivateProfileStringA), repeat <1-5> <texto>, log on|off|si|no,
+  reload|recargar, macros, m1-m5, unknown -> help hint. Bare "/rix" = help.
+- Feedback: RixReply("[RiXGM] %s", ...) via the VERIFIED SendInGameChat
+  path (same as F7; server echoes it back as room chat). body[112]+line[128]
+  keeps every line <= 120 bytes (server Disconnect(128) at 129+; cap also
+  enforced in SendInGameChat for announce/repeat/macros).
+- Hardening: hook pass-through now falls back to g_pfnOrigIatChat if
+  GetProcAddress failed (never a NULL call); CNet instance refreshed on
+  every hook call (was capture-once); g_bHashPatched captured for status.
+- ini: [commands] enabled/prefix (default /rix, case-insensitive, <=23
+  chars) + [macros] m1..m5 (<=95 bytes each, sent raw by /rix mN). All
+  rixgm.cpp literals + RiXGM.ini now pure ASCII (6 FASE-1-era em dashes
+  in log literals replaced with '-'; em dash in MSVC-without-/utf-8
+  sources = CP1252 mojibake).
+- Scope documented: IN-MATCH chat only; lobby chat = FASE 3. /rix is a
+  client-side QoL console, NOT a GM power source (server validates
+  Authority/[GM]/AllowedIps; /observer /aviso /servidor /addbot work
+  TODAY from a GM account with zero DLLs).
+
+**Verification: scripts/s86_verify.py 40/40 ALL PASS** (structure, ASCII,
+pure-block unit tests, MD5-vs-hashlib regression, S84/S85 structure
+regression, g++ -fsyntax-only full file with winstub; winstub gained
+WritePrivateProfileStringA).
+NOTE (tooling): the sandbox Python changed since S85 (3.12.16) — the
+s85-style f'{bal["("]}' lines broke (my own typo'd variant
+f'{bal["("}' missing the ']' exposed how brittle those are; all such
+checks rewritten as % formatting and moved to `src` — the S85 habit of
+searching string content in the string-stripped `code` variable was a
+latent bug class, now corrected).
+
+**Delivery**: RiXGames-GMDLL-FASE2-S86.zip (rixgm.cpp + RiXGM.ini +
+LEEME-S86-INSTALAR.txt + memory + s86_verify.py + winstub).
+**Next**: user rebuilds (build.bat), in-match acceptance: /rix ver ->
+"[RiXGM] 1.2-fase2 ..." line in chat; /rix echo hola; /rix m1; /rix
+status; RiXGM.log "rix-cmd:" lines. Then FASE 3 (lobby SendChat hook ->
+/rix works in channel too + gmkeys) or FASE 4 (creature spawn).
+
+## S87 — 2026-12-07 — FASE 2 display bug SOLVED: SendChatDataInGame is TRANSMIT-ONLY (delivered 1.3-fase2b)
+**User report**: "aparece en el log pero no en el juego" (RiXGM.log
+attached: /rix ver|echo|help all ran, "send-chat ok" logged, nothing in the
+chat window; F7 announce same).
+
+**RE performed (engine.dll repo copy AE5791BC == user's live DLL, 6 scripts
+s87_engine_chat_re / s87b_deep_branches / s87c_pcm_xrefs / s87d_pcm_
+semantics / s87e_strings_refs / s87f_callers / s87g_shell_decl)**:
+1. CNet::SendChatDataInGame (export RVA 0x117A30) FULLY disassembled:
+   builds CNetMessage [mySlot(1, FieldInfo+0x75E6)][flag(1, arg2)]
+   [len(1)][text]; branch A: if global 0x3630FEC0->[0x28]!=0 (server link
+   present) -> fn 0x361D8560(this, 0x30E, msg) wraps [type:2][payload] and
+   ships it through a VIRTUAL comm interface (broker relay, type 782); then
+   fn 0x361D8670(slot) = FieldInfo->slots[slot].0x179 -> if !=0 RETURN
+   (relay-only mode). Branch B: P2P loop over FieldInfo->slots
+   (+0x142, stride 0x5D5, 20 slots) state==3 -> CNet::SendData_Unreliable
+   per slot, EXPLICITLY SKIPPING MY OWN SLOT. => TRANSMIT-ONLY: never draws
+   anything locally; your own typed line is drawn by the rix.exe chat box.
+   THE root cause of the invisible replies (tested alone -> nobody drew them).
+2. CSessionState::PrintChatMessage
+   (export ?PrintChatMessage@CSessionState@@QAEXKABVCTString@@0@Z RVA
+   0x122B50) FULLY decoded: void __thiscall (DWORD mask, CTString& sender,
+   CTString& text) ret 0xC; 'this' NEVER read (no ecx save, no member
+   access); mask==0 -> line=sender verbatim, mask!=0 -> append
+   GetPlayerName of every player with bit i set (", " separated, global
+   0x363316A8 +0x18 array, stride 0x100). Then: g 0x36331844
+   (shell "user CTString cmd_strChatSender") = dup(line); g 0x36331848
+   ("user CTString cmd_strChatMessage") = dup(text); if cmd_cmdOnChat
+   (persistent shell CTString at 0x3633184C) != "" -> _pShell->Execute
+   (it); if text != "" -> CPrintF("%s: ^o^cFFFFFF%s^r\n", sender, text);
+   g 0x3633173C (line counter)++. Engine chat display = shell symbols +
+   cmd_cmdOnChat + console line. Declared at engine init 0x36107B56
+   ("persistent user CTString cmd_cmdOnChat;").
+3. Server cross-check: Op_FieldChat BroadcastField(71, [seat][CString])
+   has NO 'except' -> includes the sender (so echo-dedup theory is not
+   needed: the missing display is fully explained by transmit-only).
+4. No module imports PrintChatMessage (engine internal indirect or dead
+   in retail; Rakion UI likely draws received opcode-71 frames itself via
+   FieldInfo::GetCharacterName import 0x5FE084). CPrintF exported
+   (?CPrintF@@YAXPBDZZ) and imported by rix.exe 0x5FE588 + entitiesmp +
+   gamemp + gameguimp = the classic console path.
+
+**The fix (rixgm.cpp 1.3-fase2b)**:
+- NEW display half: RixPrintLocal(sender, text) -> builds the two CTStrings
+  with the exported ctor (??0CTString@@QAE@PBD@Z, dtor ??1...), calls
+  PrintChatMessage(cnet-as-dummy-this (unused by RE), mask=0, sender, text)
+  under SEH, CPrintF fallback on SEH/missing. NOTHING transmitted: the
+  line exists only on the GM's screen.
+- RixReply -> RixPrintLocal("[RiXGM]", body): ALL console replies local.
+- SendInGameChat: flag now g_dwChatFlag (mirrors the last REAL flag seen
+  by the hook, default 1 - the value every observed real line uses; the
+  flag travels inside the datagram). Announce/repeat/macros/F7 still
+  transmit + echo locally ("anuncio"/"repeat"/"macro" sender, ini
+  [commands] echo_local=1).
+- /rix test NEW: one line per path (PrintChatMessage / CPrintF / field
+  transmit) for field diagnostics.
+- ini [commands] local_print=1 (kill switch -> CPrintF) + echo_local=1.
+- API table now STORES CTString ctor/dtor (was NULL/NULL logged-only) +
+  PrintChatMessage + CPrintF; ready log line prints localPrint state.
+
+**Verification: scripts/s87_verify.py 45/45 ALL PASS** (structure, ASCII,
+pure-block 17 vectors regression, S85 MD5 regression, S84/S85 structure,
+g++ -fsyntax-only winstub). Winstub synced from the S86 delivery (repo copy
+had missed WritePrivateProfileStringA).
+
+**Delivery**: RiXGames-GMDLL-FASE2B-S87-DISPLAYFIX.zip (rixgm.cpp +
+RiXGM.ini + LEEME-S87-INSTALAR.txt + s87 RE/verify scripts + winstub +
+memory).
+**Next**: user rebuilds (build.bat), in-match: /rix test (expect the 2
+local lines IN THE CHAT WINDOW + TX in the log), /rix ver, /rix announce
+with a 2nd account to confirm the broadcast, then FASE 3 (lobby SendChat)
+or FASE 4.
+
+---
+
+## S88 — display round 2: measure the console, verify every print (2026-12-07)
+
+**User feedback**: v1.3 log uploaded ("aqui esta"): 4x "local-print ok
+(PrintChatMessage)" + zero visible effect. The PCM call runs, nothing
+shows. Needed the REAL display source.
+
+**RE (engine.dll + gamemp.dll + rix.exe, scripts s88a..s88i)**:
+1. In-match chat box = ENGINE CONSOLE mirror. gamemp.dll's ChatWindow
+   (RTTI .?AVChatWindow@@, csComponent/UIToolKit base — vtable 0x100452BC,
+   COL 0x1004BAE4, VA-style RTTI) renders CON_GetLastLine(i) lines with
+   CDrawPort::PutText (renderer 0x1000CAA0: state machine on
+   [game+0x28], "ETRSsay: " input line + history loop; fader 0x1000D0A0
+   uses CON_NumberOfLinesAfter; "Croteam Messenger" MP HUD 0x1001C440).
+   Renderers are VIRTUAL (no direct callers) — called via the UIToolKit
+   component tree.
+2. CPrintF (engine+0x2DDC0): formats then _pConsole->AddString — with a
+   HARD NULL GATE at engine+0x2DDE3: _pConsole==NULL -> silent no-op.
+   All CON_* APIs null-guard too (CON_GetLastLine -> "", NumLinesAfter
+   -> 0). => "runs fine + never shows" is the exact signature of a dead
+   console. Engine init CREATES the console (mov [0x3631DC9C],eax at
+   engine+0x920C; also Initialize call +0x2DE90; shutdown nulls it at
+   engine+0xA2F8) — so the live value decides, not the statics.
+3. CConsole::AddString (engine+0x2DC70): single-lock, log mirror at
+   0x3631DCA0/0x3631DCA8, printf when dedicated, char-by-char copy into
+   the line buffer with \r\n splitting (NewLine 0x3602DBF0), and an
+   optional print CALLBACK at 0x3631DCA4.
+4. gamemp shell commands: Say(CTString)@0x1000F4B0 = SayFromTo(-1,-1,
+   text)@0x1000F4D0 -> both are _pNetwork->SendChat(from,to,text) thunks
+   (IAT 0x1003F2E0) — TX, not display. GetLanguageStr imported from
+   EntitiesMP (language table, "ETRS..." keys); rix.exe 0x4B17C0 uses
+   GetLanguageStr(0x30E) — the "0x30E" there is a language ID, NOT the
+   chat opcode (the real 0x30E is pushed by SendChatDataInGame at
+   engine+0x36117AF9 only).
+5. InfoMessage (engine+0x319D0): VPrintF -> CPrintF("%s\n") +
+   MessageBoxA(NULL, text, Translate("ETRSInformation"), 0x12040) — a
+   real windows popup + console line. WarningMessage@0x31920 similar.
+6. CON_GetLastLine@0x2DAD0: cdecl, CTString by value (sret first), iLine
+   0=newest; CConsole::GetLastLine@0x2D9A0 reads the ring buffer, returns
+   StringDuplicate (caller owns -> CTString dtor).
+7. Nobody imports/calls PrintChatMessage (engine+rix+entitiesmp+gamemp
+   scanned: no IAT import, no E8, no GetProcAddress string) — the
+   received-chat caller is presumably UIToolKit.dll (NOT in repo) which
+   also owns csComponent. => requested the user's Bin\UIToolKit.dll for
+   S89 if the console turns out dead.
+8. rix.exe imports CPrintF@0x5FE588 (63 debug call sites), CTString::
+   PrintF@0x5FE52C, WarningMessage@0x5FE31C, CreateMasterGolem,
+   CSessionState::HandleMessage@0x5FE08C — game-mode glue lives in the
+   exe; golem strategy notices are exe-initiated TX through the same
+   SendChatDataInGame (that's the "Let's move to our territory..." line
+   the hook sees — NOT an echo of anything).
+
+**Fix (rixgm.cpp 1.4-fase2c)**:
+- API table + _pConsole exported global read at init (LIVE value logged:
+  "console ALIVE" / "NULL -> CPrintF no-op, display dead").
+- RixConsoleGetLine/RixLogConsoleState/RixConsoleHasText: SEH-guarded
+  console introspection (CON_GetLastLine 0..1, CON_NumberOfLinesAfter
+  3600s/5s, cmd_cmdOnChat probe at engine+0x33184C — the PCM shell
+  trigger; if the UIToolKit chat registered a feed we SEE the command
+  string in the log).
+- RixPrintLocal self-verifies: after PCM, re-reads the console and logs
+  "local-print VERIFY: line IS/NOT in the engine console".
+- /rix test battery T0..T3 (PCM, CPrintF direct, InfoMessage popup
+  hammer, TX) with console dumps around it; /rix con dumps 6 lines;
+  /rix status shows console health; help updated.
+- Hook logs the caller return address per ingame-chat line (chat-box
+  site vs golem sites); RIX_RETADDR macro moved to the top (was S84
+  section), no duplicate defines.
+- New ini comments only (no new keys).
+
+**Verification: scripts/s88_verify.py 31/31 ALL PASS** (structure, new
+symbols/table slots, live-read code, self-verify strings, T0..T3
+battery, /rix con, caller logging, ASCII, pure-block S86 regression
+vectors, S85 MD5 regression, g++ -fsyntax-only with winstub extended
+with an SEH __try/__except shim — synced to both winstub copies).
+
+**Delivery**: RiXGames-GMDLL-FASE2C-S88-DISPLAYDIAG.zip (rixgm.cpp +
+RiXGM.ini + LEEME-S88-INSTALAR.txt + s88 RE/verify scripts + winstub +
+memory).
+**Next**: user runs /rix test (watch for the T2 popup) + /rix con, sends
+RiXGM.log (and ideally Bin\UIToolKit.dll). Decision tree: console ALIVE
++ VERIFY=IS -> render-side fix (UIToolKit chatbox analysis); console
+NULL -> create/console-alternative route via UIToolKit's own chat
+component.
