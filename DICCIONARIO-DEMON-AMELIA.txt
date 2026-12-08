@@ -1,0 +1,206 @@
+===============================================================================
+ DICCIONARIO-DEMON-AMELIA.txt — RAKION v925 (RiX) + v1085 (RIS) — Session S101
+ Demon Amelia: everything identified, byte-precise (Golden Rule #10)
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 1. WHAT "DEMON AMELIA" IS (from the 1085 client, binary-proven)
+-------------------------------------------------------------------------------
+ The Rakion International 1085 (RIS_Ver190715, Inno 5.4.2) contains a whole
+ Amelia class family in EntitiesMP-1085.dll (8,497,664 B, md5 8cd7b5f1...):
+
+   class               class_id  record(rva1085)  slot(1085)  model
+   CNpcAmelia            0x192C   0x74FD98                     (healer root)
+   CNpcAmeliaAttribute   0x192F   0x74FE38
+   CNpcAmeliaBase        0x192B   0x750250
+   CNpcDaemonAmelia      0x192E   0x754B38         182 (0xB6)  Amelia_demon.SMC
+   CNpcDaemonAmeliaAttr  0x1931   0x754BF8
+   CNpcDaemonAmeliaBase  0x192D   0x754FC0
+   CNpcFallenAmeliaBase  0x1928   0x7571B8
+   CNpcFallenAmeliaBoss  0x192A   0x757DA8
+   CNpcFallenAmeliaNorm  0x1929   0x758070
+   CNpcFallenAmeliaNA    0x1930   0x758338
+
+ CNpcDaemonAmelia::Initialize (1085 @0x351E1000) writes the creature slot:
+   mov [esi+0x3920], 0xB6   <-- 1085's slot field offset 0x3920, slot 182.
+ (925 offset is 0x38AC — the layouts DIVERGE, see section 5.)
+
+ Model (1085): ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC  (EFNM wire form)
+ Sounds: SoundsSV\Npcs\Demon_Amelia\{Blood_spirit, Breath_life_of_curse,
+   Dance_of_Scythe, Struck, die, run, Idle01, Recall}.wav
+ Shared family effects: ModelsSV\npc\Amelia\Effect\{Fallen_Skull2.SMC,
+   Amelia_Light.SMC/.tex, Amelia_Shield.mdl/.tex, Fallen_Black.mdl/.tex,
+   Fallen_Madness.SMC, Amelia_pray.mdl, ...}
+ Bones (wand caster): 'Bip001 L Hand', 'Bip001 R Hand', 'Bone_Wand',
+   'Bone_WandNub'.  Anim names: standard ('Idle00','Idle01','Run',
+   'Struck_Left','Struck_Right') + attack set (Fallen_Amelia sounds:
+   Range_Attack_01..04 / Distance_Attack / Overall_Attack / Heal).
+
+-------------------------------------------------------------------------------
+ 2. THE 925 PORT DELIVERED (v53 — this session)
+-------------------------------------------------------------------------------
+ STRATEGY: the 1085's class CODE cannot be transplanted 1:1 (see section 5),
+ so v53 registers Demon Amelia as a REAL NEW CLASS in the 925 DLL with the
+ PROVEN 925 behavior (the Alistar family — v52-verified machinery) and the
+ REAL 1085 model component:
+
+ entitiesmp-v53-DEMON-AMELIA.dll  md5 b0571be0c12bfc985aa7a7f08a829356
+   base = v48 retail (aaae85aa) + v52 BullBase repair + v53 (this).
+
+ v53 GEOMETRY (all new content in the .exp2 EXTENDED TAIL, RVA 0x9BC000+;
+ .exp2 VSize/RawSize 0x13000 -> 0x25000, file 0x6EFC00 -> 0x701C00):
+   0x9BC000  VTABLE  = byte-copy of 925 Alistar vtable 0x354E425C (157 slots,
+              extent proven: followed by the 'EFNM...' string), slot[130]
+              (the Initialize override) -> 0x359BC280
+   0x9BC280  Initialize copy = Alistar's 0x35155C70 (420 B) with the slot
+              immediate 142(0x8E)@+0x0A -> 158(0x9E); 22 external rel32 calls
+              recomputed; absolutes reloc-protected (2 IAT + 2 float consts)
+   0x9BC440  factory copy = Alistar's 0x35155ED0 (116 B) with the FINAL
+              vtable imm 0x354E425C@+0x5E -> 0x359BC000 (reloc entry);
+              2 rel32 recomputed; SEH/cookie/IAT kept byte-identical
+   0x9BC4C0  static component {type=5 MODEL, id=0x192E0A, 0,
+              0x359BC530 = "ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC", 0, 0}
+   0x9BC4E0  handler array {1, 0xFFFFFFFF} (Alistar's +0x10 pattern)
+   0x9BC4F0  3 ret stubs (record tail +0x34/+0x38/+0x3C)
+   0x9BC520  "NpcDaemonAmelia\0" | 0x9BC530 model string | 0x9BC560
+              "CNpcDaemonAmelia_DLLClass\0"
+   0x9BC580  DLLClass record: props 0/0, handl 0/0, aux {0x359BC4E0,1},
+              comps {0x359BC4C0,1}, name 0x359BC520, binder 0x354C0EA0,
+              class_id 0x192E, parent 0x35635AC0 (NpcBullBase — the v52
+              chain!), factory 0x359BC440
+   0x9BC600  REBUILT EXPORT TABLE: EAT (7054), names (7054, sorted insert of
+              CNpcDaemonAmelia_DLLClass at index 6811), ords (7054). The
+              export DIRECTORY (.rdata 0x5CEEF0) repointed (5 dwords).
+              Old arrays at 0x9AA000.. stay as dead data.
+   .reloc:   NEW block {page 0x9BC000, 176 HIGHLOW fixups, 360 B} appended
+              after v52's block @file 0x6DA67C. Covers: 157 vtable slots,
+              init's 4 absolutes, factory's 5 absolutes, component +0xC,
+              record's 9 pointer fields.
+
+ CREATURE SLOT: 158 (0x9E) — free in the 925 (creaturelist 0..156, 157/158/159
+ unused; creatures.dat has 160 blocks 0..159). Summon item id: 8158 (0x1FDE).
+ 1085's own slot for DaemonAmelia is 182 — NOT usable in the 925 (160-block
+ creatures.dat).
+
+ VERIFICATION (s101_verify_v53.py, 45/45):
+   A) static: export resolves (pefile), 7054 names sorted, ordinal->EAT->REC,
+      vtable byte-identity vs Alistar (only slot 130), init/factory diffs only
+      at intended sites, all init calls resolve to original targets, record
+      fields, component, strings, v52 intact, section header, reloc blocks
+      page-sorted + within directory bounds.
+   B) mini-loader + unicorn at 2 ASLR bases (delta 0 / 0x1200000): the REAL
+      factory copy runs (new->ctor->phase1 vt->IAT->phase2 vt) and installs
+      MY vtable (relocated) in the object; vtable[130] relocates to my init;
+      MY Initialize writes [obj+0x38AC] = 158.
+   C) engine walker (Engine.dll 925 REAL code 0x36145950): finds my model
+      component (5, 0x192E0A) through MY record; unknown id -> clean NULL
+      through the whole parent chain (both bases).
+
+-------------------------------------------------------------------------------
+ 3. THE DATA PACKAGE (slot 158 / item 8158) — v53-data/
+-------------------------------------------------------------------------------
+ NpcDaemonAmelia.ecl   "Package: TFNM Bin\Entities.dll\nClass: CNpcDaemonAmelia\n"
+                        (the .ecl format is 2 lines of TEXT — the engine does
+                         GetProcAddress("<Class>_DLLClass") on Entities.dll!)
+ creaturelist.txt       + "158\tClasses\NpcDaemonAmelia.ecl" (156 lines now)
+ creatures.dat          block 158 := Alistar's block 142 (8316 B) + secondary
+                        (363 B @1330560+158*363) := 142's. md5 c259b97e...
+                        (3 trees carry creatures.dat — root DataSetup is LIVE)
+ creaturebook.xml       + <Creature ItemID="8158" />
+ items.dat              + the 8158 summon record APPENDED (the client parser
+                        walks to EOF — verified with replica_parser_cliente.py,
+                        4576 records, 8158 parses clean). Record = the 8156
+                        'Grand Paladin Angel' template with: id 8158,
+                        u32_b 8158, name "Demon Amelia", model
+                        "ModelsSV\npc\Amelia\Demon\Amelia_demon.SMC",
+                        desc "A fallen angel turned demon...". md5 7ee782dc...
+ charged_158.tex / uncharged_158.tex = copies of the 142 icons (replace with
+                        real Amelia art when available)
+ iteminfo-8158.sql      INSERT INTO iteminfo (8158, 8, 63, 1, 2, 0, 4000, ...)
+                        (type 8 creature, Class 63, shop 2, 4000 cash — like
+                        the 8156 angel boss)
+
+ USER MUST ADD (from THEIR 1085 install, into the 925 client data):
+   ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC  (+ the model's .tex/.anim deps
+   that the .SMC references — check with a hex scan of the .SMC)
+   ModelsSV\npc\Amelia\Effect\* (Fallen_Skull2.SMC etc. if used)
+   SoundsSV\Npcs\Demon_Amelia\*.wav
+ (The 1085's Rakion.xfs is XFS-encrypted — see section 6 — the user extracts
+  with their own tooling or we crack the format next session.)
+
+-------------------------------------------------------------------------------
+ 4. HOW THE ENGINE RESOLVES A CREATURE CLASS (the mechanism v53 rides)
+-------------------------------------------------------------------------------
+ 1. creaturelist.txt: <slot> -> Classes\<X>.ecl (the summon/item side).
+ 2. The .ecl (TEXT): "Package: TFNM Bin\Entities.dll" + "Class: CNpcX".
+ 3. The engine LoadLibrary("Bin\Entities.dll") + GetProcAddress(
+    "CNpcX_DLLClass") -> the CDLLEntityClass record (925 layout):
+    +0x00 props/+0x04 n | +0x08 handl/+0x0C n | +0x10 aux/+0x14 n |
+    +0x18 comps/+0x1C n | +0x20 name | +0x24 binder | +0x28 class_id |
+    +0x2C parent | +0x30 factory | +0x34/38/3C 3 tail fns
+ 4. The engine's component walker (Engine.dll ?ComponentForTypeAndID@CEntity
+    0x36145950, thiscall, ret 8): for each record: count=[rec+0x1C],
+    array=[rec+0x18]+4 (the ID field), stride 0x18, compare id; miss ->
+    parent=[rec+0x2C]; parent 0 -> NULL. Found (0x3614598B) -> type check ->
+    Obtain (engine 0x36148DB0). MODEL components: type 5, id=(class_id<<8)|seq.
+ 5. Static component records work WITHOUT any runtime builder (the v52
+    precedent + my walker emulation): point +0x0C at the EFNM-STRIPPED path.
+
+-------------------------------------------------------------------------------
+ 5. WHY THE 1085 CLASS CODE CANNOT BE COPIED 1:1 (the measured evidence)
+-------------------------------------------------------------------------------
+ - vtable ABI: COMPATIBLE (slot[68] ReceiveDamage, slot[10] SetDefaultProperties,
+   slot[15] OnInitialize... all aligned between 925/1085 — verified by
+   resolving every slot to its mangled export name in both builds).
+ - OBJECT LAYOUT: INCOMPATIBLE. 925 CNpcBase sizeof=0x39A8, 1085=0x3AC8
+   (+0x120). The creature-slot field moved: 925 [this+0x38AC] (133 writer
+   sites) vs 1085 [this+0x3920] (181 sites) — fields INSERTED mid-class.
+   The DaemonAmelia closure code uses 36 distinct offsets >= 0x39A8 (125
+   uses) that do not exist in the 925 layout.
+ - Closure census (s101_closure.py): 213 entry points -> 274 unique functions
+   (incl. import thunks), ~34.5 KB family-unique code + 1196 .rdata refs +
+   91 IAT slots. A true port = a full struct-layout translation of BOTH
+   builds (multi-session RE). v53's alias approach avoids ALL of it.
+ - The 1085 import thunks: 6-byte `jmp dword ptr [0x3559b0xx]` zones
+   (0x4b50a8+...); the family's IAT usage = 91 slots.
+
+-------------------------------------------------------------------------------
+ 6. THE 1085 XFS ENCRYPTION (Rakion.xfs) — partially decoded, NEXT SESSION
+-------------------------------------------------------------------------------
+ - The engine (both 925/1085) reads "rakion.xfs", "rakion0.xfs",
+   "Classes.xfs" via xfsMan/xFileManager (Foundation::File::Xenesis2).
+ - setXFS@xFileManager (1085 rva 0x28F00, 925 0x26A90): [i32 table offset]
+   -> seek -> [1B zsize][zlib(XFS2 64B header: 'XFS2', count@+8, 0x10000@+0x14,
+   + 'The Xenesis2 file system version 2.0.0')] -> [3B zsize][zlib(filetable:
+   name[112]+foff+comp+uc+cs... 128B entries in 1085)] — PLAIN zlib, no crypto
+   in setXFS.
+ - The 925's iXFS-editable files (datasetup.xfs/classes.xfs) = XFS2 plain.
+   The 1085's Rakion.xfs + fetch\868_*.xfs are WHOLE-FILE ENCRYPTED: first
+   dword 0x574E000C (identical across files!), data pattern (byte,0x00)
+   words. The cipher lives in the xDeviceFile-derived class created by
+   xFileManager's file_system enum 1 factory (1085 rva 0x361C9A90 -> vtable
+   0x36301C58; load=0x361C9960 -> 0x361FAE70 -> 0x36200440 block-cache
+   reader). There are 8 x 256-dword cipher tables at 0x362FE9D0..0x363005D0.
+   (Not yet cracked — the models/sounds stay locked until it is. The 925's
+   own data was extracted by the user with their tools.)
+ - MEGA re-download recipe (S100-verified + this session): API
+   [{"a":"g","g":1,"p":HANDLE}], key = k[0:16]^k[16:32], AES-128-CTR,
+   keystream block = k[16:24] || BE64(block_index) (verified against the
+   meganz SDK source: setint64 = BIG-endian, the counter is the ABSOLUTE
+   position — chunking only affects MACs). Parallel downloader:
+   scripts/mega_parallel_dl.py (16 MiB pieces, resumable, URL auto-refresh).
+
+-------------------------------------------------------------------------------
+ 7. FOLLOW-UPS (ordered)
+-------------------------------------------------------------------------------
+ 1. In-game test of v53 (the P1-P6 checklist in LEEME-S101).
+ 2. The user adds the Amelia model/sound files from their 1085 install (list
+    in section 3); or we crack the XFS cipher (section 6) and extract them.
+ 3. items.dat: the 8158 record is APPENDED — if the shop doesn't list it,
+    we insert it next to the other 81xx records (a rebuild, not append).
+ 4. The TRUE class-code port (section 5) if the user wants 1085-exact
+    behavior (the wand ranged attacks, the 26 state handlers): a multi-
+    session struct-translation project. All the census data is in this file.
+ 5. creaturebook.xml may also need the CELLS BOOK page data (check the
+    in-game UI after install).
+===============================================================================

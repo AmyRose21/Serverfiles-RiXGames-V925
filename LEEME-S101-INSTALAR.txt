@@ -1,0 +1,113 @@
+==========================================================================
+ RiXGames  entitiesmp-v53-DEMON-AMELIA.dll  (S101)
+ DEMON AMELIA — la criatura del cliente 1085 — AHORA EN TU 925
+==========================================================================
+
+QUE HAY EN ESTE PAQUETE
+-----------------------
+1. entitiesmp-v53-DEMON-AMELIA.dll  -> EL DLL (v53 = v48 + v52 + Amelia)
+2. datasetup/                       -> los 7 archivos de datos (slot 158)
+3. DICCIONARIO-DEMON-AMELIA.txt     -> TODO lo aprendido (regla de oro #10)
+4. LEEME-S101-INSTALAR.txt          -> este archivo
+5. MANIFEST-MD5-v53.txt             -> los MD5 de todo
+6. memory/ + scripts/               -> memoria del proyecto + procesos
+
+QUE SE CONSTRUYO (resumen)
+--------------------------
+El cliente internacional 1085 contiene a la familia Amelia COMPLETA en su
+EntitiesMP.dll: NpcDaemonAmelia (clase id 0x192E, slot 182, modelo
+"ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC", varita, ataques a distancia).
+
+El codigo de esa clase NO se puede trasplantar 1:1 (el layout de campos de
+CNpcBase cambia entre 925 y 1085 — el slot de criatura se movio de +0x38AC a
++0x3920; el diccionario tiene la evidencia completa). Lo que SI se puede —
+y esta hecho — es registrar a Demon Amelia como una clase NUEVA real en tu
+925 usando la maquinaria 100% probada de Alistar (la misma que arreglamos
+en v52) y apuntando al MODELO REAL de Amelia del 1085:
+
+  - Nueva clase "NpcDaemonAmelia" (id 0x192E, hija de NpcBullBase = la cadena
+    que v52 dejo sana) con su vtable (copia exacta de la de Alistar, 157
+    slots), su fabrica y su Initialize — que escribe el SLOT 158 en vez de 142.
+  - Componente de modelo estatico {tipo MODELO, id 0x192E0A,
+    "ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC"} — el mismo mecanismo del
+    registro estatico del v52, verificado emulando el walker REAL del Engine.
+  - Export nuevo "CNpcDaemonAmelia_DLLClass" (el engine resuelve las clases
+    por GetProcAddress desde el .ecl de texto — verificado con pefile).
+  - Todo el contenido nuevo vive en la cola extendida del .exp2 (0x9BC000+)
+    con 176 reubicaciones nuevas: ASLR-safe, .text/.rdata intactos.
+  - Verificacion automatica: 45/45 (estatica + emulacion unicorn en 2 bases
+    ASLR + el walker del Engine.dll real). Scripts/s101_verify_v53.py.
+
+DATOS: slot 158 (libre en tu 925 — tu creaturelist usa 0..156), item 8158.
+El bloque de stats de creatures.dat = clon del de Alistar (142). El registro
+8158 de items.dat = plantilla del 8156 con nombre/modelo/descripcion de
+Amelia (el parser del cliente lee hasta EOF — verificado).
+
+==========================================================================
+ 1. INSTALACION
+==========================================================================
+ 1. Cierra el juego y el servidor.
+ 2. CLIENTE: renombra Bin\EntitiesMP.dll a EntitiesMP.dll.bak y copia
+    entitiesmp-v53-DEMON-AMELIA.dll como Bin\EntitiesMP.dll.
+    (El mismo archivo sirve para el SERVIDOR: son el mismo binario.)
+ 3. CLIENTE (carpeta DataSetup o donde tengas creaturelist/creatures):
+    - creaturelist.txt   (reemplaza; tiene la linea "158" nueva)
+    - creatures.dat      (reemplaza; bloque 158 = stats de Alistar)
+    - items.dat          (reemplaza; registro 8158 agregado)
+    - xml\creaturebook\creaturebook.xml  (reemplaza; +8158)
+    OJO: creatures.dat existe en 3 arboles — el DataSetup RAIZ es el que
+    lleva el estado VIVO (regla #17 de siempre).
+ 4. CLIENTE (carpeta Classes o dentro de tu classes.xfs): agrega
+    NpcDaemonAmelia.ecl  (si empaquetas el xfs, usa tu iXFS normal).
+ 5. CLIENTE (Texturessv\UI\Cells): charged_158.tex + uncharged_158.tex
+    (son los iconos de Alistar como placeholder — cambialos por arte de
+    Amelia cuando quieras).
+ 6. SERVIDOR: los MISMOS creaturelist.txt / creatures.dat / items.dat /
+    creaturebook.xml en sus copias del servidor.
+ 7. BASE DE DATOS: ejecuta iteminfo-8158.sql (agrega el item 8158 a la
+    tienda: tipo 8 criatura, 4000 cash).
+ 8. MODELOS/SONIDOS (TU PARTE): del cliente 1085 que ya tienes, extrae a tu
+    925 estos archivos:
+      ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC  (y las .tex/anim que ese
+      .SMC referencie — abrelo con hex y busca las rutas)
+      SoundsSV\Npcs\Demon_Amelia\*.wav (8 archivos)
+      (El Rakion.xfs del 1085 va cifrado — usa tus herramientas; si no
+      salen, es la tarea #2 de la proxima sesion: romper ese cifrado.)
+
+==========================================================================
+ 2. PRUEBAS (CHECKLIST P1-P6)
+==========================================================================
+  P1  Server + cliente arriba: nadie crashea al cargar el DLL (el export
+      nuevo no rompe nada — 7053 exports viejos intactos).
+  P2  Compra el item 8158 (Demon Amelia) en la tienda (cash 4000).
+  P3  Invocala en sala: aparece CON el modelo de Amelia (si copiaste el
+      .SMC) o invisible/sin textura si falta el modelo — PERO no crashea
+      y camina/ataca con la IA de Alistar.
+  P4  Dejala pelear: stats = los de Alistar (bloque 142 clonado al 158).
+  P5  Verifica que Alistar (142) y el boss (156) siguen funcionando igual
+      (la vtable y las clases existentes NO se tocaron).
+  P6  Reporta el resultado de cada P — en especial P3 (modelo) y si la
+      tienda muestra el 8158.
+
+ MD5 del v53: b0571be0c12bfc985aa7a7f08a829356
+
+==========================================================================
+ 3. REGISTRO DE CAMBIOS v48 -> v53
+==========================================================================
+ (base = v48 aaae85aa + v52 aplicado: 41 bytes — ver LEEME-S100)
+ - .exp2: VSize/RawSize 0x13000 -> 0x25000 (archivo 7,273,472 -> 7,347,220)
+ - NUEVO @0x9BC000: vtable (157 slots, solo slot[130] cambia),
+   Initialize copia (420 B, slot 142->158), fabrica copia (116 B, vtable
+   final -> la nueva), componente de modelo, handler {1,-1}, 3 stubs ret,
+   strings ("NpcDaemonAmelia", ruta del modelo, "CNpcDaemonAmelia_DLLClass"),
+   registro DLLClass (44 B)
+ - NUEVO @0x9BC600: tabla de exports reconstruida (7054 nombres ordenados,
+   EAT 7054, ords 7054) + directorio de exports repuntado (5 dwords en
+   .rdata 0x5CED0C..0x5CED18)
+ - NUEVO bloque .reloc {0x9BC000, 176 fixups HIGHLOW} @file 0x6DA67C
+ - 0 bytes de .text/.rdata/.data modificados.
+
+ El detalle tecnico completo (incluido el analisis del 1085 y por que no
+ se puede copiar el codigo directo) esta en
+ DICCIONARIO-DEMON-AMELIA.txt.
+==========================================================================

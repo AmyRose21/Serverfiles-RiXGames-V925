@@ -1,0 +1,92 @@
+==========================================================================
+ RiXGames  DEMON AMELIA — v55 (S103)
+ CORRECCION DEL CRASH DEL INVENTARIO (error 0xc0000005 en rix.exe)
+==========================================================================
+
+QUE PASO (EL CRASH AL ABRIR EL INVENTARIO)
+------------------------------------------
+ El juego arrancaba bien (el DLL v54 funciona — el error 0xc000007b ya
+ esta resuelto), la tienda vendia el item 8158... pero al abrir el
+ INVENTARIO para ver la Demon Amelia, el juego se cerraba con error
+ 0xc0000005. Te paso lo mismo que la primera vez del Paladin — y tenias
+ razon: era el items.dat.
+
+ LA CAUSA EXACTA (analizada en el binario, sin adivinar):
+ - El cliente guarda los items en un ARBOL dentro de EntitiesMP.dll
+   (CConstItemData, busqueda por numero de item).
+ - Ese arbol se llena leyendo items.dat... pero el parser REAL del
+   archivo tiene una REGLA que no conociamos: el PRIMER numero del
+   archivo (42501 = el id mas alto) es una COTA. El parser lee
+   registros en orden y SE DETIENE cuando llega al registro 42501.
+ - El S101 habia AGREGADO el registro 8158 AL FINAL del archivo,
+   o sea DESPUES del 42501: el parser nunca lo leyo. Para el cliente,
+   el item 8158 "no existia" -> al mostrar el inventario busco sus
+   datos, recibio NULL y crasheo.
+ - Por eso la tienda funcionaba (la lista de la tienda viene de la
+   base de datos del servidor) pero el inventario no (los DETALLES
+   del item vienen del items.dat del cliente).
+
+ EL FIX (v55):
+ - items.dat RECONSTRUIDO: el registro 8158 ahora esta INSERTADO EN SU
+   LUGAR (ordenado, justo despues del 8156 = el Grand Paladin Angel,
+   antes del 9000). Contenido identico al que ya tenias: nombre
+   "Demon Amelia", modelo ModelsSV\npc\Amelia\Demon\Amelia_demon.SMC,
+   descripcion nueva.
+ - El DLL NO CAMBIA (sigue siendo el v54 que ya te funciona).
+ - Los demas archivos de datos NO CAMBIAN.
+
+ VERIFICACION (antes de entregarte):
+ - Replica fiel del parser REAL del cliente (con la cota y todo):
+   el archivo viejo carga 4575 items SIN el 8158 (reproduce tu crash),
+   el archivo nuevo carga 4576 items CON el 8158. Byte a byte: el
+   archivo nuevo = original + unicamente el registro insertado.
+
+==========================================================================
+ 1. INSTALACION (SI YA TIENES EL v54 FUNCIONANDO — TU CASO)
+==========================================================================
+ **SOLO REEMPLAZA items.dat:**
+ 1. CLIENTE: reemplaza DataSetup\items.dat por el de este paquete
+    (datasetup\items.dat de este zip).
+ 2. SERVIDOR: reemplaza TAMBIEN las copias de items.dat del servidor
+    (mismas rutas que instalaste del v54 — el servidor lo lee igual).
+ 3. Listo. No toques nada mas. (Si quieres reinstalar todo desde cero,
+    abajo esta la guia completa con este paquete.)
+
+==========================================================================
+ 2. INSTALACION COMPLETA (DESDE CERO — solo si reinstalas)
+==========================================================================
+ 1. DLL: Bin\EntitiesMP.dll = entitiesmp-v54-DEMON-AMELIA.dll
+    (mismo binario para cliente y servidor).
+ 2. DataSetup: creaturelist.txt, creatures.dat, items.dat (el NUEVO v55),
+    xml\creaturebook\creaturebook.xml.
+ 3. Classes\NpcDaemonAmelia.ecl ; Texturessv\UI\Cells\*_158.tex.
+ 4. BD: iteminfo-8158.sql.
+ 5. Modelos/sonidos del 1085 (tu parte — ya los tienes puestos).
+
+==========================================================================
+ 3. PRUEBAS (P3-P6 — P1/P2 ya los pasaste)
+==========================================================================
+  P3  Abre el INVENTARIO y mira la Demon Amelia: YA NO CRASHEA.
+      Debe mostrar nombre/descripcion/icono (iconos de Alistar como
+      placeholder) y el modelo al invocarla.
+  P4  Invocala en sala: aparece con el modelo de Amelia, camina/ataca
+      con la IA de Alistar, stats de Alistar (bloque 142 clonado).
+  P5  Alistar (142) y el boss (156) siguen iguales.
+  P6  Reporta P3 y P4 (en especial: el modelo se ve bien?).
+
+ MD5 del items.dat v55: 07bcc73dbf5853a2dd420fbe7d400cb7
+ (el viejo S101 era 7ee782dc71dde60def3a0ff2f3aeadc5 — mismo tamaño,
+ posicion equivocada. Si tu archivo da otro MD5, no es este fix.)
+
+==========================================================================
+ 4. REGISTRO DE CAMBIOS
+==========================================================================
+ v48 retail -> v52 (reparo BullBase) -> v53 (clase NpcDaemonAmelia) ->
+ v54 (fix del loader 0xc000007b: 3 dwords de encabezado) ->
+ v55 (ESTE PAQUETE): items.dat con el registro 8158 insertado en su
+ posicion ordenada (fix del crash de inventario). El DLL sigue siendo
+ el v54 (md5 5b5578609cea6fffcc9611ebe83d2143) — SIN cambios.
+
+ Todo el detalle tecnico (el parser, la cota, los offsets) esta en
+ DICCIONARIO-DEMON-AMELIA.txt seccion 9.
+==========================================================================
