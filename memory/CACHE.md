@@ -1010,3 +1010,42 @@ personaje" (character features, user-deferred).
   0x15B823 (MD5 bae5928c657cc4bc2a41e88ffc85c94f).
 * Verify: scripts/s98_verify.py 79/79 (lifetime truth, stage gate,
   cría chain, items.dat/creaturelist, source, g++, ini).
+
+## 26. S99 — THE TEAM SELECTOR (v2.2-fase9)
+* RiXGM 2.2-fase9: the creature TEAM SELECTOR. [creatures] team=0|1|2
+  (0 salvaje default = old behavior, 1 aliado, 2 enemigo); live via
+  /rix equipo <salvaje|aliado|enemigo> (aliases wild/gray/stage,
+  ally, enemy; "team" alias cmd) or the 3 panel buttons
+  RIXP_BTN_TEAM 2240..2242 (page CRIATURAS, gold ring on active,
+  layout compacted to stay under the status band). The write happens
+  in RixSpawnCreatureExecute between the eternal fix and the
+  broadcast: [+0x26C] = 0x14 / mySlot / mirror(mySeat^0x0A); SEH
+  guarded; +0x26D (map-registry slot) NEVER touched.
+* THE TEAM SYSTEM (complete, binary-verified — full map in
+  DICCIONARIO-SUMMON §13): +0x26C = team/seat byte (0..9 red, 0xA..
+  0x13 blue, 0x14 gray/wild; ctor default 0; IsEnemy = byte differ;
+  SetEntityIdIndex@CMovableEntity 0x361C02E0 = the writer). Kind
+  +0x100: 1 player 2 cell 3 map-npc 4 master-golem; CreateEventCreature
+  = CreateMapNpc_t(...,-1,1) -> born GRAY + registered (sess+0x2048).
+  The team TRAVELS in the 0x309 INNER payload (GetInitData vt+0x134
+  writes +0x26C for kind 3; peers' ApplyInitData vt+0x138 reads it) —
+  no wire change needed for the selector.
+* Safety census (why any 0..0x14 value is safe on a kind-3 creature):
+  ClearNpcID kind-gated (kind-3 uses only +0x26D); GetEntity fully
+  bounds-checked; SetEAttackHitEvent/IsValidForEnemy/SetTarget NULL-
+  safe; TestSkaModel's fi[team*0x5D5+0x149] read is Player-gated.
+  DANGER NOTE (documented, not triggered): the kind-2 pool DEREG
+  dec[sess+0x294D+team] goes OOB for team>=0x15 — the reason ally/
+  enemy use REAL seat values.
+* Wire RX map: HandleMessage@CSessionState 0x361260F0, jump table
+  0x36126D5C (0x307..0x312). 0x307 = cell path (byteA=ownerSeat ->
+  SetEntityIdIndex(byteA, byteB)); 0x309 = map path (AddRemoteMapNpc
+  creates with H=0 -> team stays ctor 0, then ApplyInitData applies
+  the traveled team). MasterGolem RX hardcodes team 0/10 by byteA.
+* Verify: scripts/s99_verify.py 47/47 ALL PASS (binary truth A1-A14,
+  source B1-B25 incl. layout + id census, 15-case derivation
+  emulation, g++ 0 errors, ini). RE passes: s99a..s99al.
+* Old note corrected: S98's "+0x26C poolIdx" label was INCOMPLETE —
+  +0x26C is the TEAM/SEAT byte (pool2d is INDEXED BY it for kind-2
+  creatures: pool2d[9*team+sub] at sess+0x1D70, per-seat counts at
+  sess+0x294D[seat]).

@@ -2435,3 +2435,127 @@ arranca (no "Not enough party members"); P5 /rix stage off/on (causal
 proof); P6 both toggle buttons reflect state; P7 full regression.
 **Next**: in-game acceptance; the deferred character features; open
 lead: a "real" creature limit could write FI+0x13A (found this session).
+
+=== S99 (2026-12-08): THE TEAM SELECTOR - aliado / salvaje / enemigo ===
+User ask: "que podamos elegir si es del equipo aliado o salvaje (crias de
+stage) o crias enemigas" (choose the summoned creature's team), tied to
+the standing "crash al golpear la criatura" report.
+
+**THE TEAM SYSTEM (complete binary map, engine+entitiesmp, all verified
+by scripts/s99a..s99al + s99_verify section A)**:
+* CMovableEntity **+0x26C = TEAM/SEAT byte**, +0x26D = sub-index.
+  0x00..0x09 RED seats, 0x0A..0x13 BLUE seats, **0x14 (20) = GRAY =
+  wild/stage/map-npc**; ctor default word[+0x26C]=0 (0x361C8ED2).
+* Predicates (entitiesmp): ?IsRedTeam(ent) 0x3533D950 ([ent+0x26C]<=9),
+  ?IsRedTeam(uint) 0x3533D970, ?IsBlueTeam(ent) 0x3533D980 (0xA..0x13),
+  ?IsBlueTeam(uint) 0x3533D9A0, ?IsGrayTeam(ent) 0x3533D9C0 (=!red&&!blue),
+  ?IsZombieTeam(ent) 0x343CA0 (+0x100==1 && +0x254 / fn 0x35029AF0).
+* **?IsEnemy(a,b) 0x3533D9F0**: [a+0x26C] != [b+0x26C] (zombie mode
+  special: both kind-1 -> compare +0x254). Different byte = enemy.
+* **?SetEntityIdIndex@CMovableEntity(uchar a, uchar b) engine
+  0x361C02E0**: [+0x26C]=a, [+0x26D]=b. THE canonical team writer.
+* Entity kind **+0x100**: 1 player, 2 cell npc, 3 map npc, 4 master
+  golem. CreateMapNpc@CWorld 0x360D8C80 writes 3 and, when H!=0 (5th
+  arg), finds a free slot in sess+0x2048[0x41] and calls
+  SetEntityIdIndex(**0x14**, slot) = GRAY + registry. CreateNpc (cell
+  variant) is the kind-2 sibling.
+* **CreateEventCreature@CSessionState 0x36122180 = CreateMapNpc_t(world,
+  pl, cls, -1, 1)** - H=1 -> every GM/event creature is born GRAY 0x14
+  with +0x26D = map-registry slot. (Retail cell summons instead:
+  SummonCreature@CNpcBase 0x35165C30 -> CreateNpc_t(1,-1) -> ESpawnNpc
+  {CEntityID summoner@+8, long@+0xC} -> SetSpawnVariable@CNpcBase
+  0x35166D70 stores summoner at [npc+0x628], long at [npc+0x640]; team
+  comes from the 0x307 RX, not from the event.)
+* WIRE: 0x307 (cell) / 0x309 (map npc) senders SendInfoCreateNpcTo/
+  SendInfoCreateMapNpcTo 0x36121FC0/0x361220A0 loop the session
+  registries and call SendPacket_Reliable@CNet (0x36117BA0 ->
+  SendData_Reliable 0x361176B0; codes 0x306..0x309 special-routed via
+  relay/UDP in SendData 0x361173A0). RX dispatcher =
+  **HandleMessage@CSessionState 0x361260F0**: jump table 0x36126D5C for
+  codes 0x307..0x312. Case 0x307: reads [byteA ownerSeat][byteB subIdx]
+  [ushort classid][placement 6x4][inner] -> GetGeneralNpcSlotIndex
+  (0x36121BC0: pool2d sess+0x1D70[9*seat+sub], inc per-seat count
+  sess+0x294D[seat]) -> AddRemoteGeneralNpc -> CreateNpc_t(entityId,0)
+  + **SetEntityIdIndex(byteA, byteB)** (team = owner seat!). Case 0x309:
+  same reads -> GetMapNpcSlotIndex(0x36121A20: registry sess+0x2048
+  [byteB], class match via [ent+0x78]->class+0x28) -> AddRemoteMapNpc
+  0x36121C90 -> **CreateMapNpc_t(entityId, H=0)** (NO team set -> ctor
+  0) + `mov [ent+0x26D], bl` ONLY, then entity->ApplyInitData(inner).
+* SERIALIZATION: GetCreateInfo@CNpcBase (vt+4, 0x35164F90) writes
+  byte1 = (+0x100==3/4) ? GetBossSlotNumber(FieldInfo) : +0x26C; byte2
+  = +0x26D (kinds 2/3/4); ushort classid ([class+0x20]+0x28); placement
+  24B; then the INNER message via **GetInitData@CNpcBase (vt+0x134,
+  0x351651C0)**: floats +0x270/+0x3970, byte +0x7C8, len+string +0x37C,
+  **byte +0x26C (kind==3!)**, prior-target 3B (+0x7F8), flag bytes,
+  +0x3908, +0x7D4, +0x640. **ApplyInitData@CNpcBase (vt+0x138,
+  0x35168DD0) reads them back - INCLUDING +0x26C for kind 3.** => the
+  team byte travels INSIDE the 0x309 inner payload; our existing
+  broadcast already replicates any team we set before serialize.
+* SAFETY CENSUS (why a kind-3 creature with ANY team 0..0x14 is safe):
+  ClearNpcID@CNpcBase 0x3515EB20 is kind-gated (kind2: pool DEREG
+  dec[sess+0x294D+team] + pool2d[9*team+sub]=-1 - the OOB-looking
+  pool[0x14] path NEVER runs for kind 3; kind3: only [sess+0x214C]-- +
+  registry[+0x26D]=-1). GetEntity@CSessionState 0x361217D0 is fully
+  bounds-checked (kind1 seat<0x14 @+0x1D20; kind2 seat<0x14 & sub<9 @
+  pool2d; kind3 b<0x41 @+0x2048; kind4 b<2 @+0x2040). The hit handler
+  SetEAttackHitEvent@CNpcBase 0x35169730 = GetEntity(attacker kind,+26C,
+  +26D) -> IsValidForEnemy 0x35166B20 (gated by +0x7E8, IsDead,
+  summoner check, IsEnemy, class filters) -> SetTarget 0x35166CA0 -
+  all NULL-safe, kind-3 lookups use +0x26D only. TestSkaModel@CCastRay
+  0x360EE520 (hit ray): same-side protection (both <=9 or both 0xA..
+  0x13 -> skip); the fi[team*0x5D5+0x149] read is gated by
+  IsDerivedFromClass(entity,"Player") so creatures never index it.
+  HandleMsgEvent@CSessionState 0x36125C90 = id-matching loop (safe).
+  Note for the record: the pool-DEREG dec[sess+0x294D+team] CAN go OOB
+  for a kind-2 cell creature with team >= 0x15 - not our path (kind 3),
+  but the reason ally/enemy use REAL seat values 0..0x13.
+* MasterGolem RX 0x36121D20: CreateMasterGolem_t + SetEntityIdIndex(
+  byteA!=0 ? 10 : 0, byteB) - gold golems are hardcoded red/blue by
+  byteA, NOT gray.
+
+**The build (rixgm.cpp 2.1-fase9 -> 2.2-fase9)**: cfg_creatureTeam
+([creatures] team 0|1|2, default 0 = salvaje = unchanged behavior);
+kNpcOff_TeamSlot 0x26C / kNpcOff_TeamSub 0x26D / kRixTeamWild 0x14;
+RixTeamName(). In RixSpawnCreatureExecute, right after the eternal
+write and BEFORE the broadcast: team 0 -> [+0x26C]=0x14 (explicit);
+team 1 -> mySlot (FI+0x75E6; falls back to 0x14 if slot>19); team 2 ->
+mirror seat (mySeat<0xA ? +0xA : -0xA; slot>19 treated as 0). SEH-
+guarded, logs the byte, +0x26D NEVER touched. Report: "OK: N x slot S
+[item I] [aliado|salvaje|enemigo] ...". Panel page CRIATURAS: new
+EQUIPO section (3 buttons RIXP_BTN_TEAM 2240..2242, active one gets
+the gold ring like the SALA gametypes; layout compacted so nothing
+crosses y=510). /rix equipo [salvaje|aliado|enemigo] (+ aliases
+wild/gray/stage, ally/aliadas, enemy/enemigas; "team" alias command);
+help/status/criaturas lines show the team. Ini: team=0 + S99 doc block.
+
+**Verify: scripts/s99_verify.py 47/47 ALL PASS** - A: the whole team
+system binary truth above as byte-exact checks (predicates,
+SetEntityIdIndex, ctor default, CreateMapNpc 0x14, CreateEventCreature
+H=1, GetInitData/ApplyInitData +0x26C, case table, AddRemoteMapNpc
+only +0x26D, ClearNpcID kind-3, TestSkaModel Player gate, GetEntity
+bounds). B: source (version 2.2-fase9, constants, the write block
+between eternal and broadcast, SEH, only-+0x26C, 3 buttons + 3 cases +
+gold ring, /rix equipo wiring, LoadConfig clamp, S97/S98 regressions,
+0 dup ids, layout < 516). C: 15-case derivation emulation + mirror-
+involution proof. D: g++ -fsyntax-only 0 errors. E: ini.
+Verify-bug lessons: hand-hexing expected bytes from a disassembly LIST
+is error-prone - dump the real bytes with a helper FIRST, then paste
+(A1/A2/A11/A12 all failed on typo'd hex until re-dumped); MultiEdit
+applies edits SEQUENTIALLY and a failed batch can leave EARLIER edits
+applied - re-read the file after any failure; control-id 3026 was
+already taken (page 3) - always census ids before adding.
+
+**Delivery**: RiXGames-FASE9-EQUIPO-S99.zip (src/rixgm.cpp + RiXGM.ini
++ LEEME-S99-INSTALAR.txt + scripts s99* + winstub + memory).
+**Acceptance**: P1 spawn with equipo=salvaje -> attacks everyone, same
+as before (regression); P2 equipo=aliado -> YOUR TEAM cannot damage it
+(enemy team can), it fights FOR you; P3 equipo=enemigo -> it attacks
+you, you can hit it; P4 second client sees the same behavior (team
+traveled in the 0x309); P5 kill/despawn a creature in each mode -> no
+crash, no lingering state; P6 the 3 panel buttons + /rix equipo
+reflect and change live; P7 the OLD hit-crash report retest - with a
+real team byte on every creature.
+**Next**: the in-game acceptance of the crash report (if a hit-crash
+survives the team fix, capture the WER module+offset - the component-
+table crash is already excluded for the other 418 classes); the
+deferred character features.

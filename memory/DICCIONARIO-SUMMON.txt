@@ -452,3 +452,112 @@ byte is only honest display state (we force it to 3 anyway).
   ((now-[npc+0x668]) vs const, state==2, IsLocalEntity), puppet recall
   0x3516EED2, 0x35172902, 0x35176054, EDestroyEventItem (0x352AF530/
   0x35262240), EDisAppear (0x350FF060/0x350FC9B0).
+
+=== S99 (2026-12-08): §13 THE TEAM SYSTEM (aliado/salvaje/enemigo) ===
+All offsets binary-verified by scripts/s99a..s99al + s99_verify.py A1-A14.
+Binaries: engine.dll, entitiesmp.dll v48 (MD5 aaae85aa).
+
+## 13.1 STORAGE
+CMovableEntity +0x26C = TEAM/SEAT byte; +0x26D = sub-index.
+  0x00..0x09 RED seats | 0x0A..0x13 BLUE seats | 0x14 (20) GRAY =
+  wild/stage/map-npc. Ctor default: word[+0x26C] = 0 (engine
+  0x361C8ED2 `mov word [esi+0x26C], bx`, bx=0).
+Entity kind [ent+0x100]: 1=player 2=cell npc 3=map npc 4=master golem.
+
+## 13.2 PREDICATES (entitiesmp)
+?IsRedTeam(CMovableEntity*)  0x3533D950  [ent+0x26C] <= 9
+?IsRedTeam(uint slot)        0x3533D970
+?IsBlueTeam(CMovableEntity*) 0x3533D980  0x0A <= [ent+0x26C] <= 0x13
+?IsBlueTeam(uint slot)       0x3533D9A0
+?IsGrayTeam(CMovableEntity*) 0x3533D9C0  !red && !blue
+?IsZombieTeam(ent)           0x343CA0  +0x100==1 && (+0x254 || f(+0x2D1C))
+?IsEnemy(a,b)                0x3533D9F0 [a+0x26C] != [b+0x26C]
+                             (zombie mode: both kind-1 -> compare +0x254)
+
+## 13.3 THE WRITER
+?SetEntityIdIndex@CMovableEntity(uchar a, uchar b) engine 0x361C02E0:
+  [this+0x26C]=a ; [this+0x26D]=b. Used by: CreateMapNpc (0x14, regSlot
+  when H!=0), the 0x307 RX (byteA, byteB), the MasterGolem RX (0 or 10).
+
+## 13.4 SPAWN PATHS -> TEAM
+* CreateEventCreature@CSessionState 0x36122180 = CreateMapNpc_t(world,
+  pl, cls, -1, 1) -> H=1 -> +0x100=3, registered in sess+0x2048[slot],
+  SetEntityIdIndex(0x14, slot) => BORN GRAY (wild).
+* Retail cell chain: SummonCreature@CNpcBase 0x35165C30 -> CreateNpc_t
+  (1,-1) -> ESpawnNpc {CEntityID summoner@+8, long@+0xC} (ctor
+  0x3515DAE0, id 0x44D000A) -> SetSpawnVariable@CNpcBase 0x35166D70
+  ([npc+0x628]=summoner, [npc+0x640]=long) -> 0x307 broadcast; the
+  peers' 0x307 RX sets the team from the wire (owner seat).
+* AddRemoteMapNpc 0x36121C90 (0x309 RX) creates with H=0 -> NO team
+  write ([ent+0x26D]=slot only), then ApplyInitData applies the
+  traveled team from the inner payload.
+* MasterGolem RX 0x36121D20: SetEntityIdIndex(byteA!=0 ? 0xA : 0,
+  byteB) — gold golems are red/blue by byteA, never gray.
+
+## 13.5 WIRE (RX = HandleMessage@CSessionState 0x361260F0, jump table
+          0x36126D5C for codes 0x307..0x312; TX = SendInfoCreateNpcTo
+          0x36121FC0 / SendInfoCreateMapNpcTo 0x361220A0 /
+          SendInfoCreateMasterGolemTo 0x361237E0 via
+          SendPacket_Reliable 0x36117BA0 -> SendData_Reliable
+          0x361176B0; codes 0x306..0x309 special-routed 0x361173A0)
+0x307 (cell npc):  [byteA ownerSeat][byteB subIdx][ushort classid]
+                    [placement 24B][inner]
+    RX: GetGeneralNpcSlotIndex 0x36121BC0 (pool2d sess+0x1D70
+    [9*seat+sub]; per-seat counts sess+0x294D[seat]) ->
+    AddRemoteGeneralNpc -> CreateNpc_t(entityId, 0) +
+    SetEntityIdIndex(byteA, byteB).
+0x309 (map npc):   [byteA (=BossSlotNumber, IGNORED by RX)][byteB
+                    =+0x26D regSlot][ushort classid][placement 24B]
+                    [inner]
+    RX: GetMapNpcSlotIndex 0x36121A20 (registry sess+0x2048, class
+    match via [ent+0x78]->class+0x28) -> AddRemoteMapNpc 0x36121C90 ->
+    CreateMapNpc_t(entityId, 0) + [ent+0x26D]=slot ->
+    entity->ApplyInitData(inner).
+inner (GetInitData@CNpcBase vt+0x134 = 0x351651C0 writes /
+      ApplyInitData vt+0x138 = 0x35168DD0 reads):
+  float +0x270 | float +0x3970 | uchar +0x7C8 | uchar len + string
+  +0x37C | *** uchar +0x26C (THE TEAM, kind==3 only) *** | 3B
+  prior-target (+0x7F8, 0xFF=none) | flag bytes (+0x800/+0x810) |
+  uchar +0x3908 | long +0x7D4 | long +0x640.
+  => THE TEAM TRAVELS IN THE INNER PAYLOAD: set [ent+0x26C] before
+  serialize and every peer receives it. This is the S99 selector's
+  transport (and the S98 eternal-life write uses the same window).
+GetCreateInfo@CNpcBase (vt+4 = 0x35164F90) outer layout: byte1 =
+  (+0x100==3/4) ? GetBossSlotNumber(FieldInfo) : [ent+0x26C]; byte2 =
+  [+0x26D] (kinds 2/3/4); ushort classid; placement; inner.
+
+## 13.6 SAFETY CENSUS (readers of +0x26C — all safe for 0..0x14)
+* ClearNpcID@CNpcBase 0x3515EB20 (despawn): kind-gated. kind2 ->
+  dec[sess+0x294D+[npc+0x26C]] + pool2d[9*team+sub]=-1 (OOB for team
+  >= 0x15 — NEVER invent kind-2 teams; kind-3 never runs this). kind3
+  -> [sess+0x214C]-- + registry[sess+0x2048 + [npc+0x26D]*4] = -1.
+* GetEntity@CSessionState 0x361217D0: kind1 seat<0x14 (+0x1D20);
+  kind2 seat<0x14 && sub<9 (pool2d); kind3 b<0x41 (+0x2048); kind4
+  b<2 (+0x2040). ALL bounds-checked, NULL on violation.
+* Hit path: SetEAttackHitEvent@CNpcBase 0x35169730 = GetEntity(kind,
+  +0x26C, +0x26D) -> IsValidForEnemy 0x35166B20 (gate +0x7E8, IsDead,
+  summoner != target, IsEnemy, class filters 0x354D27B8/0x354CAFBC/
+  0x354C9848) -> SetTarget 0x35166CA0 (IsDerivedFromClass "CPlayer"
+  0x354CB4BC, CheckValidPriorTarget, +0x368 target). NULL-safe end to
+  end; kind-3 lookups only use +0x26D.
+* TestSkaModel@CCastRay 0x360EE520 (hit ray, engine): same-side
+  protection — target <=9 && attacker <=9 -> SKIP; target 0xA..0x13 &&
+  attacker 0xA..0x13 -> SKIP; gray hit by everyone. The
+  fi[team*0x5D5+0x149] observer read is gated by
+  IsDerivedFromClass(entity, "Player") — creatures never index the
+  seat array. GAMETYPE 2 (DM) bypasses the team check (all hittable);
+  9 (zombie) uses the +0x254 variant.
+* HandleMsgEvent@CSessionState 0x36125C90: event forwarding = id
+  matching loop ([ent+0x26C] compare), safe.
+* Per-seat 0x5D5 array sites (entitiesmp): GetFieldCharInfo/
+  GetCharClass/SetRival/Rival/SetCreated/Main/AnimateHoldAttack/
+  IsHaveMasterPlayer(kind-4)/Update — all iterate seats 0..19 or are
+  player-context; none index by an npc team byte.
+
+## 13.7 THE S99 SELECTOR (rixgm.cpp 2.2-fase9)
+[creatures] team=0|1|2 (0 salvaje default, 1 aliado, 2 enemigo);
+written in RixSpawnCreatureExecute between eternal-fix and broadcast:
+  salvaje -> [+0x26C]=0x14 | aliado -> mySeat (FI+0x75E6; >19 -> 0x14)
+  enemigo -> mirror: mySeat<0xA ? mySeat+0xA : mySeat-0xA (>19 -> 0).
++0x26D untouched. Panel RIXP_BTN_TEAM 2240..2242 + /rix equipo.
+Emulation + full census: scripts/s99_verify.py 47/47.

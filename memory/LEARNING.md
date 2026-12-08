@@ -997,3 +997,42 @@
    (creator) client is enough to change behavior for everyone (events
    propagate) — the core architectural fact that keeps all RiXGM fixes
    GM-only.
+
+### Session S99 — the team selector (2026-12-08)
+
+1. **The team byte is a SEAT, not an enum.** +0x26C stores the owner's
+   SEAT number (0-9 red, 10-19 blue) and "gray" is simply the first
+   value outside both ranges (0x14, assigned by CreateMapNpc H!=0).
+   This is why IsEnemy is a single byte compare and why team
+   protection falls out of range checks — and why any invented value
+   >= 0x15 would corrupt the kind-2 pool DEREG
+   (dec[sess+0x294D+team] on a 20-byte array). Always derive team
+   values from REAL seat numbers, never invent them.
+2. **The 0x309 inner payload already carries the team** (GetInitData
+   writes +0x26C for kind-3 npcs; ApplyInitData reads it back). The
+   cheapest replication mechanism is the one the game already ships:
+   set the state locally BEFORE serialize and the peers follow. The
+   same principle the S98 eternal-life fix used — and the reason both
+   fixes needed zero wire-protocol changes.
+3. **Outer vs inner serialization matters**: GetCreateInfo's FIRST
+   byte is NOT the team for map npcs (it is GetBossSlotNumber; the RX
+   ignores it) — the authoritative copy is the inner one. Read the
+   consumer (ApplyInitData) before believing the producer's layout.
+4. **A crash hunt without a WER is a census job**: with no module
+  +offset, walk every reader of the suspect field and prove each one
+   safe/unsafe on paper (ClearNpcID, GetEntity, SetEAttackHitEvent,
+   TestSkaModel, HandleMsgEvent — all verified). If everything is
+   safe for the values you write, ship the feature and ask for the
+   WER if the crash survives. Do not guess a patch for an unlocated
+   crash.
+5. Verify-script hygiene (S99 additions): never hand-type expected
+   bytes from a disassembly LISTING — dump the real bytes with a
+   helper and paste them (4 of 16 binary checks were typo'd until I
+   re-dumped); MultiEdit batches are NOT atomic in practice — a
+   failed batch can leave earlier edits applied, so re-read the file
+   after every failure; census control IDs before adding one (3026
+   was already taken by page 3 — use 3027+).
+6. Panel layout invariant (S97/S99): the status band starts at
+   y=516; every page must keep its controls at y+h <= 510. The
+   layout is hand-maintained — add a layout check to the verify
+   suite (B25) so future sessions cannot silently overlap it.

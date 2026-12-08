@@ -480,3 +480,37 @@ reaccion 1.5); v38 root-based, install in all 4 paths.
 ;   0x6EF09D (1.25f) + BETA_WOLF 0x6EF650 (1.10f)
 ; v48 MD5 aaae85aa3b820bea6f2dee361bf915b5 | base v47 c78a19bc86da49e7d1f4f6ed01073d1e
 ; diff v47->v48: solo 0x6EF60B..0x6EF63F + 0x6EF650..0x6EF654. Header/cero sites.
+
+----------------------------------------------------------------
+[S99] TEAM SYSTEM (aliado/salvaje/enemigo) — entitiesmp + engine
+----------------------------------------------------------------
+; The TEAM byte: CMovableEntity +0x26C (seat 0..9 RED, 0xA..0x13 BLUE,
+; 0x14 GRAY=wild/stage; +0x26D = sub). Ctor default 0 (engine
+; 0x361C8ED2). Full map in DICCIONARIO-SUMMON §13. Key sites:
+; ?IsRedTeam(ent)      VA 0x3533D950  [ent+0x26C] <= 9
+; ?IsRedTeam(uint)     VA 0x3533D970
+; ?IsBlueTeam(ent)     VA 0x3533D980  0x0A..0x013
+; ?IsBlueTeam(uint)    VA 0x3533D9A0
+; ?IsGrayTeam(ent)     VA 0x3533D9C0  !red && !blue
+; ?IsZombieTeam(ent)   VA 0x343CA0    kind1 + +0x254/fn(+0x2D1C)
+; ?IsEnemy(a,b)        VA 0x3533D9F0  [a+0x26C] != [b+0x26C]
+; SetEntityIdIndex     ENGINE 0x361C02E0  [+0x26C]=a [+0x26D]=b
+; CreateMapNpc         ENGINE 0x360D8C80  +0x100=3; H!=0 ->
+;                      SetEntityIdIndex(0x14, regSlot) = GRAY
+; CreateEventCreature  ENGINE 0x36122180  = CreateMapNpc_t(-1, 1)
+; SummonCreature@NPC   VA 0x35165C30  (cell retail: CreateNpc_t(1,-1)
+;                      + ESpawnNpc 0x3515DAE0 id 0x44D000A +
+;                      SetSpawnVariable 0x35166D70 [+0x628]=summoner)
+; SetEAttackHitEvent   VA 0x35169730  hit RX: GetEntity(kind,+26C,+26D)
+;                      -> IsValidForEnemy 0x35166B20 -> IsEnemy
+;                      -> SetTarget 0x35166CA0 ([+0x368])
+; ClearNpcID@NPC       VA 0x3515EB20  kind2: pool DEREG (OOB >=0x15!)
+;                      kind3: registry[sess+0x2048 + +0x26D*4]=-1 only
+; GetInitData (vt+134) VA 0x351651C0  serializes +0x26C (kind 3)
+; ApplyInitData(vt+138) VA 0x35168DD0 reads team back from wire
+; GetCreateInfo (vt+4) VA 0x35164F90  byte1 = kind3/4 ? BossSlot : team
+; HandleMessage RX     ENGINE 0x361260F0  table 0x36126D5C (0x307-0x312)
+; AddRemoteMapNpc      ENGINE 0x36121C90  H=0 + [ent+0x26D]=slot only
+; TestSkaModel         ENGINE 0x360EE520  same-side skip; fi[team*0x5D5
+;                      +0x149] read is PLAYER-gated (creatures never)
+; GetEntity@Session    ENGINE 0x361217D0  all lookups bounds-checked

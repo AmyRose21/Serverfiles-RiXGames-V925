@@ -362,7 +362,7 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 // Module identity
 // -----------------------------------------------------------------------------
 #define RIXGM_NAME     "RiXGM"
-#define RIXGM_VERSION  "2.1-fase9"
+#define RIXGM_VERSION  "2.2-fase9"
 #define RIXGM_INI      "RiXGM.ini"
 #define RIXGM_LOG      "RiXGM.log"
 #define BUDDY_ORIG_DLL "Buddy2_orig.dll"
@@ -729,6 +729,34 @@ static bool  cfg_creatureEternal = true; // [creatures] eternal (S98: write a
                                          //  never "se sale" - see the S98
                                          //  notes at RixSpawnCreatureExecute)
 
+// S99 (fase 9): THE TEAM SELECTOR - "que podamos elegir si es del equipo
+// aliado o salvaje (crias de stage) o crias enemigas". The creature's team
+// lives at CMovableEntity+0x26C (binary truth, engine+entitiesmp S99):
+//   0x00..0x09 = RED side seats     0x0A..0x13 = BLUE side seats
+//   0x14 (20)   = GRAY = wild/stage/map-npc (what CreateEventCreature
+//                 assigns via CreateMapNpc H=1 -> SetEntityIdIndex(0x14,slot))
+// IsEnemy(a,b) 0x3533D9F0 = different +0x26C (zombie mode special-cased);
+// TestSkaModel 0x360EE520 same-side = UNHITTABLE (retail team protection:
+// an ALLY creature cannot be hit by you or your team - only by enemies).
+// The value travels to peers inside the 0x309 payload (GetInitData writes
+// +0x26C for kind-3 map npcs; peers' ApplyInitData reads it back), so the
+// team replicates with the SAME broadcast we already send. Modes:
+//   0 = WILD/salvaje (0x14, retail stage-creature behavior - attacks all)
+//   1 = ALLY/aliado  (my own seat -> my side, follows team protection)
+//   2 = ENEMY/enemigo (mirror seat mySeat^0x0A -> opposite side)
+static int   cfg_creatureTeam  = 0;       // [creatures] team 0|1|2
+static const DWORD kNpcOff_TeamSlot  = 0x26C;  // uchar: team/seat byte
+static const DWORD kNpcOff_TeamSub   = 0x26D;  // uchar: sub-index (registry)
+static const BYTE  kRixTeamWild     = 0x14;    // gray = stage/map-npc team
+static const char* RixTeamName(int m)
+{
+    switch (m) {
+    case 1:  return "aliado";
+    case 2:  return "enemigo";
+    default: return "salvaje";
+    }
+}
+
 // S98: CNpcBase offsets of the LIFETIME system (binary truth, entitiesmp
 // v48): the owner-side NPC tick 0x35259600 does
 //   IsLocalEntity(npc) && ((now - [npc+0x39B4]) >= [npc+0x7E0])
@@ -831,6 +859,8 @@ static bool  g_bWasInMatch   = false;  // S95: rising-edge detector (pump)
 #define RIXP_BTN_FAV      2220   // quick favorites (fav1..fav4)
 #define RIXP_BTN_STAGESOLO 2230  // S98: SALA page - start stage w/o min players
 #define RIXP_BTN_RTSTAGE  2231   // S98: PARCHES page - same patch, row toggle
+#define RIXP_BTN_TEAM     2240   // S99: CRIATURAS - team selector 2240..2242
+                                 //  (salvaje / aliado / enemigo)
 #define RIXP_WM_STATUS    (WM_APP + 2)   // result text ready (polls the buffer)
 #define RIXP_BTN_CUSTOM   2140   // send the free command line
 #define RIXP_BTN_RELOAD   2141
@@ -2521,6 +2551,45 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
                             "la vida de fabrica)");
                 }
             }
+            // S99 (fase 9): THE TEAM WRITE. The engine already assigns the
+            // retail map-npc team (CreateEventCreature -> CreateMapNpc H=1
+            // -> SetEntityIdIndex(0x14, regSlot) = GRAY wild); here we make
+            // the CHOSEN team real by overwriting +0x26C AFTER the create
+            // and BEFORE the serialize/broadcast (GetInitData copies +0x26C
+            // into the inner payload for kind-3 npcs, so peers receive the
+            // same team through the very same 0x309 packet - no wire change).
+            // +0x26D is NEVER touched: it stays the map-registry slot that
+            // AddRemoteMapNpc/GetEntity/ClearNpcID use to find/dereg the
+            // creature (kind-3 lookups only ever read +0x26D).
+            //   team 0 WILD    -> 0x14 (gray: attacks everyone, stage style)
+            //   team 1 ALLY   -> my seat (my side: team-protected from me)
+            //   team 2 ENEMY  -> mirror seat mySeat^0x0A (opposite side)
+            {
+                BYTE teamByte = kRixTeamWild;
+                const char* why = "salvaje 0x14";
+                if (cfg_creatureTeam == 1) {
+                    teamByte = (BYTE)mySlot;
+                    why = "aliado (mi asiento)";
+                    if (mySlot > 0x13) {          // observer/weird slot: stay
+                        teamByte = kRixTeamWild;  // gray rather than invent
+                        why = "aliado imposible (asiento>19) -> salvaje";
+                    }
+                } else if (cfg_creatureTeam == 2) {
+                    // mirror seat: red 0..9 <-> blue 10..19 (always valid)
+                    BYTE ms = (mySlot > 0x13) ? 0 : (BYTE)mySlot;
+                    teamByte = (ms < 0x0A) ? (BYTE)(ms + 0x0A) : (BYTE)(ms - 0x0A);
+                    why = "enemigo (asiento espejo)";
+                }
+                __try {
+                    *(BYTE*)((BYTE*)ent + kNpcOff_TeamSlot) = teamByte;
+                    LogLine("spawn: equipo %s -> [+0x26C]=0x%02X "
+                            "(+0x26D=0x%02X intacto)",
+                            why, (unsigned)teamByte,
+                            (unsigned)*(BYTE*)((BYTE*)ent + kNpcOff_TeamSub));
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                    LogLine("spawn: escritura de equipo omitida (SEH)");
+                }
+            }
             if (broadcast) {
                 // retail serialize + broadcast: entity->vt[1](msg) then
                 // SendToOtherClientReliable(CNet, 0x309, &msg)
@@ -2550,8 +2619,9 @@ static bool RixSpawnCreatureExecute(int slot, int count, bool broadcast)
         return false;
     }
     if (made > 0) {
-        snprintf(rep, sizeof(rep), "OK: %d x slot %d [item %d]%s%s",
+        snprintf(rep, sizeof(rep), "OK: %d x slot %d [item %d] [%s]%s%s",
                  made, slot, slot + 0x1F40,
+                 RixTeamName(cfg_creatureTeam),
                  cfg_creatureEternal ? " vida perpetua" : "",
                  broadcast ? " (TX 0x309)" : " (local)");
         RixSpawnReport("%s", rep);
@@ -3149,6 +3219,7 @@ static void RixCmdHelp()
     RixReply("help ver status echo test con announce f7 repeat log reload macros m1-m5");
     RixReply("panel [on|off] - ventana GM v2: 5 paginas (tecla INSERT)");
     RixReply("spawn <slot|id> [n] | criaturas - criaturas FASE 5 (en partida)");
+    RixReply("equipo <salvaje|aliado|enemigo> - de que lado salen tus criaturas (S99)");
     RixReply("ids: slot 4 = item 8004 (base 8000) - el campo y /rix spawn aceptan AMBOS");
     RixReply("parches [salas|efectos|limite|bulls|entrar|stage [on|off]] - estado y toggle EN VIVO");
     RixReply("modo sala <normal|basico|super|amistad> | modo juego <golem|dm|tdm|boss|stage|zombie>");
@@ -3211,13 +3282,14 @@ static void RixCmdStatus()
     // FASE 5: the creature engine state (S92: live refresh + what misses)
     RixRefreshCreatureApi(true);
     RixReply("criaturas: api=%d (%s) heartbeat=%d default=%d (item %d) "
-             "x%d max=%d tecla=VK%02d",
+             "x%d max=%d tecla=VK%02d equipo=%s",
              (int)g_bCreatureApiReady,
              g_bCreatureApiReady ? "LISTA" : RixCreatureApiMissing(),
              (int)g_detPump.installed,
              RixCreatureSlotFromId(cfg_creatureSlot),
              RixCreatureSlotFromId(cfg_creatureSlot) + 0x1F40,
-             cfg_creatureCount, cfg_creatureMax, (int)cfg_creatureKey);
+             cfg_creatureCount, cfg_creatureMax, (int)cfg_creatureKey,
+             RixTeamName(cfg_creatureTeam));
     // FASE 6c (S94): the runtime GM-only patch state
     {
         int nRt = 0;
@@ -3482,6 +3554,48 @@ static void RixCmdSpawn(const char* rest)
     if (g_bCsSpawnInit) LeaveCriticalSection(&g_csSpawnResult);
 }
 
+// S99 (fase 9): /rix equipo - the team selector for summoned creatures.
+// Usage: /rix equipo            -> show the current mode
+//        /rix equipo salvaje    -> wild/stage creatures (gray 0x14, default)
+//        /rix equipo aliado     -> my side (my seat in +0x26C)
+//        /rix equipo enemigo    -> opposite side (mirror seat)
+// Aliases: wild|gray|stage / ally|aliadas / enemy|enemigas. The panel
+// buttons (page CRIATURAS) set the same variable.
+static void RixCmdEquipo(const char* rest)
+{
+    char arg[32] = "";
+    const char* p = rest;
+    while (*p == ' ' || *p == '\t') ++p;
+    for (size_t i = 0; p[i] && p[i] != ' ' && p[i] != '\t' && i < sizeof(arg)-1; ++i)
+        arg[i] = p[i];
+    if (!arg[0]) {
+        RixReply("equipo de invocacion: %s ([creatures] team=%d)",
+                 RixTeamName(cfg_creatureTeam), cfg_creatureTeam);
+        RixReply("uso: %s equipo <salvaje|aliado|enemigo> - aplica a las "
+                 "NUEVAS criaturas", cfg_prefix);
+        RixReply("salvaje = cria de stage (gris, ataca a todos) | aliado = "
+                 "tu lado (protegido de tu equipo) | enemigo = otro lado");
+        return;
+    }
+    int tm = -1;
+    if      (RixEqI(arg, "salvaje") || RixEqI(arg, "wild") ||
+             RixEqI(arg, "stage")  || RixEqI(arg, "gray"))  tm = 0;
+    else if (RixEqI(arg, "aliado")  || RixEqI(arg, "ally") ||
+             RixEqI(arg, "aliada")  || RixEqI(arg, "aliadas")) tm = 1;
+    else if (RixEqI(arg, "enemigo") || RixEqI(arg, "enemy") ||
+             RixEqI(arg, "enemiga") || RixEqI(arg, "enemigas")) tm = 2;
+    if (tm < 0) {
+        RixReply("equipo invalido \"%s\" - usa salvaje|aliado|enemigo", arg);
+        return;
+    }
+    cfg_creatureTeam = tm;
+    if (g_hPanel) InvalidateRect(g_hPanel, NULL, FALSE);  // repaint gold ring
+    RixReply("equipo de invocacion -> %s (0x26C = %s; aplica a las NUEVAS "
+             "criaturas, viaja en el 0x309)",
+             RixTeamName(tm),
+             tm == 0 ? "0x14 gris" : tm == 1 ? "mi asiento" : "asiento espejo");
+}
+
 // FASE 5 (S91): /rix criaturas - the slot cheat sheet (verified slots from
 // the repo's creatures.dat work; ANY slot in the dat is valid).
 static void RixCmdCreatures()
@@ -3492,6 +3606,8 @@ static void RixCmdCreatures()
     RixReply("F10 invoca el default %d (x%d), tecla configurable "
              "en [creatures] spawn_key",
              RixCreatureSlotFromId(cfg_creatureSlot), cfg_creatureCount);
+    RixReply("equipo=%s (/rix equipo salvaje|aliado|enemigo; [creatures] team)",
+             RixTeamName(cfg_creatureTeam));
     RixReply("base 8000: 8001=Panzer 8002=CrossBow 8004=Golem "
              "8007=Taurus 8142=Alistar (items.dat)");
     RixReply("vida perpetua=%d ([creatures] eternal; 1 = nunca se sale)",
@@ -3827,6 +3943,8 @@ static bool RixTryCommand(const char* text)
         RixCmdAnnounce(cl.rest);
     else if (RixEqI(cl.cmd, "spawn") || RixEqI(cl.cmd, "invocar"))
         RixCmdSpawn(cl.rest);
+    else if (RixEqI(cl.cmd, "equipo") || RixEqI(cl.cmd, "team"))
+        RixCmdEquipo(cl.rest);
     else if (RixEqI(cl.cmd, "kick") || RixEqI(cl.cmd, "expulsar"))
         RixCmdKick(cl.rest);
     else if (RixEqI(cl.cmd, "criaturas") || RixEqI(cl.cmd, "creatures"))
@@ -4325,28 +4443,33 @@ static const RixpCtrl kPanelCtrls[] = {
     { "EDIT",   "156", 0, ES_AUTOHSCROLL, 152, 166, 120, 24, RIXP_ID_CREATURE, 2, 0 },
     { "BUTTON", "Invocar",    0, BS_OWNERDRAW, 296, 162, 160, 36, RIXP_BTN_SPAWN,  2, 1 },
     { "BUTTON", "Invocar x3", 0, BS_OWNERDRAW, 472, 162, 156, 36, RIXP_BTN_SPAWN3, 2, 1 },
-    { "STATIC", "ACCESOS RAPIDOS  ·  un clic = invoca", 0, 0, 152, 216, 440, 16, 3016, 2, 5 },
-    { "BUTTON", "Alistar",   0, BS_OWNERDRAW, 152, 238, 116, 36, RIXP_BTN_FAV + 0, 2, 0 },
-    { "BUTTON", "Blackstar", 0, BS_OWNERDRAW, 272, 238, 116, 36, RIXP_BTN_FAV + 1, 2, 0 },
-    { "BUTTON", "Taurus",    0, BS_OWNERDRAW, 392, 238, 116, 36, RIXP_BTN_FAV + 2, 2, 0 },
-    { "BUTTON", "Golem",     0, BS_OWNERDRAW, 512, 238, 116, 36, RIXP_BTN_FAV + 3, 2, 0 },
-    { "STATIC", "AYUDA", 0, 0, 152, 290, 300, 16, 3017, 2, 5 },
+    // S99 (fase 9): the team selector - "aliado / salvaje (crias de stage) /
+    // enemigas". The active mode paints with the gold ring (see WM_DRAWITEM).
+    { "STATIC", "EQUIPO  ·  se aplica a las NUEVAS invocaciones",
+      0, 0, 152, 208, 440, 16, 3027, 2, 5 },
+    { "BUTTON", "Salvaje (stage)", 0, BS_OWNERDRAW, 152, 230, 152, 34, RIXP_BTN_TEAM + 0, 2, 0 },
+    { "BUTTON", "Aliado (mi eq.)", 0, BS_OWNERDRAW, 312, 230, 152, 34, RIXP_BTN_TEAM + 1, 2, 0 },
+    { "BUTTON", "Enemigo",        0, BS_OWNERDRAW, 472, 230, 156, 34, RIXP_BTN_TEAM + 2, 2, 0 },
+    { "STATIC", "ACCESOS RAPIDOS  ·  un clic = invoca", 0, 0, 152, 278, 440, 16, 3016, 2, 5 },
+    { "BUTTON", "Alistar",   0, BS_OWNERDRAW, 152, 300, 116, 36, RIXP_BTN_FAV + 0, 2, 0 },
+    { "BUTTON", "Blackstar", 0, BS_OWNERDRAW, 272, 300, 116, 36, RIXP_BTN_FAV + 1, 2, 0 },
+    { "BUTTON", "Taurus",    0, BS_OWNERDRAW, 392, 300, 116, 36, RIXP_BTN_FAV + 2, 2, 0 },
+    { "BUTTON", "Golem",     0, BS_OWNERDRAW, 512, 300, 116, 36, RIXP_BTN_FAV + 3, 2, 0 },
+    { "STATIC", "AYUDA", 0, 0, 152, 348, 300, 16, 3017, 2, 5 },
     { "STATIC",
       "Ids en DataSetup\\creaturelist.txt: 0=Nak 1=Panzer 4=Golem 7=Taurus\n"
       "10=MasterGolem 11=GoldGolem ... 142=Alistar 143=Blackstar.\n"
-      "DOS formatos: slot 4 = item 8004 (base 8000: 8001=Panzer, 8002=CrossBow,\n"
-      "8007=Taurus, 8142=Alistar). El campo, F10 y /rix spawn aceptan AMBOS.\n"
-      "En partida: F10 invoca el id del campo (tambien fuera del panel).\n"
-      "Invocar x3 = 3 criaturas del tiron (tope [creatures] max).",
-      0, 0, 152, 310, 476, 84, 3018, 2, 7 },
+      "DOS formatos: slot 4 = item 8004 (base 8000). El campo, F10 y\n"
+      "/rix spawn aceptan AMBOS. Invocar x3 = tope [creatures] max.",
+      0, 0, 152, 366, 476, 56, 3018, 2, 7 },
     { "STATIC", "default=156 · cuenta=1 · tope=3 · vida perpetua=1 ([creatures])",
-      0, 0, 152, 400, 476, 16, 3019, 2, 7 },
+      0, 0, 152, 426, 476, 16, 3019, 2, 7 },
     { "STATIC",
-      "Alistar / Blackstar / Bull: la clase base del EntitiesMP viene rota de\n"
-      "fabrica (crash al verlos). FixBulls ON (pagina PARCHES) lo cura en tu\n"
-      "cliente; el archivo entitiesmp-v51-BULLFIX.dll lo cura en TODOS.\n"
-      "Vida perpetua: tus invocaciones ya no se van solas (S98).",
-      0, 0, 152, 424, 476, 52, 3025, 2, 7 },
+      "EQUIPO: salvaje = cria de stage (gris, ataca a todos);\n"
+      "aliado = pelea de tu lado (tu equipo NO puede golpearla);\n"
+      "enemigo = asiento espejo del otro equipo (viaja en el 0x309).\n"
+      "Alistar/Blackstar: FixBulls (PARCHES) o entitiesmp-v51 en todos.",
+      0, 0, 152, 446, 476, 64, 3025, 2, 7 },
     // ---- PAGE 3: SALA -----------------------------------------------------
     { "STATIC", "MODO DE SALA", 0, 0, 152, 124, 300, 16, 3011, 3, 5 },
     { "BUTTON", "Normal",  0, BS_OWNERDRAW, 152, 146, 116, 32, RIXP_BTN_KIND0, 3, 0 },
@@ -4637,6 +4760,20 @@ static void RixpOnButton(int id)
         fb[sizeof(fb) - 1] = 0;
         SetDlgItemTextA(g_hPanel, RIXP_ID_CREATURE, fb);
         RixpDoSpawn(cfg_favId[fi], cfg_creatureCount);
+        break;
+    }
+    // -- S99 (fase 9): the team selector (page CRIATURAS). Pure GUI-thread
+    //    state: the spawn executor reads cfg_creatureTeam on the game thread
+    //    at spawn time, so the change applies to the NEXT summon. --
+    case RIXP_BTN_TEAM + 0:
+    case RIXP_BTN_TEAM + 1:
+    case RIXP_BTN_TEAM + 2: {
+        int tm = id - RIXP_BTN_TEAM;
+        if (tm < 0 || tm > 2) break;
+        cfg_creatureTeam = tm;
+        InvalidateRect(g_hPanel, NULL, FALSE);   // repaint the 3 buttons
+        RixpStatus("equipo de invocacion: %s (aplica a las NUEVAS "
+                   "criaturas; /rix equipo)", RixTeamName(tm));
         break;
     }
     case RIXP_BTN_FREEROOM:
@@ -4953,6 +5090,12 @@ static LRESULT CALLBACK RixpPanelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                 if (id == kGtIds[i] && kGtVal[i] == g_iLiveGt) {
                     brd = kUiPrimaryHi; txt = kUiGold; break;
                 }
+            // S99: the ACTIVE team mode gets the same gold ring (page
+            // CRIATURAS, buttons salvaje/aliado/enemigo)
+            if (id >= RIXP_BTN_TEAM && id <= RIXP_BTN_TEAM + 2 &&
+                (id - RIXP_BTN_TEAM) == cfg_creatureTeam) {
+                brd = kUiPrimaryHi; txt = kUiGold;
+            }
         }
         if (dis->itemState & ODS_SELECTED) fill = RixDarken(fill, 26);
         RECT rc = dis->rcItem;
@@ -5369,6 +5512,11 @@ static void LoadConfig(const char* dir)
     // lifetime: cell creatures expire "al rato" like normal summons)
     cfg_creatureEternal = GetPrivateProfileIntA("creatures", "eternal",
                                                 1, ini) != 0;
+    // S99 (fase 9): the team selector - 0 salvaje (default, gray stage
+    // creature), 1 aliado (my seat), 2 enemigo (mirror seat)
+    cfg_creatureTeam = GetPrivateProfileIntA("creatures", "team", 0, ini);
+    if (cfg_creatureTeam < 0) cfg_creatureTeam = 0;
+    if (cfg_creatureTeam > 2) cfg_creatureTeam = 2;
     if (cfg_creatureCount < 1) cfg_creatureCount = 1;
     if (cfg_creatureCount > 9) cfg_creatureCount = 9;
     if (cfg_creatureMax < 1)   cfg_creatureMax   = 1;
