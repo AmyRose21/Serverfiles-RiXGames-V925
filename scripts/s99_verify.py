@@ -147,7 +147,13 @@ check("A14 GetEntity bounds-checked (seat<0x14, sub<9, map<0x41)",
 
 # ---------------- B. source ----------------
 print("=== B. SOURCE (rixgm.cpp 2.1-fase9) ===")
-check("B1 version 2.2-fase9", "2.2-fase9" in src)
+# S99 shipped as 2.2-fase9; later builds (2.3-fase10+) must keep
+# the S99 features - accept the S99 version OR any newer one.
+import re as _re
+m = _re.search(r'RIXGM_VERSION\s+"(\d+)\.(\d+)-fase(\d+)"', src)
+check("B1 version >= 2.2-fase9 (S99 features present)",
+      m is not None and (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+      >= (2, 2, 9), m.group(0) if m else "no version")
 check("B2 cfg_creatureTeam declared", "static int   cfg_creatureTeam  = 0;" in src)
 check("B3 kNpcOff_TeamSlot 0x26C", "kNpcOff_TeamSlot  = 0x26C" in src)
 check("B4 kNpcOff_TeamSub 0x26D", "kNpcOff_TeamSub   = 0x26D" in src)

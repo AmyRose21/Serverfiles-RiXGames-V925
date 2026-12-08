@@ -514,3 +514,35 @@ reaccion 1.5); v38 root-based, install in all 4 paths.
 ; TestSkaModel         ENGINE 0x360EE520  same-side skip; fi[team*0x5D5
 ;                      +0x149] read is PLAYER-gated (creatures never)
 ; GetEntity@Session    ENGINE 0x361217D0  all lookups bounds-checked
+; --- S100: CTStream / stream-guard (Engine.dll, verificado s100a..s100u) ---
+ExpectID_t           VA 0x3604C9C0  thiscall(this, cid&) ret4; crash
+;                     user @+0x53 (0x3604CA13 mov ecx,[eax] con
+;                     eax=[this+0x14] cursor). Robo 5B 55 8B EC 6A FF
+GetID_t              VA 0x3604C8E0  thiscall(this, sret) ret4; twin
+;                     del crash (0x3604C903 mov edx,[eax]); sret:
+;                     [esi]=4B [esi+4]=1B de [0x3627E080]; eax=esi.
+;                     Robo 6B 55 8B EC 83 EC 0C (sub esp,0xC 3B!)
+ReadFullChunk_t      VA 0x3604CC60  thiscall(this, cid, buf, len)
+;                     ret 0xC; primer acto call ExpectID @+0x45
+Read_t               VA 0x36002F20  thiscall(this, dst, len) ret 8;
+;                     memcpy [cursor]->dst, add [this+0x14],len
+GetPos_t             VA 0x3604C2F0  = [this+0x14]-[this+0x0C] (layout)
+ThrowF_t             VA 0x3604AD10  (this=stream, msg); lee [this+0x20]
+FormatThrow cdecl    VA 0x36051BB0  (fmt,4,esp,enc) -> char*
+fmt chunk validate   VA 0x3627E0B8  'ETRS'+"Chunk ID validation failed.
+;                     Expected ID "%s" but found "%s"\n"
+ReadDictionary_int   VA 0x3604E300  DICT @+0x78 DEND @+0xE0
+DictionaryReadBegin  VA 0x3604FE70  ExpectID @+0x8B y +0x15C
+ReadModelInstance_t  VA 0x36042B90  chunks MI3A/MI03/MISF; callers
+;                     CEntity::Read_t 0x3613E39A, CEntityComponent::
+;                     ObtainWithCheck 0x361492AA (carga perezosa de
+;                     componentes = la ruta de la espada lluvia),
+;                     CModelInstanceSerial::Read_t 0x361752C7
+Loaders ADAT/ANOB    VA 0x3602B610 / 0x3602BD30 (anim data/object)
+Loaders MTEX/BRSI    VA 0x36040B00 / 0x360412B0 / 0x360414B0
+Loaders MESH/SKEL    VA 0x360413F0; MICB/AFBB 0x36041CA0; MSHI/TITX
+;                     0x36041E80; MIOF 0x360421A0; SKMI 0x360422F0;
+;                     MIAQ/AQAL/ALPA/PASP 0x36042920
+CNetMessage::Read    VA 0x36006A30  SI tiene bounds check (red OK)
+xrefs ExpectID/GetID 177 + 13 llamadas E8 directas (tuberia entera)
+Engine.dll build     TS 0x57733B19 MD5 AE5791BC...5261 IB 0x36000000

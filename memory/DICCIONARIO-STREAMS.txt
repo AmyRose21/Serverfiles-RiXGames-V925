@@ -1,0 +1,133 @@
+=====================================================================
+ DICCIONARIO-STREAMS.txt — CTStream / chunk loader system (Engine.dll)
+ S100 (2026-12-08). Todo verificado con scripts/s100a..s100u +
+ s100_verify.py 83/83 ALL PASS sobre el Engine.dll del repo
+ (MD5 AE5791BCEB213C43CBDE13D3D3DD5261 = el del crash del usuario).
+=====================================================================
+
+BUILD & SECCIONES (Engine.dll del cliente)
+  ImageBase        0x36000000
+  TimeDateStamp    0x57733B19   (build gate del stream-guard)
+  MD5              AE5791BCEB213C43CBDE13D3D3DD5261
+  .text            RVA 0x1000-0x278FB6 (raw 0x400)
+  Evento 1000 del usuario: rix.exe -> Engine.dll 0xC0000005
+  offset 0x0004CA13 = ExpectID_t+0x53 (12/07/2026 20:21:36, tras invocar)
+
+LAYOUT DE CTStream (verificado con GetPos_t/UpdateMaxPos/GetDescription)
+  +0x00   vtable
+  +0x0C   buffer BASE (memoria del archivo mapeado)
+  +0x14   READ CURSOR (puntero de lectura actual)  << el que crashea
+  +0x1C   max pos (fin del buffer)
+  +0x20   CTString description (char* al NOMBRE DEL ARCHIVO)
+
+LAS 4 FUNCIONES DETOURADAS (stream-guard S100)
+  CTStream::ExpectID_t     VA 0x3604C9C0  thiscall (this, const
+      CChunkID&) ret 4. Lee [this+0x14] y desreferencia [eax] PARA
+      LEER EL CHUNK ID (4 bytes). CRASH del usuario en +0x53:
+      0x3604CA0D  8B 46 14       mov eax, [esi+0x14]   (cursor)
+      0x3604CA13  8B 08          mov ecx, [eax]        <<< 0xC0000005
+      0x3604CA15  83 C0 04       add eax, 4
+      0x3604CA18  89 46 14       mov [esi+0x14], eax   (avanza)
+      0x3604CA25  3B 0F          cmp ecx, [edi]        (esperado)
+      0x3604CA27  74 1B          je  ok
+      mismatch -> push found; push expected; push 4; push 0x3627E0B8;
+      call 0x51BB0 (formateador cdecl) -> push eax; push esi;
+      call 0x4AD10 = ThrowF_t(this, msg) — el throw LIMPIO de fabrica.
+      Prologo 5B: 55 8B EC 6A FF (push ebp; mov ebp,esp; push -1)
+  CTStream::GetID_t        VA 0x3604C8E0  thiscall (this, CChunkID*
+      sret) ret 4. GEMELO del crash: 0x3604C8FA 8B 47 14 (cursor) +
+      0x3604C903 8B 10 mov edx,[eax]. sret VERIFICADO: mov esi,[ebp+8];
+      [esi]=4B leidas; [esi+4]=1B de [0x3627E080]; eax=esi; ret 4.
+      Prologo 6B: 55 8B EC 83 EC 0C (sub esp,0xC de 3 bytes — un robo
+      de 5 PARTIRIA la instruccion; por eso el guard roba 6).
+  CTStream::ReadFullChunk_t VA 0x3604CC60  thiscall (this, cid, void*,
+      long) ret 0xC. Su PRIMER acto es call ExpectID_t @+0x45
+      (0x3604CCA5 E8) — desviar ExpectID lo protege entero.
+      Prologo 5B: 55 8B EC 6A FF
+  CTStream::Read_t          VA 0x36002F20  thiscall (this, void* dst,
+      long len) ret 8. El memcpy crudo: lee [esi+0x14] como fuente,
+      copia len bytes y add [esi+0x14], edi (avanza). SIN bounds
+      check — cursor invalido = AV dentro del memcpy (la clase de
+      crash KERNELBASE 0x119632).
+      Prologo 5B: 55 8B EC 56 57
+
+MAQUINARIA DE THROW (por que la desviacion es limpia)
+  formateador cdecl 0x36051BB0  (toma fmt 0x3627E0B8, 4, esperado,
+      encontrado; retorna char*; limpia 8)
+  ThrowF_t          0x3604AD10  (this=stream, msg) — referencia
+      [this+0x20] (la DESCRIPCION = nombre del archivo) y llama al
+      throw nativo; el loader lo cacha con su SEH y cancela la carga.
+  string 'ETRS'+"Chunk ID validation failed.\nExpected ID \"%s\" but
+  found \"%s\"\n" @ 0x3627E0B8
+  CNetMessage::Read 0x36006A30 — el lector de red SI tiene bounds
+      check ([esi+4]+len > [esi+0x10] -> throw string 0x3627A840):
+      el crash NO es de red, es del CTStream de archivo.
+
+LECTORES DEL CURSOR (layout probe)
+  CTStream::GetPos_t   VA 0x3604C2F0  = [this+0x14] - [this+0x0C]
+  CTStream::UpdateMaxPos 0x36002CB0 | GetDescription 0x36002CE0
+
+LA FAMILIA DE LOADERS (todos llaman ExpectID_t — 177 call sites
+directos E8 + 13 de GetID_t; el crash vive en esta tuberia)
+  fn 0x3602B610  "ADAT"  (.ba = anim data)   <- CTextureData::Read_t
+                                    0x360A3258, CModelData::Read_t
+                                    0x360C81F5
+  fn 0x3602BD30  "ANOB"  (anim object)       <- CModelObject::Read_t
+                                    0x360C4799, CWorld::ReadState_
+                                    veryold_t 0x360EA923/0x360EADA9,
+                                    fn 0x360407C0 x2
+  fn 0x36032080  operator>>(CTStream&, CTFileName&)  (TFNM chain)
+  fn 0x36040B00  "MTEX" x2 (textura de mesh)
+  fn 0x360412B0  "BRSI" + "MESH"
+  fn 0x360413F0  "SKEL"  (esqueleto)
+  fn 0x360414B0  "MTEX" x2 + "ATCH"
+  fn 0x36041CA0  "MICB" + "AFBB"   (sub A de ReadModelInstance)
+  fn 0x36041E80  "MSHI"/"MESH"/"MITS"/"TITX" (sub B)
+  fn 0x360421A0  "MIOF"  (offsets de model instance)
+  fn 0x360422F0  "SKMI"  (skeleton model instance)
+  fn 0x36042920  "MIAQ"/"AQAL"/"ALPA"/"PASP" (attachments/alpha)
+  fn 0x36042B90  "MI3A"/"MI03"/"MISF" = ReadModelInstance_t
+  CTStream::ReadFullChunk_t 0x3604CC60 (via ExpectID)
+  ReadDictionary_intenal_t  0x3604E300  "DICT" @+0x78 "DEND" @+0xE0
+  DictionaryReadBegin_t    0x3604FE70  ExpectID @+0x8B y @+0x15C
+  CALLERS de ReadModelInstance_t: CEntity::Read_t 0x3613E39A,
+      CEntityComponent::ObtainWithCheck 0x361492AA (LA CARGA PEREZOSA
+      DE COMPONENTES — la espada lluvia del AngelKnight entra aqui),
+      CModelInstanceSerial::Read_t 0x361752C7, SkipModelInstance_t
+      0x36042ECB
+
+LA RUTA DEL CRASH (invocar -> espada lluvia)
+  F10/GM summon -> CNpcAngelKnight1Exp vivo -> su ataque espada-lluvia
+  -> carga PEREZOSA de Modelssv\npc\AngelKnight\Angelknight_Sword_Fire\*
+  -> CEntityComponent::ObtainWithCheck -> ReadModelInstance_t ->
+  ExpectID_t con un stream roto/cursor invalido (archivo v25 editado)
+  -> mov ecx,[eax] con eax basura -> 0xC0000005 @ 0x4CA13.
+  El segundo evento (KERNELBASE 0x119632) = el memcpy de Read_t con
+  la misma clase de stream roto.
+
+EL FIX (S100, RiXGM 2.3-fase10 "stream-guard")
+  Detour runtime de las 4 funciones EN Engine.dll (cero archivos del
+  disco tocados, MD5 intactos). Cada hook pre-valida el cursor con
+  SEH (RixSgCursorOk: [stream+0x14] legible); si esta roto lo
+  apunta a un dummy "RiX!" de 16B — un chunk ID que NO coincide con
+  NINGUN ID real (ADAT/ANOB/MTEX/BRSI/MESH/SKEL/ATCH/MICB/AFBB/MSHI/
+  MITS/TITX/MIOF/SKMI/MIAQ/AQAL/ALPA/PASP/MI3A/MI03/MISF/DICT/DEND)
+  -> el codigo ORIGINAL ejecuta su propio ThrowF_t ("Chunk ID
+  validation failed") -> la carga se cancela LIMPIA como si el
+  archivo estuviera corrupto -> la partida sigue. Read_t ademas
+  zero-fill del destino (<=0x1000) y SALTA el original (no memcpy).
+  Cada desviacion se loguea con el NOMBRE DEL ARCHIVO (stream+0x20)
+  -> el proximo run nombra el asset roto exacto.
+  Robos: ExpectID 5B / GetID 6B (sub esp,0xC de 3B!) / ReadFull 5B /
+  Read_t 5B. Patch = E9 rel32 (+NOP para GetID), trampolín = bytes
+  robados + E9 a fn+len. Instala el HILO DEL JUEGO (pump tick ~1Hz,
+  idempotente) con gates: Engine.dll cargado + TimeDateStamp
+  0x57733B19 + prologo vivo == firma. Detach restaura con chequeo
+  de identidad. /rix guard on|off|log, /rix status, /rix diag
+  (revisa EN DISCO la cadena del angel + espada sin cargar nada).
+
+LECCION S100 (ver LEARNING.md): nunca asumir que 5 bytes es un robo
+seguro — SIEMPRE verificar con capstone que fn+len ES un limite de
+instruccion (el sub esp,0xC de GetID_t cruza el byte 5 y un robo de
+5 lo partia: el trampolin habria ejecutado "sub esp,E9" y desincron-
+izado TODO). El verificador lo cazo antes de entregar (C3).

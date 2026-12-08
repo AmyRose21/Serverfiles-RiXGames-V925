@@ -1036,3 +1036,35 @@
    y=516; every page must keep its controls at y+h <= 510. The
    layout is hand-maintained — add a layout check to the verify
    suite (B25) so future sessions cannot silently overlap it.
+
+--- S100 (stream guard) lessons ---
+7. Detour steal lengths are PER FUNCTION, never a constant: verify
+   with capstone that fn+stealLen IS an instruction boundary before
+   writing the signature. GetID_t's `sub esp,0xC` (83 EC 0C) is a
+   3-byte instruction ending at fn+5 - the natural "5-byte steal"
+   SPLITS it, the trampoline would execute `sub esp,<E9>` and
+   desync the entire stack. The C3 boundary check in s100_verify
+   caught it pre-delivery; make it a permanent template check for
+   every future .text detour (S89's 8-byte chat steals passed it,
+   but that was luck of the prologues, not a rule).
+8. A verify script must derive its EXPECTED bytes from the binary
+   with a dump helper first (s100u), never from reading a disasm
+   listing; and capstone's op_str is lowercase - fold case in
+   comparisons. Slices ending mid-instruction (GetID_t's ret 4 cut
+   by a 1-byte-short window) silently break tail checks - always
+   widen the window past the ret.
+9. Windows Event 1000 "offset" = the faulting module's RVA. To
+   weaponize it: confirm the module MD5 matches the copy you can
+   analyze (MonitorRix captures the Bin MD5s), then RVA->section->
+   function via the PE map, then disassemble a window. 0x4CA13 took
+   3 scripts (a: section+window, b: function start scan, c: callees)
+   and the ENTIRE crash class fell out of one instruction.
+10. The cleanest "fix a crash in code you cannot recompile" is not
+    to patch the crash site - it is to make the crashing path
+    reachable-but-safe: pre-validate the pointer and feed the
+    original code an input that takes its OWN error path (here: a
+    chunk ID that matches nothing -> the stock ThrowF_t). The
+    engine's exception machinery then does the unwinding for you,
+    exactly as designed for corrupt files. Zero files touched, MD5s
+    intact, and the log names the true broken asset for the real
+    repair afterwards.

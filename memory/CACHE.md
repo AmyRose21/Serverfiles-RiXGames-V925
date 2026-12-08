@@ -1049,3 +1049,43 @@ personaje" (character features, user-deferred).
   +0x26C is the TEAM/SEAT byte (pool2d is INDEXED BY it for kind-2
   creatures: pool2d[9*team+sub] at sess+0x1D70, per-seat counts at
   sess+0x294D[seat]).
+
+=== S100: THE STREAM GUARD (RiXGM 2.3-fase10) ===
+CRASH SOLVED (user's Event 1000): Engine.dll+0x4CA13 =
+CTStream::ExpectID_t+0x53, `mov ecx,[eax]` eax=[stream+0x14] (the
+READ CURSOR) - a broken stream's 4-byte chunk-ID read. Second event
+KERNELBASE 0x119632 = the Read_t memcpy twin. Engine.dll MD5
+AE5791BCEB213C43CBDE13D3D3DD5261 == repo copy; TimeDateStamp
+0x57733B19 (the guard's build gate).
+CTStream layout: +0x00 vtable | +0x0C base | +0x14 CURSOR | +0x1C
+max | +0x20 CTString description (FILENAME, logged per deflection).
+The four detoured functions: ExpectID_t 0x4C9C0 (steal 5B: 55 8B EC
+6A FF), GetID_t 0x4C8E0 (steal 6B: 55 8B EC 83 EC 0C - sub esp,0xC
+is 3 bytes ENDING at fn+5, a 5B steal would SPLIT it - C3 caught
+it), ReadFullChunk_t 0x4CC60 (5B; its first act calls ExpectID @
+0x4CCA5), Read_t 0x2F20 (5B; memcpy [cursor]->dst, cursor+=len).
+Fix mechanics: SEH-probe the cursor; if bad -> point it at a 16B
+dummy "RiX!" (collides with NO real chunk ID - full ID list in
+DICCIONARIO-STREAMS.txt) -> the ORIGINAL code throws its own
+"Chunk ID validation failed" (fmt @0x3627E0B8, formatter 0x51BB0,
+ThrowF_t 0x4AD10 which reads [this+0x20]) -> clean unwind, model
+fails to load, game lives. Read_t: zero-fill dst (<=0x1000) + SKIP
+the original. Install: game thread (RixSgPumpTick, ~1 Hz,
+idempotent), gates Engine.dll + stamp + live prologue. Detach: E9
+landing identity, orig[8]/len restore.
+Loader family: 177 ExpectID_t + 13 GetID_t direct callers (model/
+anim/mesh/skel/tex pipeline). Summon path: CEntityComponent::
+ObtainWithCheck 0x361492AA -> ReadModelInstance_t 0x36042B90 ->
+ExpectID_t (the lazy sword-rain load of the v25-edited files).
+CNetMessage::Read 0x36006A30 DOES bounds-check (network is NOT the
+crash; file streams are).
+New file memory/DICCIONARIO-STREAMS.txt = the complete CTStream
+dictionary (rule 10). Verify: scripts/s100_verify.py 83/83 ALL PASS
+(A binary truth incl. crash bytes 8B 46 14/8B 08; B source 5/6/5/5
+steals + NOP pad + commands; C detour math emulated + boundary +
+position-independence; D g++ 0 err; E ini [guard]). winstub gained
+WIN32_FILE_ATTRIBUTE_DATA/GetFileAttributesExA/GetFileAttributesA/
+FILETIME (both copies synced - the ZIP ships the same stub).
+Commands: /rix guard [on|off|log on|off], /rix diag (on-disk
+AngelKnight + sword chain: exists/size/first-chunk + TFNM + v25
+COLISION box), /rix status line, [guard] enabled/log ini keys.

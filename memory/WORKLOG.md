@@ -2559,3 +2559,98 @@ real team byte on every creature.
 survives the team fix, capture the WER module+offset - the component-
 table crash is already excluded for the other 418 classes); the
 deferred character features.
+
+=== S100 (2026-12-08): THE STREAM GUARD - the "crash despues de invocar" fix ===
+User evidence: MonitorRix informe INFORME_20261207_202141 (uploaded in
+commit 4d75eea0): rix.exe died 70.6s after launch, Event 1000 @20:21:36
+Engine.dll 0xC0000005 offset 0x0004CA13 right after a summon; second
+event @20:19:43 KERNELBASE 0x00119632 0xC0000005. Engine.dll MD5
+AE5791BCEB213C43CBDE13D3D3DD5261 == the repo copy (byte-identical
+analysis target).
+
+**THE CRASH SITE (scripts/s100a/s100b/s100u)**: 0x4CA13 =
+CTStream::ExpectID_t+0x53 - `mov ecx,[eax]` with eax=[stream+0x14] =
+the READ CURSOR. Broken stream (unopened/failed/freed/past-end) ->
+4-byte chunk-ID read faults. The whole family reads [this+0x14]
+directly with NO bounds check and no AV handler (their SEH frames are
+unwind scopes, not AV catchers). Second event = the Read_t memcpy twin
+(KERNELBASE class).
+
+**CTStream layout** (GetPos_t 0x4C2F0 probe): +0x00 vtable | +0x0C
+buffer base | +0x14 read cursor | +0x1C max | +0x20 CTString
+description (the FILENAME - what we log per deflection). Full map in
+memory/DICCIONARIO-STREAMS.txt (new file, rule 10).
+
+**The loader family**: 177 direct E8 callers of ExpectID_t + 13 of
+GetID_t = the entire model/anim/mesh/skeleton/texture pipeline
+(ADAT/ANOB/MTEX/BRSI/MESH/SKEL/ATCH/MICB/AFBB/MSHI/MITS/TITX/MIOF/
+SKMI/MIAQ/AQAL/ALPA/PASP/MI3A/MI03/MISF/DICT/DEND). The summon path:
+CEntityComponent::ObtainWithCheck 0x361492AA -> ReadModelInstance_t
+0x36042B90 -> ExpectID_t. Exactly what runs when the AngelKnight boss
+starts the sword-rain and lazily loads the hand-edited (v25) sword
+files.
+
+**The fix (rixgm.cpp 2.2-fase9 -> 2.3-fase10)**: runtime detours on
+the FOUR chunk functions in Engine.dll (ExpectID_t 0x4C9C0, GetID_t
+0x4C8E0, ReadFullChunk_t 0x4CC60, Read_t 0x2F20) - zero files
+patched on disk. Each hook SEH-validates the cursor; if broken it
+points it at a 16B dummy "RiX!" - a chunk ID that matches NOTHING
+(verified against every real ID) - so the ORIGINAL code runs its own
+ThrowF_t("Chunk ID validation failed") and the engine unwinds the
+load cleanly (like any corrupt file: the model just does not appear,
+the game keeps running). Read_t additionally zero-fills the dst
+(<=0x1000 cap) and SKIPS the original call (no memcpy on garbage).
+Every deflection logs the stream's FILENAME (+0x20) - the next run
+names the exact broken asset. Counters in /rix status; /rix guard
+on|off|log on|off; /rix diag checks the whole AngelKnight + sword
+chain ON DISK (exists/size/first-chunk + TFNM refs + the v25 COLISION
+box) without loading anything.
+
+**Steal lengths**: ExpectID 5B (55 8B EC 6A FF) / GetID **6B** (55 8B
+EC 83 EC 0C - the sub esp,0xC is a 3-byte instruction ENDING at fn+5:
+a 5-byte steal would SPLIT it and desync the trampoline - the C3
+boundary check caught this before delivery) / ReadFull 5B / Read_t 5B.
+Patch = E9 rel32 (+1 NOP pad for the 6B), trampoline = stolen bytes +
+E9 to fn+stealLen, orig[8] buffer, per-detour len field. Install on
+the GAME THREAD (RixSgPumpTick from the pump hook, ~1 Hz, idempotent)
+gated by: Engine.dll loaded + PE TimeDateStamp 0x57733B19 + live
+prologue == signature. DLL_PROCESS_DETACH restores with the E9-landing
+identity check.
+
+**Verify: scripts/s100_verify.py 83/83 ALL PASS** - A: binary truth
+(build stamp, the 4 prologues, the crash instruction bytes 0x4CA0D
+8B 46 14 / 0x4CA13 8B 08, mismatch+throw path, GetID_t sret ABI +
+twin deref, ReadFullChunk->ExpectID call, GetPos_t layout, Read_t
+cursor advance, 177+13 xref census, 'RiX!' collides with no real ID).
+B: source 2.3-fase10 (constants == binary, per-length sigs 5/6/5/5,
+NOP pad, orig[8], hooks, install gates, pump-thread install, detach,
+commands, ini, S99 regression intact). C: detour math emulated +
+disassembled (patch = jmp hook + nops; trampoline = stolen bytes +
+jmp fn+len; every fn+len IS an instruction boundary; steals are
+position-independent). D: g++ -fsyntax-only 0 errors (winstub
+extended with WIN32_FILE_ATTRIBUTE_DATA/GetFileAttributesExA/
+GetFileAttributesA/FILETIME - sync rule). E: ini ships [guard]
+enabled=1 log=1 + doc block.
+RE passes: s100a..s100u in scripts/ (crash site, function RE, callees,
+caller map, boundaries, chunk IDs, team cross-checks, 0x309 chain,
+dictionary, GetInitData, statusbar, cursor readers, xrefs, dispatch).
+
+**Verify-bug lessons**: capstone op_str is lowercase ("0x3604c9c5" -
+compare lowercase or case-fold); a slice like data[a:a+5] ending
+mid-instruction (GetID_t ret 4 cut at 0x4C923) breaks tail checks -
+widen the window; MultiEdit sequential-application lesson bit AGAIN
+(edit 6 failed, edits 1-5 applied - re-read after EVERY batch).
+
+**Delivery**: RiXGames-FASE10-GUARD-S100.zip (src/rixgm.cpp +
+RiXGM.ini + LEEME-S100-INSTALAR.txt + scripts s100* + winstub +
+memory incl. the new DICCIONARIO-STREAMS.txt).
+**Acceptance**: A1 summon the AngelKnight boss and let it do the
+sword-rain: NO crash (the broken asset, if any, just fails to load -
+watch RiXGM.log "stream-guard: ... cursor invalido ... \"%s\"" lines
+naming the file); A2 /rix status shows "stream-guard=ON 4/4 hooks";
+A3 /rix diag from the channel screen - send me its lines; A4
+regression: F10/team selector/S89 chat/S97 panel all intact; A5 if a
+deflection fired, fix or delete the named file (that is the TRUE root
+asset repair).
+**Next**: in-game acceptance; if a deflection names the sword file,
+repair that .smc (the v25 COLISION edit) or re-extract it retail.
