@@ -561,3 +561,30 @@ written in RixSpawnCreatureExecute between eternal-fix and broadcast:
   enemigo -> mirror: mySeat<0xA ? mySeat+0xA : mySeat-0xA (>19 -> 0).
 +0x26D untouched. Panel RIXP_BTN_TEAM 2240..2242 + /rix equipo.
 Emulation + full census: scripts/s99_verify.py 47/47.
+
+=== S100 (2026-12-08): THE REAL BULL-BASE REPAIR (v52, from client 1085) ===
+* CLIENT 1085 (RIS international) fully extracted (Inno 5.4.2 + LZMA2; see
+  DICCIONARIO-ENTITIESMP-1085.txt + scripts/inno_extract.py). Bin/EntitiesMP
+  1085 = 8,497,664 B md5 8cd7b5f16bc4275d02dfc3971defdb7f, 7053 mangled
+  exports (names SHIFTED vs internal class names — resolve the record!).
+* ARCHITECTURE: 1085 NpcAlistar/Blackstar/Bull1 = count 0; NpcBullBase = ONE
+  comp {3 ECT_CLASS, 0x4A301, "EFNMClasses\pwParticleEmitter.ecl"}; NpcBase =
+  26 comps. The 925's broken BullBase (NULL/2) was SUPPOSED to declare the
+  pwParticleEmitter component.
+* 0x4A301 = pwParticleEmitter's ENTITY CLASS ID (registered by its .ecl).
+  925 bull code (fn 0x3518A5C0) CreateEntity(placement, 0x4A301, -1, 1) @
+  0x3518A6D1 spawns the aura -> [npc+0x39B0]; writes [eax+0x134..0x154] —
+  NULL component = latent [NULL+0x134] crash (masked in v51 tests because
+  Projectile/IceWind had already loaded the class).
+* pwParticleEmitter is ALSO declared by 13 intact 925 classes (ids 0x3CAE03
+  IceWind, 0x1F503 Projectile, ...) — the .ecl loads fine in both trees.
+* v52 PATCH (entitiesmp.dll, base retail v48):
+  - static record {3, 0x4A301, 0, char* 0x354DF3BC (EFNM string+4), 0, 0}
+    @ RVA 0x9BBE70 / file 0x6EFA70 (.exp2 tail, past the v48 caves)
+  - BullBase+0x18 (file 0x6344D8) = 0x359BBE70 — reloc PRE-EXISTS (0x635AD8)
+  - BullBase+0x1C (file 0x6344DC) = 1 (1085-exact)
+  - appended reloc block {page 0x9BB000, size 0xC, entry 0x3E7C (HIGHLOW
+    @0x9BBE7C = the record's filename ptr)} @ file 0x6DA670
+  - MD5 c079a1fd515b82aa5c9cb94e5adca897. Replaces v51 (count 0 workaround).
+* VERIFIED: unicorn 12/12 (2 ASLR bases) incl. the REAL Alistar builder + walk
+  integration + retail crash reproduction. s100g_verify_v52.py.

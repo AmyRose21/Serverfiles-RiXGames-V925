@@ -722,3 +722,32 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
 - NEXT: FASE 4 (CreateEventCreature spawn + ReportUseInvalidCreature
   xref @RVA 0x20070A) or FASE 3b (RX logger; recv IAT 0x5FF2D4 hook +
   client-side AES decrypt now that the key is confirmed in-binary).
+
+## 14. S100 — THE BULL-BASE REPAIR v52 (from the v1085 INTERNATIONAL reference)
+> Full sheet: DICCIONARIO-ENTITIESMP-1085.txt (in the delivery zip). Extractor:
+> scripts/inno_extract.py + s100* scripts. This is the COMPLETE repair of the
+> Alistar/Blackstar/Bull family — replaces the v51 count=0 workaround.
+
+| Item | Fact |
+|---|---|
+| v1085 source | RIS_Ver190715_ver1085.zip (MEGA) — Inno 5.4.2, LZMA2, extracted Bin/ fully SHA1-verified |
+| Root cause (final) | 925 NpcBullBase @0x35635AC0: comps NULL + count 2; the .es declared 2 comps the compiler never emitted |
+| 1085 reference | NpcBullBase has exactly ONE comp: {3 ECT_CLASS, 0x4A301, "EFNMClasses\pwParticleEmitter.ecl"} |
+| What 0x4A301 is | ENTITY CLASS ID of pwParticleEmitter (registered by its .ecl when loaded); bull code CreateEntity(0x4A301) @0x3518A6D1 (fn 0x3518A5C0) spawns the aura, stores at [npc+0x39B0] |
+| v52 patch | record {3,0x4A301,0,0x354DF3BC,0,0} @.exp2 tail RVA 0x9BBE70 (file 0x6EFA70) + BullBase+0x18=0x359BBE70 (reloc PRE-EXISTS @0x635AD8!) + count 2->1 + NEW reloc block {0x9BB000,0xC,0x3E7C} appended @file 0x6DA670 |
+| v52 MD5 | c079a1fd515b82aa5c9cb94e5adca897 (base: retail v48 aaae85aa lineage) |
+| Verification | unicorn 12/12 (2 ASLR bases): walker finds the record through BullBase AND the full Alistar chain; REAL Alistar builder emulated + static record coexists; unknown id -> clean NULL; retail crash reproduced (T5); Obtain reads "Classes\pwParticleEmitter.ecl" -> class stock (T6) |
+| MEGA scheme | API [{"a":"g","g":1,"ssl":2,"p":HANDLE}]; byte ranges = URL PATH SUFFIX g/start-end (HTTP Range ignored!); key: real = k[0:16]^k[16:32], AES-128-CTR, IV = k[16:24]||8 zeros. megajs-compatible |
+| Inno 5.4.2 | 'idska32\x1a' = OFFICIAL 5.4.x DiskSliceID (not a Softnyx mod); setup.0 = SetupID(64B)+2 block streams ([CRC][stored][comp] + 4096-chunks w/ CRC; LZMA1=5B props header); slices = id + u32 size + chunks ('zlb\x1a' per file chunk, LZMA2 = 1 prop byte); PE/DLLs use the call-instruction filter 5309 (flip high byte) — all ported in inno_extract.py |
+| 1085 exports | 7053 mangled C++ names in EntitiesMP-1085 — GOLDEN SYMBOL DICT (but export names SHIFTED vs internal class names — resolve the record's name field!) |
+
+## 15. S100 — LESSONS APPLIED (see LEARNING.md S100 for the full list)
+- The 925's "missing" BullBase components were NEVER in the 925 file: the fix is
+  to DECLARE the 1085-proven component statically (record + reloc), not to hunt
+  for lost bytes.
+- BullBase+0x18's reloc entry EXISTS in retail (relocs were emitted for the NULL
+  field too) — writing a VA there is ASLR-safe with ZERO reloc work; only the
+  record's filename ptr needed the appended block.
+- unicorn hook hygiene: each walk() on the same mu must use a FRESH mu or the
+  previous walk's hooks (with their own state closures + emu_stop) fire first
+  and eat the event.

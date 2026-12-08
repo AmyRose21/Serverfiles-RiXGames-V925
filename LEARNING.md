@@ -732,3 +732,58 @@
    declares RixCmdLine — do not re-declare it in the harness; the cmd
    is copied RAW, only the prefix match is case-insensitive). Extract
    verbatim, strip markers, trust the block's own declarations.
+
+## M. S100 — THE 1085 TRANSPLANT SESSION (2026-12-08)
+
+1. **The v51 fallback was structurally incomplete.** v51 (BullBase count 2→0)
+   stops the crash but the bull family still lacks its ONE real component:
+   pwParticleEmitter (class id 0x4A301). The 1085 proof: NpcBullBase has exactly
+   {3, 0x4A301, pwParticleEmitter.ecl}. With v51, CreateEntity(0x4A301) can
+   return NULL (the class loads only if another of its 13 declarer classes
+   spawned first) and the code writes [NULL+0x134] — a latent crash that the
+   v51 test session masked (projectiles pre-loaded the class). v52 declares the
+   component on BullBase exactly like 1085.
+2. **Rakion component IDs are class-scoped**: id = (class_id << 8) | seq
+   (0x5340A = Alistar 0x534 seq 0x0A; 0x4A301 = BullBase 0x4A3 seq 1). ECT_CLASS
+   component ids equal the ENTITY CLASS ID the .ecl registers — that is why
+   CreateEntity(0x4A301) resolves only after the component is obtained.
+3. **The EFNM prefix is a wire format, not magic**: the component ctor calls a
+   strdup(str+4) decoder (Engine 0x2EEF0) — a static record can simply point its
+   +0xC char* 4 bytes INTO the existing "EFNM..." .rdata string. Zero new
+   strings, zero heap.
+4. **Reloc pre-existence**: linkers emit HIGHLOW relocs for struct pointer
+   fields even when the value is NULL (BullBase+0x18 @ RVA 0x635AD8 had one).
+   ALWAYS check the reloc table before adding entries — writing a VA into a
+   field that already has a reloc needs NO table work at all.
+5. **.data raw tails are NOT free**: the 925's .data tail zeros are referenced
+   zero-initialized globals (found via .text immediate scan). The PROVEN free
+   space is the .exp2 extended tail (v41+ caves) and the .reloc tail (9374
+   free bytes after the last block — a NEW sorted block appended there is
+   picked up by the loader without touching the directory size).
+6. **A new reloc block must stay page-sorted** (append after the last block only
+   if its page > the previous last page) and within DataDirectory[5].Size; pad
+   with a type-0 entry to keep 4-byte alignment.
+7. **MEGA file links (32-byte key):** real_key = k[0:16] XOR k[16:32] (also the
+   attr key, AES-CBC zero IV, plaintext 'MEGA{json}'); data = AES-128-CTR with
+   IV = k[16:24] + 8 zero bytes; download URLs come from
+   POST cs [{"a":"g","g":1,"ssl":2,"p":handle}] and byte ranges are a URL PATH
+   SUFFIX (/start-end) — HTTP Range headers are IGNORED. megajs (npm) does it
+   all if hand-rolling is not needed.
+8. **Rakion installers are stock Inno Setup 5.4.2**: 'idska32\x1a' is the
+   OFFICIAL 5.4.x DiskSliceID (current Inno uses 'idskb32'); the modern-source
+   (issrc tag is-5_4_3) Struct.pas is the definitive record layout reference
+   when innoextract's version gates look wrong — ALWAYS cross-check the packed
+   record of the era (e.g. TSetupVersionData = 10B; header has TWO of them).
+9. **innoextract is the reference implementation** for slice/block formats (all
+   in src/stream/block.cpp + setup/*.cpp); port per-target-version instead of
+   replicating generic behavior — 5.4.2 gates differ from master in ~8 places
+   (winver_range 20B not 10B, no uninstall_style byte, 44 header option bits,
+   74-byte data entries with SHA1, 9 data flags...).
+10. **unicorn accumulated-hook trap**: reusing a mu across tests while walk()
+    registers fresh closures per call = the OLDEST hook fires emu_stop and the
+    newer state never captures. Fresh mu per test case (or hook_del) — cost us
+    one debugging round on T3b.
+11. **1085 export names are shifted vs internal class names** (export
+    CNpcAlistar_DLLClass -> internal 'Ninja Weapon'). Never map by export name;
+    walk the record's name field (+0x20) — the 925's export table does NOT
+    have this problem (only 419 *_DLLClass exports, correctly named).

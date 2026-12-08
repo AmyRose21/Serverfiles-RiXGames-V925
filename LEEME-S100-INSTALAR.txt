@@ -1,0 +1,109 @@
+==========================================================================
+ RiXGames  entitiesmp-v52-BULLBASE-REPAIR.dll  (S100)
+ LA REPARACION COMPLETA DE LA CRIA ALISTAR / BLACKSTAR / BULLS
+ — construida con el codigo base del cliente INTERNACIONAL 1085 —
+==========================================================================
+
+QUE HAY EN ESTE PAQUETE
+-----------------------
+1. entitiesmp-v52-BULLBASE-REPAIR.dll  -> EL REEMPLAZO DEFINITIVO (v52)
+2. DICCIONARIO-ENTITIESMP-1085.txt    -> todo lo aprendido del cliente 1085
+3. CACHE.md / LEARNING.md / WORKLOG.md / memory/DICCIONARIO-SUMMON.txt
+   -> memoria del proyecto actualizada (seccion S100)
+4. scripts/s100*.py, scripts/inno_extract.py
+   -> TODO el proceso reproducible (descarga MEGA + extractor Inno + parche)
+
+==========================================================================
+ 1. LA HISTORIA COMPLETA (que encontro el analisis del 1085)
+==========================================================================
+
+CONSEGUIMOS EL CLIENTE 1085 COMPLETO:
+  - Tu link de MEGA era RIS_Ver190715_ver1085.zip (2.11 GB): el instalador
+    oficial internacional 2019. Se descifro, se decodifico su instalador
+    (Inno Setup 5.4.2, compresion LZMA2) y se extrajo TODO el Bin/ del juego
+    con verificacion SHA1 al 100% (incluye EntitiesMP.dll y Engine.dll 1085).
+
+EL VERDADERO ORIGEN DEL BUG (confirmado contra el 1085):
+  - En tu 925, la clase NpcBullBase (el padre de Alistar, Blackstar y los
+    4 Bulls) viene de fabrica con la tabla de componentes ROTA: puntero NULL
+    con contador 2. El compilador de Rakion NUNCA emitio esos 2 registros.
+  - En el 1085 esa MISMA clase tiene exactamente UN componente:
+        { tipo CLASE, id 0x4A301, "pwParticleEmitter.ecl" }
+    que pre-carga la clase de entidad del "emisor de particulas" (el aura
+    de aparicion/carga de los toros). Con esa clase registrada, el codigo
+    de los toros hace CreateEntity(0x4A301) y crea el efecto.
+  - En el 925 el mismo codigo existe (funcion 0x3518A5C0) pero como el
+    componente nunca se declaro, el aura puede volver NULL y el juego
+    escribe en [NULL+0x134] = crash latente. El v51 (contador a 0) evitaba
+    el crash de la TABLA, pero NO le daba a la familia su componente real:
+    el aura solo funcionaba si OTRA criatura (proyectil/hielo) habia cargado
+    antes esa clase por casualidad. Por eso hacia falta el parche "de verdad".
+
+QUE HACE v52 (exactamente lo que hace el 1085, nada inventado):
+  - Declara el componente real de NpcBullBase: un registro estatico de 24
+    bytes {tipo=CLASE, id=0x4A301, archivo=pwParticleEmitter.ecl} apuntado
+    desde la clase, con contador 1 (igual que el 1085).
+  - El archivo .ecl ya existe en tu cliente y en tu servidor (lo cargan
+    otras 13 clases: proyectiles, hielo, etc.) — no se agrega ningun archivo
+    de datos nuevo.
+  - Escribir el puntero es seguro ante ASLR: el campo ya tenia su entrada
+    de reubicacion de fabrica. Solo se agrego 1 bloque nuevo de reubicacion
+    para el puntero interno del registro (12 bytes).
+
+==========================================================================
+ 2. INSTALACION
+==========================================================================
+  1. Cierra el juego y el servidor.
+  2. En la carpeta Bin del CLIENTE renombra EntitiesMP.dll a
+     EntitiesMP.dll.bak (por si quieres volver).
+  3. Copia entitiesmp-v52-BULLBASE-REPAIR.dll y renombralo a
+     EntitiesMP.dll.
+  4. En el SERVIDOR haz lo mismo con la carpeta del servidor (el mismo
+     archivo sirve para ambos: son el mismo binario).
+  5. Dale el mismo archivo a TODOS los jugadores del server (como con el
+     v51): la criatura se crea en cada maquina y todas deben tener la
+     tabla sana.
+
+  - Si venias del v51: reemplazalo con este v52 (no se apilan).
+  - Volver atras: restaura EntitiesMP.dll.bak.
+  - MD5 del v52: c079a1fd515b82aa5c9cb94e5adca897
+
+==========================================================================
+ 3. PRUEBAS (CHECKLIST)
+==========================================================================
+  P1  Invoca Alistar (142): aparece CON su aura de particulas, nadie
+      crashea, y el aura ya no depende de que alguien haya lanzado
+      proyectiles antes (pruebalo en sala recien creada).
+  P2  Igual con Blackstar (143) y con los Bulls.
+  P3  Un stage de chaosdungeon (que spawea Alistar/Blackstar) con 2
+      clientes: nadie crashea.
+  P4  Deja que el toro ataque/cargue varias veces: el emisor de particulas
+      sigue presente durante toda la partida (no desaparece a la mitad).
+  P5  Todo lo anterior sigue funcionando despues de rato largo de partida
+      (el componente se obtiene UNA vez y queda en cache — como cualquier
+      otra criatura).
+
+  Verificacion automatica ya hecha por mi (sin necesitar el juego):
+  12/12 pruebas de emulacion con el Engine.dll REAL (2 bases distintas
+  simulando ASLR): el buscador de componentes del motor encuentra el
+  registro en la cadena Alistar->BullBase->NpcBase, el builder REAL de
+  Alistar funciona junto al registro nuevo, el 925 SIN parchar reproduce
+  el crash original, y el "Obtain" del motor lee
+  "Classes\pwParticleEmitter.ecl" exacto. Scripts: scripts/s100g_verify_v52.py
+
+==========================================================================
+ 4. REGISTRO DE CAMBIOS v48 -> v52 (41 bytes en total)
+==========================================================================
+  file 0x6344D8  +0x18 de NpcBullBase:  NULL -> 0x359BBE70 (el registro)
+  file 0x6344DC  +0x1C de NpcBullBase:  02 -> 01 (contador, como el 1085)
+  file 0x6EFA70  NUEVO registro de 24 bytes del componente
+                 {03 00 00 00 | 01 A3 04 00 | 00 00 00 00 | BC F3 4D 35 |
+                  00 00 00 00 | 00 00 00 00}
+  file 0x6DA670  NUEVO bloque de reubicacion {0x9BB000, 0xC, 0x3E7C}
+                 (cubre el puntero del nombre de archivo del registro)
+  (base del parche = tu EntitiesMP.dll de siempre, linea v48)
+
+  El detalle tecnico completo (incluido el mapa del cliente 1085, sus 7053
+  exports con nombres C++, y la comparativa de las 3 clases de la familia
+  toro) esta en DICCIONARIO-ENTITIESMP-1085.txt.
+==========================================================================

@@ -1594,3 +1594,37 @@ OK". **Next**: FASE 4 (creatures: CreateEventCreature + ESpawn* +
 ReportUseInvalidCreature xref 0x20070A neutralization) or FASE 3b
 (RX opcode logger via the recv IAT / AES decrypt with the now-confirmed
 client key).
+
+## S100 — 2026-12-08 — THE 1085 TRANSPLANT: BullBase REPAIRED PROPERLY (v52)
+**User request**: "Necesito ayuda para reparar la cría Alistar y Blackstar...
+sacar el código base del engine y entitiesmp del 1085 y reparar la que está
+corrupta" + MEGA link to RIS_Ver190715_ver1085 (international client).
+
+**Work performed**:
+1. MEGA download mastered: key derivation (XOR halves), CTR IV, path-suffix
+   ranges (megajs-verified scheme); 2.11 GB zip fetched + decrypted
+   (md5 e34f7cdbd50e267550b6eeee124ad06b).
+2. Installer decoded as STOCK Inno Setup 5.4.2 (LZMA2, DiskSpanning, exefilter
+   5309); full Python extractor (inno_extract.py): setup.0 streams + slices +
+   data entries; extracted the whole 1085 Bin/ with SHA1-verified files.
+3. 1085 RE: full class-record map (BullBase/Alistar/Blackstar/Bull1/NpcBase),
+   component census (1506 ctor sites in 925, 1485 in 1085), the
+   pwParticleEmitter reference chain, engine walker/Obtain/ctor disassembly,
+   the EFNM decoder trick, the [npc+0x39B0] aura spawn code in the 925.
+4. THE FIX (v52, from the 1085 recipe): static CEntityComponent record in the
+   .exp2 tail + BullBase+0x18 pointer (pre-existing reloc) + count 1 + appended
+   reloc block. MD5 c079a1fd515b82aa5c9cb94e5adca897.
+5. Verification: static (all pre-flight + read-back) + unicorn 12/12 across 2
+   ASLR bases — walker resolution through BullBase and the full Alistar chain,
+   the REAL Alistar builder emulated with a faithful ctor stub, static record
+   coexistence, unknown-id NULL, retail crash reproduced, Obtain reaching the
+   class stock with "Classes\pwParticleEmitter.ecl".
+6. Memory: DICCIONARIO-ENTITIESMP-1085.txt (new), CACHE.md §14-15, LEARNING.md
+   section M, this entry, DICCIONARIO-SUMMON.txt S100.
+
+**Deliverable**: RiXGames-BULLBASE-REPAIR-v52-S100.zip (modified/created only):
+entitiesmp-v52 dll + LEEME-S100 + manifest + dictionaries + updated memory.
+
+**Open threads**: user in-game test (P1-P5 in LEEME-S100); optional deeper 1085
+re-integration (NpcBase 26-comps migration or moving bull models into NpcBase)
+is NOT needed for the repair — documented as future option only.
