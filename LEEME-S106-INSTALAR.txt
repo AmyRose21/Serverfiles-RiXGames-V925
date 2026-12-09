@@ -1,0 +1,90 @@
+===============================================================================
+ LEEME-S106 — RiXGames Demon Amelia v58 — EL PUERTO REAL DE LA CLASE 1085
+===============================================================================
+
+ QUE ES v58
+ ---------
+ Por fin Demon Amelia NO es una copia del Alistar. v58 trasplanta la CLASE
+ COMPLETA de la 1085 dentro de la DLL 925:
+
+  * CNpcDaemonAmelia   (cid 0x192E)  — la clase invocable
+  * CNpcDaemonAmeliaBase (cid 0x192D) — 53 manejadores de estado (SU maquina
+    de estados: Range_Attack, Heal, Dance_of_Scythe, Blood_spirit...)
+  * CNpcDaemonAmeliaAttribute (cid 0x1931) — su entidad de atributos
+  * CNpcBase DE LA 1085 (cid 0x44D) — la base paralela completa (155
+    manejadores, 56 handlers) — con el LAYOUT de objeto de la 1085
+    (sizeof 0x3AC8), autoconsistente, sin traducir campos
+
+  * 5.468 funciones copiadas (176 KB de codigo + 108 KB de datos), reescritas
+    instruccion a instruccion: 12.288 llamadas de import, 6.430 referencias
+    de datos, 1.163 punteros de funcion, 4 vtables adaptadoras.
+  * Su vtable adaptadora (180 ranuras) responde al ABI de la 925 con las
+    implementaciones de la 1085.
+  * Su Initialize escribe el slot de criatura 158 (el de la 925).
+  * Su manejador de evento-1 carga SU modelo por RUTA:
+    "ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC" y salta a SU estado
+    0x192D0033 — su propio conjunto de movimientos.
+  * Sus SONIDOS se tocan desde su codigo con las rutas
+    SoundsSV\Npcs\Demon_Amelia\*.wav (ya no los del toro).
+
+ VERIFICACION (todo contra el motor 925 REAL)
+ -------------------------------------------
+  * s106_verify_v58.py: ESTATICO — TODO OK (secciones, export, import,
+    cadena de records, relocs 20.435 entradas, checksum).
+  * s106_verify_run.py: RUNTIME 22/22 OK (2 bases ASLR) — el ENGINE 925
+    encuentra SU componente (5, 0x192E00), SUS manejadores por evento 1 /
+    0x192D0000 / estados del NpcBase via la cadena de padres; su Initialize
+    escribe 158; la fabrica instala la vtable adaptadora; el evento-1 pide
+    su Amelia_demon.SMC y salta a su maquina de estados.
+  * s102_loader_check.py: 0 fallos (la regla permanente).
+
+ INSTALACION
+ ----------
+ Con v54..v57 ya instalado: reemplazar SOLO
+     Bin\EntitiesMP.dll
+ con entitiesmp-v58-DEMON-AMELIA.dll.
+
+ Instalacion completa (desde cero): copiar el contenido de datasetup\ a la
+ carpeta DataSetup del cliente Y del servidor (las 3 copias de creatures.dat),
+ y la DLL a Bin\. El SQL (iteminfo-8158.sql) va en la base de datos.
+
+ ARCHIVOS QUE DEBES PONER TU (de tu instalacion 1085, si aun no estan)
+ ------------------------------------------------------------------
+  1. ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC  + sus .tex/.anim de la
+     misma carpeta (el modelo los referencia).
+  2. SoundsSV\Npcs\Demon_Amelia\*.wav  (Idle01, Struck, Recall, die, run,
+     Blood_spirit, Dance_of_Scythe, Breath_life_of_curse)
+  3. LOS ICONOS DE LA CELDA (la queja #1!): de tu 1085 copia
+        TexturesSV\UI\Cells\charged_182.tex   ->  TexturesSV\UI\Cells\charged_158.tex
+        TexturesSV\UI\Cells\uncharged_182.tex ->  TexturesSV\UI\Cells\uncharged_158.tex
+     (los 158 que van en el paquete son placeholders del 142 — por eso se
+      veia el icono del Alistar.)
+
+ QUE PROBAR
+ ---------
+  P1 el juego arranca y la tienda vende el 8158
+  P2 el inventario muestra el item sin crash
+  P3 LA INVOCACION: aparece Amelia con SU modelo (texturas propias),
+     SU animacion de invocacion y SU sonido — no los del toro
+  P4 se mueve/ataca/healea con SUS animaciones (conjunto de movimientos)
+  P5 los sonidos de golpe/muerte/Idle = Demon_Amelia
+  P6 el icono de la celda en la barra = el de Amelia (con los .tex del paso 3)
+
+ SI ALGO EXPLOTA
+ --------------
+ El puerto es autoconsistente (layout 1085 dentro de su familia), pero el
+ codigo 925 externo SIEMPRE habla con ella por vtable (ABI verificado).
+ Si aparece un crash: manda el modulo+offset del Event-1000 (rix.exe+... /
+ EntitiesMP.dll+...) y el momento exacto (invocacion / golpe / muerte /
+ cambio de ronda). Con el mapa del puerto (portmap-v58.json) el sitio se
+ localiza en minutos.
+
+ NOTAS TECNICAS
+ -------------
+  * El registro viejo del v53 (0x359BC580) queda como datos muertos; el EAT
+    apunta al nuevo record en 0x35A5D7C0.
+  * Se agrego UN import nuevo al directorio (Engine.dll!GetRoundState) —
+    el loader lo resuelve solo; 4 funciones que solo existen en la 1085
+    (golem-mode, preLoadSound) quedan como stubs inofensivos.
+  * La 1085 escribia el slot de criatura 182; el puerto lo parcheo a 158.
+  * El NpcBullBase/v52 sigue intacto para el Alistar y los toros originales.
