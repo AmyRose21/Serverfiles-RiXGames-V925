@@ -1,0 +1,465 @@
+===== function @ 0x361fc150 =====
+361fc150  53                   push ebx
+361fc151  8b4c240c             mov ecx, dword ptr [esp + 0xc]
+361fc155  55                   push ebp
+361fc156  8b6c2414             mov ebp, dword ptr [esp + 0x14]
+361fc15a  56                   push esi
+361fc15b  8b442410             mov eax, dword ptr [esp + 0x10]
+361fc15f  8b5500               mov edx, dword ptr [ebp]
+361fc162  57                   push edi
+361fc163  8bfa                 mov edi, edx
+361fc165  bb40000000           mov ebx, 0x40
+361fc16a  83e73f               and edi, 0x3f
+361fc16d  03d1                 add edx, ecx
+361fc16f  2bdf                 sub ebx, edi
+361fc171  3bd1                 cmp edx, ecx
+361fc173  895500               mov dword ptr [ebp], edx
+361fc176  7303                 jae 0x361fc17b
+361fc178  ff4504               inc dword ptr [ebp + 4]
+361fc17b  3bcb                 cmp ecx, ebx
+361fc17d  727f                 jb 0x361fc1fe
+361fc17f  8bcb                 mov ecx, ebx
+361fc181  8bf0                 mov esi, eax
+361fc183  8bd1                 mov edx, ecx
+361fc185  8d7c2f28             lea edi, [edi + ebp + 0x28]
+361fc189  c1e902               shr ecx, 2
+361fc18c  f3a5                 rep movsd dword ptr es:[edi], dword ptr [esi]
+361fc18e  03c3                 add eax, ebx
+361fc190  8bca                 mov ecx, edx
+361fc192  89442414             mov dword ptr [esp + 0x14], eax
+361fc196  8b442418             mov eax, dword ptr [esp + 0x18]
+361fc19a  83e103               and ecx, 3
+361fc19d  2bc3                 sub eax, ebx
+361fc19f  f3a4                 rep movsb byte ptr es:[edi], byte ptr [esi]
+361fc1a1  89442418             mov dword ptr [esp + 0x18], eax
+361fc1a5  bb40000000           mov ebx, 0x40
+361fc1aa  33ff                 xor edi, edi
+361fc1ac  8d4d64               lea ecx, [ebp + 0x64]
+361fc1af  ba10000000           mov edx, 0x10
+361fc1b4  8b01                 mov eax, dword ptr [ecx]
+361fc1b6  83e904               sub ecx, 4
+361fc1b9  8bf0                 mov esi, eax
+361fc1bb  8be8                 mov ebp, eax
+361fc1bd  81e60000ff00         and esi, 0xff0000
+361fc1c3  c1ed10               shr ebp, 0x10
+361fc1c6  0bf5                 or esi, ebp
+361fc1c8  8be8                 mov ebp, eax
+361fc1ca  c1e510               shl ebp, 0x10
+361fc1cd  2500ff0000           and eax, 0xff00
+361fc1d2  0be8                 or ebp, eax
+361fc1d4  c1ee08               shr esi, 8
+361fc1d7  c1e508               shl ebp, 8
+361fc1da  0bf5                 or esi, ebp
+361fc1dc  4a                   dec edx
+361fc1dd  897104               mov dword ptr [ecx + 4], esi
+361fc1e0  85d2                 test edx, edx
+361fc1e2  77d0                 ja 0x361fc1b4
+361fc1e4  8b6c241c             mov ebp, dword ptr [esp + 0x1c]
+361fc1e8  55                   push ebp
+361fc1e9  e822eeffff           call 0x361fb010
+361fc1ee  8b4c241c             mov ecx, dword ptr [esp + 0x1c]
+361fc1f2  8b442418             mov eax, dword ptr [esp + 0x18]
+361fc1f6  83c404               add esp, 4
+361fc1f9  83f940               cmp ecx, 0x40
+361fc1fc  7381                 jae 0x361fc17f
+361fc1fe  8bf0                 mov esi, eax
+361fc200  8bc1                 mov eax, ecx
+361fc202  8d7c2f28             lea edi, [edi + ebp + 0x28]
+361fc206  c1e902               shr ecx, 2
+361fc209  f3a5                 rep movsd dword ptr es:[edi], dword ptr [esi]
+361fc20b  8bc8                 mov ecx, eax
+361fc20d  83e103               and ecx, 3
+361fc210  f3a4                 rep movsb byte ptr es:[edi], byte ptr [esi]
+361fc212  5f                   pop edi
+361fc213  5e                   pop esi
+361fc214  5d                   pop ebp
+361fc215  5b                   pop ebx
+361fc216  c3                   ret 
+361fc217  90                   nop 
+361fc218  90                   nop 
+361fc219  90                   nop 
+361fc21a  90                   nop 
+361fc21b  90                   nop 
+361fc21c  90                   nop 
+361fc21d  90                   nop 
+361fc21e  90                   nop 
+361fc21f  90                   nop 
+361fc220  53                   push ebx
+361fc221  55                   push ebp
+361fc222  56                   push esi
+361fc223  8b742414             mov esi, dword ptr [esp + 0x14]
+361fc227  57                   push edi
+361fc228  8b3e                 mov edi, dword ptr [esi]
+361fc22a  83e73f               and edi, 0x3f
+361fc22d  8d4703               lea eax, [edi + 3]
+361fc230  c1e802               shr eax, 2
+361fc233  8bc8                 mov ecx, eax
+361fc235  48                   dec eax
+361fc236  85c9                 test ecx, ecx
+361fc238  7437                 je 0x361fc271
+361fc23a  8d4c8628             lea ecx, [esi + eax*4 + 0x28]
+361fc23e  8d5001               lea edx, [eax + 1]
+361fc241  8b01                 mov eax, dword ptr [ecx]
+361fc243  83e904               sub ecx, 4
+361fc246  8bd8                 mov ebx, eax
+361fc248  8be8                 mov ebp, eax
+361fc24a  81e30000ff00         and ebx, 0xff0000
+361fc250  c1ed10               shr ebp, 0x10
+361fc253  0bdd                 or ebx, ebp
+361fc255  8be8                 mov ebp, eax
+361fc257  c1e510               shl ebp, 0x10
+361fc25a  2500ff0000           and eax, 0xff00
+361fc25f  0be8                 or ebp, eax
+361fc261  c1eb08               shr ebx, 8
+361fc264  c1e508               shl ebp, 8
+361fc267  0bdd                 or ebx, ebp
+361fc269  4a                   dec edx
+361fc26a  895904               mov dword ptr [ecx + 4], ebx
+361fc26d  85d2                 test edx, edx
+361fc26f  77d0                 ja 0x361fc241
+361fc271  8bc7                 mov eax, edi
+361fc273  8bcf                 mov ecx, edi
+361fc275  83e003               and eax, 3
+361fc278  c1e902               shr ecx, 2
+361fc27b  c1e002               shl eax, 2
+361fc27e  8b6c8e28             mov ebp, dword ptr [esi + ecx*4 + 0x28]
+361fc282  8b9038033836         mov edx, dword ptr [eax + 0x36380338]
+361fc288  8b9848033836         mov ebx, dword ptr [eax + 0x36380348]
+361fc28e  23d5                 and edx, ebp
+361fc290  0bd3                 or edx, ebx
+361fc292  83ff37               cmp edi, 0x37
+361fc295  89548e28             mov dword ptr [esi + ecx*4 + 0x28], edx
+361fc299  7619                 jbe 0x361fc2b4
+361fc29b  83ff3c               cmp edi, 0x3c
+361fc29e  7307                 jae 0x361fc2a7
+361fc2a0  c7466400000000       mov dword ptr [esi + 0x64], 0
+361fc2a7  56                   push esi
+361fc2a8  e863edffff           call 0x361fb010
+361fc2ad  83c404               add esp, 4
+361fc2b0  33c0                 xor eax, eax
+361fc2b2  eb08                 jmp 0x361fc2bc
+361fc2b4  8d4101               lea eax, [ecx + 1]
+361fc2b7  83f80e               cmp eax, 0xe
+361fc2ba  730f                 jae 0x361fc2cb
+361fc2bc  b90e000000           mov ecx, 0xe
+361fc2c1  8d7c8628             lea edi, [esi + eax*4 + 0x28]
+361fc2c5  2bc8                 sub ecx, eax
+361fc2c7  33c0                 xor eax, eax
+361fc2c9  f3ab                 rep stosd dword ptr es:[edi], eax
+361fc2cb  8b06                 mov eax, dword ptr [esi]
+361fc2cd  8b4e04               mov ecx, dword ptr [esi + 4]
+361fc2d0  8bd0                 mov edx, eax
+361fc2d2  56                   push esi
+361fc2d3  c1e103               shl ecx, 3
+361fc2d6  c1ea1d               shr edx, 0x1d
+361fc2d9  0bca                 or ecx, edx
+361fc2db  c1e003               shl eax, 3
+361fc2de  894e60               mov dword ptr [esi + 0x60], ecx
+361fc2e1  894664               mov dword ptr [esi + 0x64], eax
+361fc2e4  e827edffff           call 0x361fb010
+361fc2e9  8b7c2418             mov edi, dword ptr [esp + 0x18]
+361fc2ed  83c404               add esp, 4
+361fc2f0  33c0                 xor eax, eax
+361fc2f2  8bc8                 mov ecx, eax
+361fc2f4  8bd0                 mov edx, eax
+361fc2f6  f7d1                 not ecx
+361fc2f8  c1ea02               shr edx, 2
+361fc2fb  83e103               and ecx, 3
+361fc2fe  8b549608             mov edx, dword ptr [esi + edx*4 + 8]
+361fc302  c1e103               shl ecx, 3
+361fc305  d3ea                 shr edx, cl
+361fc307  40                   inc eax
+361fc308  83f820               cmp eax, 0x20
+361fc30b  885438ff             mov byte ptr [eax + edi - 1], dl
+361fc30f  72e1                 jb 0x361fc2f2
+361fc311  5f                   pop edi
+361fc312  5e                   pop esi
+361fc313  5d                   pop ebp
+361fc314  5b                   pop ebx
+361fc315  c3                   ret 
+361fc316  90                   nop 
+361fc317  90                   nop 
+361fc318  90                   nop 
+361fc319  90                   nop 
+361fc31a  90                   nop 
+361fc31b  90                   nop 
+361fc31c  90                   nop 
+361fc31d  90                   nop 
+361fc31e  90                   nop 
+361fc31f  90                   nop 
+===== function @ 0x361fc320 =====
+361fc320  83ec68               sub esp, 0x68
+361fc323  8d442400             lea eax, [esp]
+361fc327  50                   push eax
+361fc328  e8b3ecffff           call 0x361fafe0
+361fc32d  8b542478             mov edx, dword ptr [esp + 0x78]
+361fc331  8b442474             mov eax, dword ptr [esp + 0x74]
+361fc335  8d4c2404             lea ecx, [esp + 4]
+361fc339  51                   push ecx
+361fc33a  52                   push edx
+361fc33b  50                   push eax
+361fc33c  e80ffeffff           call 0x361fc150
+361fc341  8b54247c             mov edx, dword ptr [esp + 0x7c]
+361fc345  8d4c2410             lea ecx, [esp + 0x10]
+361fc349  51                   push ecx
+361fc34a  52                   push edx
+361fc34b  e8d0feffff           call 0x361fc220
+361fc350  81c480000000         add esp, 0x80
+361fc356  c3                   ret 
+361fc357  90                   nop 
+361fc358  90                   nop 
+361fc359  90                   nop 
+361fc35a  90                   nop 
+361fc35b  90                   nop 
+361fc35c  90                   nop 
+361fc35d  90                   nop 
+361fc35e  90                   nop 
+361fc35f  90                   nop 
+===== function @ 0x361fc360 =====
+361fc360  8b542404             mov edx, dword ptr [esp + 4]
+361fc364  83fa20               cmp edx, 0x20
+361fc367  7413                 je 0x361fc37c
+361fc369  81fa00010000         cmp edx, 0x100
+361fc36f  7406                 je 0x361fc377
+361fc371  b801000000           mov eax, 1
+361fc376  c3                   ret 
+361fc377  ba20000000           mov edx, 0x20
+361fc37c  8b442408             mov eax, dword ptr [esp + 8]
+361fc380  56                   push esi
+361fc381  57                   push edi
+361fc382  b908000000           mov ecx, 8
+361fc387  8d7808               lea edi, [eax + 8]
+361fc38a  bef8924636           mov esi, 0x364692f8
+361fc38f  c7400400000000       mov dword ptr [eax + 4], 0
+361fc396  c70000000000         mov dword ptr [eax], 0
+361fc39c  f3a5                 rep movsd dword ptr es:[edi], dword ptr [esi]
+361fc39e  8990d0000000         mov dword ptr [eax + 0xd0], edx
+361fc3a4  5f                   pop edi
+361fc3a5  33c0                 xor eax, eax
+361fc3a7  5e                   pop esi
+361fc3a8  c3                   ret 
+361fc3a9  90                   nop 
+361fc3aa  90                   nop 
+361fc3ab  90                   nop 
+361fc3ac  90                   nop 
+361fc3ad  90                   nop 
+361fc3ae  90                   nop 
+361fc3af  90                   nop 
+===== function @ 0x361fc3b0 =====
+361fc3b0  8b44240c             mov eax, dword ptr [esp + 0xc]
+361fc3b4  83b8d000000020       cmp dword ptr [eax + 0xd0], 0x20
+361fc3bb  7513                 jne 0x361fc3d0
+361fc3bd  8b4c2404             mov ecx, dword ptr [esp + 4]
+361fc3c1  50                   push eax
+361fc3c2  8b44240c             mov eax, dword ptr [esp + 0xc]
+361fc3c6  50                   push eax
+361fc3c7  51                   push ecx
+361fc3c8  e883fdffff           call 0x361fc150
+361fc3cd  83c40c               add esp, 0xc
+361fc3d0  c3                   ret 
+361fc3d1  90                   nop 
+361fc3d2  90                   nop 
+361fc3d3  90                   nop 
+361fc3d4  90                   nop 
+361fc3d5  90                   nop 
+361fc3d6  90                   nop 
+361fc3d7  90                   nop 
+361fc3d8  90                   nop 
+361fc3d9  90                   nop 
+361fc3da  90                   nop 
+361fc3db  90                   nop 
+361fc3dc  90                   nop 
+361fc3dd  90                   nop 
+361fc3de  90                   nop 
+361fc3df  90                   nop 
+===== function @ 0x361fc3e0 =====
+361fc3e0  8b442408             mov eax, dword ptr [esp + 8]
+361fc3e4  83b8d000000020       cmp dword ptr [eax + 0xd0], 0x20
+361fc3eb  750e                 jne 0x361fc3fb
+361fc3ed  50                   push eax
+361fc3ee  8b442408             mov eax, dword ptr [esp + 8]
+361fc3f2  50                   push eax
+361fc3f3  e828feffff           call 0x361fc220
+361fc3f8  83c408               add esp, 8
+361fc3fb  c3                   ret 
+361fc3fc  90                   nop 
+361fc3fd  90                   nop 
+361fc3fe  90                   nop 
+361fc3ff  90                   nop 
+361fc400  8b4c2408             mov ecx, dword ptr [esp + 8]
+361fc404  81ecd8000000         sub esp, 0xd8
+361fc40a  8d442400             lea eax, [esp]
+361fc40e  50                   push eax
+361fc40f  51                   push ecx
+361fc410  e84bffffff           call 0x361fc360
+361fc415  83c408               add esp, 8
+361fc418  85c0                 test eax, eax
+361fc41a  7538                 jne 0x361fc454
+361fc41c  8b8424e8000000       mov eax, dword ptr [esp + 0xe8]
+361fc423  8b8c24e4000000       mov ecx, dword ptr [esp + 0xe4]
+361fc42a  8d542400             lea edx, [esp]
+361fc42e  52                   push edx
+361fc42f  50                   push eax
+361fc430  51                   push ecx
+361fc431  e87affffff           call 0x361fc3b0
+361fc436  8b8424e8000000       mov eax, dword ptr [esp + 0xe8]
+361fc43d  8d54240c             lea edx, [esp + 0xc]
+361fc441  52                   push edx
+361fc442  50                   push eax
+361fc443  e898ffffff           call 0x361fc3e0
+361fc448  83c414               add esp, 0x14
+361fc44b  33c0                 xor eax, eax
+361fc44d  81c4d8000000         add esp, 0xd8
+361fc453  c3                   ret 
+361fc454  b801000000           mov eax, 1
+361fc459  81c4d8000000         add esp, 0xd8
+361fc45f  c3                   ret 
+361fc460  8b442404             mov eax, dword ptr [esp + 4]
+361fc464  33c9                 xor ecx, ecx
+361fc466  25ffff0000           and eax, 0xffff
+361fc46b  8ae8                 mov ch, al
+361fc46d  c1e808               shr eax, 8
+361fc470  0bc8                 or ecx, eax
+361fc472  668bc1               mov ax, cx
+361fc475  c3                   ret 
+361fc476  90                   nop 
+361fc477  90                   nop 
+361fc478  90                   nop 
+361fc479  90                   nop 
+361fc47a  90                   nop 
+361fc47b  90                   nop 
+361fc47c  90                   nop 
+361fc47d  90                   nop 
+361fc47e  90                   nop 
+361fc47f  90                   nop 
+361fc480  8b4c2404             mov ecx, dword ptr [esp + 4]
+361fc484  8bc1                 mov eax, ecx
+361fc486  8bd1                 mov edx, ecx
+361fc488  2500ff0000           and eax, 0xff00
+361fc48d  c1e210               shl edx, 0x10
+361fc490  0bc2                 or eax, edx
+361fc492  8bd1                 mov edx, ecx
+361fc494  81e20000ff00         and edx, 0xff0000
+361fc49a  c1e910               shr ecx, 0x10
+361fc49d  0bd1                 or edx, ecx
+361fc49f  c1e008               shl eax, 8
+361fc4a2  c1ea08               shr edx, 8
+361fc4a5  0bc2                 or eax, edx
+361fc4a7  c3                   ret 
+361fc4a8  90                   nop 
+361fc4a9  90                   nop 
+361fc4aa  90                   nop 
+361fc4ab  90                   nop 
+361fc4ac  90                   nop 
+361fc4ad  90                   nop 
+361fc4ae  90                   nop 
+361fc4af  90                   nop 
+361fc4b0  83ec14               sub esp, 0x14
+361fc4b3  8d442418             lea eax, [esp + 0x18]
+361fc4b7  6a08                 push 8
+361fc4b9  8d4c240c             lea ecx, [esp + 0xc]
+361fc4bd  50                   push eax
+361fc4be  51                   push ecx
+361fc4bf  e856f90100           call 0x3621be1a
+361fc4c4  8b442418             mov eax, dword ptr [esp + 0x18]
+361fc4c8  8b542414             mov edx, dword ptr [esp + 0x14]
+361fc4cc  50                   push eax
+361fc4cd  89442420             mov dword ptr [esp + 0x20], eax
+361fc4d1  8954241c             mov dword ptr [esp + 0x1c], edx
+361fc4d5  89442418             mov dword ptr [esp + 0x18], eax
+361fc4d9  e8a2ffffff           call 0x361fc480
+361fc4de  89442418             mov dword ptr [esp + 0x18], eax
+361fc4e2  8b44241c             mov eax, dword ptr [esp + 0x1c]
+361fc4e6  50                   push eax
+361fc4e7  e894ffffff           call 0x361fc480
+361fc4ec  8d4c241c             lea ecx, [esp + 0x1c]
+361fc4f0  6a08                 push 8
+361fc4f2  8d542418             lea edx, [esp + 0x18]
+361fc4f6  51                   push ecx
+361fc4f7  52                   push edx
+361fc4f8  8944242c             mov dword ptr [esp + 0x2c], eax
+361fc4fc  e819f90100           call 0x3621be1a
+361fc501  dd442420             fld qword ptr [esp + 0x20]
+361fc505  83c434               add esp, 0x34
+361fc508  c3                   ret 
+361fc509  90                   nop 
+361fc50a  90                   nop 
+361fc50b  90                   nop 
+361fc50c  90                   nop 
+361fc50d  90                   nop 
+361fc50e  90                   nop 
+361fc50f  90                   nop 
+361fc510  8b442404             mov eax, dword ptr [esp + 4]
+361fc514  8b542408             mov edx, dword ptr [esp + 8]
+361fc518  33c9                 xor ecx, ecx
+361fc51a  56                   push esi
+361fc51b  0bc8                 or ecx, eax
+361fc51d  8b442410             mov eax, dword ptr [esp + 0x10]
+361fc521  33f6                 xor esi, esi
+361fc523  0bd6                 or edx, esi
+361fc525  8908                 mov dword ptr [eax], ecx
+361fc527  895004               mov dword ptr [eax + 4], edx
+361fc52a  5e                   pop esi
+361fc52b  c3                   ret 
+361fc52c  90                   nop 
+361fc52d  90                   nop 
+361fc52e  90                   nop 
+361fc52f  90                   nop 
+361fc530  8b442408             mov eax, dword ptr [esp + 8]
+361fc534  33c9                 xor ecx, ecx
+361fc536  99                   cdq 
+361fc537  8bd0                 mov edx, eax
+361fc539  8b442404             mov eax, dword ptr [esp + 4]
+361fc53d  56                   push esi
+361fc53e  0bc8                 or ecx, eax
+361fc540  8b442410             mov eax, dword ptr [esp + 0x10]
+361fc544  33f6                 xor esi, esi
+361fc546  0bd6                 or edx, esi
+361fc548  5e                   pop esi
+361fc549  8908                 mov dword ptr [eax], ecx
+361fc54b  895004               mov dword ptr [eax + 4], edx
+361fc54e  c3                   ret 
+361fc54f  90                   nop 
+361fc550  8b44240c             mov eax, dword ptr [esp + 0xc]
+361fc554  8b4c2404             mov ecx, dword ptr [esp + 4]
+361fc558  8b542408             mov edx, dword ptr [esp + 8]
+361fc55c  8908                 mov dword ptr [eax], ecx
+361fc55e  8b442410             mov eax, dword ptr [esp + 0x10]
+361fc562  8910                 mov dword ptr [eax], edx
+361fc564  c3                   ret 
+361fc565  90                   nop 
+361fc566  90                   nop 
+361fc567  90                   nop 
+361fc568  90                   nop 
+361fc569  90                   nop 
+361fc56a  90                   nop 
+361fc56b  90                   nop 
+361fc56c  90                   nop 
+361fc56d  90                   nop 
+361fc56e  90                   nop 
+361fc56f  90                   nop 
+361fc570  8b44240c             mov eax, dword ptr [esp + 0xc]
+361fc574  8b4c2404             mov ecx, dword ptr [esp + 4]
+361fc578  8908                 mov dword ptr [eax], ecx
+361fc57a  8b442408             mov eax, dword ptr [esp + 8]
+361fc57e  8b4c2410             mov ecx, dword ptr [esp + 0x10]
+361fc582  8bd0                 mov edx, eax
+361fc584  c1fa1f               sar edx, 0x1f
+361fc587  8901                 mov dword ptr [ecx], eax
+361fc589  c3                   ret 
+361fc58a  90                   nop 
+361fc58b  90                   nop 
+361fc58c  90                   nop 
+361fc58d  90                   nop 
+361fc58e  90                   nop 
+361fc58f  90                   nop 
+361fc590  81ec94000000         sub esp, 0x94
+361fc596  8d442400             lea eax, [esp]
+361fc59a  56                   push esi
+361fc59b  50                   push eax
+361fc59c  33f6                 xor esi, esi
+361fc59e  ff1510012e36         call dword ptr [0x362e0110]
+361fc5a4  85c0                 test eax, eax
+361fc5a6  742a                 je 0x361fc5d2
+361fc5a8  837c241402           cmp dword ptr [esp + 0x14], 2
+361fc5ad  7523                 jne 0x361fc5d2

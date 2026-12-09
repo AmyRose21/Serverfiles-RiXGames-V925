@@ -1,0 +1,44 @@
+==========================================================================
+ RiXGames — S106 — AVANCE DEL CIFRADO XFS DEL CLIENTE 1085 (research)
+==========================================================================
+
+QUE ES ESTE PAQUETE
+-------------------
+ Investigacion (NO es un fix instalable todavia). Es el avance del
+ descifrado de Rakion.xfs del cliente 1085, que guarda el modelo REAL
+ de Demon Amelia (Amelia_demon.SMC), sus texturas y sonidos — lo que
+ falta para: (1) que Demon Amelia no tire error al spamear, (2) que
+ use su textura/icono correcto (el "texture 158").
+
+ESTADO (2 lineas)
+-----------------
+ La tuberia COMPLETA del engine ya corre en emulacion: el OPEN hace
+ toda la derivacion criptografica y retorna 1, abre el rakion.xfs REAL
+ y lee sus paginas (0x0/0x1000/0x2000/0x3000). Formato identificado:
+ contenedor "NW" (NyxWrapper) tipo SolFS, paginas de 4096, contenido
+ en caracteres anchos. Falta SOLO la transformacion exacta de pagina
+ que valida el parser 0x3620FF20.
+
+LO NUEVO DE ESTA SESION (verificado en binario)
+-----------------------------------------------
+ 1. Hash = SHA-256 ESTANDAR + HMAC (la "esponja custom" era SHA-256).
+ 2. El codigo AES de T-tables esta MUERTO (0 referencias) — las 8
+    tablas son el S-box estandar repetido; NO es el cipher del archivo.
+ 3. NyxLauncherEnc.xfs NO estaba cifrado: 12 bytes de cabecera + zlib.
+ 4. Emulador completo (scripts/s106_fullread_emul.py) corre
+    OPEN+slot4+READ contra el archivo real, con VFS que loguea cada
+    SetFilePointer/ReadFile.
+ 5. Todas las trampas de emulacion documentadas en LEARNING.md §N.
+
+QUE SIGUE (proxima sesion)
+--------------------------
+ - Instrumentar 0x3620FF20 (parser de paginas) y la transformacion
+   6->16 de 0x361BB420.
+ - Con eso: dump completo de Rakion.xfs -> Amelia_demon.SMC real +
+   texturas + sonidos -> fix del error al spamear + texture 158.
+
+ARCHIVOS
+--------
+ scripts/        — emulador y herramientas RE de esta sesion
+ research/       — notas RE (derivacion de claves, tablas, cluster)
+ memory/         — LEARNING/CACHE/WORKLOG actualizados + diccionario
