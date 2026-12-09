@@ -1,0 +1,79 @@
+===============================================================================
+ LEEME-S105 — v57 — DEMON AMELIA: EL FIX DEL CRASH DE INVOCACION
+ RiXGames (925) — S105 — 2026-12-09
+===============================================================================
+
+QUE SE ARREGLO EN ESTA VERSION
+------------------------------
+El crash 0xC0000005 que aparecia JUSTO al invocar a Demon Amelia (el juego
+arrancaba bien, la tienda vendia el item, el inventario lo mostraba, la ronda
+iniciaba... y al invocar moria). Tu diagnostico fue correcto: la criatura no
+encontraba "su conjunto" — pero la causa exacta (binario-demostrada) fueron
+DOS huecos en el registro de la clase del v53/v54:
+
+ 1. EL ID DEL COMPONENTE DE MODELO. La maquinaria de la clase es la del
+    Alistar (mismo vtable), y el codigo de Alistar pide el modelo con un ID
+    HORNEADO: SetSkaModel(0x5340A). El v53 registro el componente de Amelia
+    con un ID inventado (0x192E0A) -> el engine no lo encontraba -> puntero
+    NULL -> crash leyendo [NULL+0x14]. Fix: el componente ahora lleva el ID
+    0x5340A (el que el codigo de la clase realmente pide).
+
+ 2. LA ENTRADA DE HANDLER AUX (16 bytes, no 8). El registro lleva una tabla
+    de handlers {evento, origen, funcion, binder}; la entrada de Alistar
+    apunta a la funcion 0x35155E20 — que es EXACTAMENTE la que inicializa el
+    modelo (SetSkaModel) y entra a la maquina de estados. El v53 copio solo
+    la mitad de la entrada: la funcion quedo en NULL -> llamada a NULL.
+    Fix: la entrada completa, con la funcion y el binder reales.
+
+Ambos defectos se REPRODUJERON offline sobre los bytes exactos del v54
+(crash en la instruccion exacta engine+0x1421EA, EAX=NULL) y el fix se
+verifico con el codigo REAL del engine bajo emulacion (26/26 pruebas,
+2 bases ASLR, loader-check 0 fallos).
+
+ARCHIVOS
+--------
+   entitiesmp-v57-DEMON-AMELIA.dll   md5 758a4193fe4ad7de558a3492f4746db2
+   (TODO lo demas va SIN CAMBIOS respecto al v56: items.dat, creaturelist.txt,
+    creatures.dat, creaturebook.xml, .ecl, iconos, iteminfo-8158.sql)
+
+INSTALACION (si ya tienes v54+v55+v56 instalados y funcionando)
+----------------------------------------------------------------
+ SOLO REEMPLAZA EL DLL:
+   Client\X9A\RIXGames\Bin\EntitiesMP.dll  <- entitiesmp-v57-DEMON-AMELIA.dll
+ (y las copias del servidor si tu setup las comparte: mismos bytes).
+
+ Si empiezas de cero, copia ademas datasetup\ completo (como en S101/S104).
+
+QUE PROBAR (en orden)
+---------------------
+ P1. El juego arranca normal.
+ P2. Tienda/inventario: el item 8158 "Demon Amelia" se ve y se compra.
+ P3. *** LA INVOCACION *** — usa la celda. Ya NO deberia crashear: la
+     criatura aparece con el modelo de Amelia (Amelia_demon.SMC).
+ P4. La criatura pelea/sigue (comportamiento de mascota tipo Alistar).
+ P5. Cambios de ronda con la criatura viva; expulsarla y reinvocar.
+
+QUE ESPERAR (estado actual del puerto)
+--------------------------------------
+ - Modelo real de Amelia (el que ya instalaste del 1085) ✔
+ - Stats propios desde creatures.dat (bloque 158) ✔
+ - Comportamiento: maquinaria de Alistar (mascota toro) con el modelo de
+   Amelia — ES UN ALIAS CONSISTENTE, no el "Amelia real".
+ - Sonidos: usara el directorio del Alistar (SoundsSV\Npcs\npcAlistar\,
+   retail, existe). Los .wav de Demon_Amelia que copiaste quedan por ahora
+   sin uso.
+ - Miniatura de la celda: sigue siendo el icono del Alistar (placeholder).
+   Si quieres el arte real: copia los iconos de tu 1085
+   (TexturesSV\UI\Cells\ del slot 182) renombrandolos a
+   charged_158.tex / uncharged_158.tex en tu DataSetup.
+
+PROXIMO PASO (cuando quieras)
+------------------------------
+El "Amelia real" — su propia base y su conjunto de habilidades (lanzadora
+con varita, Range_Attack, Heal...) — es el puerto-1085-true: un proyecto de
+traduccion de estructuras (los layouts divergen +0x120). El censo completo
+de la familia esta en el DICCIONARIO (secciones 1 y 5) y ahora tambien el
+mapa completo del camino de invocacion (seccion 11), que hace cada criatura
+siguiente mas barata. Amelia es la primera de muchas: el metodo S105
+(ids horneados + aux de 16 bytes) ya es una regla del proyecto.
+===============================================================================

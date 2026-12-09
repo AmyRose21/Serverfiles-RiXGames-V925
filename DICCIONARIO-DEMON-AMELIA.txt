@@ -204,3 +204,247 @@
  5. creaturebook.xml may also need the CELLS BOOK page data (check the
     in-game UI after install).
 ===============================================================================
+
+-------------------------------------------------------------------------------
+ 8. S102 ADDENDUM — v54: THE 0xc000007b LOADER FIX (byte-precise)
+-------------------------------------------------------------------------------
+ v53 shipped with TWO loader-fatal header values (the "Imagen incorrecta"
+ 0xc000007b dialog from rfx.exe). pefile/unicorn pass such files; only the
+ Windows loader rejects them. v54 fixes them with 3 dwords:
+
+   FILE OFFSET  FIELD                     v53 (broken)     v54 (fixed)
+   0x140        OptionalHeader.SizeOfImage 0x009BC000       0x009CE000
+   0x194        DataDir[5].BASERELOC size  0x00093864       0x000939E4
+   0x148        OptionalHeader.CheckSum    0x00000000       0x00707C88
+
+ WHY 0x9CE000: .exp2 = VA 0x9A9000 + VSize 0x25000 → end 0x9CE000 (must
+ be ≤ SizeOfImage, else NtCreateSection rejects — the v53 rebuilt export
+ tables EAT 0x9BC600 / names 0x9C3440 / ords 0x9CA280 sat above 0x9BC000).
+ WHY 0x939E4: the TRUE reloc block-stream length — 1496 contiguous blocks:
+   @raw 0x6DA6F4 page 0x9A9000 size 0x17C (v52 block, grown by v53 0x170→17C)
+   @raw 0x6DA870 page 0x9BB000 size 0x00C (v52: BullBase+0x18 record ptr)
+   @raw 0x6DA87C page 0x9BC000 size 0x168 (v53: 176 HIGHLOW fixups)
+   v53 declared only 0x93864 (= v52's end) — the last blocks were cut.
+ v54 md5: 5b5578609cea6fffcc9611ebe83d2143 (code/data identical to v53
+ b0571be0c12bfc985aa7a7f08a829356 — only the 3 header dwords differ).
+ VERIFIED: s102_loader_check.py = 0 failures; s101 suite = 45/45.
+ STANDING RULE: every future DLL passes s102_loader_check.py with 0
+ failures BEFORE delivery (see LEARNING.md section O / CACHE.md section 17).
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 9. S103 ADDENDUM — v55: THE INVENTORY CRASH FIX (items.dat terminator)
+-------------------------------------------------------------------------------
+ SYMPTOM: rix.exe access violation (0xC0000005) at +0xE223 when opening the
+ inventory to view item 8158 (plus a second crash in ntdll — same root).
+ CAUSE (binary-proven): EntitiesMP's items.dat parser (RVA 0x3A59B0) reads
+ the FIRST u16 of the file (42501 = max id) as an ID BOUND and stops after
+ the record whose id >= it. The S101 build APPENDED 8158 at EOF (after the
+ 42501 bound record) -> never parsed -> GetItemInfo(8158) = NULL -> the
+ rix.exe inventory code dereferenced NULL.
+
+ THE REAL PARSER MAP (all RVAs, v48/v54 code — unchanged in v55):
+   0x3A59B0  parser: open "DataSetup\Items.dat", loop{ read record; skip
+             id==0; insert into map; exit if id >= FIRST u16 of file }
+   0x3A5670  CConstItemData::GetItemInfo(u16) -> _StatusData* (node+0x10)
+   0x3A80E0  map Find (key = item id @ node+0xC)
+   0x358F1C48 the CConstItemData singleton (GetItemSetupData 0x33CEB0)
+   readers: 0x353AC500 u16 / 0x353AC520 u32 / 0x353AC580 string
+   rix.exe caller: 0x40E200 (the crash read is [result+0x35])
+
+ THE v55 FIX: items.dat = original + the 8158 record INSERTED at its sorted
+ position (file 0x78CA0, right after the 8156 record, before 9000). First
+ u16 stays 42501. Record fields (== the working 8142/8156 layout):
+   a=0, b=8158, c=0, dd=0xFFFFFFFF, name "Demon Amelia",
+   STR1 "ModelsSV\npc\Amelia\Demon\Amelia_demon.SMC", STR2 "0",
+   tails "0","0","0","0","A fallen angel turned demon.|..."
+ md5 07bcc73dbf5853a2dd420fbe7d400cb7 (286 B longer than the original
+ 9adfa155182bcf7174b75ad2abb81c68; the S101-broken one was
+ 7ee782dc71dde60def3a0ff2f3aeadc5 — same length, WRONG position).
+ VERIFIED with a faithful replica of the real parser: 4576 items loaded,
+ 8158 present; the S101 file loads only 4575 (crash reproduced offline).
+ STANDING RULE: data-file inserts ALWAYS at the sorted position; if the
+ new id exceeds the file's first u16 bound, bump the bound. Never EOF-
+ append to a bound-terminated format. (Check Creatures/Players/Zombie.dat
+ for the same pattern before touching them.)
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 10. S104 ADDENDUM — v56: THE creaturelist.txt GLUED-LINE FIX
+-------------------------------------------------------------------------------
+ SIMMPTOM: "Y AFUERA DENUEVO!!!" — el juego seguia expulsando al usuario
+ despues del fix v55 del items.dat (verificado: el archivo v55 entregado
+ SI carga el 8158 bajo la replica fiel del parser).
+
+ CAUSA (binario-demostrada): el creaturelist.txt venia corrupto DESDE el
+ v53 — se agrego la linea "158\tClasses\NpcDaemonAmelia.ecl" SIN salto de
+ linea, sobre un archivo retail que termina sin \n. El archivo quedo con
+ UNA linea pegada:
+   156\tClasses\NpcAngelKnight1Exp.ecl158\tClasses\NpcDaemonAmelia.ecl
+ El lector real (?ReadCreatureListFile@@YAXXZ, EXPORT de EntitiesMP @VA
+ 0x35345ff0; lo llama gamemp.dll @0x1001c001 en el arranque de datos)
+ separa lineas por '\n' (buffer 1024) y campos por TAB: con la linea
+ pegada, el slot 156 apunta a "Classes\NpcAngelKnight1Exp.ecl158"
+ (archivo inexistente) y el 158 NUNCA se registra. El parseo NO da error
+ (el primer caracter es digito) — por eso el juego arrancaba bien y la
+ falla solo aparecia al resolver la criatura (detalle/invocacion).
+
+ EL FIX v56: creaturelist.txt = retail + "\n" + la linea 158. Mismos
+ 4536 bytes, con el separador en su lugar.
+   md5 v56   f65b42e34ed2042d9629df5928ebe452
+   md5 roto  b0660e739f817e2b44343787e6c7c446 (v53/v54/v55)
+   md5 retail 5556c23bfe97e16b15e57ac069cc2247
+ VERIFICADO con replica fiel del lector: el archivo v55 reproduce el bug
+ (156 corrupto, sin 158); el v56 deja el 156 identico al retail y
+ registra el 158.
+
+ MAPA DE LA CADENA DE DATOS (para futuros crashes):
+   gamemp.dll @0x1001c001: ...ReadCreatureListFile -> ...ReadItemData-
+   FromFile ("error ItemFile") -> ...ReadCreatureBookDataFromFile
+   ("error CreatureBookFile")...
+   rix.exe 0x40E200 = VALIDADOR de uso del item (clase [rec+0x35],
+   nivel [rec+0x34], stat [rec+0xc], slot [rec+0x5b], cargas
+   [rec+0x36]); el crash v54 (+0xE223) era [NULL+0x35].
+   La apertura de items.dat (EntitiesMP 0x353AC600) usa un xFileManager
+   LOCAL nuevo (sin XFS globales) => el DataSetup SUELTO es el que lee
+   el cliente.
+   creatures.dat: 160 bloques x 8316 B + 160 x 363 B (slots 0..159 ya
+   existen en retail) => la edicion in-place del 158 es SEGURA (sin
+   problema de terminador).
+ REGLA NUEVA: antes de ANY append a un archivo de texto por lineas,
+ leer el ULTIMO byte del archivo base; si no es \n, insertarlo primero.
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 11. S105 ADDENDUM — THE SUMMON CRASH (v57): the baked component IDs + the
+     16-byte aux handler entries + the COMPLETE summon path map
+-------------------------------------------------------------------------------
+ SYMPTOM: 0xC0000005 exactly when invoking (summoning) the creature. The
+ game boots, the shop sells 8158, the inventory shows it, the round starts
+ (with the Alistar icon) — and the FIRST entity creation dies.
+
+ ROOT CAUSE — TWO defects in the v53/v54 class record (both binary-proven):
+
+ D1 THE COMPONENT ID. The 1085's real DaemonAmelia BUILDER registers
+    comp {type 5, id 0x192E00} (builder @1085 0x35575080: push path; push 0;
+    push 0x192e00; push 5; ecx=comps 0x35780b9c; call CEntityComponent ctor).
+    The v53 invented 0x192E0A ("Alistar's seq 0x0A over Amelia's cid").
+    BUT the class code BAKES the component ID into the binary:
+      Alistar handler fn 0x35155E20:  ...InitAsSkaModel(); SetSkaModel(0x5340A)
+    and Engine ?SetSkaModel@CEntity 0x361421D0 does:
+      ComponentForTypeAndID(5, 0x5340A) -> walks OUR record (0x192E0A: MISS)
+      -> parent NpcBullBase (type-3 only) -> NpcBase -> NULL
+      -> mov ecx,[eax+0x14] with eax=0   ==> 0xC0000005 READ [0x14]
+    The exact faulting instruction: engine 0x361421EA (reproduced offline on
+    the delivered v54 bytes with unicorn: fault at 0x361421EA, EAX=0).
+
+ D2 THE AUX HANDLER ENTRY. Record +0x10 points at 16-BYTE entries
+    {event, source, fn, binder} (proven: Engine
+    ?HandlerForStateAndEvent@CDLLEntityClass 0x36145C60 — match [edx]==event,
+    stride 0x10, return [edx+8]=fn). Alistar's REAL entry (at record-0x10):
+      {event 1, 0xFFFFFFFF, fn 0x35155E20, binder 0x354C0EA0}
+    The v53 copied only the FIRST 8 BYTES {1, 0xFFFFFFFF} — fn and binder
+    stayed ZERO. HandlerForStateAndEvent(1) matched -> returned fn=NULL ->
+    the engine calls NULL. The event-1 handler IS the fn that sets the model
+    (SetSkaModel) — the user's "la criatura no encuentra su conjunto de
+    habilidades" was exactly right.
+
+ THE v57 FIX (on the delivered v54; 3 patches, everything else byte-equal):
+   P1 @file 0x6F00C4 (RVA 0x9BC4C4, comp+4):  0x192E0A -> 0x5340A
+   P2 @file 0x6F00E0 (RVA 0x9BC4E0, aux[0]):   {1,-1,0,0} ->
+      {1, 0xFFFFFFFF, 0x35155E20, 0x354C0EA0}   (16 B, ends at the ret stubs)
+   P3 .reloc: the last block (page 0x9BC000 @file 0x6DA67C) 176 -> 178
+      fixups (the fn + binder dwords need HIGHLOW relocs), 0x168 -> 0x16C;
+      BASERELOC dir size 0x939E4 -> 0x939E8; CheckSum recomputed 0x70C373.
+   v57 md5 758a4193fe4ad7de558a3492f4746db2 (lineage v48+v52+v53+v54+these).
+   VERIFIED: s102_loader_check 0 failures; s105_verify_v57 26/26 — the v54
+   crash reproduced at the exact instruction; the v57 walker(5,0x5340A)
+   finds the comp, SetSkaModel runs to completion (stocks stubbed) and
+   CModelInstance::Copy fires; HandlerForStateAndEvent(1) -> 0x35155E20;
+   2 ASLR bases; byte-diff ONLY at the intended sites.
+
+ THE COMPLETE SUMMON PATH (client side, every link binary-proven):
+   rix.exe 0x40E200 use-validator (v55 OK)
+   -> entitiesmp 0x351677B0 / 0x35165C30 (?SummonCreature@CNpcBase): slot
+      [args+4] -> 0x35345FA0 (the registry 0x358F25D0 = creaturelist, v56 OK)
+   -> CWorld::CreateNpc_t (IAT 0x354beb98) -> stock Obtain_t -> the .ecl
+      loader engine 0x36146190 ("Package:"/"Class:"/"_DLLClass"; the module
+      manager 0x361460A0/0x36145EE0 returns ONE preloaded module -> the
+      Package line is COSMETIC) -> GetProcAddress("CNpcX_DLLClass")
+   -> CWorld::CreateNpc 0x360D8AF0: WorldBase name check (record+0x20 ==
+      "WorldBase" -> +0x40 callback), AddToCRCTable (cid dedup 0x361460D0),
+      CEntityClass::New 0x36145570: THE FACTORY record+0x30, then
+      entity->vt[10] SetDefaultProperties; lists/id/placement;
+      SetEntityIdIndex(2 bytes +0x26C/+0x26D)
+   -> back in the summon fn: entity->vt[129] SetSpawnVariable(ESpawnNpc)
+      (owner -> [ent+0x640]); the bull-cid special case 0x4A4..0x4A7 (pets);
+      else entity->vt[1] GetCreateInfo -> vt[77] GetInitData -> broadcast
+      (msg 0x307) -> the CLIENT mirrors the entity locally (same class)
+   -> the entity start: aux dispatch (HandlerForStateAndEvent) — Alistar's
+      event 1 -> fn 0x35155E20: SetPhysics(0x40000207),
+      SetCollision(0x37C02), SetAlive, InitAsSkaModel, SetSkaModel(0x5340A),
+      Jump(0x4A3001B) into the bull state machine (BullBase's 29 aux
+      handlers, retail intact)
+   -> SetSkaModel 0x361421D0: ComponentForTypeAndID(5, id) ->
+      ObtainWithCheck -> the model stock -> CreateModelInstance -> Copy
+
+ THE RECORD LAYOUT (final, all offsets engine-proven):
+   +0x00 props/n, +0x08 handl/n, +0x10 AUX/n (16-B entries {event, source,
+   fn, binder}), +0x18 comps/n (24-B {type, id, flags, filename*, 0, 0}),
+   +0x20 name, +0x24 binder, +0x28 cid(u16), +0x2C parent, +0x30 factory,
+   +0x34/38/3C ret stubs, +0x40 (WorldBase-only callback).
+   Retail comps/aux arrays are RUNTIME-BUILT by C++ static initializers
+   (builders: push path; push 0; push id; push type; ecx=array; call
+   [CEntityComponent ctor]) — a STATIC record works for the walker only.
+
+ THE STANDING RULES (S105):
+   1. AN ALIAS PORT MUST BE CONSISTENT: the vtable code's BAKED component
+      ids DEFINE the record's component ids (the code asks, the record
+      answers). Alistar's code asks 0x5340A -> our comp must BE 0x5340A.
+      The 1085's real id (0x192E00) belongs to the 1085's OWN code.
+   2. THE AUX ENTRIES ARE 16 BYTES {event, source, fn, binder} — copying 8
+      leaves fn=NULL -> calling NULL. Alistar's event-1 entry carries the
+      SetSkaModel fn: the model and the "skill set" live THERE.
+   3. The component id "(cid<<8)|seq" is a PER-CLASS convention baked in
+      the code — never derive it from another family's constants.
+===============================================================================
+
+-------------------------------------------------------------------------------
+ 12. S106 ADDENDUM — v58: THE 1085-TRUE CLASS PORT (Amelia as herself)
+-------------------------------------------------------------------------------
+ v57 fixed the crash but Amelia was still an Alistar in costume (user: "no
+ que sea una copia del alistar"). v58 transplants the REAL 1085 class:
+
+ THE ABI FACTS (all measured):
+   engine 925 vs 1085: CEntity methods 243/248 byte-identical (diffs = VA
+   refs); class-record surface 29/29 identical; HandlerForStateAndEvent
+   identical + WALKS PARENTS; aux[+4] "src" = overridden base state.
+   Vtables: 925 NpcBase 156 slots, 1085 178; slots 0..103 ALIGNED (engine
+   growth appended); 52 NpcBase virtuals shifted, 23 new. Engine-object
+   vtables unchanged (except appended growth). Closure has ZERO
+   register-vtable calls (SE1 style: IAT imports + direct calls).
+
+ THE PORT (s106_build_v58.py, from the CFG census s106_closure2.py):
+   5468 fns/176KB code/108KB data in the .exp2 tail (VA 0x9CE000+);
+   12,288 IAT rewrites by name; 4 adapter vtables (156 925-slots + 23
+   tail); the 4 records (aux 1+53+155+1, handl 56, comps static);
+   EAT[7053] -> record 0x35A5D7C0; import-append for GetRoundState;
+   4 stubs for 1085-only fns; the reloc stream MOVED to .exp2 (20,435
+   entries); slot imm 0xB6 -> 0x9E.
+   md5 1b2f5a5abe09a14a79c041cd6c9eec30 (lineage v48+v52+v53..v57+v58).
+
+ HER OWN SEMANTICS NOW ACTIVE (binary-proven in the port):
+   event-1: SetPhysics(0x20000205) SetCollision(0x37C02) InitAsSkaModel
+   SetAlive SetSkaModel("ModelsSV\NPC\Amelia\Demon\Amelia_demon.SMC")
+   Jump(1, 0x192D0033) — HER state machine (53 states in
+   CNpcDaemonAmeliaBase, incl. overrides of NpcBase states).
+   Sounds = string constants in her code: SoundsSV\Npcs\Demon_Amelia\
+   {Idle01,Struck,Recall,die,run,Blood_spirit,Dance_of_Scythe,
+   Breath_life_of_curse}.wav.
+   Components: (5, 0x192E00, her SMC) + 4 ecl skills (BasicEffect,
+   NpcProjectile, LongBow, BloodSucking) + NpcBase's 26 (retail paths).
+
+ VERIFIED: static ALL PASS; runtime 22/22 (real engine, 2 ASLR bases);
+ loader check 0 failures. SEE S106 WORKLOG for the standing rules
+ (CFG closures; reloc-keyed redirects; import/reloc-dir repoints).
+===============================================================================
