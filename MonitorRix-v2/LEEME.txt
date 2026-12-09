@@ -1,5 +1,5 @@
 ================================================================
- MONITOR RIX - kit de diagnostico del cierre del cliente (v4/S41b)
+ MONITOR RIX - kit de diagnostico del cierre del cliente (v5/S104)
 ================================================================
 
 PARA QUE SIRVE
@@ -14,7 +14,10 @@ que Windows lo vea). Este kit pone OJOS EXTERNOS al proceso y captura:
     dejaba el CSV en 6 filas (struct incompleto), y ademas toma el MD5
     de EntitiesMP.dll / Engine.dll / GameMP.dll / GameGUIMP.dll
     DIRECTO DEL DISCO aunque la enumeracion en vivo falle: con eso
-    atribuimos el crash a la version exacta que estaba en juego
+    atribuimos el crash a la version exacta que estaba en juego.
+    v5 (S104) ademas le pone la VERSION a cada MD5 con el
+    AUTO-BUSCADOR: el informe dice literalmente
+    "EntitiesMP.dll : 27523EC4... [EntitiesMP.dll ACTUAL ...]"
   * El TEXTO COMPLETO de cualquier dialogo que el juego muestre antes
     de morir (el "Exception!!" con su contexto completo)
   * Del Event Log de Windows: modulo culpable, codigo de excepcion y
@@ -66,10 +69,13 @@ QUE MANDARME DESPUES
 --------------------
 Todo el contenido de la carpeta INFORME_* del incidente (menos el .dmp
 si es muy grande) - en particular:
-  * INFORME.txt (trae la linea "DLL en juego al morir" con los MD5)
+  * INFORME.txt (trae la linea "DLL en juego al morir" con los MD5
+    y SUS VERSIONES resueltas)
   * dialogos-capturados.txt
   * reporte-wer.txt
   * modulos_pidXXXX.csv
+  * md5-desconocidos.txt (si aparecio algun binario nuevo sin
+    identificar)
 
 CON ESO el kit dice, por ejemplo:
   "Modulo culpable: EntitiesMP.dll, offset 0x9a99fa, 0xC000001D
@@ -79,21 +85,42 @@ CON ESO el kit dice, por ejemplo:
   "Modulo culpable: Engine.dll" -> el motor se atraganto con datos que
    le mando una clase (y el dialogo capturado dira cual).
 
-IMPORTANTE: CONFIRMA LA VERSION DEL DLL
---------------------------------------
-Cuando rix.exe arranque, el monitor imprime las DLLs con su MD5 (y el
-informe final trae la linea "DLL en juego al morir"). Tu
-entitiesmp.dll debe ser una de:
-    d44561f8be255aceb211d0ac7e0d6cbd  = v21 (S41b) <- ACTUAL
-    43dc18f32b405a2d46f654c37f4def71  = v20 - CRASHA (0xC000001D)
-    13f116e5ea00c458591aacbe4df78c9b  = v19 (S40)
-    7d595d5871a1371b8a94dba8ba4b280f  = v18 (S39)
-    9b20bc25a930f6f6542e401ab4c4b446  = v5 (S25, donante)
-    9d29238984a36d5d62888aae39f4046c  = v4 (S23)
-    cd967ec6e02e5c962d765a75d2705101  = v3 (S22)
-Si aparece otra MD5, el parche que crees tener instalado NO es el que
-esta cargando el juego - ese seria el primer problema a arreglar
-(ruta del Bin\ del launcher).
+IMPORTANTE: VERSION DEL DLL (v5: YA NO SE DESACTUALIZA)
+------------------------------------------------------
+Cuando rix.exe arranca, el monitor imprime las DLLs con su MD5 y su
+VERSION, y el informe final trae "DLL en juego al morir" con la
+version entre corchetes para cada DLL.
+
+La tabla de versiones ya NO esta pegada al codigo (v4 tenia una tabla
+fija congelada en la era v21 y gritaba "MD5 no esta en la tabla"
+de versiones perfectamente validas como la v48 y la v54). Ahora se
+arma sola con TODAS estas fuentes:
+
+  1. md5-diccionario.txt   <- el diccionario completo de la historia
+     (viene con este kit: TODAS las entitiesmp.dll v1..v54, motor,
+     datos clave). Formato editable de una linea:
+         MD5 | archivo | version | nota
+  2. cualquier MANIFEST-*MD5* / MANIFIESTO-*MD5* / TABLA-*MD5* que
+     sueltes en ESTA carpeta: se aprende solo (copia ahi el
+     manifiesto de cualquier zip nuevo y el monitor lo reconoce al
+     momento, sin tocar codigo)
+  3. md5-aprendidos.txt    <- lo que la opcion 8 aprende sola de los
+     manifiestos que encuentra al escanear carpetas (se crea solo)
+  4. un respaldo minimo dentro del MonitorRix.ps1 (por si borran
+     todo lo anterior)
+
+Y cualquier MD5 que no este en ninguna fuente se AUTO-ANOTA en
+md5-desconocidos.txt (con fecha y ruta): nunca mas un binario sin
+identificar - y mandandomelo yo lo agrego al diccionario oficial.
+
+Version ACTUAL del EntitiesMP.dll (2026-12-09):
+    27523ec4810f743f141c77c640eedd2a  = ACTUAL (la que debe cargar)
+    5b5578609cea6fffcc9611ebe83d2143  = v54 DEMON-AMELIA (S102)
+    aaae85aa3b820bea6f2dee361bf915b5  = v48 stock (base de las v49+)
+    ...las demas 50+ versiones: md5-diccionario.txt
+
+Si el monitor dice "version NO REGISTRADA": abre la opcion 8,
+apunta a tu carpeta Bin y queda registrada en un minuto.
 
 OPCIONES DEL MENU
 -----------------
@@ -107,6 +134,22 @@ OPCIONES DEL MENU
      Windows (winget install Microsoft.WinDbg). La traza queda en
      informes\cdb-traza_*.txt - pesada pero TOTAL.
   7  Desinstala LocalDumps (limpieza)
+  8  AUTO-BUSCADOR MD5 (v5): escanea una carpeta (el Bin del cliente
+     o del servidor), hashea las DLLs y datos clave, les pone
+     version, aprende de cualquier MANIFEST-*MD5* que haya ahi y te
+     ofrece registrar en el diccionario las desconocidas. Es el
+     boton de "mantener la tabla al dia" - se puede correr cuando
+     quieras, no toca el juego.
+
+NOTAS v5 (ARCHIVOS QUE SE CREAN SOL)
+-----------------------------------
+ * md5-diccionario.txt  - la tabla maestra de versiones (viene con
+   el kit; la opcion 8 le agrega lineas al final; formato
+   "MD5 | archivo | version | nota"; comentarios con #)
+ * md5-aprendidos.txt   - lo aprendido de manifiestos al escanear
+   (se crea solo; tambien es fuente de la tabla)
+ * md5-desconocidos.txt - cola de MD5s todavia sin identificar
+ * md5-ultima-ruta.txt  - memoria de la ultima carpeta escaneada
 
 NOTAS
 -----
@@ -119,6 +162,13 @@ NOTAS
 
 HISTORICO
 ---------
+ v5 (S104, 2026-12-09): AUTO-BUSCADOR DE MD5 - version resuelta en
+   el log y en el informe; diccionario externo (md5-diccionario.txt
+   con toda la historia v1..v54+), aprendizaje de manifests sueltos
+   (md5-aprendidos.txt), cola de desconocidos auto-anotada, y opcion
+   8 para identificar/actualizar contra el Bin. El MD5 ACTUAL
+   (27523ec4...) confirmado por el usuario queda registrado: fin del
+   problema "la tabla se quedo vieja otra vez".
  v4 (S41b): struct Toolhelp32 completo (szExePath) = arregla el CSV de
    6 filas; MD5 del disco de las 4 criticas SIEMPRE en el informe;
    Engine.dll vigilada; tabla MD5 con v21; mapeo RVA del crash a la

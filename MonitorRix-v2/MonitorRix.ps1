@@ -1,5 +1,11 @@
 ﻿# ============================================================
 #  MonitorRix.ps1  -  Kit de monitoreo y diagnostico de rix.exe
+#  v5 (S104, 2026-12-09): AUTO-BUSCADOR DE MD5 - la tabla de
+#  versiones ya no se desactualiza: se arma sola desde
+#  md5-diccionario.txt + cualquier MANIFEST*MD5/TABLA*MD5 suelto en
+#  la carpeta, los MD5 nuevos se auto-anotan en md5-desconocidos.txt
+#  y la opcion 8 del menu identifica/registra versiones de una
+#  carpeta (Bin del cliente o del servidor) sin tocar codigo.
 #  v4 (S41b): struct Toolhelp32 completo (szExePath) + MD5 del disco
 #  + Engine.dll vigilada + tabla v21. Companero: MONITOR_RIX.bat
 #
@@ -27,6 +33,13 @@ $dumpsDir = Join-Path $root 'dumps'
 $outDir   = Join-Path $root 'informes'
 $werKey   = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'
 $rixKey   = Join-Path $werKey 'rix.exe'
+
+# v5 (S104): diccionario MD5 auto-alimentado (ver seccion AUTO-BUSCADOR)
+$md5DictFile    = Join-Path $root 'md5-diccionario.txt'
+$md5LearnedFile = Join-Path $root 'md5-aprendidos.txt'
+$md5UnknownFile = Join-Path $root 'md5-desconocidos.txt'
+$md5LastScan    = Join-Path $root 'md5-ultima-ruta.txt'
+$script:md5Dict = $null
 
 foreach ($d in @($dumpsDir, $outDir)) {
     if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
@@ -63,6 +76,113 @@ function Found {
     )
     foreach ($p in $paths) { if ($p -and (Test-Path $p)) { $cand += $p } }
     $cand | Select-Object -Unique | Select-Object -First 1
+}
+
+# ------------------------------------------------------------
+#  v5 (S104): AUTO-BUSCADOR DE MD5
+#  La tabla de versiones ya NO es un mapa fijo dentro del script
+#  (se quedaba vieja cada vez que salia una entities nueva y el kit
+#  gritaba "MD5 no esta en la tabla" para versiones perfectamente
+#  validas). Ahora la tabla se arma sola con TODAS estas fuentes:
+#    (a) MANIFEST*MD5* / MANIFIESTO*MD5* / TABLA*MD5* sueltos en la
+#        carpeta del kit (o en la carpeta que escanee la opcion 8):
+#        cada linea "<32hex> <nombre>" o "<nombre> MD5 <32hex>" se
+#        aprende sola -> suelta ahi el manifiesto de cualquier zip
+#        nuevo y el monitor lo reconoce SIN tocar codigo
+#    (b) md5-diccionario.txt (el diccionario curado completo,
+#        formato "MD5 | archivo | version | nota") - tiene prioridad
+#    (b2) md5-aprendidos.txt: lo que el auto-buscador aprende solo de
+#        los manifests que encuentra al escanear carpetas (persistente)
+#    (c) respaldo fijo minimo dentro del script (por si borran los
+#        archivos de arriba)
+#  Y todo MD5 que no este en ninguna fuente se auto-anota en
+#  md5-desconocidos.txt: nunca mas un binario sin identificar.
+# ------------------------------------------------------------
+function Read-Md5EntriesFromFile {
+    param([string]$path, [hashtable]$into)
+    $delArchivo = @{}
+    foreach ($line in @(Get-Content -LiteralPath $path -ErrorAction SilentlyContinue)) {
+        $t = "$line".Trim()
+        if ($t -eq '' -or $t.StartsWith('#')) { continue }
+        # formato diccionario: MD5 | archivo | version | nota
+        if ($t -match '^([0-9a-fA-F]{32})\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*(.*)$') {
+            $delArchivo[$Matches[1].ToUpper()] = ('{0} {1} - {2}' -f $Matches[2].Trim(), $Matches[3].Trim(), $Matches[4].Trim())
+            continue
+        }
+        # formato manifiesto viejo: "nombre ... MD5 <hash>" al final
+        if ($t -match '^(.{1,100}?)\s+[Mm][Dd]5\s+([0-9a-fA-F]{32})\s*$') {
+            $delArchivo[$Matches[2].ToUpper()] = $Matches[1].Trim()
+            continue
+        }
+        # formato manifiesto nuevo / TABLA: "<hash>  <descripcion>"
+        if ($t -match '^[="]*([0-9a-fA-F]{32})\s+([^|]{1,140}?)\s*$') {
+            $delArchivo[$Matches[1].ToUpper()] = ($Matches[2].Trim().Trim('"'))
+            continue
+        }
+        # formato manifiesto viejo 2: "<nombre>   <hash>" al final (2+ espacios)
+        if ($t -match '^(.{1,100}?)\s{2,}([0-9a-fA-F]{32})\s*$') {
+            $delArchivo[$Matches[2].ToUpper()] = $Matches[1].Trim()
+        }
+    }
+    foreach ($k in $delArchivo.Keys) { $into[$k] = $delArchivo[$k] }
+    return $delArchivo
+}
+
+function Get-Md5Dictionary {
+    if ($script:md5Dict) { return $script:md5Dict }
+    $d = @{}
+    # (a) manifests / tablas sueltos en la carpeta del kit
+    $autoFiles = @(Get-ChildItem -Path $root -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '(manifest|manifiesto|tabla)' -and
+                       $_.Name -match 'md5' -and
+                       $_.Extension -match '^\.(txt|md)$' })
+    foreach ($f in $autoFiles) {
+        $antes = $d.Count
+        $null = Read-Md5EntriesFromFile -path $f.FullName -into $d
+        Log ("AUTO-MD5: aprendidas {0} entradas de {1}" -f ($d.Count - $antes), $f.Name)
+    }
+    # (b2) lo aprendido por el auto-buscador (persistente)
+    if (Test-Path -LiteralPath $md5LearnedFile) {
+        $null = Read-Md5EntriesFromFile -path $md5LearnedFile -into $d
+    }
+    # (c) diccionario curado (prioridad: sobreescribe lo aprendido)
+    if (Test-Path -LiteralPath $md5DictFile) {
+        $null = Read-Md5EntriesFromFile -path $md5DictFile -into $d
+    }
+    # (d) respaldo fijo minimo (solo rellena huecos)
+    $fallback = @{
+        '27523EC4810F743F141C77C640EEDD2A' = 'EntitiesMP.dll ACTUAL - MD5 confirmada por el usuario 2026-12-09'
+        '5B5578609CEA6FFFCC9611EBE83D2143' = 'EntitiesMP.dll v54 DEMON-AMELIA (S102)'
+        'AAAE85AA3B820BEA6F2DEE361BF915B5' = 'EntitiesMP.dll v48 stock (base de las v49+)'
+        'AE5791BCEB213C43CBDE13D3D3DD5261' = 'Engine.dll v925 retail'
+        '4705A6F83FD5786CD0F78D4810EDFC9B' = 'GameMP.dll v925 retail'
+        'CD09E6917F761327F17B6D198421362F' = 'GameGUIMP.dll v925 retail'
+        'BAE5928C657CC4BC2A41E88FFC85C94F' = 'rix.exe v925'
+        '43DC18F32B405A2D46F654C37F4DEF71' = 'EntitiesMP.dll v20 - CRASHA 0xC000001D @ 0x9a99fa'
+    }
+    foreach ($k in $fallback.Keys) { if (-not $d.ContainsKey($k)) { $d[$k] = $fallback[$k] } }
+    $script:md5Dict = $d
+    return $d
+}
+
+function Resolve-Md5 {
+    param([string]$md5)
+    if (-not $md5) { return $null }
+    $k = ($md5 -replace '[^0-9a-fA-F]', '').ToUpper()
+    if ($k.Length -ne 32) { return $null }
+    $d = Get-Md5Dictionary
+    if ($d.ContainsKey($k)) { return $d[$k] }
+    return $null
+}
+
+function Register-UnknownMd5 {
+    param([string]$dllName, [string]$md5, [string]$ruta)
+    if (-not $md5) { return }
+    $k = ($md5 -replace '[^0-9a-fA-F]', '').ToUpper()
+    if ($k.Length -ne 32) { return }
+    if (Resolve-Md5 $k) { return }
+    $line = '{0}  {1}  MD5={2}  ruta={3}' -f (Get-Ts), $dllName, $k, $ruta
+    try { Add-Content -Path $md5UnknownFile -Value $line -Encoding UTF8 } catch { }
 }
 
 # ------------------------------------------------------------
@@ -318,26 +438,25 @@ function Save-ModuleSnapshot {
         Log "AVISO: entitiesmp.dll sigue sin aparecer tras 90 s de reintentos."
         Log "        (Si el juego murio antes de cargarla es normal; si no, manda el CSV.)"
     }
-    # Las versiones conocidas (parche RiX + donantes):
-    $mapa = @{
-        'D44561F8BE255ACEB211D0AC7E0D6CBD' = 'v21 (S41b: encodings fcomip/fsubrp) <-- ACTUAL'
-        '43DC18F32B405A2D46F654C37F4DEF71' = 'v20 (S41) - CRASHA: #UD 0xC000001D @ 0x9a99fa'
-        '13F116E5EA00C458591AACBE4DF78C9B' = 'v19 (S40: box per-eje + capacity)'
-        '7D595D5871A1371B8A94DBA8BA4B280F' = 'v18 (S39: guard spawn-zone)'
-        'CAC0B11DE9986A3EE7CC295C9FE08401' = 'v19-beta (capacity sin box fix)'
-        '9D29238984A36D5D62888AAE39F4046C' = 'v4 (S23, id 1216)'
-        '9B20BC25A930F6F6542E401AB4C4B446' = 'v5 (S25, donante)'
-        'CD967EC6E02E5C962D765A75D2705101' = 'v3 (S22, id 32011)'
-    }
+    # v5 (S104): versiones via AUTO-BUSCADOR (diccionario + manifests
+    # sueltos + respaldo fijo). Ya no existe una tabla hardcodeada que
+    # se quede vieja: un MD5 nuevo se auto-anota en md5-desconocidos.txt.
     foreach ($e in $ent) {
         $k = ($e.MD5 -replace '-', '')
-        if ($mapa.ContainsKey($k)) { Log ("-> esa entitiesmp.dll es la {0}" -f $mapa[$k]) }
-        else { Log "-> MD5 de entitiesmp.dll NO esta en la tabla: $k (mandalo para identificarla)" }
+        $v = Resolve-Md5 $k
+        if ($v) { Log ('-> esa entitiesmp.dll es la {0}' -f $v) }
+        else {
+            Log "-> MD5 de entitiesmp.dll NO IDENTIFICADA todavia: $k"
+            Log '   (auto-anotada en md5-desconocidos.txt; registrala con la opcion 8)'
+            Register-UnknownMd5 -dllName 'EntitiesMP.dll' -md5 $k -ruta $e.Ruta
+        }
     }
     # Vigilancia v4 de Engine.dll y GameMP.dll (motor nativo):
     $eng = $rows | Where-Object { $_.Modulo -ieq 'Engine.dll' }
     if ($eng) {
-        Log ("DLL EN JUEGO: {0}  MD5 {1}  Base {2} (motor nativo)" -f $eng.Ruta, $eng.MD5, $eng.Base)
+        Log ('DLL EN JUEGO: {0}  MD5 {1}  Base {2} (motor nativo)' -f $eng.Ruta, $eng.MD5, $eng.Base)
+        $vEng = Resolve-Md5 $eng.MD5
+        if ($vEng) { Log ('   -> {0}' -f $vEng) }
     } else {
         Log 'AVISO: Engine.dll no aparece en la enumeracion (revisala en el CSV).'
     }
@@ -549,11 +668,22 @@ function Invoke-PostMortem {
     }
     $lines += ""
     # MD5 de las DLL criticas al morir (atribucion de version):
+    # v5 (S104): ahora cada MD5 lleva su VERSION resuelta entre
+    # corchetes, y las desconocidas se auto-anotan para no perderlas.
     $lines += "DLL en juego al morir (MD5 del Bin):"
     if ($script:dllMd5Snapshot) {
         foreach ($k in @('EntitiesMP.dll','Engine.dll','GameMP.dll','GameGUIMP.dll')) {
             $v = $script:dllMd5Snapshot[$k]
-            if ($v) { $lines += "  $k : $v" }
+            if ($v) {
+                if ((($v -replace '[^0-9a-fA-F]', '')).Length -eq 32) {
+                    $ver = Resolve-Md5 $v
+                    if ($ver) { $lines += "  $k : $v  [$ver]" }
+                    else {
+                        $lines += "  $k : $v  [version NO REGISTRADA - anotada en md5-desconocidos.txt]"
+                        Register-UnknownMd5 -dllName $k -md5 $v -ruta '(Bin del cliente al morir)'
+                    }
+                } else { $lines += "  $k : $v" }
+            }
         }
     } else {
         $lines += "  (no capturado: el proceso no arranco bajo vigilancia)"
@@ -651,6 +781,19 @@ function Start-Watchdog {
                         } else { $script:dllMd5Snapshot[$dll] = '(no existe en Bin)' }
                     }
                 }
+                # v5 (S104): identificar versiones al vuelo con el
+                # auto-buscador (la version sale directa en el log)
+                foreach ($dll in @('EntitiesMP.dll','Engine.dll','GameMP.dll','GameGUIMP.dll')) {
+                    $h = $script:dllMd5Snapshot[$dll]
+                    if ($h -and ((($h -replace '[^0-9a-fA-F]', '')).Length -eq 32)) {
+                        $ver = Resolve-Md5 $h
+                        if ($ver) { Log ('   {0} => {1}' -f $dll, $ver) }
+                        else {
+                            Log ('   {0} => version NO REGISTRADA (auto-anotada en md5-desconocidos.txt)' -f $dll)
+                            Register-UnknownMd5 -dllName $dll -md5 $h -ruta '(Bin del cliente, al arrancar)'
+                        }
+                    }
+                }
 
                 # iniciar ProcMon si se pidio
                 if ($procMonPath) {
@@ -743,13 +886,130 @@ function Start-CdbTrace {
 }
 
 # ------------------------------------------------------------
+#  Opcion 8 (v5/S104): AUTO-BUSCADOR MD5
+#  Escanea una carpeta (Bin del cliente o del servidor), hashea las
+#  DLLs y datos clave, pone la version de cada una usando el
+#  diccionario combinado, y ofrece registrar en md5-diccionario.txt
+#  las que no esten. Tambien aprende de cualquier MANIFEST*MD5 /
+#  TABLA*MD5 que exista en la carpeta escaneada (sin escribir nada
+#  ahi: solo aprende). Con esto la tabla ya no se desactualiza.
+# ------------------------------------------------------------
+function Update-Md5Dictionary {
+    param([string]$carpeta = '', [switch]$silencioso)
+    Write-Host ""
+    Write-Host "=== AUTO-BUSCADOR MD5 ===" -ForegroundColor Cyan
+
+    # 0) recargar fuentes (por si soltaron manifests nuevos en el kit)
+    $script:md5Dict = $null
+    $d = Get-Md5Dictionary
+    Write-Host ("Tabla combinada: {0} MD5s conocidos (diccionario + manifests del kit)." -f $d.Count) -ForegroundColor Cyan
+
+    # 1) carpeta objetivo (parametro, ultima usada, proceso vivo, o pregunta)
+    if (-not $carpeta -and (Test-Path -LiteralPath $md5LastScan)) {
+        $carpeta = Get-Content -LiteralPath $md5LastScan -First 1 -ErrorAction SilentlyContinue
+    }
+    if (-not $carpeta) {
+        $p = Get-Process -Name 'rix' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($p -and $p.Path) { $carpeta = Split-Path -Parent $p.Path }
+    }
+    if (-not $silencioso) {
+        $prompt = 'Carpeta a escanear (ej: C:\Juego\Bin del cliente o del servidor)'
+        if ($carpeta) { $prompt = "Carpeta a escanear [ENTER = $carpeta]" }
+        $resp = Read-Host $prompt
+        if ($resp) { $carpeta = $resp }
+    }
+    if (-not $carpeta -or -not (Test-Path -LiteralPath $carpeta)) {
+        Write-Host 'Carpeta no valida - no hay nada que hacer.' -ForegroundColor Yellow
+        return
+    }
+    try { Set-Content -Path $md5LastScan -Value $carpeta -Encoding UTF8 } catch { }
+
+    # 2) aprender de los manifests/tablas MD5 que haya en la carpeta
+    #    escaneada (los zips del repo siempre traen uno)
+    $fuentes = @(Get-ChildItem -LiteralPath $carpeta -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '(manifest|manifiesto|tabla)' -and $_.Name -match 'md5' -and $_.Extension -match '^\.(txt|md)$' })
+    foreach ($f in $fuentes) {
+        $antes = @($d.Keys)
+        $delArchivo = Read-Md5EntriesFromFile -path $f.FullName -into $d
+        foreach ($k in $delArchivo.Keys) {
+            if ($antes -notcontains $k) {
+                # aprendizaje PERSISTENTE: queda en md5-aprendidos.txt
+                $line = '{0} | {1} | aprendido de {2} | auto-buscador {3}' -f $k, $delArchivo[$k], $f.Name, (Get-Date -Format 'yyyy-MM-dd')
+                try { Add-Content -Path $md5LearnedFile -Value $line -Encoding UTF8 } catch { }
+            }
+        }
+        $script:md5Dict = $d
+        if ($delArchivo.Count -gt 0) {
+            Write-Host ("  {0} entrada(s) usadas de: {1}" -f $delArchivo.Count, $f.Name) -ForegroundColor Green
+        }
+    }
+
+    # 3) hash de todo lo relevante de la carpeta
+    $archivos = @(Get-ChildItem -LiteralPath $carpeta -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(entitiesmp.*|engine|enginegui|gamemp|gameguimp|uitoolkit|keyhook|buddy2.*|libtcmalloc.*|version)\.(dll|exe)$|^rix\.exe$|^(creatures|items)\.dat$|^creaturelist\.txt$' })
+    if ($archivos.Count -eq 0) {
+        Write-Host 'No se encontraron DLLs ni datos relevantes en esa carpeta.' -ForegroundColor Yellow
+        return
+    }
+    $nuevas = @()
+    foreach ($a in $archivos) {
+        $h = ''
+        try { $h = (Get-FileHash -LiteralPath $a.FullName -Algorithm MD5 -ErrorAction Stop).Hash } catch { $h = '(sin acceso)' }
+        $ver = Resolve-Md5 $h
+        if ($ver) {
+            Write-Host ("  {0,-30} {1}" -f $a.Name, $h) -NoNewline
+            Write-Host ("  => {0}" -f $ver) -ForegroundColor Green
+        } else {
+            Write-Host ("  {0,-30} {1}  => *** VERSION NO REGISTRADA ***" -f $a.Name, $h) -ForegroundColor Yellow
+            if ($h -match '^[0-9A-F]{32}$') { $nuevas += [pscustomobject]@{ Archivo = $a.Name; MD5 = $h; Ruta = $a.FullName } }
+        }
+    }
+
+    # 4) registrar las desconocidas (a mano o en modo silencioso)
+    if ($nuevas.Count -gt 0) {
+        Write-Host ""
+        Write-Host ("{0} archivo(s) con MD5 no registrada." -f $nuevas.Count) -ForegroundColor Yellow
+        foreach ($n in $nuevas) {
+            $registrar = $true
+            $etiq = ''
+            if (-not $silencioso) {
+                Write-Host ""
+                Write-Host ("  Archivo : {0}   MD5: {1}" -f $n.Archivo, $n.MD5)
+                $resp = Read-Host '  Es la version ACTUAL en uso? (s/n, ENTER = s)'
+                if ($resp -and $resp -notmatch '^[sS]') { $registrar = $false }
+                if ($registrar) { $etiq = Read-Host '  Etiqueta de la version (ej: v57 NUEVO-BOSS; ENTER = "ACTUAL")' }
+            }
+            if ($registrar) {
+                if (-not $etiq) { $etiq = 'ACTUAL (auto-registrada)' }
+                $line = '{0} | {1} | {2} | registrada por auto-buscador {3}' -f $n.MD5, $n.Archivo, $etiq, (Get-Date -Format 'yyyy-MM-dd')
+                try {
+                    Add-Content -Path $md5DictFile -Value $line -Encoding UTF8
+                    Write-Host '  REGISTRADA en md5-diccionario.txt.' -ForegroundColor Green
+                } catch {
+                    Write-Host "  No pude escribir en md5-diccionario.txt ($_)" -ForegroundColor Red
+                }
+            } else {
+                Register-UnknownMd5 -dllName $n.Archivo -md5 $n.MD5 -ruta $n.Ruta
+                Write-Host '  Anotada en md5-desconocidos.txt.' -ForegroundColor Cyan
+            }
+        }
+        $script:md5Dict = $null
+        $null = Get-Md5Dictionary
+        Log ('Auto-buscador: {0} MD5(s) nuevas registradas; tabla recargada con {1} conocidos.' -f $nuevas.Count, (Get-Md5Dictionary).Count)
+    } else {
+        Write-Host ""
+        Write-Host 'Todo identificado: la tabla esta al dia.' -ForegroundColor Green
+    }
+}
+
+# ------------------------------------------------------------
 #  Menu principal
 # ------------------------------------------------------------
 function Show-Menu {
     Clear-Host
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host "   MONITOR RIX - por que se cierra tu cliente" -ForegroundColor Cyan
-    Write-Host "   S26 (2026-12-03)   admin: $([bool](([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')))" -ForegroundColor DarkCyan
+    Write-Host "   v5/S104 (2026-12-09)   admin: $([bool](([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')))" -ForegroundColor DarkCyan
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "  1) INSTALAR TODO + VIGIA  (recomendado: dumps + modulos +"
@@ -761,6 +1021,8 @@ function Show-Menu {
     Write-Host "  6) (avanzado) Lanzar el juego bajo cdb: traza de TODAS las"
     Write-Host "     excepciones con stack (requiere Debugging Tools)"
     Write-Host "  7) Desinstalar LocalDumps (dejar el sistema como estaba)"
+    Write-Host "  8) AUTO-BUSCADOR MD5: identificar las DLLs de una carpeta y"
+    Write-Host "     registrar las nuevas (la tabla de versiones ya no se queda vieja)"
     Write-Host "  0) Salir"
     Write-Host ""
     $sel = Read-Host "Elige una opcion"
@@ -793,6 +1055,7 @@ function Show-Menu {
         '5' { Show-History }
         '6' { Start-CdbTrace }
         '7' { Uninstall-LocalDumps }
+        '8' { Update-Md5Dictionary }
         '0' { return }
         default { Write-Host "Opcion no valida." -ForegroundColor Yellow; Start-Sleep -Seconds 1 }
     }

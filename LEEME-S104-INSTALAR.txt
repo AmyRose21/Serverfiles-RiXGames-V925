@@ -1,0 +1,86 @@
+==========================================================================
+ RiXGames  MONITOR RIX v5 (S104)  —  AUTO-BUSCADOR DE MD5
+ Arreglo: la tabla de versiones ya no se queda desactualizada
+==========================================================================
+
+QUE SE ARREGLO
+---------------
+Tu EntitiesMP.dll actual tiene MD5 27523ec4810f743f141c77c640eedd2a
+(ya esta registrado como "ACTUAL"). El problema era que la tabla de
+versiones del MonitorRix estaba PEGADA dentro del script y congelada
+en la era v21 (S41b): cada version nueva (v48, v54, la tuya de ahora)
+salia como "MD5 no esta en la tabla", que es justo lo que no querias.
+
+Ahora la tabla se arma SOLA con lo que haya a mano:
+
+  1. md5-diccionario.txt   <- NUEVO, viene con la HISTORIA COMPLETA
+     (entitiesmp v1..v54 + tu ACTUAL + motor + creatures/items), y es
+     editable: una linea = una version, formato
+         MD5 | archivo | version | nota
+  2. cualquier MANIFEST-*MD5* / MANIFIESTO-*MD5* / TABLA-*MD5* que
+     sueltes en la carpeta del MonitorRix (se aprende solo)
+  3. md5-aprendidos.txt    <- lo que la opcion 8 aprende al escanear
+  4. respaldo minimo dentro del script (por si borras todo)
+
+Y todo MD5 desconocido se AUTO-ANOTA en md5-desconocidos.txt para que
+nunca mas se pierda uno. Ademas:
+
+  * Al arrancar rix.exe, el log ahora dice la VERSION de cada DLL
+    ("EntitiesMP.dll => EntitiesMP.dll ACTUAL ...").
+  * El INFORME trae la version entre corchetes:
+    "EntitiesMP.dll : 27523EC4... [EntitiesMP.dll ACTUAL ...]"
+  * NUEVA OPCION 8 del menu: auto-buscador. Escanea una carpeta (el
+    Bin del cliente o el servidor), hashea las DLLs y datos, les pone
+    version, aprende de los manifiestos que encuentre ahi, y te ofrece
+    registrar las desconocidas en el diccionario. Con eso, la proxima
+    version que salga la registras TU en un minuto y el kit nunca mas
+    se queda viejo.
+
+CONTENIDO DEL PAQUETE (solo lo modificado/creado)
+--------------------------------------------------
+ MonitorRix-v2/MonitorRix.ps1        (reemplaza el que tengas - v5)
+ MonitorRix-v2/LEEME.txt             (reemplaza - doc v5)
+ MonitorRix-v2/md5-diccionario.txt   (NUEVO - va JUNTO al .ps1)
+ TABLA-MD5-versiones.txt             (reemplaza en la raiz del repo)
+ LEEME-S104-INSTALAR.txt             (este archivo)
+ CACHE.md / LEARNING.md / WORKLOG.md           (raiz del repo)
+ memory/CACHE.md / memory/LEARNING.md / memory/WORKLOG.md  (carpeta memory)
+
+INSTALACION (2 MINUTOS)
+------------------------
+ 1. En la carpeta donde tengas el MonitorRix (la del MONITOR_RIX.bat):
+    reemplaza MonitorRix.ps1 y LEEME.txt, y COPIA TAMBIEN
+    md5-diccionario.txt ahi (mismo nivel que el .bat). No borres tus
+    informes\ ni el MonitorRix.log.
+ 2. En tu copia del repo: reemplaza TABLA-MD5-versiones.txt por el de
+    este zip, y reemplaza los archivos de memoria (los 3 de la raiz y
+    los 3 de memory\). Son actualizaciones del registro de trabajo:
+    traen la cadena S101-S104 (Amelia + este arreglo) para que los
+    proximos chats no pierdan contexto.
+
+VERIFICACION RAPIDA (30 SEG)
+----------------------------
+ 1. Ejecuta MONITOR_RIX.bat -> opcion 8 -> ENTER con la ruta de tu
+    Bin (o escribela: C:\Users\AM\Desktop\Server de rakion privado\
+    Client V925RiXGames\Bin).
+ 2. Debe salir algo como:
+       EntitiesMP.dll   27523EC4810...  => EntitiesMP.dll ACTUAL ...
+       Engine.dll       AE5791BC...     => Engine.dll v925 retail ...
+ 3. Si algo sale "*** VERSION NO REGISTRADA ***", el propio menu te
+    ofrece etiquetarla (s + nombre) y queda registrada en
+    md5-diccionario.txt al instante.
+ 4. La proxima vez que el juego crashee, el INFORME.txt traera las
+    versiones entre corchetes - listo para mandarlo y saber EXACTAMENTE
+    que build estaba en juego.
+
+NOTAS TECNICAS PARA EL PROXIMO CHAT (y para ti)
+----------------------------------------------
+ * El MD5 ACTUAL 27523ec4... no aparece en ningun zip anterior del
+   repo: es tu build actual confirmado hoy. Si sale una nueva version,
+   dila y queda registrada al toque (o regisrala tu con la opcion 8).
+ * Todo lo de v4 sigue igual (dumps WER, dialogos, eventos, ProcMon,
+   cdb, historial) - solo se agrego el sistema de versiones automatico.
+ * Testeado 37/37 (parser + funcional, con los manifiestos reales del
+   repo) antes de empaquetar.
+
+==========================================================================

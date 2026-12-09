@@ -2654,3 +2654,93 @@ deflection fired, fix or delete the named file (that is the TRUE root
 asset repair).
 **Next**: in-game acceptance; if a deflection names the sword file,
 repair that .smc (the v25 COLISION edit) or re-extract it retail.
+
+## S104 — 2026-12-09 — MONITORRIX v5: THE AUTO-MD5 SEARCHER (stale tables die here)
+**User request**: "Necesito que arregles una cosa. MonitorRix-v2. MD5:
+27523ec4810f743f141c77c640eedd2a esta es la version dll del entities.
+y colocale un auto buscador de md5 para que no se quede desactualizado
+la proxima vez."
+
+**Work performed**:
+1. Fresh repo fetch (Golden Rule #1). Diagnosed the rot: MonitorRix-v2's
+   hardcoded `$mapa` was frozen in the v21/S41b era — informe
+   INFORME_20261208_170302 proves the client loaded 5B557860 (v54
+   DEMON-AMELIA) while the table only knew up to v21, so valid builds
+   got flagged as "not in the table". Root cause: identity data living
+   INSIDE code instead of in data files.
+2. Recovered the COMPLETE MD5 lineage from TABLA-MD5-versiones.txt +
+   all MANIFEST/MANIFIESTO files + CACHE/WORKLOG digests: entitiesmp
+   v1-era..v54 (angel/swords chain, IMPARABLE chain, ANIM/BOSS chain,
+   SUMMON/BULLBASE/AMELIA chain), the user-confirmed ACTUAL
+   27523EC4810F743F141C77C640EEDD2A, the 1085 retail donor, the
+   motor/Game DLLs, creatures.dat/items.dat/creaturelist.txt versions.
+3. NEW `MonitorRix-v2/md5-diccionario.txt` (60+ curated entries, pipe
+   format `MD5 | file | version | note`, auto-extensible).
+4. MonitorRix.ps1 v4 -> v5 (S104): five new functions —
+   Read-Md5EntriesFromFile (parses ALL 4 manifest line formats:
+   hash-first, hash-last, "<name> MD5 <hash>" suffix, 2+-spaces),
+   Get-Md5Dictionary (4-source merge, priority: kit-folder manifests <
+   md5-aprendidos.txt < md5-diccionario.txt < built-in fallback),
+   Resolve-Md5 (tolerates dashes/case/garbage, null on unknown),
+   Register-UnknownMd5 (auto-queue to md5-desconocidos.txt: no unknown
+   is ever lost again), Update-Md5Dictionary (menu option 8: scans any
+   folder — client/server Bin — hashes DLLs+data, resolves versions,
+   HARVESTS manifests found in the scanned folder with PERSISTENT
+   learning to md5-aprendidos.txt, registers unknowns interactively or
+   silent `-silencioso` mode). Versions now resolved at 3 points:
+   watchdog startup log lines, module-snapshot block, and post-mortem
+   informe (bracketed [version] next to every critical DLL MD5, unknown
+   ones auto-queued). Menu header S26 -> v5/S104. v4 behaviors kept
+   byte-identical (watchdog, WER, dialogs, ProcMon, cdb, history).
+5. LEEME.txt of the kit updated (v5 sections: sources list, ACTUAL
+   table, option 8, auto-created files, history). TABLA-MD5-versiones.txt
+   extended with the missing v33..v55 chain + motor/datos + ACTUAL;
+   stale "(ACTUAL)" flags on v23/creatures-v12 fixed.
+6. VERIFICATION (Golden Rule #6): pwsh 7.4.6 linux-x64 tarball installed
+   in sandbox. (a) Parser: 0 syntax errors on the full 1068-line script.
+   (b) Functional: 37/37 tests PASS via AST-extracted shipped functions
+   (harness in scripts/s104_functional_test.ps1 — tests the EXACT
+   shipped code): dictionary build, curate-over-learn priority, all 4
+   manifest formats parsed from REAL repo manifests, dash/case
+   normalization, unknown-queue no-dupes/no-garbage, informe block
+   formatting, option-8 full loop (scan -> harvest manifest from Bin ->
+   persist to md5-aprendidos.txt -> register unknown -> re-scan
+   recognizes -> no duplicates). THE TEST CAUGHT A REAL PRODUCTION BUG:
+   Read-Md5EntriesFromFile's new return value polluted
+   Get-Md5Dictionary's pipeline (callers received Object[] instead of
+   Hashtable) — fixed by `$null =` suppression at void call sites.
+   (c) git diff audit: changes are additive (5 functions + 3 small
+   blocks + menu lines), nothing else touched.
+7. Memory-gap repair (Golden Rule #4/#9): S101-S103 (v53-v55 Amelia
+   chain) shipped memory updates that never landed in git —
+   MANIFEST-MD5-v55.txt lists memory/* hashes that do NOT match the
+   repo copies. S104 appends to BOTH lineages (root + memory/) and
+   this entry records the gap.
+
+**Backfill note (from LEEME-S101/S103 + MANIFEST-MD5-v53/v55, the full
+session logs were never committed)**: v53 (S101) = Demon Amelia beta
+(NpcDaemonAmelia.ecl 8158, cells UI tex, creaturelist, items v1);
+v54 (S102) = AMELIA final dll 5B557860; v55 (S103) = items.dat rebuilt
+with record 8158 INSERTED IN ORDER (retail parser stops at the 42501
+cap — S101 had appended 8158 after it, so the client's item tree never
+saw it -> 0xC0000005 inventory crash; fixed by ordered insert, dll
+unchanged). creatures.dat c259b97e + creaturelist b0660e73 are the
+S103 pair.
+
+**Deliverable**: RiXGames-MONITORRIX-v5-AUTOMD5-S104.zip (modified/
+created only): MonitorRix.ps1 + LEEME.txt + md5-diccionario.txt (kit),
+TABLA-MD5-versiones.txt, LEEME-S104-INSTALAR.txt, and the updated
+memory sets (CACHE/LEARNING/WORKLOG at root AND memory/).
+
+**Acceptance (user)**: run MONITOR_RIX.bat option 1 -> the "DLL EN
+JUEGO" lines must show the resolved version and EntitiesMP.dll must
+print "[EntitiesMP.dll ACTUAL ...]" for 27523ec4...; the next INFORME
+must carry bracketed versions in "DLL en juego al morir"; option 8
+pointed at the Bin should identify every DLL; any brand-new dll build
+shows "version NO REGISTRADA (auto-anotada)" instead of a dead table.
+
+**Open threads**: the ACTUAL entities build (27523ec4) has no build
+record in this repo (presumably produced in an uncommitted session
+after S103) — label is "ACTUAL (post-v54)" until the user names it;
+option 8 re-scan on the user's Bin should confirm what else differs
+(md5-desconocidos.txt tells us).

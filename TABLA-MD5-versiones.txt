@@ -1,8 +1,40 @@
 TABLA MD5 COMPLETA — entitiesmp.dll (historia, para identificar cualquier instalacion)
 =====================================================================================
 (MD5 en MAYUSCULAS; extraidos de los zips y del historial git del repo)
+(Actualizacion S104, 2026-12-09: cadena nueva v33..v55 + ACTUAL + motor/datos.
+ La tabla VIVA que usa el MonitorRix v5 es MonitorRix-v2\md5-diccionario.txt
+ - este archivo es el historial maestro del repo; ambos se mantienen en sync.)
 
-31AFE1ECB394EC2183A225E6965332B1  v23 FUSION (ACTUAL) — espadas v13 + veneno v17
+27523EC4810F743F141C77C640EEDD2A  ACTUAL (post-v54) — MD5 confirmada por el usuario 2026-12-09
+--- cadena DEMON-AMELIA / BULLBASE (S97..S103) ---
+5B5578609CEA6FFFCC9611EBE83D2143  v54 — DEMON-AMELIA final (S102; la que cargo el cliente el 2026-12-08)
+B0571BE0C12BFC985AA7A7F08A829356  v53 — DEMON-AMELIA beta (S101)
+C079A1FD515B82AA5C9CB94E5ADCA897  v52 — BULLBASE-REPAIR (S100, receta del cliente 1085)
+49568EBD67E675062E48D792A1E2702D  v51 — ALISTAR BULLFIX (S97, 1 byte BullBase count)
+4FD306A718EC183B2F4AD304D96FE059  v50 — SUMMON LIMITE3 (S93)
+07BF7D87E003AF5C8EC33C8E23B9B778  v49 — SUMMON en salas sin criaturas (S92)
+AAAE85AA3B820BEA6F2DEE361BF915B5  v48 — stock recuperado (S78; base de las v49+; == repo raiz == cliente)
+8CD7B5F16BC4275D02DFC3971DEFDB7F  cliente 1085 retail — donante internacional (S100)
+--- cadena ANIM/BOSS/TIMERSYNC (S74..S77) ---
+FAF7E3B897F75D315E087C127AAEF6DA  v43 — TIMERSYNC (entrega: anim boss x1.35 + timer sync)
+30D60234F289BF72DE3044E2AE9DC4F6  v43-CTRL-1_0 (control MULT=1.0)
+9ECC346C7BB4F3CBA1F739D3A2B3A3F6  v42 — x1.35 angel boss + x1.25 lobo
+102A813DE8AA39617735C8172EB5C518  v42-CTRL-1_0 (control MULT 1.0)
+19D20ECF860EB0D827C22F3C6E7FB51D  v41 — PASO B
+F44FD15EABF660E74D68D4E9EB266626  v41-CTRL — PASO A
+E1F8B3F76852B3D12D51CBA2A2279DA1  v40 — animacion de ataque x1.5 (4 sitios, clones .exp2)
+CD9FE450B68B78BADE3293CC4E6C6844  v38 — (v39 = sin cambios, usar esta)
+C78A19BC86DA49E7D1F4F6ED01073D1E  v47 — clock un poquitin antes, BETA=1.10 (S77 TEST 2)
+F8A548A862E61599242DD724DB34818E  v45 — GHOSTFIX lobo+paladin (S75)
+CA2A2D8E9A85CFE8078586474273F408  v44 — ROLLBACK timersync
+--- cadena IMPARABLE (S69..S73) ---
+D87E9D97A4237B16CFACCAA3C1F8C1B0  v37 — IMPARABLE-NATIVO (VERIFICADA EN JUEGO 2026-12-06)
+04524894BAB51C240107A5DBFCBC51B7  v36 — VENENO-FIX (5 CALL-convention hooks)
+A28E49F856E3E461F75AFAAA48B7BDC3  v35 — IMPARABLE-5RUTAS
+6689E77CEE50E9B31AFA69919D9F8028  v34 — IMPARABLE (gate por vtable-puntero)
+DDCC30A9AF14907940673877A930C5BB  v33 — IMPULSAR (anti-stagger slot 156)
+--- cadena ANGEL/ESPADAS (S22..S68) ---
+31AFE1ECB394EC2183A225E6965332B1  v23 FUSION (superseded) — espadas v13 + veneno v17
 885FA38AB7115E00157CAFD9D9F4A91D  v13 — rollback funcional del usuario (espadas buenas)
 60F47A180A0B8969039C8FB76677C0F9  v17 — veneno bueno, espadas bug
 43DC18F32B405A2D46F654C37F4DEF71  v20 — stub endurecido
@@ -20,6 +52,19 @@ CD967EC6E02E5C962D765A75D2705101  v3 — class-ID
 60898AD4D554701D7A7123E8E7604F0C  v2-era
 775AC542E99F6941DAC8DDEE2B39C9C2  v1-era
 --- creatures.dat ---
-e8540aa8fb5fd5bb1ed2a5b5874d82ec  v12 (ACTUAL) — speed 3.5 retail
+e8540aa8fb5fd5bb1ed2a5b5874d82ec  v12 — speed 3.5 retail
 89d579a97c2867686ccdfbbdba64ac58  v9 — stats +100%
 ac90e1f41340f746ed3b1310d698964b  v10 — recovery king
+be1d0bd9d9a2ddd1faf049d69481a0cb  v35-era — recovery 1.5 -> 0.5
+6b176e86ebcb497b2d75e1fe4fc6e0d5  v39/v40 — recovery 2.5 copiado del retail (== repo raiz)
+c259b97e0f50518452db9efa1b53e7ee  v55 — Demon Amelia 8158 (S103, ultima entregada)
+--- items.dat (S103) ---
+07bcc73dbf5853a2dd420fbe7d400cb7  v55 — registro 8158 insertado en orden (ultima entregada)
+b0660e739f817e2b44343787e6c7c446  creaturelist.txt v55 — Amelia en la lista
+--- motor / Bin (retail v925, repo == cliente) ---
+AE5791BCEB213C43CBDE13D3D3DD5261  Engine.dll
+206CF8F9D2A407E5E0C7222F296082A6  EngineGUI.dll
+4705A6F83FD5786CD0F78D4810EDFC9B  GameMP.dll
+CD09E6917F761327F17B6D198421362F  GameGUIMP.dll
+EED910970561C85F46930D842EB16327  version.dll (Raiber)
+BAE5928C657CC4BC2A41E88FFC85C94F  rix.exe

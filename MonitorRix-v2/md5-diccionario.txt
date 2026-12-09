@@ -1,0 +1,94 @@
+# =====================================================================
+#  MD5-DICCIONARIO - MonitorRix v5 (S104, 2026-12-09)
+#  Tabla de versiones AUTO-ALIMENTADA del auto-buscador de MD5.
+#  El monitor arma su tabla con:
+#    (1) este archivo (prioridad maxima),
+#    (2) cualquier MANIFEST-*MD5* / MANIFIESTO-*MD5* / TABLA-*MD5*
+#        que sueltes en esta misma carpeta (se aprende solo),
+#    (3) un respaldo minimo dentro del MonitorRix.ps1.
+#  Cualquier MD5 que NO este en ninguna fuente se anota sola en
+#  md5-desconocidos.txt (no se pierde, no bloquea el diagnostico).
+#
+#  FORMATO (una version por linea, editable a mano o con la opcion 8):
+#    MD5 | ARCHIVO | VERSION | NOTA
+#  - Lineas que empiezan con # son comentarios.
+#  - El MD5 puede ir en MAYUSCULAS o minusculas (se normaliza solo).
+#  - Para agregar una version nueva: agrega la linea al final, o usa
+#    la opcion 8 del menu (auto-buscador) con la carpeta del Bin.
+# =====================================================================
+
+# ----------------- EntitiesMP.dll: cadena ACTUAL -------------------
+27523ec4810f743f141c77c640eedd2a | EntitiesMP.dll | ACTUAL (post-v54) | MD5 confirmada por el usuario 2026-12-09 - la que debe estar en el Bin
+5b5578609cea6fffcc9611ebe83d2143 | EntitiesMP.dll | v54 DEMON-AMELIA (S102) | la que cargaba el cliente el 2026-12-08 (informe 170302)
+b0571be0c12bfc985aa7a7f08a829356 | EntitiesMP.dll | v53 DEMON-AMELIA beta (S101) | items 8158 + Amelia, primera entrega
+c079a1fd515b82aa5c9cb94e5adca897 | EntitiesMP.dll | v52 BULLBASE-REPAIR (S100) | receta del cliente 1085 (pwParticleEmitter)
+49568ebd67e675062e48d792a1e2702d | EntitiesMP.dll | v51 ALISTAR BULLFIX (S97) | 1 byte: BullBase count 02->00
+4fd306a718ec183b2f4ad304d96fe059 | EntitiesMP.dll | v50 SUMMON-LIMITE3 (S93) | limitador de 3 criaturas + stage cell-clear
+07bf7d87e003af5c8ec33c8e23b9b778 | EntitiesMP.dll | v49 SUMMON (S92) | invocar en salas sin criaturas (engine patch)
+aaae85aa3b820bea6f2dee361bf915b5 | EntitiesMP.dll | v48 stock recuperado (S78) | base de todas las v49+; igual en repo y en cliente
+
+# ----------------- EntitiesMP.dll: cadena ANIM/BOSS (S66-S77) -------
+faf7e3b897f75d315e087c127aaef6da | EntitiesMP.dll | v43 TIMERSYNC (S76) | anim boss x1.35 + timer sync
+30d60234f289bf72de3044e2ae9dc4f6 | EntitiesMP.dll | v43-CTRL-1_0 | control: misma arquitectura, MULT=1.0
+9ecc346c7bb4f3cba1f739d3a2b3a3f6 | EntitiesMP.dll | v42 (S75) | x1.35 angel boss + x1.25 lobo
+102a813de8aa39617735c8172eb5c518 | EntitiesMP.dll | v42-CTRL-1_0 | control: mismo parche con MULT 1.0
+19d20ecf860eb0d827c22f3c6e7fb51d | EntitiesMP.dll | v41 PASO-B (S75) |
+f44fd15eabf660e74d68d4e9eb266626 | EntitiesMP.dll | v41-CTRL PASO-A | control de la v41
+e1f8b3f76852b3d12d51cba2a2279da1 | EntitiesMP.dll | v40 (S75) | animacion de ataque x1.5 (4 sitios, clones .exp2)
+cd9fe450b68b78bade3293cc4e6c6844 | EntitiesMP.dll | v38 (S74) | (v39 = sin cambios, usar esta)
+c78a19bc86da49e7d1f4f6ed01073d1e | EntitiesMP.dll | v47 TEST2 (S77) | clock un poquitin antes, BETA=1.10
+f8a548a862e61599242dd724db34818e | EntitiesMP.dll | v45 GHOSTFIX (S75) | ghostfix lobo+paladin
+ca2a2d8e9a85cfe8078586474273f408 | EntitiesMP.dll | v44 ROLLBACK | tu v43 timersync confirmada
+
+# ----------------- EntitiesMP.dll: cadena IMPARABLE (S99-S73) -------
+d87e9d97a4237b16cfaccaa3c1f8c1b0 | EntitiesMP.dll | v37 IMPARABLE-NATIVO (S73) | VERIFICADA EN JUEGO 2026-12-06 - clone vt[68] -> Diablo RD
+04524894bab51c240107a5dbfcbc51b7 | EntitiesMP.dll | v36 VENENO-FIX (S72) | 5 CALL-convention hooks
+a28e49f856e3e461f75afaaa48b7bdc3 | EntitiesMP.dll | v35 IMPARABLE-5RUTAS (S71) |
+6689e77cee50e9b31afa69919d9f8028 | EntitiesMP.dll | v34 IMPARABLE (S70) | gate por vtable-puntero
+ddcc30a9af14907940673877a930c5bb | EntitiesMP.dll | v33 IMPULSAR (S69) | modo imparable, anti-stagger slot 156
+
+# ----------------- EntitiesMP.dll: cadena ANGEL/ESPADAS (S22-S68) ---
+31afe1ecb394ec2183a225e6965332b1 | EntitiesMP.dll | v23 FUSION (S68) | espadas v13 + veneno v17
+d44561f8be255aceb211d0ac7e0d6cbd | EntitiesMP.dll | v21/v22 S41b | encodings fcomip/fsubrp reparados
+163df1a707b30c0013ee0641b597cd95 | EntitiesMP.dll | v18/v21-era | commit ewe 12-03
+43dc18f32b405a2d46f654c37f4def71 | EntitiesMP.dll | v20 S41 - CRASHA | instruccion ilegal 0xC000001D @ RVA 0x9a99fa (fcomip mal codificado)
+13f116e5ea00c458591aacbe4df78c9b | EntitiesMP.dll | v19 S40 | AABB layout fix + capacity
+cac0b11de9986a3ee7cc295c9fe08401 | EntitiesMP.dll | v19-beta | capacity sin box fix
+7d595d5871a1371b8a94dba8ba4b280f | EntitiesMP.dll | v18 S39 | guard spawn-zone
+60f47a180a0b8969039c8fb76677c0f9 | EntitiesMP.dll | v17 | veneno bueno, espadas bug
+b169ba3812ceab4acac24464789139c8 | EntitiesMP.dll | v15/v16 | componente de la nube de veneno
+3302133c497fd5bc3fd4d9aad0e013b4 | EntitiesMP.dll | v14 | hitbox de las espadas al caer
+885fa38ab7115e00157cafd9d9f4a91d | EntitiesMP.dll | v13 | hitbox vertical de la espada
+1379fdfa85f8e36dbf715ecbd39ad3cd | EntitiesMP.dll | v11/v12 | veneno expansivo correcto (base de la v23)
+2c57d065bfb9d6815ab3ccf7eee8398d | EntitiesMP.dll | v8 | lifesteal/fear/anti-grupo
+c0ae03116a316cc176f69da301dfc6e7 | EntitiesMP.dll | v7 | component-id fix (primera que invoca)
+9b20bc25a930f6f6542e401ab4c4b446 | EntitiesMP.dll | v5 S25 | metadata-donor
+9d29238984a36d5d62888aae39f4046c | EntitiesMP.dll | v4 S23 | ID 1216
+cd967ec6e02e5c962d765a75d2705101 | EntitiesMP.dll | v3 S22 | class-ID
+60898ad4d554701d7a7123e8e7604f0c | EntitiesMP.dll | v2-era |
+775ac542e99f6941dac8ddee2b39c9c2 | EntitiesMP.dll | v1 = ORIGINAL retail | punto de partida de toda la cadena
+8cd7b5f16bc4275d02dfc3971defdb7f | EntitiesMP.dll | cliente 1085 retail (S100) | donante internacional (8.497.664 B)
+
+# ----------------- Motor y demas archivos del Bin --------------------
+ae5791bceb213c43cbde13d3d3dd5261 | Engine.dll | v925 retail | motor nativo (repo == cliente)
+206cf8f9d2a407e5e0c7222f296082a6 | EngineGUI.dll | v925 retail |
+4705a6f83fd5786cd0f78d4810edfc9b | GameMP.dll | v925 retail |
+cd09e6917f761327f17b6d198421362f | GameGUIMP.dll | v925 retail |
+eed910970561c85f46930d842eb16327 | version.dll | Raiber v925 | anti-cheat del launcher
+bae5928c657cc4bc2a41e88ffc85c94f | rix.exe | v925 cliente | Scavenger VS2010 rebuild (3.703.296 B)
+
+# ----------------- Datos clave (creatures / items) ------------------
+c259b97e0f50518452db9efa1b53e7ee | creatures.dat | v55 S103 (ultima entregada) | Demon Amelia 8158
+6b176e86ebcb497b2d75e1fe4fc6e0d5 | creatures.dat | v39/v40 | recovery 2.5 copiado del retail
+be1d0bd9d9a2ddd1faf049d69481a0cb | creatures.dat | v35-era | recovery 1.5 -> 0.5
+e8540aa8fb5fd5bb1ed2a5b5874d82ec | creatures.dat | v12 retail | speed 3.5
+89d579a97c2867686ccdfbbdba64ac58 | creatures.dat | v9 | stats +100%
+ac90e1f41340f746ed3b1310d698964b | creatures.dat | v10 | recovery king
+07bcc73dbf5853a2dd420fbe7d400cb7 | items.dat | v55 S103 (ultima entregada) | registro 8158 insertado en orden
+b0660e739f817e2b44343787e6c7c446 | creaturelist.txt | v55 S103 (ultima entregada) | Amelia en la lista
+# FIN DEL DICCIONARIO - las lineas de abajo las agrega la opcion 8.
+72A1E3B0B559A15AEB323FB31039350A | Buddy2.dll | s | registrada por auto-buscador 2026-12-09
+30AA9AC4468CC32F756593470A5D4A5C | Buddy2_orig.dll | s | registrada por auto-buscador 2026-12-09
+349C85AF9F83848D28952A3EEE927F27 | keyhook.dll | s | registrada por auto-buscador 2026-12-09
+05EAB7404FAA5C25060E0C51E5D1AD07 | libtcmalloc_minimal.dll | ACTUAL (auto-registrada) | registrada por auto-buscador 2026-12-09
+123C88074033BF3F11F5B11116508407 | uitoolkit.dll | ACTUAL (auto-registrada) | registrada por auto-buscador 2026-12-09

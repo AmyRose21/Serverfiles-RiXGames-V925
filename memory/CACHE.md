@@ -1089,3 +1089,26 @@ FILETIME (both copies synced - the ZIP ships the same stub).
 Commands: /rix guard [on|off|log on|off], /rix diag (on-disk
 AngelKnight + sword chain: exists/size/first-chunk + TFNM + v25
 COLISION box), /rix status line, [guard] enabled/log ini keys.
+## 27. S104 — MONITORRIX v5: AUTO-MD5 DICTIONARY (identity data out of code)
+> Kit folder: `MonitorRix-v2/` (client-crash watchdog, ships to user's desktop).
+> Problem killed: the hardcoded v21-era MD5 table flagged valid builds
+> (v48, v54) as "unknown" every time a new entitiesmp shipped.
+
+| Item | Where / What |
+|---|---|
+| Dictionary (curated) | `MonitorRix-v2/md5-diccionario.txt` — 60+ entries, format `MD5 \| file \| version \| note`, `#` comments; option 8 appends here |
+| Learned (auto) | `MonitorRix-v2/md5-aprendidos.txt` — persistent harvest from manifests found in scanned folders (created at runtime) |
+| Unknown queue | `MonitorRix-v2/md5-desconocidos.txt` — every unidentified MD5 auto-noted with ts+dll+ruta (send it back and I curate) |
+| Last scan memory | `MonitorRix-v2/md5-ultima-ruta.txt` |
+| Script functions (v5) | Read-Md5EntriesFromFile (4 manifest line formats), Get-Md5Dictionary (4-source merge, priority kit-manifests < aprendidos < diccionario < built-in fallback), Resolve-Md5 (dash/case/garbage tolerant), Register-UnknownMd5, Update-Md5Dictionary (menu opt 8, `-carpeta`/`-silencioso` params) |
+| Version resolution points | watchdog startup ("=> version" lines), Save-ModuleSnapshot ("-> esa entitiesmp.dll es la ..."), post-mortem informe ("[version]" brackets) |
+| ACTUAL entities MP5 | 27523EC4810F743F141C77C640EEDD2A = ACTUAL (post-v54) — USER-CONFIRMED 2026-12-09 (ahead of repo's last known build v54 5B557860); lives in dictionary + built-in fallback + LEEME + TABLA |
+| Full lineage | `TABLA-MD5-versiones.txt` (repo master, S104-synced) == dictionary (kit copy); entitiesmp v1-era..v54, 1085 retail, motor/Game DLLs, creatures/items/creaturelist |
+| Menu option 8 | scan any Bin: hash DLLs/dats -> resolve -> harvest manifests there -> register unknowns (interactive or silent) |
+| Tests | `scripts/s104_syntax_check.ps1` + `scripts/s104_functional_test.ps1` (37/37, AST-extracts shipped functions; run with /home/z/tools/pwsh) |
+| Kit history | v1 S26 -> v2 S40 (90s dll wait) -> v3 S41 (Toolhelp32 WoW64) -> v3.1 -> v4 S41b (full struct + disk MD5) -> v5 S104 (auto-MD5) |
+
+- MEMORY LINEAGE WARNING: root CACHE/LEARNING/WORKLOG and memory/* copies
+  are parallel lineages updated by different session threads. S101-S103
+  updated only the copies that shipped in the v53/v55 zips (never
+  committed). S104 appends to BOTH sets — keep doing that.

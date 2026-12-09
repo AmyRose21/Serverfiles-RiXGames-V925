@@ -1068,3 +1068,50 @@
     exactly as designed for corrupt files. Zero files touched, MD5s
     intact, and the log names the true broken asset for the real
     repair afterwards.
+
+## S104 lessons (2026-12-09) — MonitorRix v5: identity tables must live in DATA, not code
+1. **Hardcoded identity tables rot at shipping speed.** The MonitorRix kit's
+   embedded MD5 map was frozen at v21 while the project shipped v48, v54...
+   so the diagnostic tool itself became a false-alarm generator ("MD5 no esta
+   en la tabla" for perfectly valid builds). Fix pattern: curated dictionary
+   file + persistent auto-learned file + drop-in manifest harvest + unknown
+   queue. NEVER hardcode a version->hash table in a tool that outlives builds.
+2. **PowerShell pipeline pollution (the S104 bug the test caught):** making a
+   previously-void helper return a value silently changes every
+   statement-position caller into an output emitter — Get-Md5Dictionary
+   returned Object[] (dict + sub-hashtables) instead of the Hashtable, and
+   .ContainsKey "worked weird" downstream. Rule: void call sites of a
+   value-returning helper MUST use `$null = Helper ...`; always assert the
+   RETURN TYPE of getters in tests.
+3. **AST-extracted harness = tested code is shipped code.** Extract function
+   definitions from the real script via
+   [System.Management.Automation.Language.Parser]::ParseFile + FindAll and
+   Invoke-Expression them into the harness — no drift between test and ship.
+4. **Windows PS 5.1 code is testable in this sandbox:** download the pwsh
+   7.4.6 linux-x64 tar.gz, `chmod +x pwsh`. Keep the code 5.1-safe (no
+   ternary/??/&&, no PS7-only cmdlets); parser + functional tests transfer.
+5. **The repo's manifest ecosystem has FOUR line formats** (hash-first;
+   name-then-hash with 2+ spaces; "... MD5 <hash>" suffix; dictionary pipe
+   format). A parser that only knows one loses lineage entries SILENTLY —
+   all four shipped in Read-Md5EntriesFromFile and covered by tests.
+6. **User-authoritative hashes beat repo history:** the user's live Bin can
+   be AHEAD of the last committed build (ACTUAL 27523ec4 vs last known v54
+   5B557860). Register user-reported hashes as ACTUAL immediately with the
+   report date; do not assume the last known build is current.
+7. **Memory lineage divergence is real:** root CACHE/LEARNING/WORKLOG vs
+   memory/* are parallel copies; sessions have been updating only one set
+   (S101-S103's memory updates never reached git — v55 manifest hashes
+   mismatch the repo files). When ANY session updates memory, update BOTH
+   sets, and when loading a repo, cross-check manifest-listed hashes vs
+   actual files to detect lost updates.
+8. **Registry of the ACTUAL entities dll:** 27523EC4810F743F141C77C640EEDD2A
+   = EntitiesMP.dll ACTUAL (post-v54), user-confirmed 2026-12-09. No build
+   record in-repo (likely an uncommitted session after S103) — its feature
+   set is whatever the user last installed; treat the user's word as the
+   ground truth for "what should be in the Bin".
+9. **NEVER `cp` across the two memory lineages (S104 near-miss):** root
+   CACHE/LEARNING/WORKLOG and memory/* are DIFFERENT histories, not
+   duplicates (memory/* carries the full S90-S100-FASE10 line that root
+   lacks; root carries S100-1085 that memory/* lacks). Syncing with cp
+   DELETED a lineage until git restore saved it. Sync = append the new
+   session block to EACH set separately, keep each file's own numbering.
