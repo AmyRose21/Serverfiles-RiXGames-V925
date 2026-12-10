@@ -898,3 +898,35 @@ Security scan (Golden Rule 5, this session):
   heap - mixed-allocator free is a classic Rakion corruption source).
 - MonitorRix MD5: DONE since S104/S106 (not this session's scope).
 - texture 158: pending the XFS asset work.
+
+## S110 quick map — THE FIELD-LOG VERDICT (12-09 log; who killed Amelia)
+- VERDICT: killer = ntdll fail-fast 0xC0000374 @ ntdll+0xE6D13
+  (23:46:23.016, no handler runs = why no popup ever appeared).
+  Corruptor = the v58 slot-field dislocation: the user's EntitiesMP.dll
+  (MD5 27523EC4..., the "ACTUAL") still has 24 [reg+0x3920] sites and
+  ZERO [reg+0x38AC] sites (binary-proven, s110_verdict.py) => the
+  crashing client ran v58; the natives read garbage slot -> OOB
+  creatures.dat/NpcData -> NT-heap corruption ~39 s after the summon.
+  Fix = v59 (S107), NEVER INSTALLED by the user.
+- v59 re-verified S110: rebuilt on the user's base -> byte-exact
+  b6fc815fa69852da8e3ae23c6c6ec8bc (TABLA lineage intact);
+  s110_verify_v59.py 22/22; s102 loader check = 1 cosmetic checksum
+  note only (0x83E20F S107-formula vs linker 0x831B53; loader ignores).
+- ALL log AV sites resolved BY NAME (docs/DICCIONARIO-S110.txt): Engine
+  = CTStream::ExpectID_t/GetID_t/PeekID_t/GetLine_t/operator>>(CTString),
+  CAnimSet::Read_t, CEntity::Read_t, CBrushSector::Read_t,
+  CBrushPolygonTexture::Read_t, CBrushShadowMap::ReadLayers_t;
+  EntitiesMP = file-opener pattern (CTFileName ctor IAT 0x354BE4C8 +
+  CTFileStream::Open_t IAT 0x354BE7F0) near ReadLanguageFile /
+  LoadLevelFile / ReadLevelDescription + vector/alloc epilogue fn
+  ~RVA 0x3E9B90. => the AV storms are NORMAL engine streaming; storm 2
+  (23:45:20+) = Amelia's own model/animset loading (the port WORKS).
+- KEY MEMORY: when the user reports "no popup, game just closes":
+  that is 0xC0000374/0xC0000409 fail-fast — S109 v3.0 catches it;
+  BEFORE suspecting new bugs, CHECK WHICH BUILD RUNS: the MD5 of
+  Bin\EntitiesMP.dll vs TABLA-MD5-versiones.txt (v58 27523EC4 vs
+  v59 b6fc815f). The 12-09 log session = v58.
+- IAT quick map (EntitiesMP): 0x354BE224 CTFileName::~CTFileName,
+  0x354BE4C8 CTFileName::CTFileName(char const*), 0x354BE7F0
+  CTFileStream::Open_t, 0x354BE7F4 CTFileStream::CTFileStream,
+  0x354BEB98 CWorld::CreateNpc_t.

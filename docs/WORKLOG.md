@@ -244,3 +244,59 @@ NEXT (S110+):
   EntitiesMP gameplay / Demon Amelia skill spam; tcmalloc + NT heap
   mixed-allocator free is a classic Rakion cause).
 - MonitorRix MD5: DONE (S104/S106). texture 158: pending XFS work.
+
+### S110 — 2026-12-10 — THE FIELD-LOG VERDICT: killer identified, v59 re-delivered
+REQUEST: user re-sent the 2026-12-09 crash log ("who was killing Demon
+Amelia?") — the same log S109 catalogued; now the deep culprit analysis.
+
+DONE (all binary-proven against the user's EXACT build; repo binaries =
+the crashing client's build, SizeOfImage match on all 4 modules):
+1. Rule 1: repo cloned fresh (HEAD 2e188cac "ewe", 34,441 files). Found
+   prior state: docs/WORKLOG has S108/S109; root WORKLOG stops at S107.
+2. Q1 v58-or-v59: scanned all 5468 ported functions of the repo
+   entitiesmp.dll (MD5 27523EC4... = the user's ACTUAL Bin build) with
+   portmap-v58.json boundaries: 24 [reg+0x3920] sites (the DEFECT),
+   0 [reg+0x38AC]. => the crashing session ran v58 WITHOUT the S107 fix.
+3. Q2/Q3 every log site resolved BY NAME (new, beyond S109's classification):
+   all Engine sites = CTStream Expect/Get/PeekID_t / GetLine_t /
+   operator>>(CTString), CAnimSet::Read_t (the 0x167F00-0x168300
+   cluster), CEntity::Read_t, CBrushSector::Read_t,
+   CBrushPolygonTexture::Read_t, CBrushShadowMap::ReadLayers_t; all
+   EntitiesMP sites = file openers (CTFileName ctor + CTFileStream::Open_t
+   IATs 0x354BE4C8/0x354BE7F0) near ReadLanguageFile/LoadLevelFile/
+   ReadLevelDescription/CBuddyFishingDefense + one vector/allocator
+   epilogue at fn ~0x3E9B90 (+0x3EB94F). => both AV storms are NORMAL
+   engine SEH streaming (storm 2 = Amelia's own model/animset loading:
+   the port WORKS that far).
+4. VERDICT: killer = ntdll fail-fast 0xC0000374 at 23:46:23 (no handler —
+   why no popup); corruptor = the v58 slot-field dislocation (garbage
+   slot -> OOB creatures.dat/NpcData indexing -> NT-heap corruption,
+   ~39 s after the summon). Fix = v59, delivered in S107 but NEVER
+   INSTALLED by the user (their Bin still runs 27523EC4).
+5. Rebuilt v59 on the user's exact base (s110_build_v59.py): reproduced
+   the recorded MD5 byte-for-byte b6fc815fa69852da8e3ae23c6c6ec8bc
+   (24 redirects + 4 clamps + checksum = 54 bytes).
+6. Verification (Rule 6): s110_verify_v59.py 22/22 PASS (byte-diff,
+   5468-fn re-disasm: 0 old / 24 new sites, 5 slot writes all 158,
+   PE structure + 7054 exports + 316616 relocs unchanged, Amelia record
+   intact, checksum, unicorn x2 bases: [0x38AC]=158 / [0x3920]=0 for all
+   5 family Initialize). s102_loader_check: 1 COSMETIC hygiene fail —
+   v59's checksum (0x83E20F) uses S107's carry formula, the linker-exact
+   is 0x831B53; loader ignores checksums for user DLLs (user's v58 ran
+   14 min in this very log). Kept byte-exact on purpose for the
+   MonitorRix/TABLA lineage.
+7. Rules 4/5/6/8/11: docs updated + shipped in the zip: this entry,
+   docs/DICCIONARIO-S110.txt (full verdict registry), LEARNING/CACHE S110
+   sections, DICCIONARIO-DEMON-AMELIA.txt addendum 14, TABLA-MD5 v59
+   status note, root WORKLOG S110 pointer, memory/WORKLOG S110 append,
+   LEEME-S110-INSTALAR.txt (Spanish: verdict + install), MANIFEST,
+   scripts/s110_*.py + s110_slot_sites.json.
+
+NEXT (S111+):
+- USER ACTION: install entitiesmp-v59-SLOT-UNIFY.dll as Bin\EntitiesMP.dll
+  (backup the v58 first). Then spam-summon Amelia: no more 0xC0000374.
+- If it still dies: S109 v3.0 kit captures it (popup + RakionCrash.dmp +
+  s#NN stack scan) -> tcmalloc/NT-heap mixed-allocator theory next.
+- XFS 1085 asset work (real Amelia model deps + charged/uncharged_158
+  icons + Demon_Amelia wavs) still pending — the model the user copied
+  in already loads, but the real cell icons/texture 158 remain to do.

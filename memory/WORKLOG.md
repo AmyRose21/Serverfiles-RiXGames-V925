@@ -1835,3 +1835,23 @@ build record). The v58 binary/build scripts were never committed — only
 portmap-v58.json, LEEMEs and manifests. S107 then found the slot-field
 dislocation defect described above (the 1085-layout [0x3920] vs the 925
 [0x38AC]) and fixed it as v59.
+
+## S110 (2026-12-10) — verdict on the 12-09 field log; v59 re-delivered
+The user re-sent the 2026-12-09 crash log asking who was killing Demon
+Amelia. Resolution (binary-proven on the user's ACTUAL entitiesmp.dll
+27523EC4... = the crashing build): the Bin was STILL running the v58
+port (24 [reg+0x3920] slot sites, 0 [reg+0x38AC]) — the S107 fix v59
+(b6fc815f...) was never installed. The summon itself worked (her model/
+animset streamed in via the normal engine SEH pager: CAnimSet::Read_t,
+CBrushSector::Read_t, CEntity::Read_t, CTStream::ExpectID_t family);
+~39 s after spawn the garbage slot made natives index creatures.dat/
+NpcData OOB -> NT-heap corruption -> ntdll fail-fast 0xC0000374 at
+23:46:23 (no handler -> no popup; that is the S109 v3.0 gap). S110
+rebuilt v59 on the same base and reproduced the recorded MD5 byte-exact
+(24 redirects + 4 clamps + checksum = 54 bytes; 22/22 verification
+incl. unicorn x2 bases; s102 loader check flags only a cosmetic checksum
+formula delta). Full registry: docs/DICCIONARIO-S110.txt; user doc:
+LEEME-S110-INSTALAR.txt (install v59 as Bin\EntitiesMP.dll). Lesson:
+always fingerprint the running build against TABLA-MD5-versiones.txt
+BEFORE building a new crash theory — a delivered-but-not-installed fix
+mimics "the bug came back".

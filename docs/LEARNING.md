@@ -961,3 +961,46 @@
    ("RixErrorPop S109 v3.0 loaded via winmm.dll"); a field log that says
    S107 means the user is running an old kit - always ask for/check the
    version line before diagnosing.**
+
+## S110 lessons (2026-12-10) — the verdict session: name the noise, then trust the recorded lineage
+1. **HIT: the "demand-paging" classification is now NAMED, not just
+   statistical.** Every first-chance AV site in the 12-09 field log
+   resolves to engine stream readers (CTStream::ExpectID_t/GetID_t/
+   PeekID_t/GetLine_t, CAnimSet::Read_t 0x167F00-0x168300 cluster,
+   CEntity::Read_t, CBrushSector/Read_t family) or to the EntitiesMP
+   file-opener pattern (CTFileName ctor + CTFileStream::Open_t epilogue
+   -> movzx reg, byte ptr [eax]). When a future log shows these sites
+   with 64K-aligned targets: engine streaming, annotate and move on.
+2. **HIT: a crash-log diagnosis is only complete when the RUNNING BUILD
+   is fingerprinted.** The 12-09 log had no DLL checksums, but the
+   repo's own entitiesmp.dll (the user-confirmed ACTUAL, 27523EC4) IS
+   the crashing build (SizeOfImage match on all 4 modules), and the
+   24x[0x3920]/0x[0x38AC] scan proves it ran v58 — the S107 fix was
+   never installed. LESSON: after delivering a DLL fix, the NEXT field
+   log must be checked against the TABLA MD5s BEFORE any new theory;
+   a delivered-but-not-installed fix produces "the bug came back"
+   reports. (Ask the user to run MonitorRix option 8 first.)
+3. **PROCESS: rebuilding a recorded fix byte-exact is the strongest
+   verification.** Re-applying the v59 patch to the user's base
+   reproduced MD5 b6fc815f... exactly — proving lineage, base and
+   patch all correct, and that the delivered artifact is safe to
+   re-deliver as-is (MonitorRix recognizes it).
+4. **COSMETIC FINDING: S107's PE-checksum writer deviates from the
+   linker formula.** s102's per-step 16-fold formula reproduces the
+   retail checksum of the user's v58 (0x83AA1E) exactly; S107's
+   carry-propagation formula produced 0x83E20F for v59 (linker-exact
+   would be 0x831B53). Windows does NOT validate checksums of user
+   DLLs (the v58 ran 14 min in the log), so v59 stays byte-exact to
+   the recorded lineage. FUTURE DLL builds: use the s102 formula
+   (per-step 16-bit fold + full filesize) to keep s102 green.
+5. **HIT: the ported Amelia assets LOAD — the model/animset storm at
+   23:45:20+ (CBrushSector/CAnimSet/CEntity readers) is the .SMC and
+   animset streaming in. The crash is AFTER spawning (~39 s later,
+   heap corruption). Root cause = the v58 dislocation (natives index
+   creatures.dat/NpcData with the garbage slot). Any future
+   "Amelia crashes when summoned" report: first check the slot sites
+   scan (s110_verdict.py), not the asset parsers.
+6. **NOTE: nearest-export resolution is not enough for static functions.**
+   For far-from-export sites (0x3EB94F was 72751 bytes past its nearest
+   export), scan back for CC-CC padding + prologue to find the true
+   function start (~0x3E9B90), then read the instruction pattern.

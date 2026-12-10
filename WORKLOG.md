@@ -82,3 +82,31 @@ NEXT (S108+):
   spam-error root fix + texture 158.
 - Optional: hook CTStream::ExceptionFatalError (RVA 0x4aca0) if the xfs
   read path throws stream errors during the Amelia session.
+
+> NOTE (S110): root WORKLOG.md was last touched at S107. The S108/S109
+> entries live in docs/WORKLOG.md (those sessions updated docs/ only).
+> From S110 on, this file and docs/WORKLOG.md are kept in sync again.
+
+### S110 — 2026-12-10 — THE FIELD-LOG VERDICT: killer identified, v59 re-delivered
+The 12-09 crash log (re-sent by the user, "who was killing Demon
+Amelia?") resolved against the user's EXACT build (repo binaries = the
+crashing client, SizeOfImage match x4):
+  * The Bin was STILL RUNNING v58 (MD5 27523EC4...): 24 [reg+0x3920]
+    sites, 0 [reg+0x38AC] — the S107 slot-dislocation defect, binary-
+    proven present. The summon worked (her model/animset streamed in:
+    CAnimSet/CEntity/CBrushSector::Read_t storms = NORMAL engine
+    paging), then ~39 s later ntdll fail-fast 0xC0000374 killed the
+    process (garbage slot -> OOB creatures.dat/NpcData -> NT-heap
+    corruption).
+  * All log AV sites resolved BY NAME (docs/DICCIONARIO-S110.txt):
+    engine stream readers + EntitiesMP file openers — none is the bug.
+  * v59 (the S107 fix, never installed) rebuilt on the same base ->
+    byte-exact b6fc815fa69852da8e3ae23c6c6ec8bc; verified 22/22
+    (static + unicorn x2 bases); s102 loader check = 1 cosmetic
+    checksum-formula note only (loader ignores user-DLL checksums).
+  * Delivered: entitiesmp-v59-SLOT-UNIFY.dll + LEEME-S110-INSTALAR.txt
+    (INSTALL IT as Bin\EntitiesMP.dll), docs updated (DICCIONARIO-S110,
+    CACHE/LEARNING S110 sections, DICCIONARIO-DEMON-AMELIA addendum 14,
+    TABLA-MD5 status), scripts s110_*.py + s110_slot_sites.json.
+NEXT: user installs v59 -> spam-summon test -> if anything still dies,
+the S109 v3.0 kit captures the corruptor (RakionCrash.dmp + s#NN).

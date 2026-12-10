@@ -1,0 +1,135 @@
+# DICCIONARIO S110 — THE FIELD-LOG VERDICT (hex + names, 100% exact)
+> Golden Rule 11/12: dictionary of everything identified this session.
+> English. All offsets = RVAs from the module base. Input: the user's
+> RixErrorPop.log (2026-12-09 23:32:06 -> 23:46:23, "Demon Amelia port
+> test"). Binaries: the repo's own rix.exe / Engine.dll / EntitiesMP.dll
+> = the EXACT build in the crashing client (SizeOfImage match on all:
+> rix 0x389000, Engine 0x40F000, EntitiesMP 0xAFC000, GameMP 0x74000).
+
+## A. THE VERDICT (one paragraph)
+The visible killer is ntdll's heap manager: 0xC0000374 HEAP_CORRUPTION
+raised at ntdll+0xE6D13 on 23:46:23.016 — Windows fail-fast, no handler
+runs (this is why no popup ever appeared; RixErrorPop S109 v3.0 catches
+exactly this). The ROOT CAUSE is the v58 slot-field dislocation in the
+user's EntitiesMP.dll (MD5 27523EC4..., the recorded "ACTUAL"): the
+ported 1085 closure writes the creature slot at [this+0x3920] while
+every native 925 consumer reads [this+0x38AC] -> garbage slot -> OOB
+indexing of creatures.dat/NpcData -> NT-heap corruption -> death ~39 s
+after the summon. THE FIX ALREADY EXISTED: v59 (S107, built on this
+exact base) was never installed. S110 rebuilt it and reproduced the
+recorded MD5 byte-for-byte: b6fc815fa69852da8e3ae23c6c6ec8bc.
+
+## B. THE BINARY PROOF (Q1: v58 or v59 in the crashing client?)
+Scan of the 5468 ported functions (portmap-v58.json boundaries) in the
+repo's EntitiesMP.dll (= the user's ACTUAL Bin DLL):
+    [reg+0x3920] sites (the v58 DEFECT) : 24   PRESENT
+    [reg+0x38AC] sites (the v59 FIX)    : 0    ABSENT
+The 24 sites (RVA, instruction):
+    0x9DCAA8 mov ecx,[esi+0x3920]          0x9E097D cmp [esi+0x3920],0xcd
+    0x9DDB37 add ax,[esi+0x3920]           0x9E0B8E mov eax,[esi+0x3920]
+    0x9E0E81 mov eax,[esi+0x3920]          0x9E4927 movzx eax,byte[esi+0x3920]
+    0x9E5F3A mov eax,[esi+0x3920]          0x9E8193 mov eax,[esi+0x3920]
+    0x9E81C3 cmp [esi+0x3920],0xa3         0x9E81DB cmp [esi+0x3920],0xb0
+    0x9E81F3 cmp [esi+0x3920],0xb3         0x9EFE8C cmp [esi+0x3920],0xa7
+    0x9F09AC add ax,[edi+0x3920]           0x9F26FA mov ecx,[esi+0x3920]
+    0x9F3435 cmp [ebx+0x3920],0xa7         0x9F6BB9 cmp [eax+0x3920],0xa7
+    0x9F6BE1 cmp [eax+0x3920],0xb3         0x9F6EAA mov eax,[esi+0x3920]
+    0x9FCE54 mov [esi+0x3920],0xb3 (W)     0x9FD234 mov [esi+0x3920],0xb6 (W)
+    0x9FD654 mov [esi+0x3920],0xb3 (W)     0x9FD9C4 mov [esi+0x3920],0xb6 (W)
+    0x9FDDE4 mov [esi+0x3920],0x9e (W)     0xA019F2 mov ecx,[ebx+0x3920]
+(W = the 5 slot writers; S107's census said 5 writes + 19 reads/cmps —
+exact match, 24/24.) v59 redirects all 24 to [reg+0x38AC] and clamps
+the 4 non-158 slot values (0xB3/0xB6 -> 0x9E=158).
+
+## C. EVERY LOG SITE RESOLVED BY NAME (the noise map)
+All "ACCESS_VIOLATION" sites in the log = engine SEH-guarded streaming
+reads during data load. NONE of them is the bug (game survived all of
+them; the real death is the heap-corruption fail-fast).
+Engine.dll sites (export-table resolution, 4408 exports):
+    +0x4CA13 x45  ?ExpectID_t@CTStream@@QAEXABVCChunkID@@@Z
+    +0x4CAC7 x6   ?ExpectKeyword_t@CTStream@@QAEXABVCTString@@@Z
+    +0x4C903 x5   ?GetID_t@CTStream@@QAE?AVCChunkID@@XZ
+    +0x4C972      ?PeekID_t@CTStream@@QAE?AVCChunkID@@XZ
+    +0x4C5E3      ?GetLine_t@CTStream@@QAEXPADJD@Z
+    +0x167F1D/F3E/FF8, +0x168049/059/072, +0x168143/151/157, +0x168236
+                 ?Read_t@CAnimSet@@UAEXPAVCTStream@@@Z  (the pager/copy
+                 cluster 0x167F00-0x168300)
+    +0x3000F      operator>>(CTStream&, CTString&)
+    +0x13E1ED     ?Read_t@CEntity@@UAEXPAVCTStream@@H@Z
+    +0x14D666     ?Read_t@CBrushPolygonTexture@@QAEXAAVCTStream@@@Z
+    +0x14DDEC     ?Read_t@CBrushSector@@QAEXPAVCTStream@@@Z
+    +0x14E3C0     ?Read_t@CBrushSector@@QAEXPAVCTStream@@@Z (1888 in)
+    +0x156CB8     ?ReadLayers_t@CBrushShadowMap@@UAEXPAVCTStream@@@Z
+    +0xF1160      inside a static after ?AddSector@CCastRay@@ (brush/sector
+                  read family)
+EntitiesMP.dll sites — all share one epilogue pattern:
+    call Engine!CTFileName::~CTFileName (IAT 0x354BE224) ... then
+    call Engine!CTFileName::CTFileName(char const*) (IAT 0x354BE4C8)
+    + call Engine!CTFileStream::Open_t (IAT 0x354BE7F0, mode 1)
+    -> mov eax,[ebp-X]; movzx ecx, byte ptr [eax]  << the FAULTING read
+    = FILE OPENERS / text-data parsers, demand-paged reads:
+    +0x34570C  in/near ?ReadLanguageFile@@YAXXZ
+    +0x3ADCEA  fn start ~RVA 0x3AD040 (near LoadLevelFile@CLevelScriptor)
+    +0x3B501A  in/near ?ReadLevelDescription@CLevelScriptor@@QAEHPAD@Z
+    +0x6B9B9   in/near ?Initialize@CBuddyFishingDefense@@QAEHXZ
+    +0x3ACA79  fn start ~RVA 0x3ABDF0 (near IsSale@CSaleEvent)
+    +0x3ACFB2  fn start ~RVA 0x3AC290 (near IsClanWarMap)
+    +0x3EB94F  fn start ~RVA 0x3E9B90 — vector/allocator epilogue:
+               call [esi+8] (virtual alloc) -> test -> store ptr/len ->
+               movzx edx, byte ptr [eax]  (reads the fresh block; faults
+               when the corrupted heap hands back garbage)
+rix.exe+0x195EEE: movzx ecx,[eax]; movzx eax,[eax+1]; imul cx,0x100 —
+    a 2-char numeric parse (version-string walk), startup-only, handled.
+MSVCR100.dll 0x1F77/0x205C..0x20C8 + 0x10B7D..0x10BE9: the CRT memcpy
+    family (checked copy loops) during the streaming bursts; the ONLY
+    WRITE AV of the whole session is +0x10B90 -> 0x29720000 at
+    23:45:33.714 = an OOB copy symptom of the already-corrupt heap.
+
+## D. SESSION TIMELINE (facts from the log)
+    23:32:06  boot, 55 modules, SUEF capture OK (Engine+0x4877B tried to
+              install its own filter — captured)
+    23:32:12  storm #1 (~100 AVs): world/level load. Engine stream
+              readers + EntitiesMP file openers. Handled, harmless.
+    23:33:01 last storm-#1 AV. TWELVE MINUTES OF SILENCE (no faults).
+    23:45:20  the Demon Amelia summon -> storm #2: her model/animset/
+              textures stream in (CBrushSector/CAnimSet/CEntity readers).
+              THE PORT WORKS UP TO HERE (assets load).
+    23:45:33  CRT memcpy WRITE to unmapped 0x29720000 (heap already bad)
+    23:45:44  last AV (EntitiesMP+0x3EB94F reads 0x09BD0000 garbage)
+    23:46:23  ntdll raises 0xC0000374 (fail-fast) -> silent death, no
+              handler runs, no EXIT hooks fire (last line of the log)
+
+## E. THE v59 REBUILD (lineage proof, Golden Rule 6)
+    input  : repo entitiesmp.dll (27523EC4810F743F141C77C640EEDD2A, the
+             user's ACTUAL Bin build, v58 lineage)
+    patch  : 24 disp32 0x3920->0x38AC + 4 imm clamps (B3/B6->9E) +
+             checksum = 54 bytes total
+    output : md5 b6fc815fa69852da8e3ae23c6c6ec8bc — EXACT MATCH with the
+             v59 recorded in TABLA-MD5-versiones.txt (S107 delivery)
+    verify : s110_verify_v59.py = 22/22 PASS (byte-diff exact; 5468
+             fns re-disassembled: 0 old sites, 24 new, 5 slot writes all
+             158; PE structure/exports(7054)/relocs(316616) unchanged;
+             Amelia record intact: NpcDaemonAmelia, cid 0x192E, parent
+             0x35A5D810, factory 0x359FD920; unicorn 2 bases: all 5
+             family Initialize write [this+0x38AC]=158, old field = 0)
+    loader : s102_loader_check = 1 cosmetic "hygiene" failure only:
+             checksum 0x83E20F uses S107's formula; the linker-exact
+             value is 0x831B53 (s102's formula). The Windows loader
+             DOES NOT validate the checksum of user DLLs (the user's
+             v58 loaded and ran 14 minutes in this very log). Keeping
+             the file byte-exact to the recorded lineage on purpose.
+    scripts: s110_build_v59.py, s110_verify_v59.py, s110_verdict.py,
+             s110_resolve_rest.py, s110_slot_sites.json (repo/scripts/)
+
+## F. STANDING ANSWER (for any future re-ask of "who killed Amelia")
+    killer  : NT heap corruption (0xC0000374 @ ntdll+0xE6D13)
+    corruptor: v58 slot-field dislocation in the ported Demon Amelia
+              closure (24 x [reg+0x3920] writes/reads vs the natives'
+              [reg+0x38AC])
+    evidence: this file sections B-D + DICCIONARIO-DEMON-AMELIA.txt
+              section 10 (S107) + the TABLA-MD5 lineage
+    cure    : entitiesmp-v59-SLOT-UNIFY.dll (b6fc815f...) — INSTALL IT
+              (it was delivered in S107 but the Bin still ran v58)
+    if it still crashes after v59: capture with the S109 v3.0 kit
+              (popup + RakionCrash.dmp + s#NN stack scan) -> next look
+              at the tcmalloc/NT-heap mixed-allocator theory.
