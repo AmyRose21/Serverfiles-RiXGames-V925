@@ -1,0 +1,395 @@
+DICCIONARIO-CLIENTE-RIX — the v925 client binary map (session S80, 2026-12-07)
+===============================================================================
+Source material: user uploads rix.exe (MD5 BAE5928C657CC4BC2A41E88FFC85C94F,
+same file also committed at repo root) + Bin.rar (32 DLLs, extracted to
+sandbox workspace/client-bin) + loose keyhook/shaders/uitoolkit/version DLLs.
+
+0. IDENTITY / LINEAGE
+----------------------
+- rix.exe IS the game module ("rakion.bin" lineage): 32-bit, 3,703,296 B,
+  base 0x00400000, entry RVA 0x1CAA55, timestamp 2016-06-29, sections
+  .text 0x1000 (0x1FCD8A) / .rdata 0x1FE000 / .data 0x26F000 / .tls /
+  .rsrc 0x2AE000 / .reloc 0x35B000 / .raib 0x388000 (0x200 — Raiber boot
+  stub appended).
+- PDB path leaked in the binary: "C:\Rakion\vs2010\Src_patch\Scavenger\
+  Release_RIS\Rakion.pdb" => custom v925-era rebuild owned by RiXGames,
+  built with VS2010. The namespace "Scavenger" matches engine.dll export
+  IScavengerBrokerNet.
+- NOT the openrakion v258 family: disassembled rix.exe at the documented
+  v258 anchors 0x4124A0 (CNet::RecvData pump) and 0x411760 (field
+  dispatcher) — code does NOT match the documented semantics. openrakion
+  docs transfer as PROTOCOL SEMANTICS only, never as RVAs. (Their own doc
+  warns: old rakion.bin is "incompatible with the v258 RVAs".)
+- rix.exe imports 18 DLLs, load order:
+  WS2_32, WINMM, KeyHook, libtcmalloc_minimal, KERNEL32, USER32, GDI32,
+  ADVAPI32, SHELL32, EntitiesMP (253 imports), GameMP (3), Engine (385),
+  MSVCP100, UIToolKit (179), IMM32, Buddy2 (1!), MSVCR100, VERSION (3).
+  => Buddy2.dll loads at slot 15, BEFORE version.dll (Raiber, slot 17).
+
+1. CLIENT BIN == REPO BIN (critical reuse)
+------------------------------------------
+engine AE5791BC, enginegui 206CF8F9, entitiesmp AAAE85AA (= repo v48
+patched!), gameguimp CD09E691, gamemp 4705A6F8, version EED91097 (Raiber).
+ALL byte-identical to the repo-root DLLs. Every entitiesmp offset/recipe
+from sessions s65-s78 is valid for the CLIENT's entitiesmp.dll.
+
+2. PROXY SLOT DECISION (FASE 1 vehicle)
+---------------------------------------
+- WINNER: Buddy2.dll. Only 1 export (CreateBuddy2), imports only
+  WS2_32/KERNEL32/USER32 (self-contained), base 0x10000000, and Raiber
+  does NOT touch it (its module list: KeyHook, EntitiesMP, d3d9,
+  d3dcompiler_47, d3d8 import, user32, Engine, EngineGUI, GameMP,
+  UIToolKit).
+- CreateBuddy2 call site rix.exe:0x4907B9: "push esi; call thunk;
+  mov [esi+1Ch], eax" => ONE argument, result stored. Naked thunk
+  forwarding preserves any convention (MSVC); .def forwarder
+  "CreateBuddy2=Buddy2_orig.CreateBuddy2" for any linker (hard-fails if
+  Buddy2_orig.dll missing — thunk mode preferred).
+- Discarded: keyhook (Raiber patches +0x108D/+0x1090 and signature-checks
+  it), entitiesmp (banned by user), engine (385 imports, core), gamemp +
+  uitoolkit (Raiber IAT hooks / P925 patches), libtcmalloc (is the heap).
+
+3. rix.exe IAT SLOTS (absolute VA, base 0x400000; RVA = VA-0x400000)
+---------------------------------------------------------------------
+  CreateBuddy2              0x5FE010
+  RecvData@CNet             0x5FE060   (FASE 3 RX logger)
+  SendChatDataInGame@CNet   0x5FE094   (FASE 1 hook — implemented)
+  CreateEventCreature@CSessionState 0x5FE4E8
+  SendToOtherClientReliable 0x5FE4EC
+  IsObserver@FieldInfo      0x5FE5A0
+  _pNetwork DATA import     0x5FE57C
+  IsObserver@CPlayer (entitiesmp import) 0x5FE7F8
+
+4. engine.dll EXPORTS = the client API (resolve BY NAME, version-safe)
+----------------------------------------------------------------------
+Chat: SendChatDataInGame@CNet (void thiscall (char*,int)) — in-match room
+  chat; SendChat@CNetworkLibrary (ulong,ulong,CTString&) — lobby chat
+  (FASE 3); PrintChatMessage@CSessionState; CTString ctor(char*) /
+  dtor — all four confirmed present.
+Creatures/entities: CreateEventCreature@CSessionState(CPlacement3D&,
+  CTString)->CEntity*  ("throw creatures in maps"); CreateEventCreature_t@
+  CWorld(placement, CTFileName); CreateEntity_t@CWorld; CreateMasterGolem@_
+  CSessionState; GetLocalPlayer@FieldInfo->CEntity*; GetPlayer@EntityBy.
+  Name/ByIndex; CreateEntity@CWorld(placement, class, flags).
+State: g_Field_Info@@3VFieldInfo@@A (global VAR exported), IsObserver@
+  FieldInfo(uchar), IsMasterSlot, GetGameType, GetLocalCharacterInfo,
+  GetBossSlotNumber, SetMaxRound/SetMaxRoundTime, GetGlobalFieldInfo().
+Network: _pNetwork@@3PAVCNetworkLibrary@@A (CNetworkLibrary* global),
+  _pRakionBrokerNet@@3PAVIScavengerBrokerNet@@A, _cmiComm (CCommunication-
+  Interface), SendToOtherClientReliable@CNet(ushort, CNetMessage&),
+  Client_Send_Reliable/Unreliable, SendData/SendData_Unreliable, RecvData.
+UI/graphics: _pGfx, _pTimer, _pInput, _pShell, _pSound, _pConsole,
+  _pfdDisplayFont, CreateWindowCanvas@CGfxLibrary, DrawTexture@CDrawPort,
+  SetFont@CDrawPort (HUD TextOutW path), _fScreen_Width_Rate /
+  _fScreen_Height_Rate (from uitoolkit, Raiber uses these for scaling).
+entitiesmp.dll: 7053 exports; spawn family EMapItemSpawnMapNpc,
+  ENetSpawnEntity, ESpawnNpc, ESpawnQstNpc, ELaunchProjectile,
+  ELaunchCannonBall, ELaunchLarvaOffspring, EMasterNpcRespawn, ENpcHP,
+  ESpawnDropBoxItem, ESpawnEventItem, CNpcWatcher/CEnemyBase...
+
+5. INSTANCE GEOMETRY (verified by disassembly)
+-----------------------------------------------
+- CNet is embedded at +0x119C inside CNetworkLibrary (call site
+  rix.exe:0x59739C: "mov edx,[0x5FE57C]; mov ecx,[edx]; add ecx,0x119C;
+  call [SendChatDataInGame]").
+- CSessionState instance: reach via CNetworkLibrary (FASE 4 work) or hook
+  CreateEventCreature's own IAT slot and capture 'this' from real calls.
+
+6. FINGERPRINT SYSTEM (client side — why Bin\ is free real estate)
+------------------------------------------------------------------
+- rix.exe contains class CMD5CheckSum ('CMD5CheckSum XFS : %s',
+  'GetFileEncode XFS : %s', 'GetFileEncode FILE : %s', reads MD5.ini,
+  writes CMD5CheckSum.log). The hashed set = XFS archives
+  (classes.xfs, datasetup.xfs, ... per MD5.ini). Bin\ DLLs are NOT hashed.
+- Server side (decomp): Fingerprint925Policy.Resolve compares the reported
+  string against config/huellas-v925.txt (71 approved MD5s, re-read per
+  login). It never verifies which files were hashed.
+=> Installing/replacing DLLs in Bin\ does NOT change the fingerprint.
+   No re-approval needed for the GM DLL.
+
+7. ANTI-CHEAT / INTEGRITY RESIDUE (client)
+------------------------------------------
+- 'ReportUseInvalidCreature - NPC1 LV %d, NPC2 LV %d, NPC3 LV %d'
+  (string @ rix.exe RVA 0x20070A): the client validates creature slots +
+  levels on summon and reports violations to the world. FASE 4 must NOP
+  the report call (find xref to that string) or grant server-side
+  entitlements. This is the creature-use gate for the cells feature.
+- 'Quit Rakion due to program damage. (0x00400000/0x00400001)' and
+  'CODE:1121' — self-integrity messages in the exe. In practice the user
+  runs Raiber + v48-patched entitiesmp in memory with no triggers seen.
+- GameGuard strings remain ('Game or GameGuard is modified') but the
+  service is dead; openrakion documented the removal; no practical guard.
+
+8. LOBBY UI IS INSIDE rix.exe (room restrictions live here)
+-----------------------------------------------------------
+RTTI strings in the exe: CRakionChatBox, CRakionWorldNet, CRakionListCtrl,
+CRakionMsgInputBox, iBuddyFrame/iBuddyBox/iBuddyChatBox (namespace
+"Insane"), CRakionCharInventory, CRakionSkaCharViewer...
+Textures: 'TexturesSV\UI\Lobby\img_RakionLogo.tex', img_Rakion_BG.tex.
+=> room-creation locks (min level, password, slots) are UI checks in
+   rix.exe code (FASE 2/3 RE target; not in gameguimp/gamemp — those have
+   no chat/observer exports at all; chat/network surface is engine.dll +
+   rix.exe internals).
+
+9. OTHER NOTABLE rix.exe STRINGS
+--------------------------------
+'Bin\Buddy2.dll' (explicit path reference), 'Bin\KeyHook.dll', ... (full
+Bin\ path list — the exe knows its own module set);
+'classes.xfs' / 'datasetup.xfs'; 'MD5.ini'; 'BuddyIP' / 'BuddyPort'
+(buddy2 config); 'RakionWorld Connect Success'; 'CMD5CheckSum.log'.
+
+10. S80 CODE ARTIFACTS
+-----------------------
+- work/s80/RiXGM/ = FASE 1 skeleton source (see LEEME-S80-FASE0-CLIENTE
+  Part 5): rixgm.cpp (455 lines, all facts above baked in), RiXGM.def
+  (thunk), RiXGM-fwd.def (forwarder), RiXGM.ini, build-msvc.bat,
+  build-mingw.bat, LEEME-RiXGM-INSTALAR.txt.
+- scripts/s80_analyze_pe.py in the sandbox = the PE/import/IAT analysis
+  tool used this session (reusable for a future rebuilt rix.exe).
+
+11. OPEN ITEMS FOR NEXT SESSIONS
+--------------------------------
+- FASE 1 acceptance: user compiles (build-msvc.bat), runs, checks
+  Bin\RiXGM.log, in-match chat line + F7 announce.
+- FASE 3: RE CRakionChatBox -> CRakionWorldNet send path in rix.exe for
+  lobby chat hotkeys (/observer /avanzar /aviso /roominfo /addbot) and GM
+  opcode crafting (GmQueryEntry 0x41F5C0 etc. over the broker/world
+  channel, cf. DICCIONARIO-GM-COMANDOS).
+- FASE 4: xref to 'ReportUseInvalidCreature' string (RVA 0x20070A) to
+  locate the summon validation call and NOP the report; then
+  CreateEventCreature-based creature throwing.
+- If the user ever shares the rix.exe sources (vs2010 "Src_patch\Scavenger"
+  tree): compile GM support natively, skip the DLL for lobby features.
+
+12. S84 — RIX.EXE SELF-INTEGRITY SYSTEM (CMD5CheckSum) — FULL MAP
+-----------------------------------------------------------------
+DISCOVERY: user's FASE-1 install ("game closes instantly, no dialog") was
+the client KILLING ITSELF. Root cause chain, all verified by disassembly
+of repo rix.exe (MD5 BAE5928C...):
+
+A. THE FILE HASH TABLE (.rdata, file 0x201274..0x201704, VA 0x601274+):
+   - name-only list (9, no hashes): Bin\Engine.dll EngineGUI.dll
+     GameGUIMP.dll GameMP.dll ImmWrapper.dll KeyHook.dll Shaders.dll
+     UIToolKit.dll EntitiesMP.dll  == the moddable set (their MD5s feed
+     the fingerprint string, no expected-hash compare).
+   - {hash, path} pairs (17, hash string PRECEDES path by 0x2C):
+     20065BB7.. -> Bin\amp11lib.dll;  A03A9A44CC8623C57F9567435A0A4D5C ->
+     Bin\Buddy2.dll (!); 0523EA60.. -> Bin\BugTrap.dll; 9A5F37D3.. ->
+     dbghelp.dll; 2BD29368.. -> eview3d.dll; E507BA40.. -> IFC22.dll;
+     34AAF00E.. -> libtcmalloc_minimal.dll; A40B4DF3.. -> mfc42.dll;
+     1652AFBB.. -> msvcp60.dll; E2309345.. -> msvcp71.dll; F68981EA.. ->
+     msvcp100.dll; 9B28A23E.. -> msvcr71.dll; 39C84530.. -> msvcr100.dll;
+     A2648F66.. -> MSVCRT.DLL; F9104C79.. -> ogg.dll; 89ECDC10.. ->
+     unicows.dll; 50FD3A3D.. -> vorbis.dll (vorbisfile follows).
+     => S85 CORRECTION: these baked values are NOT plain file MD5s — they
+     are swapTuples-TRANSFORMED (see B'). Verified live:
+     swapTuples(A03A9A44..) == 30AA9AC4468CC32F756593470A5D4A5C ==
+     MD5(user's original buddy2.dll) — i.e. the user's Bin\ files DO match
+     the table; that is why the vanilla client passes. (The S84 note
+     "user's files don't match them" was an artifact of the transform.)
+
+B. THE CHECKER CHAIN (rix.exe code — spans CORRECTED in S85; S84 mixed
+   the two functions up):
+   0x43CDE0  CMD5CheckSum::LoadConfig — reads MD5.ini
+             [Rakion] MD5=<0/1> (GetPrivateProfileIntA, default 0) ->
+             obj+0x54; gates only the IsCheckEncode LOGGING (0x43DF33)
+             and is RESET to 0 by the verdict on the pass path (one-shot).
+   0x43EA10  the HUELLA/fingerprint builder (prologue: GetModuleFileName
+             -> _splitpath -> set _fnmApplicationPath if empty). Body
+             ~0x43EA10..0x43F2AF: hashes the 9 name-only DLLs + XFS files,
+             writes the fingerprint string into the CALLER's buffer
+             ([ebp-0x34] at the kill site). Callers: 0x426A4D, 0x4273E3,
+             0x42A0EC, 0x42A6FF (broker/login), 0x589866, 0x59E8C3 (init).
+   0x43F2B0  THE FILE-HASH CHECK (the one that killed RiXGM). Body
+             0x43F2B0..0x440B2C (PLAIN ret, no stack args, ecx=checker
+             obj): same prologue, then builds 18 {full-path, expected}
+             pairs from the baked table — per entry: 0x43C780 joins
+             prefix+path (0x43C780/0x438820 are PATH builders, NOT hashers
+             — S84 mislabel), expected via 0x43E4B0 (swapTuples transform),
+             pair ctor 0x4416F0, push 0x441D20 (stride 0x38) — then calls
+             the verdict 0x43DF00(this, &list) and returns ITS AL.
+   0x43DF00  the VERDICT (thiscall, ret 4): per 0x38-byte pair {path,
+             expected}: 0x43DCD0(this, &path) = CreateFileA(OPEN_EXISTING)
+             + GetFileSize + malloc + ReadFile -> MD5 -> UPPERCASE hex;
+             missing file -> computed = "" -> ALSO fails. Compare =
+             0x440BE0 strncmp(computed, expected, min(len)) + length
+             equality. ANY mismatch -> 0x43E492 -> xor al,al -> FALSE;
+             all pass -> 0x43E43A mov al,1 (+ obj+0x54=0 reset).
+   0x43E4B0  the expected TRANSFORM: for i in 2,5,8,...,29 (<32, step 3)
+             swap s[i] <-> s[i-2] — an INVOLUTION (swap(swap(x))==x).
+   KILL ZONE (broker-login connect fn): kill #1 at 0x426A8B-91 =
+   strcmp(huella result, global 0x672720 via 0x433850) — passed even
+   with our DLL (Bin\ DLL swap does NOT change the huella); kill #2 at
+   0x426AA6-0x426AAE = 0x43F2B0 verdict FALSE -> push 1; call
+   [0x5FEE98] = MSVCR100!exit == SILENT exit(1). The four 0x43F2B0 call
+   sites: 0x426A9D, 0x42753C, 0x42A24C, 0x42A857 — all fire when
+   ENTERING the server selection (the user's exact symptom). The
+   continuation at 0x426AAE (also the jne target) = clean success path
+   (strcpy server addr + 0x464540 + connect 0x460280 with the huella).
+   The result string feeds the fingerprint (CMD5::GetString 0x5FE450 +
+   0x45FAE0(this)+0x13) -> the huella the server matches against
+   config/huellas-v925.txt (76 lines, approve helper:
+   .\servidor.ps1 approve-fingerprint <MD5>).
+
+B'. S85 PATCH APPLIED (rixgm.cpp 1.1-fase1): at DllMain time RiXGM
+   rewrites the 32 baked chars at VA 0x60136C with
+   swapTuples(MD5(own DLL file, %02X uppercase)) — content-verified
+   first (retail baked + path str @0x601390), ini gate
+   [integrity] patch_buddy2_hash. The 18-entry check then passes
+   honestly; huella unchanged; nothing on disk changes.
+
+C. FILE-PRESENCE QUIT PATHS ( MessageBox + exit(1) — NOT anti-hook):
+   'IAT Check - 0x00400000' @0x591260 = Classes\save.dat ExpandxFilePath
+   fail; 'IAT Check - 0x00400001' @0x5916A5 = rakion.bin read fail.
+   Both quit via CPrintF + MessageBoxA[0x5FF284] + exit[0x5FEE98].
+   (Misleading labels — they are existence checks, legacy XTrap-era.)
+   theEncryptMemory/CODE:1121 @0x5993FC = XTrap leftovers (corona.xem /
+   x3.xem UTF-16 strings at 0x201060; files absent, path dead).
+
+D. ANTI-HOOK STATUS: NO anti-IAT-hook check found. Raiber redirects a
+   rix.exe call into .raib (0x788000) and survives; our IAT patch of
+   0x5FE094 does not trip anything. The killer was ALWAYS the file
+   hash path, not the hook.
+
+E. RIX.EXE EXIT-ISH IMPORTS: exit 0x5FEE98, _exit 0x5FED04 (MSVCR100);
+   TerminateProcess 0x5FEA98 (KERNEL32); ?terminate 0x5FEF08.
+
+F. S84 FIX (rixgm.cpp): integrity exit-guard — DllMain-time IAT patch of
+   0x5FEE98/0x5FED04 -> Guard_exit/Guard_uexit (cdecl void(int)): code!=0
+   -> log + RETURN (caller's success path continues); code==0 -> forward
+   to real CRT. Install is build-verified (slot must equal
+   GetProcAddress(crt,"exit")/"_exit") and ini-gated
+   ([integrity] exit_guard=1). Verified 23/23 (scripts/s84_verify.py).
+   IF the swap changes the huella: server login may be rejected ->
+   approve it: .\servidor.ps1 approve-fingerprint <MD5 from World log>.
+
+G. ORIGINAL Buddy2.dll FORENSICS (upload buddy2.dll, 189440B, 2012-11-07):
+   - exports exactly CreateBuddy2 @ordinal 1 BY NAME (loader parity with
+     our proxy = perfect, name AND ordinal).
+   - CreateBuddy2 is __CDECL 1 arg (allocates 0x6E38-byte CBuddy2,
+     ctor 0x10001360; rix.exe call site 0x4907B9 + add esp,4 @0x4907D2).
+   - DllMain (0x13FA6): attach -> 0x10018a95 (CRT/WSA init), benign.
+   - "Buddy2.dll"+"CreateBuddy2" strings @0x1002b502/0x1002b50d have NO
+     code xrefs (debug residue — no self-load recursion).
+   - WS2_32 23 imports, KERNEL32 76, USER32 10.
+   => FASE-1 DLL loader mechanics were NEVER the problem; the crash was
+      the integrity system (F above).
+
+13. S87 — IN-MATCH CHAT, COMPLETE MAP (engine.dll AE5791BC, full RE)
+---------------------------------------------------------------------
+A. SEND (wire) — CNet::SendChatDataInGame, export
+   ?SendChatDataInGame@CNet@@QAEXPADH@Z, RVA 0x117A30 (VA 0x36117A30):
+   void __thiscall (char* text, int flag), ret 8.
+   - this = CNet = CNetworkLibrary + 0x119C (as before).
+   - mySlot = GetGlobalFieldInfo()->[0x75E6] (byte).
+   - msg = CNetMessage: Write(&mySlot,1); Write(&flag,1); [strlen];
+     Write(&len,1); Write(text,strlen)  => [slot][flag][len][text].
+   - server-relay branch: if global[0x3630FEC0]+0x28 != 0:
+       0x361D8560(this=global, 0x30E, &msg): wraps [type:2=0x30E][payload],
+       Read()s it into a 0x200 buffer and calls vt[1](count, buf) on the
+       global's comm vtable = broker relay (782). Then
+       0x361D8670(slot) = FieldInfo->slots[slot].0x179; !=0 -> RETURN
+       (pure relay mode, no P2P).
+   - P2P branch: for slot i in 0..19: skip i==mySlot; if slots[i].state
+     (slots base = FieldInfo+0x142, stride 0x5D5, state byte at +0) == 3:
+     CNet::SendData_Unreliable(ushortRef 0x3628D784, &mySlot, &i, msg).
+   => TRANSMIT-ONLY. Never displays on the sender. flag: 1 in every real
+   line observed (player text + golem event notice); travels in the
+   datagram.
+B. DISPLAY — CSessionState::PrintChatMessage, export
+   ?PrintChatMessage@CSessionState@@QAEXKABVCTString@@0@Z, RVA 0x122B50:
+   void __thiscall (DWORD mask, const CTString& sender, const CTString&
+   text), ret 0xC. 'this' NEVER read (no ecx save, no member access).
+   - mask==0: line = sender.str (verbatim).
+   - mask!=0: line = "" then for each player i with (mask>>i)&1 and
+     entity!=NULL (array global 0x363316A8 -> +0x18, count via 0x360B2760,
+     stride 0x100, entity at [base+i*0x100]): if line!="" line+=", ";
+     line += CPlayerEntity::GetPlayerName(entity).
+   - 0x36331844 ("user CTString cmd_strChatSender") = dup(line);
+     0x36331848 ("user CTString cmd_strChatMessage") = dup(text).
+   - if 0x3633184C ("persistent user CTString cmd_cmdOnChat") != "":
+     _pShell->Execute(cmd_cmdOnChat)  (UI hookup point; declared at engine
+     init 0x36107B56).
+   - if text != "": CPrintF("%s: ^o^cFFFFFF%s^r\n", sender, text)
+     (white text, SE1 color codes) + 0x3633173C (chat line counter)++.
+   - helper exports: CPrintF (?CPrintF@@YAXPBDZZ, cdecl varargs),
+     CTString ctor ??0CTString@@QAE@PBD@Z / dtor ??1CTString@@QAE@XZ
+     (CTString = one char*, 4 bytes).
+C. SERVER (v925 decomp cross-check): Op_FieldChat (op 71) reads
+   CString(129); slash-commands; BroadcastField(71, [seat][CString]) with
+   NO 'except' (sender included in the echo set).
+D. RiXGM 1.3-fase2b usage: replies = LOCAL via PrintChatMessage(mask=0,
+   "[RiXGM]", body) with cnet as dummy this + SEH + CPrintF fallback;
+   announce/macros/repeat/F7 = SendInGameChat(flag=g_dwChatFlag=1) +
+   local echo; /rix test = one line per path. ini [commands]
+   local_print/echo_local.
+
+14. S89 — THE LOBBY/WORLD STACK OF rix.exe (COMPLETE MAP, FASE 3)
+---------------------------------------------------------------------
+A. THE OBJECT (call it CRakionWorldNet): malloc'd at rix.exe:0x592FE1
+   (caller chain of the net-init 0x45F570), ptr stored at 0x685320 AND
+   (the same ptr) at 0x68B698 (UI/net handler). ctor 0x426570 installs
+   vtable 0x600804 at [obj+0]. Fields:
+     +0x22CF0  AES crypto ctx (used for BOTH TX 0x45DAD0 and RX 0x45DB90)
+     +0x22CEC  second ctx (key 807B0CDDC387D2571D1F1AD052902E99, IV
+               0x1A7C9) — set up at init, NEVER used by .text
+     +0x22CF4  SOCKET (0 = disconnected; recv loop/flush check it)
+     +0x22CEA  TX seq u16 (+= 3 per frame, saturate >0xFDE8 -> 0)
+     +0x22CF8  CRITICAL_SECTION guarding the RX queue (Enter/Leave via
+               rix.exe IAT 0x5FEBC8/0x5FEBC4 — a real Win32 CS, our
+               kernel32 EnterCriticalSection works on it directly)
+     +0x22D10  CRITICAL_SECTION guarding the send path
+     +0xECE6   TX ring 0xA000 bytes (wIdx +0x22CE8, rIdx +0x22CE6)
+     +0xACE4   RX ring (wIdx +0xECE4) — recv thread appends raw wire
+     +0xACDC/  RX frame QUEUE (head/tail) of malloc'd 0x2008 nodes
+     +0xACE0     {u16 code; u16 len; char data[0x2000]; node* next}
+                (next at +0x2004). Pump never frees nodes.
+B. THE AES KEY IS IN THE CODE: net-init 0x45F570 builds the v925 session
+   key ON THE STACK (0x45F5A1: 0x12a52a9f/0x2aebe6b/0x7ee8c1fc/
+   0x7dd52476 = 9F2AA512 6BBEAE02 FCC1E87E 7624D57D) + pushes IV
+   0xC47F -> 0x45DC70(ctx alloc) + 0x45B7A0(key, 0x10, 3, ctx).
+   Confirms DICCIONARIO-PROTOCOLO-V925 against the client binary.
+C. THE UNIVERSAL SENDER: 0x45F710 SendEncrypted(this, packet, plainLen,
+   seqMode, logFlag) ret 0x10 (thiscall + 4 stack args).
+   plain = [u16 opcode][u16 seq][data]; wire = [u16 totalLen=cipherLen+3]
+   [u8 H3=logFlag][AES]. 197+ call sites = the per-opcode wrappers.
+   OURS: 0x460DF0 SendChannelChat(this, char*) = OP 34 (channel chat,
+   UI wrapper 0x409080 = vtable slot 32: CTString copy -> EntitiesMP
+   Filter_AbuseStr 0x5FE62C/0x5FE628 -> TrimRight(0x80) 0x5FE564 ->
+   sender); 0x462090 SendFieldChatTCP(this, char*) = OP 71 (room chat,
+   UI wrapper 0x409130 = vtable slot 73). Both thiscall(this, char*)
+   ret 4, prologue 55 8B EC B8 04 20 00 00 + E8 (chkstk).
+   The flusher 0x45F320 calls send() THROUGH EBX (mov ebx,[0x5FF2A4])
+   — FF15 IAT scans miss it.
+D. RX: recv thread 0x4686D0 (recv@0x5FF2D4) -> decrypt 0x45DB90 ->
+   Huffman 0x45E640 (ctx 0x6936D0; error strings "Error
+   BufferOverFlow - TOKEN NUM(%d)" 0x60ED48 / "Error
+   REFACTORING_HUFFMAN_ALL" 0x60ED70) -> node queue -> PUMP 0x470EA0
+   (main thread) -> 0x46F850 Dispatch(code, data, len) -> jump table
+   0x470930 (index = code-0xD, valid 0..0x15B).
+E. DISPLAY METHODS (vtable 0x600804 of the handler object; all
+   state-gated — silent no-ops outside their screen):
+     vt[32]  0x409080 channel-chat SUBMIT (UI entry, CTString arg)
+     vt[73]  0x409130 room-chat SUBMIT (UI entry, CTString arg)
+     vt[128] 0x40D500 channel chat LINE: (u8 slot, u8 flag, char* text)
+             ret 0xC. slot==0 -> plain line, no name lookup. Channel
+             screen state check (0x4B0D30() == 0x17; chatbox UI global
+             *[0x6AA49C]+0x1B4).
+     vt[164] 0x4246B0 room chat LINE: (u8 seat, char* text) ret 8.
+             seat->GetCharacterInfo@0x5FE480 name; room state 0x1F.
+     vt[192] 0x40D590 NOTICE line: (char* prefix, char* text) —
+             server code 99 ("/aviso") renders "[GM] text"
+             (prefix baked string 0x60EDFC).
+   RX dispatch cases: 34->0x46FA5C->0x463370->vt128; 71->0x46FC62->
+   0x463A50->vt164 (payload [u8 seat][CString]); 99->0x46FD88->
+   0x463EA0->vt192.
+F. PROTOCOL QUIRK (server decomp): channel chat lines carry the display
+   prefix "CharName: text" (TryExtractCommand accepts [0] AND
+   [colon+1]; IsSlashCommand treats "Name: /x" as a command = dropped).
+   BARE "/roominfo N" in the CHANNEL is silently dropped (parsed only
+   after the colon); every other GM command works bare everywhere.
+G. FASE 3 IMPL (v1.5-fase3): detours on 0x460DF0+0x462090 (8-byte steal,
+   sig-gated, restored at detach), /rix in all 3 contexts, context
+   display (vt direct on game thread / fake RX node from the hotkey
+   thread), injection via the ORIGINAL senders (seq-safe by design),
+   [gmkeys] up to 6 keys. See WORKLOG S89 for the full design.

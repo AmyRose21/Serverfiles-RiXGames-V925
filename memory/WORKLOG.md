@@ -1836,22 +1836,26 @@ portmap-v58.json, LEEMEs and manifests. S107 then found the slot-field
 dislocation defect described above (the 1085-layout [0x3920] vs the 925
 [0x38AC]) and fixed it as v59.
 
-## S110 (2026-12-10) — verdict on the 12-09 field log; v59 re-delivered
-The user re-sent the 2026-12-09 crash log asking who was killing Demon
-Amelia. Resolution (binary-proven on the user's ACTUAL entitiesmp.dll
-27523EC4... = the crashing build): the Bin was STILL running the v58
-port (24 [reg+0x3920] slot sites, 0 [reg+0x38AC]) — the S107 fix v59
-(b6fc815f...) was never installed. The summon itself worked (her model/
-animset streamed in via the normal engine SEH pager: CAnimSet::Read_t,
-CBrushSector::Read_t, CEntity::Read_t, CTStream::ExpectID_t family);
-~39 s after spawn the garbage slot made natives index creatures.dat/
-NpcData OOB -> NT-heap corruption -> ntdll fail-fast 0xC0000374 at
-23:46:23 (no handler -> no popup; that is the S109 v3.0 gap). S110
-rebuilt v59 on the same base and reproduced the recorded MD5 byte-exact
-(24 redirects + 4 clamps + checksum = 54 bytes; 22/22 verification
-incl. unicorn x2 bases; s102 loader check flags only a cosmetic checksum
-formula delta). Full registry: docs/DICCIONARIO-S110.txt; user doc:
-LEEME-S110-INSTALAR.txt (install v59 as Bin\EntitiesMP.dll). Lesson:
-always fingerprint the running build against TABLA-MD5-versiones.txt
-BEFORE building a new crash theory — a delivered-but-not-installed fix
-mimics "the bug came back".
+## S110 — 2026-12-10 — THE EIP=0 KILLER FOUND + FIXED (v60 PROPERTY-RESTORE): the missing property arrays, the record-layout truth, and the full verification battery
+**User request**: "Mira volvió a salirse esa (mrd)" + RixErrorPop.log (12-10 01:59, running RixErrorPop S107 v1.0); then "No te vayas tan lejos, aquí tienes, los 2 archivos de la 1085" (uploaded the 1085 entitiesmp.dll 8cd7b5f1... + engine.dll 8f11f809...).
+
+**The log analysis (who kills the client)**:
+1. Death blow = AV at EIP=0x00000000 (call through a NULL fn pointer) at t+70s, ~16s after entering a stage (world load window: CBrushSector::Read_t, CEntity::ReadProperties_t). The hundreds of 0000-aligned AVs = demand paging (S109 classification CONFIRMED: they are the DataSetup/stream u16-readers walking memory-mapped files — full offset dictionary in DICCIONARIO-RIXERRORPOP section D).
+2. 4 C++ throws (CThrowF) + the only WRITE fault (MSVCR100+0x10B90) in the same window = stream desync + heap corruption.
+
+**The root cause (binary-proven with the user's own upload)**:
+- The S105 record-layout doc mislabeled the tables; the TRUE layout (walkers disassembled): +0x00 values/enums, **+0x08 PROPERTIES (32-B entries)**, +0x10 handlers (16-B, the "aux"), +0x18 comps. The v58 port built to the mislabeled layout => the property arrays were NEVER ported (0/NULL on all 4 ported records; 1085 has NpcBase=125 + AmeliaBase=7; the 925 NATIVE NpcBase has 101).
+- Engine!PropertyForTypeAndID (0x36145890) walks +0x08 => NULL for every Amelia-family property => the summon's property serialization desyncs => the log's death chain. NOT the server, NOT players.
+
+**The fix (v60, entitiesmp-v60-PROPERTY-RESTORE.dll, md5 548d94c0cba794a7b3ff0d558b0b7b9c)**:
+- v59 re-applied first (24 sites REGENERATED via portmap fn_new/fn_ends per-function linear disasm — the s107_slot_sites.json gap closed; v59 md5 reproduced EXACTLY b6fc815f...).
+- 132 property descriptors extracted STATICALLY from the 1085 upload by parsing the ECC static initializers (straight-line push blocks; CEntityProperty ctor layout derived from both engines — byte-identical); installed as static tables in the .exp2 dead zone 0x9AA000 (zone verified 0-refs), records wired, 134 relocs inserted page-sorted, .exp2 extended 0x15289C->0x153000 (SizeOfImage unchanged), checksum.
+- Two real build bugs CAUGHT by the battery: (1) a wrong DataDirectory offset formula (patched DD[4].Size instead of DD[5].Size — the loader walked a stale size and truncated the stream); (2) the dict-driven reloc rebuild dropped a duplicate-page block. Both fixed with asserts + order-preserving rebuild.
+
+**Verification (Rule 7)**: static 22/22 (byte-diff confined, 132/132 == extraction, loader battery incl. 1642 page-sorted blocks + 134 new fixups) + runtime 12/12 (unicorn: the REAL 925 engine walker on the patched records at 2 ASLR bases: hits via parent chain, clean miss NULL, name ptrs relocate).
+
+**Deliverable**: RiXGames-DEMON-AMELIA-v60-PROPERTY-RESTORE-S110.zip (entitiesmp-v60, LEEME-S110, DICCIONARIO-DEMON-AMELIA S110 addendum, DICCIONARIO-RIXERRORPOP section D, the updated memory sets, the s110 tooling).
+
+**Acceptance (user)**: P1-P6 per LEEME-S110 (P3 = summon no longer closes the client).
+
+**Open threads**: (1) if the model/sound FILES are missing client-side, the summon now degrades gracefully instead of dying — the REAL assets still need the XFS post-parse decrypt (0x362111E0; DICCIONARIO-XFS-1085) or a medusa/angelknight placeholder .SMC pack (design in scripts/s110 analysis; NOT shipped — v60 first); (2) the user still runs RixErrorPop S107 v1.0 — S109 v3.0 recommended for any future dmp.

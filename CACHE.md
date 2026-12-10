@@ -776,26 +776,60 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   updated only the copies that shipped in the v53/v55 zips (never
   committed). S104 appends to BOTH sets — keep doing that.
 
+## 18. S107 (2026-12-10) — v59 SLOT-UNIFY + the 1085/XFS extraction state
+* entitiesmp-v59-SLOT-UNIFY.dll md5 b6fc815fa69852da8e3ae23c6c6ec8bc (8,582,300
+  B) = the user's ACTUAL v58 (27523ec4...) + 54 bytes: 24 disp32 redirects
+  0x3920->0x38AC + 4 slot-value clamps (0xB3/0xB6->0x9E) + checksum 0x83E20F.
+  THE fix for BOTH Amelia bugs (spam heap corruption + the texture-158 lookup).
+* The 24 redirect sites + tooling: rakion-work/s107_slot_sites.json,
+  scripts/s107k_find_slot_sites.py (the per-function scan), s107_build_v59.py,
+  s107_verify_v59.py (static 11/11), s107_runtime_v59.py (runtime 10/10, the
+  unicorn ASLR recipe). All reproduce from entitiesmp.dll + portmap-v58.json.
+* 1085 client working set (re-fetched this session): rakion-work/RIS zip md5
+  e34f7cdb... (deleted after slice extraction), extracted/ (installer+2
+  slices), game1085/Bin (72 files: engine.dll 8f11f809, entitiesmp.dll
+  8cd7b5f1...), game1085/Rakion.xfs 2,039,824,384 B (sha1-OK),
+  fetch/868_{bin,classes,datasetup}.xfs (868_bin = a plain 'Ttp\0HP\0'+zlib
+  PE-file container; classes/datasetup = NW-encrypted), rakion0.xfs 896 B.
+  Streaming Inno extractor: scripts/s107_extract_xfs_entries.py (memory-safe).
+* XFS crack state: see DICCIONARIO-XFS-1085.txt (the full SolFS map, the
+  mount pipeline, the exact failure point -8 at the post-parse 0x362111E0,
+  the key state at 0x364692F8, the emulation harness s107_fullread_emul.py
+  = the S106 fullread with the arg6 fix + probes). NEXT: the post-parse
+  decrypt layer.
+* WORKLOG S105/S106 backfilled (the v57/v58 binaries + build scripts were
+  never committed — the portmap + LEEMEs + manifests are the only records;
+  the shipped "ACTUAL" 27523ec4 = the v58 port, byte-verified by export
+  geometry this session).
 
-## 19. S107 — RIXERRORPOP (client+any-process error catcher) QUICK MAP
-> Full sheet: DICCIONARIO-RIXERRORPOP-S107.txt. Purpose: show game errors as
-> popups (module+offset) + write everything to RixErrorPop.log next to the DLL.
-
-| Item | Fact |
-|---|---|
-| RixErrorPop.dll | 32-bit, base 0x33000000, needs Win10+ (UCRT) |
-| winmm.dll (proxy) | 185 name exports -> System32\winmm; loads RixErrorPop at attach |
-| Engine hooks | FatalError 0x31810, Warning 0x31920, Info 0x319d0 (5-byte trampolines, prologue-verified) |
-| Dialog mirror | MessageBoxA/W IAT of every module (engine slot 0x3627957c) |
-| Crash filter | unhandled-filter popup + VEH first-chance log; returns CONTINUE_SEARCH (WER keeps dumping for MonitorRix) |
-| Filter block | IAT-rewrite of SetUnhandledExceptionFilter + 5s reassert (monitor thread, monitor_secs=600) |
-| Exports | SelfTest / SelfTestCrash (rundll32) + RixErrorPop_Uninstall |
-| Config | RixErrorPop.ini (popup toggles, rates, mirror, block) |
-| Log | RixErrorPop.log (rotates at rotate_kb, default 4MB) |
-| Source | scripts/s107/src/* (gen_winmm.py regenerates the winmm tables) |
-| Install | copy winmm.dll + RixErrorPop.dll + RixErrorPop.ini into Bin; nothing else |
-| Test | rundll32 RixErrorPop.dll,SelfTest (see LEEME-S107-RIXERRORPOP.txt) |
-
-Relations: does NOT touch EntitiesMP.dll / Engine.dll files on disk (all
-hooks are in-memory, self-uninstalling, byte-verified before patch);
-coexists with Raiber (version.dll) and MonitorRix (WER LocalDumps).
+## 22. S110 (2026-12-10) — v60 PROPERTY-RESTORE + the record-layout truth
+- THE 4 RECORD TABLES (engine-proven): +0x00 values/enums (NpcBase1085=56,
+  native925=36) | +0x08 PROPERTIES 32-B {type,enum*,id,offset,name*,a8,flag,a7}
+  (NpcBase1085=125, AmeliaBase=7, native NpcBase925=101 — the v58/v59 port
+  had 0 = THE KILLER of the 12-10 log: PropertyForTypeAndID 0x36145890
+  returned NULL for every Amelia property => summon serialization desync =>
+  CThrowFs + heap corruption + EIP=0) | +0x10 handlers 16-B | +0x18 comps.
+- v60 = v59 (reproduced EXACTLY from regenerated sites, md5 b6fc815f...)
+  + the 132 property tables from the user's 1085 upload (static parse of the
+  ECC initializers @ 0x35572D70/0x35575130, ctor = Engine+0x7CE0 thiscall
+  8 args) installed at .exp2 0x9AA000 (strings) / 0x9AA1C0 (npc 125x32) /
+  0x9AB160 (base 7x32); records wired at 0xA5D860/0xA5D810 +0x08; 134 relocs
+  (pages 0x9AA000/0x9AB000 new + 0xA5D000 merged); .exp2 0x15289C->0x153000
+  (SizeOfImage unchanged 0xAFC000); DD[5].Size @ file 0x194; checksum 0x83A48C.
+  md5 548d94c0cba794a7b3ff0d558b0b7b9c. VERIFIED static 22/22 + unicorn 12/12
+  (the REAL walker at 2 ASLR bases, parent-chain hits + clean miss NULL).
+- The S110 tooling: scripts/s110_log_offset_resolve.py (log RVAs -> function
+  names via export tables), s110_null_audit.py (aux/vtable NULL scan),
+  s110_parse_builders.py + s110_props.json (the 132 descriptors),
+  s110_regen_sites.py + s110_slot_sites.json (the v59 sites, regenerable
+  from portmap), s110_build_v60.py (the full build), s110_verify_v60.py +
+  s110_runtime_v60.py (the batteries).
+- Reading RixErrorPop logs: only WRITE faults / CThrowF / EIP=0 matter;
+  0000-aligned READ faults = demand paging (see DICCIONARIO-RIXERRORPOP
+  section D for the full function-name map of every offset seen).
+- NEXT (if the summon still misbehaves): the model/sound FILES (real ones
+  locked in the 1085 Rakion.xfs — post-parse decrypt 0x362111E0; or a
+  placeholder text .SMC pointing at medusa's .bm/.tex/.bs/.ba — medusa
+  covers Walk/Attack_01/Idle01/02/Struck/Die/Recall; Range_Shoot/Bow_*
+  live in non-routed shared branches; missing anim = silent no-op on play
+  but OOB risk on GetAnimLength — cover before shipping placeholders).

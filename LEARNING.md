@@ -835,64 +835,99 @@
    DELETED a lineage until git restore saved it. Sync = append the new
    session block to EACH set separately, keep each file's own numbering.
 
+## Section P — S107 (2026-12-10): LAYOUT-FIELD DISLOCATION; harness traps; SolFS
+1. THE CLASS-PORT LESSON (the big one): a vtable-ABI-verified port is NOT a
+   layout-compatible port. The v58 real-class transplant checked the vtable
+   slots by mangled name — but the ONE field both worlds must share (the
+   creature slot, [this+0x38AC] in 925, [this+0x3920] in 1085) lived at a
+   different offset in each build, so ~905 native 925 consumers read garbage
+   from the ported family (heap corruption 0xC0000374 with random surfacing
+   times + the cells-UI icon lookup failing = the "texture 158" complaint).
+   CHECKLIST for any future class port: enumerate EVERY field the NATIVE side
+   reads on the entity and either (a) verify offset identity on BOTH builds
+   (like CEntity ctor/copyctor/Initialize write-offset sets, events, ANIM/TEX
+   readers — all verified identical 925 vs 1085), or (b) REDIRECT the ported
+   code's references to the native offset when the ported closure never uses
+   that address for anything else (0x38AC had 0 closure refs — free).
+   The redirect must be disp32->disp32 (same length: zero code shifts).
+2. The value-vs-offset trap: "La 1085 escribia el slot 182; el puerto lo
+   parcheo a 158" fixed the VALUE but not the ADDRESS. When a field moves
+   between builds, BOTH the displacement and the value range must be audited
+   (the family also wrote 179/182 — valid 1085 slots, OOB for the 925's
+   160-block creatures.dat; clamped to 158 in v59).
+3. Where a ported family's field offsets come from: portmap-v58.json
+   fn_new/fn_ends. SCALE TRAP: fn_new keys/vals are 1085-VA->new-plain-RVA,
+   but fn_ends keys/vals are BOTH 1085 VAs; the port preserves function
+   lengths, so new_end = fn_new[src] + (fn_ends[src] - src).
+4. pefile traps (each cost a debugging round): (a) get_memory_mapped_image
+   (ImageBase=X) MUTATES pe.OPTIONAL_HEADER.ImageBase AND the lazily-computed
+   import imp.address values — compute deltas BEFORE the call and parse a
+   second clean PE for import slots; (b) DIRECTORY_ENTRY_BASERELOC entry.rva
+   is the FULL target RVA (page already added) — addr = ImageBase_new +
+   ent.rva, do not add blk.virtual_address twice.
+5. unicorn ASLR test recipe (proven, s107_runtime_v59.py): map the image,
+   apply HIGHLOW relocs for the delta, stub every IAT slot with a shared
+   "xor eax,eax; ret", run the target function on a zeroed allocation, hook
+   UC_HOOK_MEM_INVALID to stop-and-report (deep init paths deref null engine
+   pointers on a zeroed object — that is EXPECTED; assert on the FIRST
+   writes, which is what the patch changes).
+6. SolFS/NyxWrapper (the 1085 Rakion.xfs): NOT whole-file ciphered — page
+   HEADERS are plaintext ({tag, page_no, a, prev} + a 16-B per-page blob at
+   +0x20), page CONTENT is encrypted; page 1 is a plaintext UTF-16 banner.
+   The mount pipeline: 0x36212AD0 -> parser 0x3620FF20 (structure parse
+   SUCCEEDS) -> post-parse 0x362115A0 -> 0x362111E0 (fails x4 -> error -8);
+   the block ciphers 0x36215B00.. never fire on the mount path. slot1
+   (0x361CA3D0) installs a SHA-256-IV-shaped state at global 0x364692F8 via
+   rep movsd at 0x361F8E10; 0x364692F8 sits in the .data BSS tail (zeros in
+   the raw file). The next crack step: the post-parse decrypt layer
+   (0x362111E0 chain) — see DICCIONARIO-XFS-1085.txt for the full map.
+7. Heap-corruption forensics: 0xC0000374 at ntdll+0xe6d13 SURFACES at a
+   random later heap operation — never trust the crash module/offset as the
+   bug site; the corruption is written EARLIER by a wrong-index/wrong-field
+   write. Build the causal chain from a byte-level audit of who writes what
+   where (the 905-vs-0 offset census was the smoking gun).
 
-## S107 lessons (2026-12-10) - RixErrorPop: reading the game's own errors
-1. **Vestigial API trap: SetErrorFatalErrorCallback is WRITE-ONLY in retail
-   Engine.dll v925.** The setter (ordinal 3428, RVA 0x31c70: mov
-   [0x362fdbd8],eax; ret) stores the callback but NO code ever reads
-   Engine+0x2fdbd8. Registering an error callback "the clean way" does
-   nothing - full objdump xref check of a suspicious global is mandatory
-   before designing around it. Fix: 5-byte trampolines on the real exports
-   (FatalError 0x31810 / WarningMessage 0x31920 / InfoMessage 0x319d0, all
-   start 55 8b ec 6a ff - a clean instruction boundary).
-2. **MSVC SEH prologue = perfect trampoline steal.** push ebp; mov ebp,esp;
-   push -1 = exactly 5 bytes, and orig+5 always continues with the SEH scope
-   push (0x3625e028). Trampoline = stolen 5 bytes + push orig+5/ret inside a
-   page allocated NEAR the target module: E9 rel32 from the hook to the
-   springboard always fits, so our DLL's own base/ASLR never matters.
-3. **x86 varargs forwarding without reconstruction:** naked asm forwarder
-   pushes ebp, calls the C helper with (fmt, va_list=&[ebp+12]), restores
-   esp/ebp, then TAIL-JMPS through the trampoline with the caller's stack
-   intact - the original gets the raw varargs without us ever needing to
-   know their count. Preserve eax/ecx/edx around the helper anyway.
-4. **winmm.dll is the right proxy slot for this client** (S79 candidate
-   confirmed): rix.exe, Engine.dll AND GameMP.dll all import WINMM!
-   timeGetTime BY NAME (pefile-verified). version.dll is Raiber property.
-   Proxy must load the real winmm via ABSOLUTE System32 path (else it would
-   load itself) and forward 185 NAME exports (wine winmm.spec is the
-   offline source of the list; its ordinals are NOT Windows ordinals - do
-   not pretend they are).
-5. **lld-via-zig flag restrictions shaped the build:** --def-file, -Map and
-   --kill-at are rejected. Working substitutes: (a) .drectve
-   /export:CleanName=Symbol@N emitted from __asm__ blocks in C (symbol
-   WITHOUT the leading underscore - lld prepends its own); (b) never
-   --gc-sections a DLL whose exports are only called from outside (rundll32
-   exports get garbage-collected silently = exports vanish at link time).
-6. **SEH-free crash-tool code is portable:** clang-mingw x86 does not accept
-   __try/__except in GNU mode; all reads of wild pointers (stack walk, C++
-   throw text, IAT walking, format strings) use VirtualQuery-guarded
-   helpers (SafeReadDword/SafeReadable) instead. Same for walking foreign
-   PE headers: validate every step, hard-cap every loop.
-7. **Popups must NOT kill the game loop silently:** VEH logs first-chance
-   only (game keeps running); popups fire from the unhandled filter and the
-   engine hooks, rate-limited per fault site (PopupGate, default 5) so a
-   cascade of exceptions cannot produce an infinite popup storm. Filter
-   returns CONTINUE_SEARCH -> WER LocalDumps (MonitorRix) still produce
-   .dmp files: the two tools are designed to coexist.
-8. **The unhandled filter must be defended:** the game installs its own
-   filter (rix.exe imports SetUnhandledExceptionFilter). Block = IAT-rewrite
-   of SetUnhandledExceptionFilter across modules + periodic reassert via
-   the REAL function pointer (bypassing our own stub). Whoever installs a
-   filter after us is logged with the caller module+offset.
-9. **zig's mingw links UCRT (api-ms-win-crt-*)** -> binaries need Windows 10+.
-   The user runs 10.0.19041 (INFORME 20261209). For Win7 targets, avoid CRT
-   or relink against msvcrt.
-10. **MEGA is unreachable from the sandbox** (megatools build server 503,
-    mega.py dead on python 3.12 asyncio, apt root-only). Ask the user for an
-    HTTP mirror (Drive/Dropbox/GitHub release) or a repo upload. Never burn
-    session time reimplementing the MEGA crypto protocol.
-11. **Symbols in shipped PEs are stripped by lld by default** ("no symbols"
-    in objdump -t): to verify internal hook functions, find them through
-    DATA references (the g_hooks initializer stores &RxFatal_hook) and
-    disassemble from there. Keep a verify script that re-derives addresses
-    from the shipped bytes (scripts/s107/verify_static.py).
+## S110 LESSONS (the property-array restoration)
+1. THE RECORD-LAYOUT TRUTH (all prior docs had +0x00/+0x08 swapped):
+   CDLLEntityClass = +0x00 values/enums, +0x08 PROPERTIES (32-B entries
+   {type, enum*, id, offset, name*, arg8, flagbyte, arg7}), +0x10 handlers
+   (16-B), +0x18 comps (24-B). Engine walkers (the ground truth): +0x08 ->
+   0x36145890 PropertyForTypeAndID; +0x10 -> 0x36145C60 HandlerForStateAndEvent
+   / 0x36145CB0 HandlerNameForState / 0x36145D00 GetOverridenState. LESSON:
+   never trust a layout doc over the engine's own walkers — disassemble the
+   reader before porting a record.
+2. A port that drops a record table kills SILENTLY and FAR AWAY: the engine
+   returns NULL/desyncs inside serialization; the surfaced crash (EIP=0,
+   heap corruption) points nowhere near the defect. When a port crashes
+   "around" entity sync/serialization: diff EVERY record field against the
+   original class DLL FIRST. The user's own 1085 upload made this a
+   5-minute check and instantly exposed 0-vs-125.
+3. ECC static initializers are STRAIGHT-LINE DATA: 8 pushes + mov ecx,<VA> +
+   call [ctor IAT]. Array contents are statically extractable — no
+   emulation needed. TRAPS: capstone prints small push immediates in
+   DECIMAL ('push 7' not 'push 0x7') — regexes must accept both; some
+   blocks preload registers (xor reg,reg; mov reg,imm) — track them.
+4. DataDirectory[n].Size lives at pe_off+0x18+0x60+n*8+4 (for this PE:
+   pe_off=0xF0, DD[5].Size @ file 0x194). A wrong formula corrupts the
+   NEIGHBOR directory silently — always assert the current value equals
+   the expected OLD value before writing any header field.
+5. Reloc-stream rebuilds: walk blocks in FILE ORDER (the stream legitimately
+   has duplicate pages and ~1,280 trailing zero bytes); a page-dict rebuild
+   drops duplicates and shifted the walk — caught by a stream-walk count
+   assert (blocks_expected vs blocks_found).
+6. The 925 engine's GetAnimLength (SE1 ModelInstance.cpp family) does NOT
+   validate the anim ID before indexing (uninitialized indices => OOB) —
+   placeholder animsets must cover every anim name the code asks; the
+   engine's AddAnimation silently no-ops a missing ID (SKADEBUG-only assert).
+   The .SMC script grammar supports MULTIPLE ANIMSET entries per model.
+7. The "demand paging" AV classification (S109) is CORRECT: the 0000-ending
+   READ faults land in the DataSetup/stream u16-readers walking memory-
+   mapped files ([stream+0x14] cursors). Only the WRITE faults, CThrowFs
+   and EIP=0 matter in a RixErrorPop log (full offset dictionary:
+   DICCIONARIO-RIXERRORPOP-S107 section D).
+8. v60 lineage technique: STATIC TABLE INSTALL in the .exp2 dead zone
+   (0x9AA000, verified 0 aligned refs) + page-sorted reloc INSERTION +
+   minimal section growth (VSize/RawSize +0x764, SizeOfImage unchanged
+   when the last page has slack). The .exp2 of the port carries ~5.6 KB
+   of file slack beyond its raw end — usable for growth without file
+   extension.

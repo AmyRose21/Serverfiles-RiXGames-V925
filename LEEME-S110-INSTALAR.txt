@@ -1,108 +1,84 @@
 =====================================================================
- VEREDICTO S110 — QUIEN MATABA A LA DEMON AMELIA (+ FIX v59)
+ RIXGAMES v60 — PROPERTY-RESTORE — INSTALAR (2 minutos)
+ Demon Amelia: ESTA VEZ SI ERA UN ASESINO DENTRO DE LA PROPIA DLL
 =====================================================================
 
-RESUMEN EN UNA LINEA
---------------------
-La asesina era la PROPIA Demon Amelia del puerto v58: el Bin estaba
-corriendo el entitiesmp.dll v58 (MD5 27523EC4...) SIN el fix v59 que ya
-le habiamos entregado. Instala el v59 que viene en este zip y el
-crash del heap desaparece.
+QUE PASO / QUIEN LA ESTABA MATANDO
+-----------------------------------
+Tu log del 12-10 (01:59) lo confirmo: el juego murio con una llamada a un
+puntero NULL (EIP=0x00000000) 16 segundos despues de entrar al stage, tras
+4 excepciones C++ del motor y la unica ESCRITURA corrupta de heap del log.
 
-QUE PASO ESA NOCHE (log 12-09, 23:32 -> 23:46)
-----------------------------------------------
-23:32:06  Arranca rakion con RixErrorPop S107 v1.0 (55 modulos).
-23:32:12  Tormenta #1 de "ACCESS_VIOLATION" (~100): es la carga del
-          mundo/nivel. RESUELTA POR NOMBRE: todas caen en lectores de
-          stream del motor (CTStream::ExpectID_t / GetID_t / PeekID_t /
-          GetLine_t, CBrushSector::Read_t, CBrushPolygonTexture::Read_t,
-          CBrushShadowMap::ReadLayers_t, CAnimSet::Read_t,
-          CEntity::Read_t, operator>>(CTStream&)) y en abridores de
-          archivos de EntitiesMP (CTFileName -> CTFileStream::Open_t,
-          ReadLanguageFile / LoadLevelFile / ReadLevelDescription...).
-          -> NORMAL del Serious Engine (paginacion bajo demanda,
-          protegida por SEH del motor). NO es el bug.
-23:33-23:45  Juego tranquilo: 12 MINUTOS SIN NINGUN FALLO.
-23:45:20  INVOCAS A LA DEMON AMELIA. Tormenta #2: la misma familia de
-          lectores + CAnimSet::Read_t + memcpy del CRT =
-          EL MODELO/ANIMACIONES DE AMELIA CARGANDO. O sea: hasta aqui
-          el puerto FUNCIONA (su .SMC, animset y texturas entraron).
-23:45:33  Un memcpy del CRT escribe en pagina no mapeada (0x29720000)
-          — primer sintoma de que el heap ya esta corrompido.
-23:45:44  Ultima lectura con falla (EntitiesMP+0x3EB94F, codigo de
-          allocacion/vector leyendo 0x09BD0000 = basura).
-23:46:23  EL ASESINO VISIBLE: ntdll detecta la corrupcion del heap
-          (0xC0000374 HEAP_CORRUPTION) y MATA el proceso al instante
-          ("fail-fast": sin llamar a ningun manejador — por eso nunca
-          viste popup; para eso esta el kit S109 v3.0).
+El asesino NO es el servidor, ni un jugador, ni el bicho: es la PROPIA DLL
+del port. Los dos archivos 1085 que me subiste (entitiesmp 8cd7b5f1...,
+engine 8f11f809...) lo delataron al compararlos:
 
-QUIEN CORROMPIO EL HEAP (causa raiz, probada en binario HOY)
------------------------------------------------------------
-El entitiesmp.dll que corre tu Bin es el v58 (MD5 27523EC4..., el
-"ACTUAL" de la TABLA). El puerto v58 conserva el layout 1085: el
-codigo de Amelia escribe su SLOT de criatura en [this+0x3920], pero
-TODOS los consumidores nativos del 925 (Watcher, Cells UI, stats,
-NpcData) lo leen en [this+0x38AC]. Resultado: leen BASURA.
+  - El registro de clase (CDLLEntityClass) tiene CUATRO tablas. La de
+    +0x08 son las PROPIEDADES de la clase (entradas de 32 bytes:
+    tipo/id/offset/nombre). S105 las habia etiquetado mal como "handl",
+    y el port v58 las construyo segun esa etiqueta: NUNCA las trasplanto.
+  - La 1085 original: NpcBase = 125 propiedades, AmeliaBase = 7.
+  - Tu DLL (v58/v59):                       0 y 0. CERO propiedades.
+  - Toda clase nativa del 925 las tiene (el NpcBase nativo: 101).
+  - El motor (Engine.dll+0x145890
+    ?PropertyForTypeAndID@CDLLEntityClass) camina esa tabla para
+    serializar/sincronizar la criatura. Con 0 propiedades: toda busqueda
+    devuelve NULL -> la maquina de propiedades de la invocacion se
+    desincroniza -> las 4 CThrowF del log -> corrupcion de heap ->
+    llamada a NULL -> el cliente se cierra solo.
 
-PRUEBA BINARICA DE HOY (contra TU archivo exacto, el del repo):
-   sitios [reg+0x3920] en el puerto: 24  (el defecto, PRESENTE)
-   sitios [reg+0x38AC] en el puerto: 0   (el fix, AUSENTE)
-Con slot-basura, los nativos indexan creatures.dat / NpcData fuera de
-rango -> escrituras OOB -> corrupcion del heap de Windows -> muerte a
-los ~39 segundos de invocarla (y se acumula con cada spameo: "error al
-spamear").
+  (Los cientos de ACCESS_VIOLATION con direcciones terminadas en 0000 del
+   log son demanda de paginas NORMAL del motor — S109 ya lo habia
+   clasificado asi. NO eran el fallo.)
 
-EL FIX YA EXISTIA (y esta verificado de nuevo HOY)
--------------------------------------------------
-v59 = tu v58 exacto + 24 redirecciones 0x3920->0x38AC + 4 valores de
-slot amarrados a 158. Lo construimos en S107 sobre TU base, se
-entrego... y no llego a instalarse en el Bin. HOY lo reconstruimos
-desde tu archivo y reproducimos BYTE A BYTE el MD5 registrado:
+EL FIX v60 (quirurgico, todo contra tus DOS originales)
+--------------------------------------------------------
+ 1. Se regenero v59 EXACTO sobre el v58 del repo (24 redirecciones
+    0x3920->0x38AC + 4 slots clamp + checksum) — MD5 verificado:
+    b6fc815fa69852da8e3ae23c6c6ec8bc (identico al entregado).
+ 2. Se extrajeron los 132 descriptores de propiedad REALES parseando los
+    inicializadores estaticos de la EntitiesMP 1085 QUE TU SUBISTE
+    (125 de NpcBase + 7 de AmeliaBase; ids 0x44D01.. y 0x192D01..,
+    offsets 0x364..0x89C y 0x3AC8..0x3AE0, 24 nombres distintos).
+ 3. Se instalaron como tablas estaticas en la zona muerta 0x9AA000 del
+    .exp2 (verificada: 0 referencias), se cablearon los 2 registros
+    (npcbase +0x08 = 125 props, base +0x08 = 7 props), 134 relocations
+    nuevas insertadas en orden de pagina, .exp2 extendido 0x764 bytes
+    (SizeOfImage SIN cambios), checksum recalculado.
+ 4. enum* = NULL (metadato de editor; verificado contra el source de
+    Serious Engine 1: cero desreferencias en runtime).
 
-   b6fc815fa69852da8e3ae23c6c6ec8bc  entitiesmp-v59-SLOT-UNIFY.dll
+ VERIFICACION: estatica 22/22 + runtime 12/12 (unicorn ejecutando el
+ walker REAL del engine 925 contra los registros parcheados en 2 bases
+ ASLR: hits, busqueda por cadena de padres, miss limpio = NULL,
+ punteros de nombre relocalizados). md5 v60:
+ 548d94c0cba794a7b3ff0d558b0b7b9c  (8.584.192 bytes)
 
-Verificacion S110 (22/22 PASS): byte-diff exacto (54 bytes), re-disasm
-de las 5468 funciones portadas (0 sitios viejos, 24 nuevos, 5 writes
-de slot = 158), estructura PE/export/reloc intacta, checksum,
-runtime unicorn en 2 bases (los 5 Initialize escriben [0x38AC]=158 y
-el campo viejo queda en 0).
+INSTALAR
+--------
+ 1. En Bin\ del cliente renombra tu EntitiesMP.dll actual (backup).
+ 2. Copia entitiesmp-v60-PROPERTY-RESTORE.dll como EntitiesMP.dll.
+ 3. No hay nada mas que copiar — la DLL ya incluye v59 (slot unificado).
 
-INSTALAR (2 MINUTOS)
---------------------
-1. ENTRA a la carpeta Bin del cliente (donde esta rix.exe).
-2. COPIA DE SEGURIDAD: renombra tu EntitiesMP.dll actual a
-   EntitiesMP.dll.v58-backup (NO lo borres).
-3. COPIA el archivo "entitiesmp-v59-SLOT-UNIFY.dll" de este zip DENTRO
-   de Bin y renombralo a:  EntitiesMP.dll
-4. VERIFICA (cmd en Bin):
-      certutil -hashfile EntitiesMP.dll MD5
-   Debe dar:  b6fc815fa69852da8e3ae23c6c6ec8bc
-   (o usa MonitorRix opcion 8 — la TABLA-MD5 ya la tiene registrada)
-5. NADA MAS que tocar: los .dat/.txt del puerto ya estan bien instalados
-   (la invocacion llego a cargar modelo y animaciones).
+PRUEBA (P1-P6)
+--------------
+ P1 el juego arranca y la tienda vende el 8158
+ P2 inventario OK, barra de cells OK (textura 158 como en v59)
+ P3 INVOCAR Amelia: el cliente YA NO SE CIERRA (esta era la muerte)
+ P4 spamearla 10+ veces seguidas: sin cierres
+ P5 ronda completa con ella en el campo: sin cierre
+ P6 el resto del juego normal (lobos, angel boss, retail) sin cambios
 
-QUE ESPERAR
-----------
-* El juego ya NO deberia morir al invocarla ni al spamearla.
-* Ademas el Cells UI ahora si pide el icono Charged_158 / Uncharged_158
-  (antes pedia "Charged_<basura>.tex": por eso "no usaba el texture 158").
+SI DESPUES DE v60 VIERAS algo raro al invocarla (modelo/sonido)
+---------------------------------------------------------------
+Eso seria la OTRA cuenta pendiente (los archivos reales del modelo
+Amelia_demon.SMC + 8 wavs siguen dentro del Rakion.xfs 1085 encriptado).
+Con v60 el motor ya no se muere — si falta un archivo se ve/suena mal
+pero NO tumba el cliente. El XFS (cipher ya mapeado, falta el post-parse
+0x362111E0) es el siguiente paso para sacar el modelo REAL.
 
-SI IGUAL CRASHEA (poco probable, pero por si acaso)
---------------------------------------------------
-Ya tienes el kit RixErrorPop S109 v3.0: ahora el 0xC0000374 SI aparece
-en popup, queda en el log y genera RakionCrash.dmp. Mandame:
-   RixErrorPop.log + RakionCrash.dmp
-y con las lineas s#NN (escaneo de pila) identificamos al corruptor en
-la siguiente sesion.
-
-NOTAS
------
-- El checksum del PE en v59 (0x83E20F) usa la formula de S107, que
-  difiere en algo cosmético de la del linker (0x831B53). Windows NO
-  valida el checksum de DLLs de usuario (tu v58 y todas las versiones
-  cargaron igual). Lo dejamos byte-exacto para que el MD5 coincida con
-  la TABLA/MonitorRix. (Detalle registrado en LEARNING S110.)
-- Los cientos de ACCESS_VIOLATION con direcciones terminadas en 0000
-  del log = paginacion normal del motor, ya anotados "NORMAL" por el
-  kit S109.
+NOTA: tu RixErrorPop sigue siendo el S107 v1.0 (el log lo dice). Si
+quieres el volcado RakionCrash.dmp por si quedara algo, instala el
+S109 v3.0 (el zip de esa sesion, 6 DLLs + 3 test) — pero ya no deberia
+hacer falta para Amelia.
 =====================================================================

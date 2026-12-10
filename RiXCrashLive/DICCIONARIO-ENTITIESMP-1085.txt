@@ -1,0 +1,135 @@
+===============================================================================
+ DICCIONARIO-ENTITIESMP-1085.txt — RAKION INTERNATIONAL CLIENT v1085 (RIS)
+ Session S100 — 2026-12-08 — extracted from RIS_Ver190715_ver1085.zip (MEGA)
+===============================================================================
+ Purpose (Golden Rule #10): precise TXT dictionary of everything identified in
+ the v1085 client, so future sessions only OBSERVE-COMPARE, never re-derive.
+
+-------------------------------------------------------------------------------
+ 0. SOURCE PACKAGE + HASHES
+-------------------------------------------------------------------------------
+ Original link : https://mega.nz/file/sQMFFRxD#4bLhcce8cq87cUqwNXLIcc33ryllAL1UnTN6dFX6LN0
+ ZIP           : RIS_Ver190715_ver1085.zip  2,110,374,307 B
+                 md5 e34f7cdbd50e267550b6eeee124ad06b
+ Installer     : Inno Setup 5.4.2 ANSI 32-bit, LZMA2 file data, DiskSpanning
+                 (RKIS exe + -1a.bin + -1b.bin slices; magic 'idska32\x1a' =
+                  the OFFICIAL 5.4.x DiskSliceID, NOT a Softnyx mod)
+ Extracted Bin (in sandbox uploads-1085/game1085/Bin/):
+   entitiesmp.dll   8,497,664 B  md5 8cd7b5f16bc4275d02dfc3971defdb7f
+   engine.dll       3,840,000 B  md5 8f11f809bda29b81c4373d56900c0476
+   enginegui.dll      94,208 B  md5 eccbf1eeadd5f6ebdd8974d40c1902b4
+   gamemp.dll        276,480 B  md5 77f9d1144bb4eaa3be0c6a7dbf31d24a
+   gameguimp.dll      35,840 B  md5 131bf222176de11261921c8246c04225
+   rakion.bin      3,288,112 B  md5 4192639304e3ed412b6a56f263265e99
+ NOTE: 1085 exports are FULL MSVC-MANGLED names (7053 exports in EntitiesMP
+ alone!) — a golden symbol dictionary for RE. Extractor: scripts/inno_extract.py.
+
+-------------------------------------------------------------------------------
+ 1. ARCHITECTURE SHIFT 925 -> 1085 (entity class components)
+-------------------------------------------------------------------------------
+ 925 (server/client RiX v925):                       1085 (RIS international):
+   NpcAlistar  (id 0x534) 1 comp = own model           NpcAlistar  count=0
+   NpcBlackstar(id 0x535) 1 comp = own model           NpcBlackstar count=0
+   NpcBull1-4  (0x4A4-7)  1 comp = own model           NpcBull1    count=0
+   NpcBullBase(0x4A3)     comps=NULL count=2 (BROKEN)  NpcBullBase count=1
+     ^-- the factory bug: .es declared 2 comps, the compiler
+         emitted no array; engine walker dies at [NULL+4]
+   NpcBase    (0x44D)    21 comps                     NpcBase     26 comps
+ (models moved into NpcBase in 1085; class comps stay; the bull family in
+  1085 carries NO own components and never crashes)
+
+ 1085 NpcBullBase's single component (THE repair reference):
+   {type=3 ECT_CLASS, id=0x4A301, "EFNMClasses\pwParticleEmitter.ecl"}
+   -> pre-loads the pwParticleEmitter entity class; the .ecl registers
+      ENTITY CLASS ID 0x4A301; the bull code CreateEntity(0x4A301)
+      (925 EntitiesMP @0x3518A6D1, fn from 0x3518A5C0) spawns the spawn/charge
+      particle aura and stores it at [npc+0x39B0].
+
+-------------------------------------------------------------------------------
+ 2. BULL-FAMILY CLASS RECORDS (both versions, binary-proven)
+-------------------------------------------------------------------------------
+ CDLLEntityClass layout (Rakion): +0x00 props ptr | +0x04 props count |
+   +0x08 handlers ptr | +0x0C handlers count | +0x10 ??? ptr | +0x14 count |
+   +0x18 COMPONENTS array ptr | +0x1C components count | +0x20 name char* |
+   +0x24 icon | +0x28 class id | +0x2C base class ptr
+ CEntityComponent record = 24 B (stride proven by engine walker 0x145950):
+   +0x00 type (1..5; 3=ECT_CLASS, 5=model in Rakion's enum)
+   +0x04 id  ((class_id<<8)|seq pattern, e.g. 0x5340A Alistar model)
+   +0x08 the ctor's arg3 (builders push 0)
+   +0x0C char* filename WITHOUT the "EFNM" prefix (engine ctor 0x36007D30
+             calls the EFNM decoder 0x2EEF0 = strdup(str+4))
+   +0x10 0   +0x14 obtained-ptr cache (written by Obtain, engine 0x148C40)
+
+ 925 class records (VA):                         1085 class records (RVA):
+   NpcBullBase 0x35635AC0 id 0x4A3 comps NULL/2   NpcBullBase rva 0x754508 c=1
+   NpcAlistar  0x356337F8 id 0x534 c=1(model)     NpcAlistar  rva 0x74FCE8 c=0
+   NpcBlackstar0x356352E0 id 0x535 c=1(model)     NpcBlackstar rva 0x753BF8 c=0
+   NpcBull1    0x35635720 id 0x4A4 c=1(Taurus.smc) NpcBull1    rva 0x754168 c=0
+   NpcBase     0x35634A68 id 0x44D c=21           NpcBase     rva 0x753120 c=26
+   NinjaWeapon 0x35633778 id 0x541 c=2 (RangeWeapon.ecl 0x54101 +
+     BasicEffect.ecl 0x54102) — 925-INTACT (this is NOT the bull bug!)
+   NpcDiablo2  0x35636AF8 id 0x567 c=3 (NpcProjectile.ecl 0x56701,
+     Projectile.ecl 0x56702, +1) — 925-INTACT
+ NOTE: 1085 export NAMES are shifted vs internal names (e.g. export
+   CNpcAlistar_DLLClass -> internal 'Ninja Weapon' id 0x541, export
+   CNpcBullBase_DLLClass -> internal 'NpcBull4' id 0x4A7). NEVER trust the
+   1085 export name for a class — ALWAYS resolve the record's name field.
+
+-------------------------------------------------------------------------------
+ 3. 925 NpcBase COMPONENTS (21 — runtime-built, BSS 0x3565CA40)
+-------------------------------------------------------------------------------
+ builder fn @0x354998F1 (pushes read via ctor call IAT 0x354BE218):
+   0x44D01 NpcWatcher.ecl      0x44D02 Projectile.ecl     0x44D04 BasicEffect.ecl
+   0x44D05 BloodSpray.ecl      0x44D06 pwParticleSeed.ecl  0x44D07 BloodEmitter.ecl
+   0x44D08 MapItem.ecl          0x44D09 Freeze.ecl         0x44D0A Tried.ecl
+   0x44D0B AcidPoison.ecl      0x44D0C Weakening.ecl       0x44D0D BoneEffect.ecl
+   0x44D0E Stun.ecl            0x44D14..0x44D1A HPBar_BlueBG/RedBG/YellowBG/Blue/Red/
+                                Yellow .tex (EFNMTexturesSV\UI\StatusBar\)
+   0x44D3C Npcs\NpcGolem\Summon.wav
+ 1085 NpcBase = same set + 5 more (26 total) incl. the bull models.
+
+-------------------------------------------------------------------------------
+ 4. pwParticleEmitter DECLARERS in the 925 (13 classes — the .ecl load paths)
+-------------------------------------------------------------------------------
+ The emitter .ecl is ALSO declared by 13 other classes (component ids):
+   0x3CAE03 (IceWind) 0x4E401 0x4F101 0x53101 0x49501 0x48F01 0x47601 0x4BF01
+   0x19A06 0x53C06 0x1F503 (Projectile) 0x42902 0x42B05
+ => pwParticleEmitter.ecl resolves in BOTH client trees (xfs) and the server
+    (those classes already load it). The v52 record merely guarantees it for
+    the bull family itself — matching 1085 behavior exactly.
+ String "EFNMClasses\pwParticleEmitter.ecl" @925 .rdata file 0x4DE1B8
+   = VA 0x354DF3B8; +4 = "Classes\pwParticleEmitter.ecl" (the EFNM-stripped
+   form the engine CTFileName holds).
+
+-------------------------------------------------------------------------------
+ 5. ENGINE WALKERS (Engine.dll 925 — addresses, verified in emulation S100)
+-------------------------------------------------------------------------------
+ ?ComponentForTypeAndID@CEntity      0x36145950 (ret 8; args type,id; ecx=class)
+   walk: count=[esi+0x1C]; if>0: ecx=[esi+0x18]; ecx+=4; loop cmp [ecx],id;
+         ecx+=0x18; base=[esi+0x2C]; found path 0x14598B: type cmp [rec+0] vs
+         arg1 -> call Obtain_t 0x148DB0 (ecx=record) -> ret record ptr.
+         THE WER crash Engine+0x145970 = cmp [ecx],edi with ecx=NULL+4.
+ ?Obtain inner                         0x36148C40 (thiscall, ecx=record):
+   guard [rec+0x14]!=0 -> switch [rec+0]: type3 case 0x148D53:
+   lea ecx,[esi+0xC]; push; ecx=[0x36330CA4] (entity class stock);
+   call 0xF83C0; [rec+0x14]=result. Jump table @0x36148D94 (types 1-5).
+ CEntityComponent ctor (4-arg)         0x36007D30 (thiscall ret 0x10):
+   [esi]=type [esi+4]=id [esi+8]=arg3 [esi+0xC]=strdup(str+4) [esi+0x10]=0
+   [esi+0x14]=0. EFNM decoder 0x2EEF0 = strlen/malloc(len+1)/memcpy.
+ 1085 Engine: same architecture, different addresses (MD5 above); use the
+ mangled exports of EntitiesMP-1085 as the symbol anchor when needed.
+
+-------------------------------------------------------------------------------
+ 6. THE v52 REPAIR (built on the 925 retail v48 lineage) — SEE LEEME-S100
+-------------------------------------------------------------------------------
+ entitiesmp-v52-BULLBASE-REPAIR.dll  md5 c079a1fd515b82aa5c9cb94e5adca897
+  - record {3, 0x4A301, 0, 0x354DF3BC, 0, 0} @ RVA 0x9BBE70 (file 0x6EFA70,
+    .exp2 extended tail, first free bytes after the v48 caves)
+  - BullBase+0x18 = 0x359BBE70 (reloc entry pre-existed @ RVA 0x635AD8!)
+  - BullBase+0x1C = 1 (the 1085-exact count)
+  - NEW reloc block {0x9BB000, 0xC, 0x3E7C} appended after the last block
+    (file 0x6DA670, inside .reloc raw + directory bounds)
+ Verified: static checks + unicorn 12/12 (walker finds record on 2 ASLR
+ bases, real Alistar builder + coexistence, retail crash reproduced,
+ Obtain reads "Classes\pwParticleEmitter.ecl" and reaches the class stock).
+===============================================================================

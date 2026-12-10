@@ -5,7 +5,7 @@ TABLA MD5 COMPLETA — entitiesmp.dll (historia, para identificar cualquier inst
  La tabla VIVA que usa el MonitorRix v5 es MonitorRix-v2\md5-diccionario.txt
  - este archivo es el historial maestro del repo; ambos se mantienen en sync.)
 
-27523EC4810F743F141C77C640EEDD2A  ACTUAL (post-v54 = v58-lineage, CON el defecto del slot; era la del crash-log 12-09, veredicto S110) — MD5 confirmada por el usuario 2026-12-09
+27523EC4810F743F141C77C640EEDD2A  ACTUAL (post-v54) — MD5 confirmada por el usuario 2026-12-09
 --- cadena DEMON-AMELIA / BULLBASE (S97..S103) ---
 5B5578609CEA6FFFCC9611EBE83D2143  v54 — DEMON-AMELIA final (S102; la que cargo el cliente el 2026-12-08)
 B0571BE0C12BFC985AA7A7F08A829356  v53 — DEMON-AMELIA beta (S101)
@@ -68,4 +68,5 @@ AE5791BCEB213C43CBDE13D3D3DD5261  Engine.dll
 CD09E6917F761327F17B6D198421362F  GameGUIMP.dll
 EED910970561C85F46930D842EB16327  version.dll (Raiber)
 BAE5928C657CC4BC2A41E88FFC85C94F  rix.exe
-b6fc815fa69852da8e3ae23c6c6ec8bc  v59 — SLOT-UNIFY (S107): the v58 port's 24 slot-field refs redirected 0x3920->0x38AC + 4 slot values clamped to 158; fixes the spam heap corruption (0xC0000374) + makes the cells UI actually query texture 158. [S110: re-verificada byte-exact sobre la base 27523EC4, 22/22 PASS; el log 12-09 corria el v58 = el fix NO estaba instalado -> INSTALAR v59 como Bin\EntitiesMP.dll, ver LEEME-S110-INSTALAR.txt]
+b6fc815fa69852da8e3ae23c6c6ec8bc  v59 — SLOT-UNIFY (S107): the v58 port's 24 slot-field refs redirected 0x3920->0x38AC + 4 slot values clamped to 158; fixes the spam heap corruption (0xC0000374) + makes the cells UI actually query texture 158.
+548d94c0cba794a7b3ff0d558b0b7b9c  v60 — PROPERTY-RESTORE (S110): the port's missing property tables restored from the user's 1085 originals (NpcBase 125 + AmeliaBase 7, static ECC-initializer extraction); fixes the EIP=0 summon death chain (12-10 log). Lineage v48..v59+v60.

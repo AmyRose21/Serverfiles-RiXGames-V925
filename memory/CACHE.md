@@ -801,3 +801,35 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   never committed — the portmap + LEEMEs + manifests are the only records;
   the shipped "ACTUAL" 27523ec4 = the v58 port, byte-verified by export
   geometry this session).
+
+## 22. S110 (2026-12-10) — v60 PROPERTY-RESTORE + the record-layout truth
+- THE 4 RECORD TABLES (engine-proven): +0x00 values/enums (NpcBase1085=56,
+  native925=36) | +0x08 PROPERTIES 32-B {type,enum*,id,offset,name*,a8,flag,a7}
+  (NpcBase1085=125, AmeliaBase=7, native NpcBase925=101 — the v58/v59 port
+  had 0 = THE KILLER of the 12-10 log: PropertyForTypeAndID 0x36145890
+  returned NULL for every Amelia property => summon serialization desync =>
+  CThrowFs + heap corruption + EIP=0) | +0x10 handlers 16-B | +0x18 comps.
+- v60 = v59 (reproduced EXACTLY from regenerated sites, md5 b6fc815f...)
+  + the 132 property tables from the user's 1085 upload (static parse of the
+  ECC initializers @ 0x35572D70/0x35575130, ctor = Engine+0x7CE0 thiscall
+  8 args) installed at .exp2 0x9AA000 (strings) / 0x9AA1C0 (npc 125x32) /
+  0x9AB160 (base 7x32); records wired at 0xA5D860/0xA5D810 +0x08; 134 relocs
+  (pages 0x9AA000/0x9AB000 new + 0xA5D000 merged); .exp2 0x15289C->0x153000
+  (SizeOfImage unchanged 0xAFC000); DD[5].Size @ file 0x194; checksum 0x83A48C.
+  md5 548d94c0cba794a7b3ff0d558b0b7b9c. VERIFIED static 22/22 + unicorn 12/12
+  (the REAL walker at 2 ASLR bases, parent-chain hits + clean miss NULL).
+- The S110 tooling: scripts/s110_log_offset_resolve.py (log RVAs -> function
+  names via export tables), s110_null_audit.py (aux/vtable NULL scan),
+  s110_parse_builders.py + s110_props.json (the 132 descriptors),
+  s110_regen_sites.py + s110_slot_sites.json (the v59 sites, regenerable
+  from portmap), s110_build_v60.py (the full build), s110_verify_v60.py +
+  s110_runtime_v60.py (the batteries).
+- Reading RixErrorPop logs: only WRITE faults / CThrowF / EIP=0 matter;
+  0000-aligned READ faults = demand paging (see DICCIONARIO-RIXERRORPOP
+  section D for the full function-name map of every offset seen).
+- NEXT (if the summon still misbehaves): the model/sound FILES (real ones
+  locked in the 1085 Rakion.xfs — post-parse decrypt 0x362111E0; or a
+  placeholder text .SMC pointing at medusa's .bm/.tex/.bs/.ba — medusa
+  covers Walk/Attack_01/Idle01/02/Struck/Die/Recall; Range_Shoot/Bow_*
+  live in non-routed shared branches; missing anim = silent no-op on play
+  but OOB risk on GetAnimLength — cover before shipping placeholders).

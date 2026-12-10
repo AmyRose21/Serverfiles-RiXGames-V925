@@ -886,3 +886,48 @@
    bug site; the corruption is written EARLIER by a wrong-index/wrong-field
    write. Build the causal chain from a byte-level audit of who writes what
    where (the 905-vs-0 offset census was the smoking gun).
+
+## S110 LESSONS (the property-array restoration)
+1. THE RECORD-LAYOUT TRUTH (all prior docs had +0x00/+0x08 swapped):
+   CDLLEntityClass = +0x00 values/enums, +0x08 PROPERTIES (32-B entries
+   {type, enum*, id, offset, name*, arg8, flagbyte, arg7}), +0x10 handlers
+   (16-B), +0x18 comps (24-B). Engine walkers (the ground truth): +0x08 ->
+   0x36145890 PropertyForTypeAndID; +0x10 -> 0x36145C60 HandlerForStateAndEvent
+   / 0x36145CB0 HandlerNameForState / 0x36145D00 GetOverridenState. LESSON:
+   never trust a layout doc over the engine's own walkers — disassemble the
+   reader before porting a record.
+2. A port that drops a record table kills SILENTLY and FAR AWAY: the engine
+   returns NULL/desyncs inside serialization; the surfaced crash (EIP=0,
+   heap corruption) points nowhere near the defect. When a port crashes
+   "around" entity sync/serialization: diff EVERY record field against the
+   original class DLL FIRST. The user's own 1085 upload made this a
+   5-minute check and instantly exposed 0-vs-125.
+3. ECC static initializers are STRAIGHT-LINE DATA: 8 pushes + mov ecx,<VA> +
+   call [ctor IAT]. Array contents are statically extractable — no
+   emulation needed. TRAPS: capstone prints small push immediates in
+   DECIMAL ('push 7' not 'push 0x7') — regexes must accept both; some
+   blocks preload registers (xor reg,reg; mov reg,imm) — track them.
+4. DataDirectory[n].Size lives at pe_off+0x18+0x60+n*8+4 (for this PE:
+   pe_off=0xF0, DD[5].Size @ file 0x194). A wrong formula corrupts the
+   NEIGHBOR directory silently — always assert the current value equals
+   the expected OLD value before writing any header field.
+5. Reloc-stream rebuilds: walk blocks in FILE ORDER (the stream legitimately
+   has duplicate pages and ~1,280 trailing zero bytes); a page-dict rebuild
+   drops duplicates and shifted the walk — caught by a stream-walk count
+   assert (blocks_expected vs blocks_found).
+6. The 925 engine's GetAnimLength (SE1 ModelInstance.cpp family) does NOT
+   validate the anim ID before indexing (uninitialized indices => OOB) —
+   placeholder animsets must cover every anim name the code asks; the
+   engine's AddAnimation silently no-ops a missing ID (SKADEBUG-only assert).
+   The .SMC script grammar supports MULTIPLE ANIMSET entries per model.
+7. The "demand paging" AV classification (S109) is CORRECT: the 0000-ending
+   READ faults land in the DataSetup/stream u16-readers walking memory-
+   mapped files ([stream+0x14] cursors). Only the WRITE faults, CThrowFs
+   and EIP=0 matter in a RixErrorPop log (full offset dictionary:
+   DICCIONARIO-RIXERRORPOP-S107 section D).
+8. v60 lineage technique: STATIC TABLE INSTALL in the .exp2 dead zone
+   (0x9AA000, verified 0 aligned refs) + page-sorted reloc INSERTION +
+   minimal section growth (VSize/RawSize +0x764, SizeOfImage unchanged
+   when the last page has slack). The .exp2 of the port carries ~5.6 KB
+   of file slack beyond its raw end — usable for growth without file
+   extension.

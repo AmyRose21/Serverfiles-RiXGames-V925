@@ -490,30 +490,3 @@
  content pages of the 1085 Rakion.xfs (SolFS) — see DICCIONARIO-XFS-1085.txt;
  crack the post-parse decrypt (0x362111E0) next session, then convert ship.
 ===============================================================================
-
--------------------------------------------------------------------------------
- 14. S110 ADDENDUM — THE 12-09 FIELD-LOG VERDICT: v58 CONFIRMED IN THE BIN
-     (binary-proven; full registry in docs/DICCIONARIO-S110.txt)
--------------------------------------------------------------------------------
- The crash log the user re-sent (2026-12-09 23:32:06 -> 23:46:23, the
- same one S109 catalogued) answers "who was killing her":
-   * 23:45:20+ the summon: her model/animset/textures STREAM IN fine
-     (CAnimSet::Read_t, CBrushSector::Read_t, CEntity::Read_t, the
-     CTStream pager) — THE PORT WORKS UP TO SPAWN.
-   * ~39 s later, 23:46:23.016: ntdll fail-fast 0xC0000374 (heap
-     corruption) kills the process with no handler (no popup possible
-     before S109 v3.0).
-   * Binary proof on the user's ACTUAL EntitiesMP.dll (27523EC4...,
-     the repo copy = the crashing build, all SizeOfImages match):
-     24 [reg+0x3920] sites (the section-10 defect), ZERO [reg+0x38AC].
-     => the Bin ran v58. The garbage slot -> OOB creatures.dat/NpcData
-     indexing -> NT-heap corruption. NOT a new bug: the KNOWN one.
-   * THE FIX WAS ALREADY DELIVERED (v59, section 10) BUT NEVER
-     INSTALLED. S110 rebuilt it on the same base and reproduced the
-     recorded MD5 byte-for-byte: b6fc815fa69852da8e3ae23c6c6ec8bc;
-     verification 22/22 (static + unicorn x2 bases).
- USER ACTION (LEEME-S110-INSTALAR.txt): backup Bin\EntitiesMP.dll, copy
-   entitiesmp-v59-SLOT-UNIFY.dll -> Bin\EntitiesMP.dll, verify MD5,
-   spam-summon. If anything still dies, the S109 v3.0 kit captures it
-   (popup + RakionCrash.dmp) and the s#NN stack lines name the corruptor.
-===============================================================================

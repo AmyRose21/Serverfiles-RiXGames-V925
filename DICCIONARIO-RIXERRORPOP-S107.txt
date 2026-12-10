@@ -111,3 +111,45 @@ eed910970561c85f46930d842eb16327  version.dll     Raiber platform (DO NOT replac
   entitiesmp offset into the v55+ stub regions and fix the root cause.
 - Texture 158: needs the real Amelia_demon.SMC + textures from Rakion.xfs.
 ===============================================================================
+
+-------------------------------------------------------------------------------
+ SECTION D — S110 CRASH-LOG OFFSET DICTIONARY (reading future RixErrorPop logs)
+-------------------------------------------------------------------------------
+ Resolved against the REAL client binaries (entitiesmp v58 27523ec4 /
+ Engine 925 ae5791bc), exports + capstone. The 12-10 01:59 session:
+
+ ENTITIESMP.DLL (base 0x35000000):
+   +0x6B9B9  CBuddyFishingDefense::Initialize+0x217  (u16 stream reader)
+   +0x34570C ReadLanguageFile+0x268                   (u16 reader, 0xFFFE term)
+   +0x3ACA79 (static reader in the items.dat parser zone, near CSaleEvent)
+   +0x3ACFB2 ?IsClanWarMap(GAMETYPE)+0x142            (u16 reader)
+   +0x3ADCEA CLevelScriptor::LoadLevelFile+0x6A       (u16 reader)
+   +0x3B501A CLevelScriptor::ReadLevelDescription+0x6A (u16 reader)  [x5]
+   +0x3EB94F small stream-byte reader helper (EOF=-1 check)
+   ALL of the above = the DataSetup/level file u16-readers walking memory-
+   mapped files — the 0000-ending AV targets are demand paging (NORMAL,
+   S109 classification confirmed: they read through [stream+0x14] cursors).
+
+ ENGINE.DLL (base 0x5ED10000 in the client; RVAs below):
+   +0x4C5E3  CTStream::GetLine_t+0x73        (reads via [this+0x14])
+   +0x4C903  CTStream::GetID_t+0x23
+   +0x4C972  CTStream::PeekID_t+0x42
+   +0x4CA13  CTStream::ExpectID_t+0x53       [x39 — THE most frequent]
+   +0x4CAC7  CTStream::ExpectKeyword_t+0x57
+   +0x3000F  operator>>(CTStream&, CTString&)+0xF
+   +0x149280 CEntity::ReadProperties_t+0x470  (entity property serialization)
+   +0x14D68A CBrushPolygonTexture::Read_t+0xAA
+   +0x14E415/+0x14E473 CBrushSector::Read_t+0x1B5/+0x207  (WORLD loading)
+   +0x167F1D..0x168236 CAnimSet::Read_t (the whole cluster — the 0x2C-entry
+              animset loader; the 43-s storm = animset loading = normal)
+   +0x4877B  InitExceptionHandler (installs the engine's own filter —
+              RixErrorPop captures it, by design)
+   rix.exe+0x195EEE: the same u16 DataSetup reader pattern in the client app.
+   MSVCR100 offsets seen (+0x1F77 x50, +0x10B7D, +0x10B90 [the ONLY WRITE],
+   +0x205C..0x20C8) = CRT heap/string functions — a WRITE fault there after
+   stream desync = the heap corruption moment.
+   The DEATH signature to watch for: "code=0xC0000005 at 0x00000000" =
+   a call through a NULL function pointer = the killed process; find WHO
+   returned NULL upstream (in the S110 case: PropertyForTypeAndID with the
+   port's missing +0x08 property tables).
+===============================================================================

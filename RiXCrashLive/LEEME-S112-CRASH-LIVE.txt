@@ -1,0 +1,116 @@
+=====================================================================
+ RIXGAMES S112 - CRASH LIVE v2  (streaming EN VIVO + grabacion OBLIGATORIA)
+=====================================================================
+
+QUE CAMBIO RESPECTO A LA v1 (S111)
+----------------------------------
+ - La RUTA REAL DEL JUEGO ya viene integrada por defecto en todos los
+   scripts (la confirmaste):
+   C:\Users\AM\Desktop\Server de rakion privado\Client V925RiXGames\Bin
+   Ya NO hay que escribir comandos ni copiar rutas: todo es doble clic.
+ - Se agregan los lanzadores 1-INSTALAR-GUARDIAS.bat,
+   2-INICIAR-MONITOR.bat, 3-ANALIZAR-DUMPS.bat, 4-ABRIR-DUMPS.bat y
+   DESINSTALAR-GUARDIAS.bat (los .bat piden Admin solos donde hace falta).
+ - Los DICCIONARIO-*.txt van INCLUIDOS: cuando apareca un dump y este
+   el cdb instalado, el analisis busca solo el RVA de EntitiesMP.dll en
+   los diccionarios y te dice la funcion.
+
+EL PROBLEMA QUE ESTO RESUELVE
+-----------------------------
+Tu RixErrorPop S107 esta lleno de cientos de AV first-chance que son ruido
+NORMAL del motor (demand paging de texturas/modelos: direcciones terminadas
+en 0000). La linea FATAL queda enterrada entre 400 lineas de ruido, y si el
+proceso muere sin pasar por WER, no queda NADA grabado.
+
+Este kit agrega las dos capas que faltan:
+
+ A) GRABACION OBLIGATORIA (nivel Windows, no depende del juego ni de DLLs):
+    LocalDumps -> CUALQUIER crash de rix.exe (o de cualquier exe, cliente o
+    servidor) deja un volcado COMPLETO de memoria en C:\RakionCrashes\dumps,
+    aunque el log no diga nada. Ademas queda el Evento 1000 de Windows
+    (modulo + excepcion + offset = quien lo mato).
+
+ B) STREAMING EN VIVO: un monitor que clasifica el log EN TIEMPO REAL:
+    el ruido se colapsa a un contador y las lineas letales salen en ROJO
+    con beep, detecta el instante exacto en que el proceso MUERE, vigila
+    los eventos de Windows y la carpeta de dumps, y muestra todo en un
+    dashboard web que se actualiza cada segundo.
+
+INSTALACION (3 PASOS, TODO DOBLE CLIC)
+--------------------------------------
+ 1. Copia esta carpeta donde quieras (ej. el Escritorio). No hay que
+    meter nada en Bin\ del juego.
+ 2. DOBLE CLIC en 1-INSTALAR-GUARDIAS.bat  (pide Admin solo; se hace UNA
+    SOLA VEZ). Esto activa la grabacion obligatoria de dumps.
+ 3. DOBLE CLIC en 2-INICIAR-MONITOR.bat y DEJA ESA VENTANA ABIERTA.
+    Se abrira el dashboard en el navegador: http://localhost:8787
+
+ 4. Juega / invoca como siempre. Cuando crashee: beep + lineas rojas
+    + el dump queda grabado solo.
+
+QUE CLASIFICA EL MONITOR (del RixErrorPop.log, en vivo)
+-------------------------------------------------------
+ RUIDO (solo contador, no spam):
+   - code=0xC0000005 + AV type=READ target=0x...0000  (demand paging normal)
+ LETAL (linea roja + beep + snapshot del log):
+   - AV type=WRITE  (escritura corrupta -> la que rompe el heap)
+   - 0xC0000374 HEAP_CORRUPTION
+   - 0xC0000409 (stack buffer overrun / fail fast)
+   - EIP=0x00000000 (llamada a puntero NULL, la muerte de v60)
+   - AV con EIP dentro de rix.exe
+ SOSPECHOSO (magenta):
+   - AV READ a direccion NO alineada a pagina (no es demand paging)
+   - Excepciones C++ del motor (E06D7363)
+ ADEMAS:
+   - MUERTE DE PROCESO detectada al segundo (rix.exe pid X murio JUSTO AHORA)
+   - Evento 1000 de Windows (modulo con errores + codigo + offset)
+   - dump nuevo en C:\RakionCrashes\dumps -> anunciado + analizado si hay cdb
+
+LO QUE QUEDA GRABADO EN CADA CRASH (el registro obligatorio)
+------------------------------------------------------------
+ - C:\RakionCrashes\dumps\rix.exe.<pid>.dmp   (volcado COMPLETO)
+ - C:\RakionCrashes\dumps\log-snapshots\snap-*.txt  (ultimas 120 lineas del
+   log EN EL MOMENTO de la muerte - para que el fatal no se pierda)
+ - live_log.txt (junto a estos scripts: todo lo que el monitor vio)
+ - Evento 1000 en el Visor de eventos (aplicacion/modulo/excepcion/offset)
+
+COMO LEER "QUIEN LO ESTA MATANDO"
+---------------------------------
+ 1) Linea roja del dashboard: la linea letal con su modulo y offset.
+ 2) Evento 1000: "MODULO CON ERRORES: EntitiesMP.dll" -> el culpable.
+ 3) DOBLE CLIC en 3-ANALIZAR-DUMPS.bat (recomendado instalar antes el cdb:
+    "Debugging Tools for Windows" del SDK de Windows, marcando solo esa
+    feature; sirve el x86 para el juego 32 bits). Genera un .txt por dump
+    con: EXCEPTION_CODE, FAULTING_MODULE, MODULE_NAME, STACK_TEXT (la
+    cadena de llamadas que revento).
+ 4) Si el modulo es EntitiesMP.dll: el analisis imprime el RVA solo y lo
+    busca en los DICCIONARIO-*.txt incluidos (base VA 0x35000000;
+    mapa completo en CACHE.md seccion 2.2 del repo).
+
+QUE ENVIARME DESPUES DEL PROXIMO CRASH
+--------------------------------------
+ 1. Las lineas rojas del dashboard (o el live_log.txt completo).
+ 2. El snap-*.txt de log-snapshots.
+ 3. Si aparecio un .dmp.txt: ese archivo (o el .dmp si prefieres que yo
+    lo analice).
+
+TIPS
+----
+ - Verlo desde el celular / otra PC: agrega -BindAll al arrancar el
+   monitor (powershell ... start-live-monitor.ps1 -BindAll; correr como
+   admin + permitir el puerto 8787 en el firewall).
+ - Red extra por si muere SIN que WER dispare: -WithProcDump
+   (OJO: si el anti-cheat se queja del debugger, NO lo uses; LocalDumps
+   basta).
+ - Cada dump completo puede pesar segun la RAM del juego; borra los
+   viejos de C:\RakionCrashes\dumps si se llena el disco (o baja
+   DumpCount en install-crash-guards.ps1).
+ - En la PC DEL SERVIDOR funciona igual: copia el kit ahi y corre
+   1-INSTALAR + 2-INICIAR (la regla GLOBAL de LocalDumps ya cubre los
+   exes del servidor; para vigilar SUS logs pasale la carpeta con
+   -GameFolder "ruta del servidor").
+ - No aparece ningun dump? Verifica con el monitor abierto que el
+   Evento 1000 si llega; y prueba: Administrador de tareas -> clic
+   derecho en rix.exe -> "Crear volcado" para confirmar permisos.
+ - Quitar todo: DOBLE CLIC en DESINSTALAR-GUARDIAS.bat
+=====================================================================
