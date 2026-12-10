@@ -448,3 +448,45 @@
  loader check 0 failures. SEE S106 WORKLOG for the standing rules
  (CFG closures; reloc-keyed redirects; import/reloc-dir repoints).
 ===============================================================================
+
+-------------------------------------------------------------------------------
+ 10. S107 ADDENDUM — THE SLOT-FIELD DISLOCATION (root cause of the user's two
+     remaining bugs) — binary-proven, byte-precise
+-------------------------------------------------------------------------------
+ THE DEFECT: the v58 port kept the 1085 layout, so the family's creature-slot
+ field lived at [this+0x3920] (24 real instruction sites in the ported closure:
+ 5 writes + 19 reads/cmps; list in rakion-work/s107_slot_sites.json), while
+ EVERY native 925 consumer (~905 sites in the native .text: the Alistar
+ writes [esi+0x38AC],0x8E @0x35155C74; the Watcher/UI/stats read it) used
+ [this+0x38AC]. Two worlds, two addresses, one field:
+   - cells UI: entitiesmp 0x34D460 loop = sprintf Charged_%d/Uncharged_%d +
+     CTextureObject::SetData_t for ALL 160 slots AT STARTUP, slot-indexed by
+     the native offset -> the UI asked for Charged_<garbage>.tex ->
+     "no usa el texture 158".
+   - natives indexed creatures.dat/NpcData with the garbage slot -> OOB ->
+     heap corruption 0xC0000374 (crashes 5.4 s and 76.3 s into sessions; piles
+     up per summon = "error al spamear").
+
+ THE v59 FIX (54 bytes, md5 b6fc815fa69852da8e3ae23c6c6ec8bc):
+   0x3920 -> 0x38AC at the 24 sites (disp32 same length; 0x38AC has ZERO
+   closure refs and lies inside the family's 0x3AC8 allocation) + the 4
+   non-158 slot writes clamped 0xB3/0xB6 -> 0x9E + PE checksum 0x83E20F.
+   After v59: the 5 family slot writes are ALL 158 and land where the
+   natives read. The old [0x3920] region is unused (nothing writes it).
+   The closure's cmps against 1085 slots (0xA3/0xA7/0xB0/0xCD) now compare
+   158 vs those constants = false (same else-paths as before).
+
+ VERIFIED: static 11/11 + runtime 10/10 (2 ASLR bases; all 5 initializes write
+ [this+0x38AC]=158, [this+0x3920]=0). See WORKLOG S107.
+
+ FORMAT-COMPAT AUDIT (rules out the "bad 1085 data files" theory): ANIM
+ readers, TEX readers ('TDAT' v3/v4), CEntity ctor/copyctor/Initialize field
+ offsets, and the event structs (ENpcBaseDamage/Death, EDamageDiminution/
+ TypeNet) are IDENTICAL between the 925 and 1085 engine builds — a user-
+ copied 1085 .tex/.anim/SMC-set parses fine in the 925 parsers.
+
+ REAL FILES PENDING: the true Amelia model deps + the real cell icons
+ (charged_182/uncharged_182) + the Demon_Amelia wavs are inside the encrypted
+ content pages of the 1085 Rakion.xfs (SolFS) — see DICCIONARIO-XFS-1085.txt;
+ crack the post-parse decrypt (0x362111E0) next session, then convert ship.
+===============================================================================

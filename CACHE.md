@@ -775,3 +775,27 @@ DllMain stack reason=1 + int3 API sentinels + UC_HOOK_BLOCK OEP stop.
   are parallel lineages updated by different session threads. S101-S103
   updated only the copies that shipped in the v53/v55 zips (never
   committed). S104 appends to BOTH sets — keep doing that.
+
+
+## 19. S107 — RIXERRORPOP (client+any-process error catcher) QUICK MAP
+> Full sheet: DICCIONARIO-RIXERRORPOP-S107.txt. Purpose: show game errors as
+> popups (module+offset) + write everything to RixErrorPop.log next to the DLL.
+
+| Item | Fact |
+|---|---|
+| RixErrorPop.dll | 32-bit, base 0x33000000, needs Win10+ (UCRT) |
+| winmm.dll (proxy) | 185 name exports -> System32\winmm; loads RixErrorPop at attach |
+| Engine hooks | FatalError 0x31810, Warning 0x31920, Info 0x319d0 (5-byte trampolines, prologue-verified) |
+| Dialog mirror | MessageBoxA/W IAT of every module (engine slot 0x3627957c) |
+| Crash filter | unhandled-filter popup + VEH first-chance log; returns CONTINUE_SEARCH (WER keeps dumping for MonitorRix) |
+| Filter block | IAT-rewrite of SetUnhandledExceptionFilter + 5s reassert (monitor thread, monitor_secs=600) |
+| Exports | SelfTest / SelfTestCrash (rundll32) + RixErrorPop_Uninstall |
+| Config | RixErrorPop.ini (popup toggles, rates, mirror, block) |
+| Log | RixErrorPop.log (rotates at rotate_kb, default 4MB) |
+| Source | scripts/s107/src/* (gen_winmm.py regenerates the winmm tables) |
+| Install | copy winmm.dll + RixErrorPop.dll + RixErrorPop.ini into Bin; nothing else |
+| Test | rundll32 RixErrorPop.dll,SelfTest (see LEEME-S107-RIXERRORPOP.txt) |
+
+Relations: does NOT touch EntitiesMP.dll / Engine.dll files on disk (all
+hooks are in-memory, self-uninstalling, byte-verified before patch);
+coexists with Raiber (version.dll) and MonitorRix (WER LocalDumps).

@@ -1595,1065 +1595,39 @@ ReportUseInvalidCreature xref 0x20070A neutralization) or FASE 3b
 (RX opcode logger via the recv IAT / AES decrypt with the now-confirmed
 client key).
 
----
-
-## S90 (2026-12-07) — FASE 4: PANEL GM GRAFICO (v1.6-fase4)
-
-USER MESSAGE: "okis la fase 3 funciona a la perfeccion. Ahora es momento
-de los comandos de gm que te pedi al principio (lo que seria el o la fase
-4 esta en el texto) tener criaturas activas en las rondas que no tienen
-crias cambiar el limite a 3 y esas cosas cambiarme mi modo de modo basico
-a normal etc mas bn una cosa mejor colocarme un menu GUI grafica (asi
-como los tipo hack...) que me permitan colocar las mejoras y comando de
-gm ejemplo el ban a usuarios especificos kick inmediato ponerle
-prohibiciones restricciones ejemplo no puede lanzar criaturas etc y eso
-me trae con una duda estos ultimos comandos de efectos negativos y eso
-solo se puede si tiene el mismo dll que yo verdad?"
-
-FASE 3 ACCEPTED (user-confirmed). Scope decision for FASE 4: the user
-redirected the original creature plan to "one better thing: a GUI menu
-with the GM commands and upgrades". Delivered the GUI this session; the
-creature engine work stays the NEXT phase (needs its own RE session:
-CreateEventCreature CSessionState instance + own CPlacement3D +
-SendToOtherClientReliable broadcast + ReportUseInvalidCreature
-neutralization).
-
-ANSWER TO THE ARCHITECTURE DOUBT (recorded in the source header + LEEME
-+ CACHE 22): NO — negative-effect commands (ban/kick/restrictions) are
-executed by the SERVER against the target's connection; the target
-needs NO DLL (doesn't even know a panel exists). The DLL is only the
-remote control. The real gate = GM authority of the SENDER's account
-(Authority + [GM] Enabled + AllowedIps). What would need code on the
-other clients = purely local visual effects; what needs SERVER work =
-restrictions that don't exist as commands today.
-
-SERVER TRUTH re-verified against work/s17/decomp (HandleRoomKick
-ClientSession.cs:7054, TryKickFieldMember WorldServer.cs:3146):
-* Chat commands that EXIST in v925: /observer /observador /spectator,
-  /avanzar, /aviso (>=2), /servidor (>=3), /roominfo <id>, /addbot.
-* NO /kick /ban /mute /nocell by chat. Kick = room-master opcode 64
-  (FieldKick, [seat byte], master-only, the room UI's own button).
-  Ban = web panel / DB. "No puede lanzar criaturas" = no command, needs
-  server code.
-* "modo basico a normal" of the OWN character = /avanzar (class
-  advance). Room basic/normal mode = room creation option (no chat
-  command).
-
-THE BUILD (rixgm.cpp v1.6-fase4, single file kept):
-* Win32 trainer-style panel (always-on-top tool window, 352x420, dark
-  theme), own GUI thread + message loop, started from InitThread AFTER
-  the hooks. Toggle = INSERT ([panel] toggle_key, edge-latched in
-  WM_TIMER) or /rix panel [on|off] (PostMessage WM_APP+1; the chat hook
-  never ShowWindows cross-thread directly).
-* 34-control table (kPanelCtrls): Jugador + Texto + Comando libre
-  fields; GM section = the six REAL v925 commands; Moderacion section =
-  kick/ban/silenciar/sin-criaturas/permitir-criaturas with EMPTY ini
-  templates (%s = Jugador, manual splice, inert until the user fills
-  the real server syntax — never a guessed command); Chat section =
-  Anuncio + m1..m5; Recargar ini; Prueba popup (pure MessageBoxA —
-  safe from any thread, zero engine calls); status + context lines
-  (context refreshed every ~0.5s from RixIsInMatch/last-chat-ctx).
-* Every send goes through RixSendTextWhere(line,"auto") = the FASE 3
-  gmkey router (original sender entries, seq-safe by construction,
-  120B cap kept). RixpTemplate does a manual strstr("%s") splice so
-  ini data is never a printf format string.
-* Thread discipline (the S89 lesson) mechanically enforced: the GUI
-  implementation block contains ZERO game-UI painter calls (verify
-  scans the block for RixPrintChannelLine/RixPrintRoomLine/RixPrintCtx/
-  RixPrintLocal/RixQueueChatLine/RixReply); the free-command box
-  REFUSES /rix-prefixed lines (the local console paints game UI and is
-  chat-thread-only); WM_CLOSE hides (panel never dies); DLL_PROCESS_
-  DETACH = PostThreadMessageA(WM_QUIT) + CloseHandle.
-* Design choices: no BS_GROUPBOX (label bg comes from WM_CTLCOLORBTN,
-  not colorable without owner-draw -> plain SS_LEFT section labels);
-  WS_POPUP|WS_CAPTION|WS_SYSMENU (non-resizable) + AdjustWindowRect;
-  top-right placement via SM_CXSCREEN; Tahoma -13/-16bold; WM_CTLCOLOR
-  STATIC/EDIT for the dark theme. ASCII-only strings (CP1252-safe as
-  always). INSERT=45 chosen (does not collide with gmkeys F8/F9 or
-  game F-keys).
-* Integration: /rix panel|gui in the dispatcher (+ help/status lines),
-  [panel] section in RiXGM.ini (14 keys, all read by LoadConfig; the
-  shipped ini documents the server truth inline so nobody fills kick=
-  with an invented command), InitThread starts the panel, ready-log
-  updated, version 1.6-fase4.
-
-**Verification: scripts/s90_verify.py 162/162 ALL PASS** — structure
-(52 symbols); ini<->code (14 keys read, 5 moderation templates EMPTY,
-6 real commands shipped, toggle_key=45); GUI invariants (symbolic id
-resolution from #defines, unique ids, every case<->table cross-check,
-352x420 bounds, no GROUPBOX, style constants, edge-latch, WM_CLOSE
-hides, MessageBoxA test, manual splice, 120B cap); thread discipline
-(zero forbidden painters in the GUI block, PostMessage-only /rix
-panel, sends via router only); ASCII literals; S86 pure-block
-regression + new /rix panel vectors; S84-S89 markers (23); g++
--fsyntax-only whole file (winstub extended with the S90 GUI stubs:
-types/WNDCLASSA/messages/styles/26 inline functions).
-
-**Delivery**: RiXGames-GMDLL-FASE4-S90.zip (src/rixgm.cpp + RiXGM.ini
-+ LEEME-S90-INSTALAR.txt + scripts/s90_verify.py + scripts/winstub/
-windows.h + memory updates).
-**Acceptance**: INSERT shows/hides the panel (log "panel: GUI listo"),
-/rix panel on|off in any chat, Prueba popup = MessageBox, Aviso button
-transmits "/aviso <texto>" from the GM account (visible to the channel,
-log "panel-send aviso"), Kick with empty template reports "sin
-plantilla" and sends nothing, FASE 1-3 regressions (gmkeys F8/F9,
-/rix echo|help in all three contexts), log "panel: hilo GUI terminado"
-at exit.
-**Next**: FASE 5 — creatures (CreateEventCreature + broadcast +
-invalid-creature check neutralization, driven from the panel) OR
-server-side moderation commands (kick/ban/nocell as SERVER code; the
-panel templates are already wired for them).
-
-## S91 (2026-12-07) — FASE 5: CRIATURAS + ARREGLO DEL ANUNCIO (v1.7-fase5)
-
-USER MESSAGE: "digamos que todo esta al 85% bn 1 el chat anuncio no esta
-funconando ni los m1 2 3 4 pero los comandos gm funcionan bn el panel gm
-tambien. pasemos a la fase 5"
-
-**Announcement failure root-caused (in the USER's own server decomp):**
-* Op_ChannelChat/Op_FieldChat run ChatModerationEngine over every
-  NON-slash line (WorldConfig.ChatConfig defaults: Burst=5/5s,
-  RepeatLimit=3/10s -> the 3rd identical line within 10s is DROPPED,
-  AutoMute=30s; Enabled defaults false but their worldserver.ini may
-  set it). Slash commands are intercepted BEFORE ModerateChat -> the
-  GM buttons visibly worked while repeated macro tests vanished.
-* In-match chat is TRANSMIT-ONLY for the sender (S87) + own-line display
-  depends on the server echo -> testing alone = "nothing happens".
-FIXES SHIPPED: Anuncio button = [panel] anuncio template (default
-"/aviso %s" = the validated [GM] notice); every plain-text panel send
-queues a code-99 RX notice node ("[GM] <line>") — vt192 0x40D590 is
-STATE-GATE-FREE (only checks handler object != NULL; draws in channel+
-room+match) => a universal thread-safe local echo; repeat warning in
-the panel status when the same line re-sends within 10s; m4/m5 defaults
-filled (they were EMPTY = "dead buttons"); LEEME documents the
-worldserver.ini [Chat] knobs.
-
-**FASE 5 creature engine — FULL RE (s91a..s91g scripts):**
-* Retail summon render path = rix.exe fn1 0x4127D0 / fn2 0x412B10 (the
-  vt[166]/vt[167] field-state handlers, called via vtable from
-  0x469870): message → GetCreatureStr → CreateEventCreature.
-* entitiesmp 0x3513032D..0x351303C5 = the MASTER-GOLEM SPAWNER, the
-  exact recipe mirrored by RiXGM: CPlacement3D(v[edi+0xC],v[edi+0x18]) →
-  GetCreatureStr([edi+8]) → CreateEventCreature(session, pl, cls) →
-  ent->vt[1](&msg) (serialize) → SendToOtherClientReliable(CNet, 0x309,
-  &msg).
-* CSessionState = *(CNetworkLibrary + 0x24) (proven at rix 0x412A0C/
-  0x412D75 and entitiesmp 0x35130365). CNet = pNet + 0x119C (S87).
-* GetCreatureStr = entitiesmp export (cdecl sret, CTString by value);
-  the id = creatures.dat SLOT (wire carries item id 0x1F40+slot; fn1
-  does sub ecx,0x1F40 before the call). Registry = static map 0x358F25D0.
-* SendToOtherClientReliable@CNet (engine 0x36117910, thiscall ret 8):
-  dual transport — broker server-relay (global 0x3630FEC0+0x28) OR P2P
-  UDP per slot (state==3, flag[+0x37]==0, connections at FieldInfo+
-  0x772F+4*i); opcode set {0x306..0x309} ALWAYS delivered even without
-  direct connections. SERVER (v925 decomp UdpGameplay.RelayToField):
-  validates ONLY the source seat + rate limit — NO creature payload
-  validation => client-forged spawns replicate to everyone.
-* CNetMessage = 0x3F0 bytes; ctor only zeroes [this+0x3EA]; dtor = ret.
-* RX pump 0x470EA0 = main-thread per-frame heartbeat (called from the
-  main loop 0x59924B); 8-byte prologue A1 20 53 68 00 57 33 FF
-  (mov eax,[0x685320]; push edi; xor edi,edi) — sig-gated detour #3,
-  RixInstallDetour generalized to take the sig.
-* vt[192] 0x40D590 notice line: (prefix "[GM]" 0x60EDFC, text); only
-  gate = handler object != NULL -> code-99 fake RX node = universal
-  display vehicle (channel+room+match), same CS-guarded queue.
-* ReportUseInvalidCreature fn 0x423A60 = vt[519] of CRakionWorldNet:
-  compares [edi+0x38ac] (slot) + level [edi+0x7c8] vs
-  GetCharacterInfo(+0x59+slot56) entitlements, CPrintF + vt[349] report.
-  NOT touched: RiXGM bypasses the summon key path entirely.
-
-**The build (rixgm.cpp v1.7-fase5):**
-* RixSpawnCreatureExecute(slot,count,broadcast) — game thread only:
-  gates (api ready + IsGamePlaying), mySlot=[FI+0x75E6], me=GetPlayer,
-  placement copied from GetPlacement(me) (+2.0f x-offset per index),
-  cls=GetCreatureStr(slot), session=*(pNet+0x24),
-  ent=CreateEventCreature(session,pl,cls) → if ent: CNetMessage
-  (heap 0x400) → ent->vt[1](msg) → SendToOtherClientReliable(cnet,
-  0x309,msg) → dtors. SEH everywhere; result published to a CS-guarded
-  buffer the panel polls in WM_TIMER.
-* 3 funnels, all game-thread: /rix spawn (chat detours), the panel
-  button + F10 hotkey QUEUE (InterlockedExchange single-slot) drained by
-  the pump detour each frame; hotkey feedback via code-99 notice.
-* Panel: new "Criaturas" section (Slot/id edit + Invocar + Invocar x3),
-  height 352x470, 39 controls; [creatures] ini (enabled/spawn_key=F10/
-  default=156/count/max=3 = the user's "limite 3"); /rix criaturas cheat
-  sheet; status/help/ready-log updated; detach removes the pump detour.
-* Announce fix: RixpNotePlain (code-99 echo + 10s repeat warning) wired
-  into RixpSendTemplate + macros + free command; Anuncio = template.
-
-**Verification: scripts/s91_verify.py 186/186 ALL PASS** — structure;
-ini<->code; GUI invariants (39 ctrls, unique ids, 352x470); thread
-discipline (GUI block free of painters AND of the executor; executor
-callers = RixHookRxPump + RixCmdSpawn only); **BINARY TRUTH**: kSigRxPump
-== the live rix.exe bytes (this check CAUGHT a real typo: the sig was
-first written as 20 85 68 00 -> 0x688520 instead of 20 53 68 00 ->
-0x685320 — the detour would never have installed); the pump called from
-the main loop 0x59924B; engine/entitiesmp exports exist with the exact
-mangled names; the golem recipe disassembles as documented (CEC call,
-vt+4 serialize, 0x309 push, 0x119C); CSessionState +0x24 at both call
-sites; the notice handler state-gate-free; CNetMessage ctor +0x3EA only;
-detour math emulated with capstone (patch = jmp+3nops, tramp = mov,push,
-xor,jmp fn+8); S86 parser regression (incl. spawn/criaturas vectors);
-S84-S90 markers; g++ -fsyntax-only.
-
-**Delivery**: RiXGames-GMDLL-FASE5-S91.zip (src/rixgm.cpp + RiXGM.ini +
-LEEME-S91-INSTALAR.txt + scripts/s91_verify.py + s91 RE scripts +
-winstub + memory updates).
-**Acceptance**: P1 anuncio [GM] visible to all; P2 m1 echo + repeat
-warning + m4/m5 live; P3 /rix spawn 156 in a no-cell round creates the
-AngelKnight + "TX 0x309" in the log; P4 a second client SEES the
-creature; P5 panel Invocar/Invocar x3 + status "OK: N x slot";
-P6 F10; P7 regressions; log shows "fase5 sig OK" + "creature api READY"
-+ "detour rxpump OK".
-**Next**: FASE 6 candidates — HUD (Raiber P925 UI patterns), a 3b RX
-opcode logger (AES now confirmed), or server-side moderation commands
-(/kick etc. in WorldServer + panel templates).
-## S92 (2026-12-07) — FASE 6: INVOCAR "DENTRO DEL MOTOR" EN SALAS SIN CRIATURAS (v49 patch)
-
-**User message**: "sin criaturas y permitir criaturas (sin plantilla de
-rix gm y para invocar dice seh dentro del motor (spawn abortado.)" —
-the game's own summon must work in no-creature rooms, WITHOUT the
-RiXGM DLL; currently the spawn aborts.
-
-**Full RE (scripts/s92a..s92ae, 15 passes; dictionary
-memory/DICCIONARIO-SUMMON.txt)**:
-* Summon button = CPlayerAction bit 0x100 -> ?ButtonsActions@CPlayer
-  0x3527ED70 (entitiesmp export). Gates: animator states, timers
-  (0x35029AF0 on +0x2C88/+0x2C90/+0x2A54), [player+0x2C74]==0,
-  IsLocalEntity, animator[+0x144]==0, keycmd[+7]!=0x34,
-  [player+0xB9C]==0, and ***GetGameType() != 9*** @0x3527EE7D.
-  Pass -> SendEvent(EChangeStart 0x19A0002, 1) -> player FSM summon
-  state -> anim (VFX 0x3501BC80 Summon00/01.mdl) -> ReduceCP -> spawn
-  -> 0x309 broadcast.
-* GAMETYPE = FieldInfo+0x131 (byte) = room record[253] = room MODE
-  (server enum: Golem=1 Deathmatch=2 TeamDeath=3 Boss=4 ZOMBIE=9 = the
-  "sin criaturas" mode). rix copy site 0x42C3EF; getter chain
-  0x3526ED40 -> engine 0x36007C00 (movzx eax,[ecx+0x131]).
-* Room "Forbid Creature" checkbox (record[262], handler+0x45A6) =
-  UI-ONLY (4 readers, all room-creation UI; engine never reads it;
-  RiX server ignores record[261..265] entirely).
-* RiX server NEVER blocks creature traffic: RelayToField = source seat
-  + rate; MapNpcCreateRequest (UDP 33552) = len+type parse only.
-* 22 GetGameType()==9 gates censused (census byte pattern
-  E8->0x3526ED40 + 83F809); owners: RenderRadar, WaitActionsZombieMode,
-  StartRound, EndRound, RespawnPlayers, Death, IncreaseChaosPoint,
-  RenderReadyMessage, Main speed-flag [player+0x3034] (a SPEED flag —
-  GetMoveSpeed/GetAttackSpeed readers, NOT summon), animators, and THE
-  summon gate in ButtonsActions.
-* Dead ends proven: ReportUseInvalidCreature 0x423A60 still has ZERO
-  callers; SummonCreature 0x35165C30's only internal caller is the
-  Puppeteer 0x3520C2F0 (summons slot 125 at bone 'puppet_position');
-  .data 0x35641500 is the net-event wrapper table, not the FSM states;
-  the 274-byte field-info message (rix code 41/42 -> 0x469670 ->
-  vt[151]=0x408470) is a LEGACY path the C# server never sends.
-
-**The fix**: entitiesmp.dll v48 (aaae85aa...) @ file offset 0x27E285
-(VA 0x3527EE85): `74 2D` (je skip-summon) -> `90 90`. Delivered as
-**entitiesmp-v49-SUMMON.dll** (MD5 07bf7d87e003af5c8ec33c8e23b9b778).
-Only the summon-dispatch gate is neutered; all 21 zombie-behavior
-gates intact. Install = replace Bin\EntitiesMP.dll (client; same file
-family as the server's, byte-identical v48). Revert = write 74 2D
-back.
-
-**Verification: scripts/s92_verify.py 53/53 ALL PASS** — patch
-integrity (exactly 2 bytes, revert restores aaae85aa, PE/exports
-identical 7053), 39 binary-truth offsets (gate bytes, button bit test,
-GetGameType chain, GAMETYPE copy sites, code-42 message layout, room
-record readers, spawn API exports, event table), the 22-site census
-with "others untouched", and server decomp truth (Zombie=9, no
-creature validation).
-
-**Delivery**: RiXGames-SUMMON-S92.zip = entitiesmp-v49-SUMMON.dll +
-LEEME-S92-INSTALAR.txt + scripts (s92_patch/s92_verify + RE passes) +
-memory updates (CACHE §22, LEARNING S92, WORKLOG S92, DICCIONARIO-
-SUMMON.txt NEW, DICCIONARIO-CLIENTE-RIX §16).
-**Acceptance (in-game)**: P1 create a Zombie Hunt ("sin criaturas")
-room, press the summon key as a HUMAN player -> creature spawns with
-animation + CP cost; P2 a second client sees it; P3 normal modes
-(Golem/Boss) unchanged; P4 zombie round flow (radar, respawn, round
-end) unchanged; P5 revert path works.
-**Next**: if the FSM has a residual ==9 check (open question), trace
-Main 0x3529ACE0 routing of 0x19A0002; else FASE 6b candidates (HUD,
-RX logger, server /kick).
-
-## S93 (2026-12-07) — FASE 6b: STAGES YA NO BORRAN CRIATURAS + LIMITE 3 (v50/LIMITE3) [BACKFILL]
-
-USER MESSAGE (from the earlier session): "los stages borran las criaturas,
-ellos le cambiaron el limite a 3 criaturas por sala, local (del cliente),
-y las criaturas reaparecen... se ejecutan al inicio de la sala?"
-
-**Stage clear root-caused**: 64 stage scripts (ALL chaosdungeon XX,
-eventstage archangel/desertvalley/puppeteer/snake/themepark, golemmode_stage,
-049/051/066/067/069, tutorial_dualist) run at room start (ONCE, ~3 s in):
-`Switch condition=[start] linktrigger=[Cell1..3_Clear] -> Trigger
-execution=[set cell] target=[slot=0/1/2, class=none]`. "class=none" =
-DELETE the creature of that slot. Executor: CQstTrigger case 'set cell'
-(0x352E9339) -> 0x352E8B90, which VACATES the local player's 3 cell slots
-(CellInfo @ player+0x27D4, stride 0x1C: class=none, empty name, level 0).
-Answers the user's question: YES, stage scripts execute at room start.
-
-**PATCH 1 (entitiesmp v49 -> v50)**: executor prologue 0x352E8B90
-`55 8B EC` -> `C2 0C 00` (ret 0xC = its own epilogue contract). Stages can
-NEVER clear/overwrite slots in the patched client. BoxItem creature-gifts
-(0x35048C40) NOT touched. v50 = v49 + this (cumulative). MD5
-4fd306a718ec183b2f4ad304d96fe059. Delivered entitiesmp-v50-STAGE.dll.
-Side effect: the 2 gift stages (taurus 50, Archangel 30) no longer gift.
-
-**PATCH 2 (rix.exe -> rix-v93-LIMITE3.exe)**: room-creation dialog default
-"Creature Limit(0~3)" (room record [261] @ handler+0x45A9; reset code
-0x55B823): 17-byte rewrite `8B 15 9C A4 6A 00 | 88 82 A9 45 00 00 | A1 9C
-A4 6A 00` -> `8B 15 9C A4 6A 00 | C6 82 A9 45 00 00 03 | 8B C2 90 90`
-(default 0 -> 3; eax=edx keeps the following [eax+0x45AA] store working).
-Delivered rix-v93-LIMITE3.exe (MD5 99cd150fa0f03bf6665550ec0014e4f3).
-
-**Delivery**: RiXGames-STAGES-S93.zip. Verify: byte-diff isolation proven
-(2 bytes stock->v49; 3 bytes v49->v50; 6 bytes rix->LIMITE3 inside the 17).
-[NOTE S94: S93 files work for ANYONE they are given to -> superseded by
-S94 runtime patches; keep as rollback/reference only.]
-
-## S94 (2026-12-07) — FASE 6c: PARCHES RUNTIME GM-ONLY (v1.9-fase6c)
-
-USER MESSAGE: "si parcheamos esto no hara que la mrd esa funcione para
-todos? para que diablos crees que se creo el RiXGM? para aplicar esas
-funciones como si fuera un HACK pero para gm carajo!!!"
-
-**The user's architecture call (correct)**: a patched FILE works for
-ANYONE you give it to (portability answer: YES — and that is the problem).
-RiXGM exists precisely to apply these functions "like a hack but for the
-GM": the GM's client carries Buddy2.dll (RiXGM), everyone else runs the
-STOCK client. S92/S93 file patches (v49/v50/LIMITE3) are therefore
-SUPERSEDED for distribution.
-
-**Implementation (rixgm.cpp v1.9-fase6c)**: the three proven byte patches
-now applied IN MEMORY by RiXGM at init (step 5c, after the module wait):
-* summon_gate (S92): EntitiesMP RVA 0x27EE85, sig 10B `74 2D 8D 4D E4 E8
-  A1 23 FE FF`, write 2B `90 90` -> keys 1/2/3 summon in mode-9 rooms.
-* stage_cellclear (S93): EntitiesMP RVA 0x2E8B90, sig 11B `55 8B EC 53 E8
-  D7 EA FF FF 8B D8`, write 3B `C2 0C 00` -> stages can't clear slots.
-* room_limit3 (S93): rix.exe RVA 0x15B823, sig 17B, write 17B (default
-  creature limit 3). Host-base gated (absolute VA 0x6AA49C inside).
-Discipline: SEH read -> ALREADY detection (file-patched v49/v50/LIMITE3
-found -> reported, untouched) -> sig gate (mismatch = SKIP, nothing
-touched) -> VirtualProtect + FlushInstructionCache -> state recorded ->
-restore ONLY what we wrote, on DLL_PROCESS_DETACH, behind an identity
-check ([runtime] restore_on_detach). RVA arithmetic = rebased-safe (no
-absolute VAs in the two entitiesmp writes).
-New surface: [runtime] ini (patch_summon_gate/patch_stage_cellclear/
-patch_room_limit3/restore_on_detach, default 1); /rix parches (aliases
-patches/runtime) shows the 3 states; /rix status line "runtime: N/3";
-help line; ready log rt=N/3. Panel layout UNTOUCHED (39 controls).
-**Verify: scripts/s94_verify.py 86/86 ALL PASS** — structure, safety
-invariants (order-of-branches, restore-only-ours), BINARY TRUTH (stock
-sigs at the exact RVAs; v49/v50/LIMITE3 contain EXACTLY our runtime bytes;
-byte-diff isolation 2/3/6), ini keys, pure-python decision simulation
-(stock->APPLY, v49/v50/LIMITE3->ALREADY, foreign->SIGSKIP), S84-S93
-regression markers, g++ -fsyntax-only clean.
-**Delivery**: RiXGames-RUNTIME-S94.zip (src/rixgm.cpp + RiXGM.ini +
-LEEME-S94-INSTALAR.txt + scripts/s94_verify.py + memory updates).
-**Acceptance**: P1 stock client + RiXGM: /rix parches shows 3x ACTIVO;
-P2 keys 1/2/3 summon in a "sin criaturas" room; P3 creatures survive a
-chaosdungeon stage past the 3-second mark (reappear all stage);
-P4 room-creation dialog defaults to limit 3; P5 a second (stock) client
-in the same room CANNOT summon with 1/2/3 (the function is GM-only);
-P6 RiXGM.log shows "rt summon_gate OK ... SOLO en este cliente".
-**Next**: in-game acceptance; optional FASE 7 (HUD, RX opcode logger).
-
-## S95 (2026-12-07) — FASE 7a: PANEL LIVE OPTIONS + THE SPAWN-SEH FIX (v1.10-fase7a)
-
-**User message (3 asks)**: (1) the GM-panel "Criaturas (FASE 5)" buttons
-never spawn — the status reports "SEH dentro del motor (spawn abortado)";
-give me OPTIONS, e.g. remove room restrictions vs remove effects
-restrictions etc., all SEPARATE; (2) be able to set room mode
-super/basic/normal; (3) rooms should always allow max 3 creatures —
-change the restriction when someone set 0/1/2. (Next session: character
-features.)
-
-**Root cause of the SEH (FULLY REVERSED — the bug was OURS since S91)**:
-`CreateEventCreature@CSessionState` (engine 0x36122180) takes the
-CTString BY VALUE = its single char* member pushed as ONE dword.
-PROOF: both retail call sites (entitiesmp 0x35130359, rix.exe 0x4129FE)
-use the cdecl-sret idiom — push dummy / push slot / push &sret / call
-GetCreatureStr / add esp,8 — leaving the 4-byte CTString temp ON THE
-STACK as the 3rd argument; the callee feeds [ebp+0xc] straight into
-StringDuplicate(const char*). RiXGM passed `cls` (the array = &cls[0])
-instead of `cls[0]` → StringDuplicate duplicated the raw pointer bytes +
-stack garbage as a "filename" → CStock_CEntityClass::Obtain_t threw on
-the garbage .ecl name (a C++ throw = SEH 0xE06D7363) → our __except
-reported "SEH dentro del motor". OWNERSHIP (engine 0x36122180..0x36122216):
-the function StringDuplicate()s the name, then StringFree()s BOTH the
-copy AND OUR [ebp+0xc] string — it CONSUMES the CTString (retail never
-dtors after the call; StringFree 0x3602EE50 = refcount-free for the
-static "" or dec-counter + strlen + free() otherwise; ??1CTString =
-StringFree(*(this))). So the old code ALSO double-freed on the path
-where the engine did free. FIX: pass cls[0], GetCreatureStr FRESH per
-creature inside the loop, dtor only on the two pre-check paths, per-
-action cap now cfg_creatureMax (default 3) instead of the pool's 9.
-
-**Room-state RE (the modes + the limit)**:
-* op-65 record (258B, server RoomRuleOptions925.cs = ground truth):
-  [252] Rounds, [253:2] DurationSec, [255] FragLimit, [256] MODE
-  (GAMETYPE), [257] KIND (1 basic, 2 super "Super Mode", 3 friendship;
-  super needs event-or-PU server-side, SanitizeKind). Client parser
-  rix.exe 0x417B60: record[0x100]→FI+0x131 (GAMETYPE), record[0xFF]→
-  FI+0x135 (FragLimit, NOT a creature limit), record[0x101:4]→FI+0x139
-  dword whose byte 0 = KIND. GAMETYPE enum: 1 Golem 2 DM 3 TDM 4 Boss
-  **7 STAGE** (writer 0x42BD01 pairs [esi+0x131]=7 with [esi+0x138]=1;
-  join case 0x42C819 same pair) 9 Zombie.
-* The room-LIST record (266B) is a DIFFERENT layout (RoomCreation-
-  Compatibility.TryParseV925: [251] MapId, [253] Mode, [254] Rounds,
-  [255:2] Duration, [257] Frag, [258] MinLevel, [259] MaxLevel, [260]
-  Kind) — this is what the old dictionary §4 described (offsets shifted
-  vs the op-65 record). The create tail [261..265] (creature limit /
-  forbid / potion) is NEVER parsed by the server.
-* CREATURE-LIMIT CENSUS (fresh, byte-op scan of engine+entitiesmp+rix):
-  FI+0x135/+0x136(ForbidCreature)/+0x137(UsePotion) have ZERO readers.
-  The room "Creature Limit(0~3)" (lang 2039, room-UI dlg+0x45A9,
-  rix.exe global object [0x6AA49C]) is COSMETIC end-to-end: server
-  ignores it, engine never reads it. The REAL "always 3" = summon gate
-  (mode 9) + stage-cellclear + this panel's capped spawns.
-
-**The implementation (RiXGM v1.10-fase7a)**:
-* Spawn executor fix (above) — panel Invocar / Invocar x3 / F10 /
-  /rix spawn all work now, capped at [creatures] max (default 3).
-* LIVE GM OPTIONS, every restriction its own switch — an op queue
-  (g_lRtOpPending, InterlockedExchange like the spawn queue) drained
-  INSIDE the pump hook = the game thread (no race with the engine
-  executing the very bytes we rewrite): toggle summon_gate /
-  stage_cellclear / room_limit3 on-off LIVE (apply = sig-gated
-  RixRtApplyOne; off = identity-checked restore of stock bytes);
-  RTOP_KIND(n) writes FI+0x139 (room kind 0 normal/1 basico/2 SUPER/
-  3 amistad); RTOP_GAMETYPE(n) writes FI+0x131 + the +0x138=1 pair
-  (golem/dm/tdm/boss/stage/zombie); RTOP_FORCEL3 writes room-UI
-  dlg+0x45A9=3 (host-base gated, SEH). auto_limit3 ini (default 1):
-  rising edge of IsInMatch (pump) re-queues FORCEL3 on every match
-  enter.
-* Panel v2.0: 57 controls (39 + 18 new), window 352x632: three toggle
-  buttons with live captions (Salas/Efectos/Limite3: ON|OFF|ERR),
-  "Forzar limite 3 en esta sala", 4 room-kind buttons (Normal/Basico/
-  SUPER/Amistad), 6 game-type buttons (Golem/DM/x2/Boss/Stage/Zombie),
-  and a live "sala: juego=X sala=Y | parches N/3" readout (RixpRefresh-
-  Rt on the 0.5s timer, SEH-guarded probe reads). IDs 2170..2184
-  (2150/2151 were taken by STATUS/CTX).
-* /rix: `parches [salas|efectos|limite [on|off]]` (live toggle),
-  `modo sala <normal|basico|super|amistad|0..3>`, `modo juego <golem|
-  dm|tdm|boss|stage|zombie|1|2|3|4|7|9>`, `limite3`; help/status/
-  ready-line updated; [runtime] auto_limit3 key.
-
-**Verify: scripts/s95_verify.py 103/103 ALL PASS** — A: the convention
-+ ownership binary truth (callee feeds [ebp+0xc] to StringDuplicate;
-StringFree consumes it; both retail sites' sret idiom; IAT resolutions
-entitiesmp 0x354BEA48 + rix 0x5FE4E8 → the engine export; StringFree +
-CTString-dtor bodies; the fix/cap/dtor-count source checks). B: the
-FieldInfo mapping (parser bytes 0x417BC9/0x417BD6/0x417C0F/0x417C15,
-GAMETYPE=7 pair 0x42BD01/0x42BD11, join pair 0x42C819/0x42C82F, the
-S92 gate still stock 74 2D) + server-decomp truth (offsets, kinds,
-sanitize 1..4, TryParse stops at [260]). C: the zero-reader census for
-FI+0x135/136/137 re-run live inside the verify. D: panel wiring (57
-controls, unique IDs, every new case handled, op queue + pump drain +
-auto-limit3 edge, ini keys, refresh). E: regressions (S94 sigs still
-byte-true, all S84-S94 controls intact, TX block + SEH wrapper, g++
--fsyntax-only clean, version bump).
-
-**Delivery**: RiXGames-PANEL-S95.zip (src/rixgm.cpp + RiXGM.ini +
-LEEME-S95-INSTALAR.txt + scripts/s95_verify.py + the s95 RE scripts +
-memory updates).
-**Acceptance**: P1 panel Invocar in ANY room → "OK: N x slot (TX
-0x309)" + the creature appears for a second client; P2 toggle Salas
-OFF → keys 1/2/3 abort again in a mode-9 room (proves the live toggle);
-P3 Stage button switches FI+0x131 to 7 (room-state line updates);
-P4 SUPER kind button → /rix status shows sala=2; P5 enter a room
-created with limit 0 → log "limite3: room-UI +0x45A9 0 -> 3"; P6
-second stock client unaffected (GM-only as always).
-**Next**: in-game acceptance; then the character features the user
-deferred ("cosas del personaje").
-
-## 28. S96 (2026-12-08) — FASE 7b: BULLBASE CRASH FIX + ROOM OPTIONS (v1.11)
-
-**USER REPORT (the session driver)**: (1) summoning Alistar / "Black
-Alistar" (Blackstar) via fase 5 CRASHES the game — user attached the
-WER report: "modulo con errores: Engine.dll, desplazamiento 0x00145970,
-excepcion 0xC0000005"; (2) "forzar limite de 3 no parece funcionar no
-cambia lo de la sala"; (3) missing switches: random potion, level limit
-(Beginner War 1-50 / Free War 1-99 / Advance Class), "no kuing summon"
-(= No King Creature Summon, lang 2040), "no avanced weapons" (lang 2044).
-
-**THE CRASH — root cause found in 11 RE passes (s96a..s96k)**:
-* WER math: Engine.dll + 0x145970 (base 0x36000000) = VA 0x36145970 =
-  the `cmp [ecx],edi` INSIDE ?ComponentForTypeAndID@CDLLEntityClass
-  (export 0x36145950, the component lookup that walks class parent
-  chains: array @+0x18, count @+0x1C, parent @+0x2C, 0x18-byte
-  CEntityComponent entries {+0 type,+4 id,+8 file}).
-* The walk: any request that misses the creature's own array climbs to
-  the parent. CNpcAlistar (slot 142 = NpcAlistar.ecl = item 8142,
-  creaturelist.txt line 143) has exactly ONE component (its model
-  {5, 0x5340A, 'EFNMModelsSV\NPC\Alistar\Alistar.smc'}, node array in
-  BSS 0x3565BB3C built at DLL load by per-node ctor thunks
-  `push file; push 0; push id; push type; mov ecx,node; call
-  [CEntityComponent-ctor IAT 0x354BE218]`).
-* CNpcBullBase_DLLClass @0x35635AC0 (RVA 0x635AC0) — the parent of
-  Alistar/Blackstar/Bull1-4 — is the ONLY broken class of all 419
-  *_DLLClass exports: **components array +0x18 = NULL with count
-  +0x1C = 2** (verified identical in the stock, v44/45/47 ROLLBACK
-  dlls — a BUILD bug of the server's EntitiesMP, present since ever).
-  The walk enters the loop on count=2, derefs NULL+4 -> 0xC0000005.
-* Why only Alistar/Blackstar: BullBase's children are EXACTLY
-  {Alistar, Blackstar, Bull1-4}; Taurus/IceWind/etc subclass other
-  bases with intact arrays, so stage spawns of those never crash —
-  but any stage spawning Alistar/Blackstar/Bull crashes the same way.
-* The retail summon sites (fn1 0x4127D0/fn2 0x412B10) call
-  Set_Gold_Master_Golem_Level + SetEventItem(1) after creation
-  (event-item drop flag npc+0x810) — NOT the crash cause (only Die
-  reads +0x810); our spawn recipe stays valid.
-* FIX: write count 2 -> 0 at RVA 0x635AD8 (sig 8B = the NULL dword +
-  the count dword together, so we only ever touch a class broken
-  EXACTLY this way). The walk then skips BullBase and resolves in
-  CNpcBase's 21-node array (NpcWatcher.ecl, Weakening.ecl,
-  Summon.wav...) — the same resolution Taurus's chain performs.
-  g_rtPatches[3] "bullbase_fix", default ON, live toggle.
-
-**JOIN GATE (level limit) RE (s96s/s96t)**:
-* rix.exe 0x574F58..0x574F6C: `mov al,[ebp-0x9B2D]` (my level) vs
-  browser-room [edi+9] MinLevel / [edi+0xA] MaxLevel; jb -> block
-  (lang 430); jbe 0x5753CE -> join. Bypass patch #5 "join_gate"
-  (RVA 0x14F61, 11B): jb->nop nop, jbe(E9 63 04 00 00+90)->jmp.
-* Companion gate 0x574F29: `cmp byte [eax+0x12FA],0` (advanced-char
-  flag) + `je 0x574F58` (74 26); advanced chars fall into lang 1499
-  "Advanced character can't enter the beginner's room". Patch #6
-  "join_gate_adv" (RVA 0x14F29): je->jmp (EB 26). Default OFF both.
-
-**ROOM RECORD — the REAL layout (corrects two S95 labels)**:
-* The room record lives INSIDE the room-UI object [0x6AA49C]+0x44A4:
-  the start-game path 0x42AB5F does `esi=[0x6AA49C]+0x44A4; mov
-  ecx,0x41; rep movsd` -> FieldInfo+0x34 (260 bytes = records
-  [0..259]) and the OK/apply handler 0x55A1A8 copies the same area
-  into the CreateRoom packet. So FI+0x34+i = record[i] for i<=259:
-  **FI+0x136 = record[258] MinLevel, FI+0x137 = record[259] MaxLevel**
-  (the S95 census labels "ForbidCreature/UsePotion" for those two
-  offsets were WRONG — they are the level limit).
-* Tail: [260] Kind +0x45A8 (dword with [261..263]), [261] creature
-  limit +0x45A9 (lang 2039), [262] "No Summon" +0x45AA, [263]
-  "No Potion" +0x45AB (lang 1181), [264] "No Adv Weapons" +0x45AC
-  (lang 2044), [265] "No Random Potion" +0x45AD (lang 1680). Dword
-  copies to FI: 0x42AB81 [260..263]->FI+0x139..0x13C (so FI+0x13A=
-  limit, +0x13B=NoSummon, +0x13C=NoPotion), 0x42AB8D
-  [264..267]->FI+0x13D..0x140 (FI+0x13D=NoAdvW, +0x13E=NoRandom).
-* Dialog widget wiring (creation fn 0x557F..): [dlg+0x7A4]=NoKingSummon
-  (lang 2040), [dlg+0x7A8]=NoAdvWeapons (2044), [dlg+0x7B4]=
-  NoRandomPotion (1680), [dlg+0x7B0]="No Potion" (1181); the OK
-  handler reads widgets via IsChecked (0x44C730) into packed locals
-  [ebp-0x234]/[ebp-0x230] then writes the record dwords.
-* Server truth unchanged: TryParseV925 stops at [260]; only
-  [251..259] (incl. MinLevel/MaxLevel!) are stored server-side.
-
-**v1.11-fase7b implementation**:
-* g_rtPatches 3 -> 6 (bullbase_fix / join_gate / join_gate_adv), all
-  sig-gated, restore-on-detach, live-toggleable; kRtPatchCount.
-* RTOP_ROOMBYTE(7) (which+val: writes record byte + FI mirror),
-  RTOP_LEVELLIMIT(8) (min+max -> [258]/[259] + FI+0x136/0x137),
-  RTOP_TOGGLE_BULL(9), RTOP_TOGGLE_JOIN(10) (patches 4+5 together).
-* RTOP_KIND fix: BYTE write at FI+0x139 (the S95 dword write also
-  zeroed the limit/nosummon/nopotion mirror bytes).
-* Panel 352x796: 5 room-option toggles (live captions from the real
-  record bytes), 3 level presets (1-50/1-99/51-99), "Entrar sin
-  limite nivel", "FixBulls", and a live "sala-opts: nivel A-B |
-  limite N | noS noP noW noR" readout; ids 2190..2200.
-* /rix: sala [limite|nosummon|nopotion|noadvw|norandom <on|off|0..3>],
-  nivel <min> <max>, entrar on|off, bulls on|off; parches now lists
-  all 6; help/status/ready-line updated. Ini: fix_bullbase=1,
-  join_gate=0, join_gate_adv=0.
-* FALSE ALARM documented: "[h" appearing eaten in terminal output made
-  g_rtPatches[hit] LOOK corrupted — hex proved the file was always
-  fine (display artifact only; lesson: verify bytes, not renders).
-
-**Verify: scripts/s96_verify.py 82/82 ALL PASS** — A: the crash chain
-(export VA == WER offset; the cmp bytes; BullBase the ONLY NULL+count
-class of 419; children exactly Alistar/Blackstar/Bull1-4; sig bytes at
-RVA 0x635AD8; the class named 'NpcBullBase'; intact parent arrays). B:
-join-gate stock bytes; capstone-emulated patches land on 0x5753CE/
-0x574F58; the [edi+9]/[edi+0xA] reads. C: the 260-byte rep movsd, the
-+0x44A4 base, all OK-handler writes (0x45A8/0x45AC/0x45B0 with correct
-opcodes 89 88/89 90/88 88, MinLevel/MaxLevel 88 81/88 82), the record
-arithmetic and the FI mirror math. D: source (version, all 6 patch
-entries with RVAs, RTOPs + drain, constants, 15 new control ids
-unique, every WM_COMMAND case, /rix commands, ini keys, panel 796,
-S95 regressions: 3 old sigs still byte-true in the binaries + the
-spawn convention + cap-3 + pump drain). g++ -fsyntax-only: 0 errors.
-
-**Delivery**: RiXGames-SALA-S96.zip (src/rixgm.cpp + RiXGM.ini +
-LEEME-S96-INSTALAR.txt + scripts/s96a..u + s96_verify + memory).
-**Acceptance**: P1 summon Alistar 142 / Blackstar 143 / Bull — no
-crash, spawns + TX 0x309; P2 FixBulls OFF -> crash returns (proves
-causality), ON again; P3 the room-option toggles reflect live in the
-sala-opts line and the reopened dialog; P4 /rix nivel 1 50 then CREATE
-the room -> the list shows 1-50 for everyone; P5 /rix entrar on ->
-enter low-level rooms; P6 stock client unaffected.
-**Next**: in-game acceptance; the character features the user deferred.
-
-## 29. S97 (2026-12-08) — FASE 8: PANEL v2 + THE ALISTAR FILE PATCH (v51 / 2.0-fase8)
-
-**USER MESSAGE (the driver)**: "se sigue crasheando y nesesito un rework a
-la ventana de obciones ordenalo mejor no lo coloques de forma simplona..
-quier que se vea bonita ordenada de ultima generacion.. el menu... y lo
-del alistar aun se sigue crasheando eso debe ser un patch directo al
-entities entiendes? eso es una de las cosas que el gm este no puede
-resolver." — Two asks: (1) the panel was a 352x796 single column of 70+
-controls ("simplona") -> a REAL modern menu; (2) the Alistar crash
-persists and the user (correctly) called that RiXGM cannot solve it ->
-direct EntitiesMP patch.
-
-**WHY THE USER IS RIGHT (the architectural insight of this session)**:
-the BullBase crash happens in EVERY client that SEES the creature - the
-0x309 spawn broadcast creates the NPC locally on each machine, and each
-one walks CNpcAlistar -> CNpcBullBase (broken) -> 0xC0000005. RiXGM's
-runtime bullbase_fix only protects the GM's own client. A crash fix is
-not a GM "cheat function" - it is a factory defect repair - so the FILE
-patch for everyone is the correct vehicle. (S94's "no file patches" rule
-was about FEATURES; this is a CRASH FIX, and the user explicitly ordered
-the file route.)
-
-**THE v51 FILE PATCH (s97a/s97b/s97c)**:
-* The stock v48 was LOST in the sandbox reset - derived it back from the
-  delivered v49 by reverting the 2 summon-gate bytes at file offset
-  0x27E285 (90 90 -> 74 2D): MD5 == aaae85aa3b820bea6f2dee361bf915b5
-  EXACT (the S92 lineage math is a bijection).
-* Re-ran the S96 research on the true stock: CNpcBullBase_DLLClass @ VA
-  0x35635AC0 (file offset 0x6344C0 via .data delta +0x1600) is the ONLY
-  broken class of 419 (array +0x18 = NULL, count +0x1C = 2).
-* ORPHAN SCAN (s96n logic re-run): 15 orphan nodes exist but NONE belong
-  to BullBase (wrong BSS region 0x35665B38+, scattered singles) - the 2
-  "lost" components were NEVER EMITTED by the compiler; count 2->0 is
-  the only faithful repair. TAURUS PROOF: CNpcTaurusBase_DLLClass ships
-  count=0 from the factory and Taurus works - count=0 is the pattern the
-  engine fully supports (children resolve through CNpcBase's 21 nodes).
-* **entitiesmp-v51-BULLFIX.dll = stock + EXACTLY 1 byte** (file offset
-  0x6344DC: 02 -> 00; the other 3 count bytes were already zero - the
-  first s97c assertion expected 4 diff bytes and caught itself).
-  MD5 49568ebd67e675062e48d792a1e2702d. v51 census: ZERO broken classes.
-  GM sigs still stock on v51 (summon gate 0x27E285 = 74 2D, stage clear
-  file 0x2E7F90 = 55 8B EC) -> RiXGM runtime patches keep working on a
-  v51 client, and fix_bullbase reports RT_ALREADY (cur == to bytes).
-
-**THE PANEL v2 REWORK (rixgm.cpp 1.11-fase7b -> 2.0-fase8, +474 lines)**:
-* Client 660x600. Painted chrome (WM_PAINT): header band (#0D1017 + gold
-  underline, "RiXGM" 24pt gold + subtitle + page name right-aligned +
-  INSERT hint), nav rail (#10131A, 132px), status band (deep, 4 live
-  lines), sticky-bar divider, flat 1px frames around borderless edits.
-* 5 PAGES via ShowWindow switching (RixpSetPage; no comctl dependency):
-  1 Comandos (GM cmds, moderacion DANGER-red, comando libre, mantenimiento),
-  2 Criaturas (spawn + 4 ini-configurable quick favorites [creatures]
-  fav1..fav4 = Alistar 142 / Blackstar 143 / Taurus 7 / Golem 4, help),
-  3 Sala (kind x4, gametype x6, room-option toggles x5, Forzar limite 3,
-  NEW "Sala libre" one-click = RTOP_FREEROOM(limit3 + 4x restrictions off
-  + level 1-99), level presets 1-50/1-99/51-99/NEW 99-99 Solo GM),
-  4 Parches (6 runtime toggles with one-line descriptions + v51 note),
-  5 Chat (avisos, anuncio, m1-m5, templates help).
-* Page 0 (always visible): sticky JUGADOR/TEXTO bar (the fields every
-  template uses) + the 4 status lines + the nav rail.
-* OWNER-DRAW BUTTONS (BS_OWNERDRAW + WM_DRAWITEM): flat RoundRect(7),
-  category colors (primary gold / danger red / toggle green-gray-red from
-  the live caption via RixCaptionState / nav rail items), pressed =
-  RixDarken 26, focus dots, and the LIVE kind/gametype gets a gold ring
-  (g_iLiveGt/g_iLiveKind fed by RixpRefreshRt, repaint only on change).
-* Fonts: 5 Segoe UI faces (body 14 / title 16 bold / big 24 bold / small
-  12 / section 12 bold) with stock-font fallbacks.
-* RixpCtrl grew {page, kind}; table = 95 entries, all ids unique, every
-  button wired to a WM_COMMAND case (5 nav + 4 fav by range). The old
-  struct+table block was dropped; the new core sits BEFORE RixpOnButton
-  (RixpDoSpawn extracted = the shared spawn executor for SPAWN/SPAWN3/FAV).
-* New ids: FREEROOM 2205, LVL9999 2206, NAV 2210..2214, FAV 2220..2223.
-  First draft CLASHED (FORCEL3+1 == 2174 == KIND0, LVL5199+1 == 2198 ==
-  JOIN) - caught in design, never shipped.
-
-**THE S96 TYPO BUG (found + fixed this session)**: the v1.11 patch table
-shipped join_gate RVA 0x14F61 / join_gate_adv 0x14F29 - a dropped "7";
-the gates live at VA 0x574F61/0x574F29 = RVA **0x174F61/0x174F29**. The
-sig probe read 0x30000 too low -> RT_SIGSKIP forever -> "Entrar sin
-limite nivel" NEVER worked in v1.11 (invisible: default OFF). Fixed in
-the table + comments, and s97_verify now cross-checks every host-patch
-RVA == documented VA - 0x400000 (B4) so the class of bug is unshippable.
-Root cause of the miss: s96_verify checked the SOURCE for "0x14F61" and
-the BINARY at 0x574F61 in two separate checks that never met.
-
-**Verify: scripts/s97_verify.py 90/90 ALL PASS** — A: v51 (stock MD5, v51
-MD5, 1-byte isolation, PE/exports identity, census 1->0 broken classes,
-BullBase children, Taurus proof, GM sigs still stock); B: rix join-gate
-stock bytes at the TRUE VAs + the B4 RVA<->VA cross-check; C: source
-(version, ids, RTOP_FREEROOM wiring, 95-row table parse, 0 dups, all
-buttons cased, RixpDoSpawn shared, theming WM_PAINT/DRAWITEM/palette,
-GuiThread v2, LoadConfig favs, v51 texts, S94-S96 regressions incl. the
-S95 spawn convention + cap-3 + the 4 binary sigs); D: g++ -fsyntax-only
-0 errors (winstub REBUILT from scratch this session - the old copies
-were lost in the reset; SEH shim __try->if(1)/__except(x)->else if(0),
-__stdcall/__declspec no-ops, PE structs, ~90 API decls); E: ini fav keys.
-
-**Delivery**: RiXGames-PANELV2-S97.zip (entitiesmp-v51-BULLFIX.dll +
-src/rixgm.cpp + RiXGM.ini + LEEME-S97-INSTALAR.txt + scripts + memory).
-**Acceptance**: P1 v51 on ALL clients -> Alistar 142 / Blackstar 143
-summon + stage Bull spawns with ZERO crashes anywhere; P2 panel: 5 pages,
-sticky bar, status band, flat buttons, gold live highlight; P3 one-click
-favorites spawn; P4 "Sala libre" sets limit3+no-restrictions+1-99; P5
-PARCHES page shows FixBulls OK (file-level with v51); P6 "Entrar" NOW
-actually applies (watch the log line "rt join_gate OK"); P7 all S84-S96
-regressions (chat/rix/F-keys/summon paths).
-**Next**: in-game acceptance; the character features the user deferred.
-
-## 30. S98 (2026-12-08) — FASE 9: ETERNAL-LIFE FIX + CRÍA BASE-8000 + STAGE SOLO (v2.1-fase9)
-
-**USER MESSAGE (3 items)**: (1) "al invocar con el gm la criatura nace
-pero al rato se bug y se sale"; (2) "cuando debe lanzarse una cría se usa
-una base de 8000, es decir 8001 8002 etc"; (3) "añade una opción que me
-permita iniciar un stage aun si es de obligación 1 2 3 4 personas".
-
-**THE DESPAWN — root cause (fully reversed, bug #1)**:
-* The stock rix.exe was re-derived from rix-v93-LIMITE3.exe by reverting
-  the S93 17B room_limit3 write at file 0x15B823: MD5 bae5928c657cc4bc2a
-  41e88ffc85c94f EXACT (bijective, same trick as s97a for entitiesmp).
-* EVERY CNpcBase carries a LIFETIME: owner-side NPC tick (fn @
-  0x35259600): now = [[0x354BE280]]->obj+0xC; second timer pair
-  (+0x5B0/+0x5B4 -> 0x3515E7F0 = a buff-state clear); then
-  **IsLocalEntity(npc) && ((now - [npc+0x39B4]) >= [npc+0x7E0]) ->
-  ENpcDisappear ctor 0x3515DCF0 (event id 0x044D000E) -> SendEvent** (the
-  event propagates: the creature leaves for EVERYONE).
-* +0x7E0 (float seconds) is loaded from the creature's class stats at
-  init — the `fld [stat+0x4C]; fstp [esi+0x7E0]` idiom appears in 32
-  class functions (verify A7). CELL creatures (Golem/Taurus/Nak/Panzer =
-  the shop summons) ship SHORT retail lifetimes — that is why a
-  GM-spawned Golem vanished "al rato" exactly like a shop summon.
-  Stage NPCs (MasterGolem etc.) ship huge ones (why the master golem
-  never leaves). NOT the pool, NOT 0x306/0x308 (no senders exist —
-  census), NOT the cría message.
-* FIX (in RiXGM, GM-only, no file patch): after CreateEventCreature and
-  BEFORE serialize/0x309: [ent+0x39B4]=0.0f, [ent+0x7E0]=100000.0f
-  (~27.7h). Receiver copies never run the check (not IsLocalEntity
-  there). Kill-switch [creatures] eternal=1 (default ON).
-
-**THE CRÍA BASE-8000 (item #2 — confirmed, made visible)**:
-* The 0x1F40 census (only 3+3 sites): entitiesmp SpawnNPC_n
-  0x3527ECFC (mov ecx,0x1F40; add cx,[cell+4]), the validators
-  0x3533B670/0x3533B75F (item flag check via GetItemSetupData/
-  GetItemInfo->[+0x53]); rix fn1 0x4129ED / fn2 0x412D56 (sub 0x1F40),
-  0x423AC9 (dead ReportUseInvalidCreature), 0x4AE681 (creature-stat
-  lookup slot*0x3710 + level*0x84).
-* items.dat ground truth (verify C): 8001=Panzer 8002=Crossbow 8004=
-  Golem 8007=Taurus 8142=Alistar 8143=Blackstar — item id = slot+8000
-  EXACTLY. The panel/F10//rix spawn already normalized (S95
-  RixCreatureSlotFromId, id>=0x1F40 -> id-0x1F40) — the feature existed
-  but was INVISIBLE. S98 makes it visible: report "slot N [item M]",
-  panel help table, /rix criaturas line, ini comment.
-* Retail cría chain (side-mapped for the memory): CPlayer::SpawnNPC_n
-  (export 0x3527EC80, vtable slot .rdata 0x3550D258) spawns count
-  creatures (loop body 0x351677B0 = SummonCreature variant: pool
-  sess+0x294C count / +0x294D array[9] >=9 full, GetCreatureStr
-  (cell.[4]), CreateNpc_t(world,pl,cls,1,-1), ESpawnNpc ctor 0x3515DAE0
-  ([evt+0xC]=cellslot), **0x307** broadcast) then sends the 5-byte cría
-  msg {u16 item=0x1F40+slot, u8 lvl, u8 x, u8 0xA} via vt[0x334] of
-  [0x356B0964] = the EntitiesMPData global = rix [0x685320]
-  CRakionWorldNet (set by rix 0x593066/0x594F8C through the exported
-  ?SE_SetEntitiesMPData@0x3533BB20).
-* CRakionWorldNet vt[205] = rix 0x464310: **if GetGameType()==7 (STAGE)
-  -> NOT sent**; else wire op 167 (0xA7) via the S89 lobby sender
-  0x45F710 (plainLen 0x213). Server relays; receivers: Dispatch(167) ->
-  vt[167] = fn2 0x412B10: cell-state fields, ResetPlayerCell when
-  kind==1, and **if msg[8]>0 && IsMasterSlot**: placement from
-  GetEntityWithName(msg[9]) -> GetCreatureStr(msg[0xA]-0x1F40) ->
-  CreateEventCreature -> Set_Gold_Master_Golem_Level ->
-  SetEventItem(1) ([npc+0x810]) -> re-broadcast 0x309. So the retail
-  cría ALSO materializes as an event creature on receivers.
-* The Puppeteer (slot 124) launches its cría (Puppet slot 125) with the
-  SLOT directly (push 0x7D @0x3520C48D/0x3520C473) via SummonCreature/
-  SummonMapCreature (0x35165C30/0x3515EDE0 — its attack step 0x3520C2F0
-  is their ONLY caller); [npc+0x39A0]=puppet, SetSummoner=[npc+0x39A4].
-  ENpcDisappear senders censused: the lifetime tick (ours), 0x352587B3
-  ((now-[npc+0x668]) vs const + state==2 + IsLocalEntity — a second
-  expiry), 0x3516EED2 (puppet recall), 0x35172902, 0x35176054, others.
-* Validator cluster 0x3533B640/0x3533B6C0/0x3533B7C0: **FieldInfo+0x13A
-  = the REAL creature limit byte** (mirror of room record[261]) — the
-  S95 "cosmetic" census checked the wrong offsets; the summon validators
-  compare the player's creature count against FI+0x13A (gated by
-  FI+0x140==1), plus item flag [GetItemInfo(0x1F40+slot)+0x53], plus
-  slot==0xA1 forbidden, plus CP float compare. (RiXGM's panel bypasses
-  validators entirely; a FUTURE "real limit" could write FI+0x13A.)
-
-**THE STAGE MIN-PLAYER GATE (feature #3)**:
-* rix.exe START-button handler: block @0x578DDE gated by [roomUI+0xC48];
-  ebx = ?GetSelectLevelInfo@@YAPAU_s_stage@@XZ (entitiesmp 0x353AD410:
-  stage-table lookup keyed by FieldInfo+0x12F = MapId); al =
-  ?GetClientCount@FieldInfo; **cmp byte [ebx+0x116], al; jbe 0x578E3B**
-  (0x578E02: `38 83 16 01 00 00 76 31`) — else popup lang 1756 "Not
-  enough party members." and BLOCK. +0x116 = the stage's required
-  players (1/2/3/4). Gate sig byte-UNIQUE in rix.exe. GetClientCount has
-  only 2 callers (ours + the all-ready flow 0x4160BC). The sibling gate
-  0x578E51 = battle-map round-state (lang 630), NOT stage players. The
-  "Cannot start the game alone" dialog builder 0x5399C0 has ONE caller
-  (0x53AAFB, the tutorial/stage-select flow) — not the room START.
-* Servidor.exe is only a .NET launcher — the world server is not in the
-  sandbox, so a server-side re-validation cannot be excluded (LEEME
-  documents it; RiX pattern so far = client-side gates).
-* PATCH #7 "stage_solo": rix.exe RVA 0x178E02 (VA-0x400000 cross-checked
-  per the S97 B4 rule), sig/to 8B with EXACTLY one differing byte
-  (offset 6: 76->EB, jbe->jmp = always start), default ON, ini
-  [runtime] patch_stage_solo=1, live toggle RTOP_TOGGLE_STAGE=12 (pump
-  -> RixRtToggleLive(6)), buttons on BOTH pages (SALA "Iniciar stage
-  solo: ?" id 2230 + PARCHES "Stage: ?" id 2231), /rix stage on|off
-  (RixCmdTogglePair generalized to idx 6), /rix parches 6th tag.
-
-**The build (rixgm.cpp 2.0-fase8 -> 2.1-fase9)**: kRtPatchCount 7;
-cfg_creatureEternal + cfg_rtStageSolo; the eternal write sits between
-++made and the broadcast block (BEFORE serialize so a carrying
-serializer would propagate it); spawn report "OK: N x slot S [item I]
-vida perpetua (TX 0x309)"; CRIATURAS help rewritten (both ID formats,
-eternal note); SALA page gains the STAGES section (note compressed);
-PARCHES gains row 7; help/status/criaturas/ready lines updated
-("fase9 ready ... eternal=%d"); ini gains eternal + patch_stage_solo
-(dedup'd after a replace() hit two count=1 anchors).
-
-**Verify: scripts/s98_verify.py 79/79 ALL PASS** — A: the lifetime
-system binary truth (fsub/fld/IsLocalEntity/ENpcDisappear ctor+eventid/
-SendEvent, 32 lifetime writers, Puppeteer 0x7D, the 0x307 broadcast,
-both stock MD5s). B: the stage gate (bytes, unique, jbe target, both
-IAT calls + names, lang 1756/659 in language.txt, the start-path call,
-both sub-0x1F40 sites) + the full cría chain side-map (SpawnNPC_n
-export+vt slot, 0x1F40 msg, [0x685320]->SE_Set, vt[205]=0x464310, the
-==7 gate, op 0xA7). C: items.dat 5 mappings + creaturelist 7 slots. D:
-source (version, 7 patches, B4 cross-checks incl. join gates, sig/to
-single-byte diff, RTOP wiring both buttons, eternal-before-broadcast,
-offsets/value, ini keys, panel ids unique 2230/2231, /rix wiring, S94-
-S97 regressions: table/convention/cap-3/favorites). E: g++
--fsyntax-only 0 errors (winstub from S97). F: ini keys + comments.
-Verify-bug lessons (again): encode EXACT bytes (fsub rm=esi is /r A6
-not 86; 0x307 pushes 07 03 00 00); compute call targets in code, never
-hand-hex E8 rel32; bytes_of needs a hex-digit lookahead so `0x116` in
-comments does not inject 0x11; table-id regexes must accept wrapped
-rows (`,\n` separators) — re.S alone is not enough.
-
-**Delivery**: RiXGames-FASE9-S98.zip (src/rixgm.cpp + RiXGM.ini +
-LEEME-S98-INSTALAR.txt + scripts s98* + winstub + memory).
-**Acceptance**: P1 Golem/8004 summoned -> still there after 5+ min;
-P2 second client keeps seeing it; P3 field 8001 == slot 1 == Panzer
-(report shows both); P4 SOLO in a 2+-player stage room -> EMPEZAR
-arranca (no "Not enough party members"); P5 /rix stage off/on (causal
-proof); P6 both toggle buttons reflect state; P7 full regression.
-**Next**: in-game acceptance; the deferred character features; open
-lead: a "real" creature limit could write FI+0x13A (found this session).
-
-=== S99 (2026-12-08): THE TEAM SELECTOR - aliado / salvaje / enemigo ===
-User ask: "que podamos elegir si es del equipo aliado o salvaje (crias de
-stage) o crias enemigas" (choose the summoned creature's team), tied to
-the standing "crash al golpear la criatura" report.
-
-**THE TEAM SYSTEM (complete binary map, engine+entitiesmp, all verified
-by scripts/s99a..s99al + s99_verify section A)**:
-* CMovableEntity **+0x26C = TEAM/SEAT byte**, +0x26D = sub-index.
-  0x00..0x09 RED seats, 0x0A..0x13 BLUE seats, **0x14 (20) = GRAY =
-  wild/stage/map-npc**; ctor default word[+0x26C]=0 (0x361C8ED2).
-* Predicates (entitiesmp): ?IsRedTeam(ent) 0x3533D950 ([ent+0x26C]<=9),
-  ?IsRedTeam(uint) 0x3533D970, ?IsBlueTeam(ent) 0x3533D980 (0xA..0x13),
-  ?IsBlueTeam(uint) 0x3533D9A0, ?IsGrayTeam(ent) 0x3533D9C0 (=!red&&!blue),
-  ?IsZombieTeam(ent) 0x343CA0 (+0x100==1 && +0x254 / fn 0x35029AF0).
-* **?IsEnemy(a,b) 0x3533D9F0**: [a+0x26C] != [b+0x26C] (zombie mode
-  special: both kind-1 -> compare +0x254). Different byte = enemy.
-* **?SetEntityIdIndex@CMovableEntity(uchar a, uchar b) engine
-  0x361C02E0**: [+0x26C]=a, [+0x26D]=b. THE canonical team writer.
-* Entity kind **+0x100**: 1 player, 2 cell npc, 3 map npc, 4 master
-  golem. CreateMapNpc@CWorld 0x360D8C80 writes 3 and, when H!=0 (5th
-  arg), finds a free slot in sess+0x2048[0x41] and calls
-  SetEntityIdIndex(**0x14**, slot) = GRAY + registry. CreateNpc (cell
-  variant) is the kind-2 sibling.
-* **CreateEventCreature@CSessionState 0x36122180 = CreateMapNpc_t(world,
-  pl, cls, -1, 1)** - H=1 -> every GM/event creature is born GRAY 0x14
-  with +0x26D = map-registry slot. (Retail cell summons instead:
-  SummonCreature@CNpcBase 0x35165C30 -> CreateNpc_t(1,-1) -> ESpawnNpc
-  {CEntityID summoner@+8, long@+0xC} -> SetSpawnVariable@CNpcBase
-  0x35166D70 stores summoner at [npc+0x628], long at [npc+0x640]; team
-  comes from the 0x307 RX, not from the event.)
-* WIRE: 0x307 (cell) / 0x309 (map npc) senders SendInfoCreateNpcTo/
-  SendInfoCreateMapNpcTo 0x36121FC0/0x361220A0 loop the session
-  registries and call SendPacket_Reliable@CNet (0x36117BA0 ->
-  SendData_Reliable 0x361176B0; codes 0x306..0x309 special-routed via
-  relay/UDP in SendData 0x361173A0). RX dispatcher =
-  **HandleMessage@CSessionState 0x361260F0**: jump table 0x36126D5C for
-  codes 0x307..0x312. Case 0x307: reads [byteA ownerSeat][byteB subIdx]
-  [ushort classid][placement 6x4][inner] -> GetGeneralNpcSlotIndex
-  (0x36121BC0: pool2d sess+0x1D70[9*seat+sub], inc per-seat count
-  sess+0x294D[seat]) -> AddRemoteGeneralNpc -> CreateNpc_t(entityId,0)
-  + **SetEntityIdIndex(byteA, byteB)** (team = owner seat!). Case 0x309:
-  same reads -> GetMapNpcSlotIndex(0x36121A20: registry sess+0x2048
-  [byteB], class match via [ent+0x78]->class+0x28) -> AddRemoteMapNpc
-  0x36121C90 -> **CreateMapNpc_t(entityId, H=0)** (NO team set -> ctor
-  0) + `mov [ent+0x26D], bl` ONLY, then entity->ApplyInitData(inner).
-* SERIALIZATION: GetCreateInfo@CNpcBase (vt+4, 0x35164F90) writes
-  byte1 = (+0x100==3/4) ? GetBossSlotNumber(FieldInfo) : +0x26C; byte2
-  = +0x26D (kinds 2/3/4); ushort classid ([class+0x20]+0x28); placement
-  24B; then the INNER message via **GetInitData@CNpcBase (vt+0x134,
-  0x351651C0)**: floats +0x270/+0x3970, byte +0x7C8, len+string +0x37C,
-  **byte +0x26C (kind==3!)**, prior-target 3B (+0x7F8), flag bytes,
-  +0x3908, +0x7D4, +0x640. **ApplyInitData@CNpcBase (vt+0x138,
-  0x35168DD0) reads them back - INCLUDING +0x26C for kind 3.** => the
-  team byte travels INSIDE the 0x309 inner payload; our existing
-  broadcast already replicates any team we set before serialize.
-* SAFETY CENSUS (why a kind-3 creature with ANY team 0..0x14 is safe):
-  ClearNpcID@CNpcBase 0x3515EB20 is kind-gated (kind2: pool DEREG
-  dec[sess+0x294D+team] + pool2d[9*team+sub]=-1 - the OOB-looking
-  pool[0x14] path NEVER runs for kind 3; kind3: only [sess+0x214C]-- +
-  registry[+0x26D]=-1). GetEntity@CSessionState 0x361217D0 is fully
-  bounds-checked (kind1 seat<0x14 @+0x1D20; kind2 seat<0x14 & sub<9 @
-  pool2d; kind3 b<0x41 @+0x2048; kind4 b<2 @+0x2040). The hit handler
-  SetEAttackHitEvent@CNpcBase 0x35169730 = GetEntity(attacker kind,+26C,
-  +26D) -> IsValidForEnemy 0x35166B20 (gated by +0x7E8, IsDead,
-  summoner check, IsEnemy, class filters) -> SetTarget 0x35166CA0 -
-  all NULL-safe, kind-3 lookups use +0x26D only. TestSkaModel@CCastRay
-  0x360EE520 (hit ray): same-side protection (both <=9 or both 0xA..
-  0x13 -> skip); the fi[team*0x5D5+0x149] read is gated by
-  IsDerivedFromClass(entity,"Player") so creatures never index it.
-  HandleMsgEvent@CSessionState 0x36125C90 = id-matching loop (safe).
-  Note for the record: the pool-DEREG dec[sess+0x294D+team] CAN go OOB
-  for a kind-2 cell creature with team >= 0x15 - not our path (kind 3),
-  but the reason ally/enemy use REAL seat values 0..0x13.
-* MasterGolem RX 0x36121D20: CreateMasterGolem_t + SetEntityIdIndex(
-  byteA!=0 ? 10 : 0, byteB) - gold golems are hardcoded red/blue by
-  byteA, NOT gray.
-
-**The build (rixgm.cpp 2.1-fase9 -> 2.2-fase9)**: cfg_creatureTeam
-([creatures] team 0|1|2, default 0 = salvaje = unchanged behavior);
-kNpcOff_TeamSlot 0x26C / kNpcOff_TeamSub 0x26D / kRixTeamWild 0x14;
-RixTeamName(). In RixSpawnCreatureExecute, right after the eternal
-write and BEFORE the broadcast: team 0 -> [+0x26C]=0x14 (explicit);
-team 1 -> mySlot (FI+0x75E6; falls back to 0x14 if slot>19); team 2 ->
-mirror seat (mySeat<0xA ? +0xA : -0xA; slot>19 treated as 0). SEH-
-guarded, logs the byte, +0x26D NEVER touched. Report: "OK: N x slot S
-[item I] [aliado|salvaje|enemigo] ...". Panel page CRIATURAS: new
-EQUIPO section (3 buttons RIXP_BTN_TEAM 2240..2242, active one gets
-the gold ring like the SALA gametypes; layout compacted so nothing
-crosses y=510). /rix equipo [salvaje|aliado|enemigo] (+ aliases
-wild/gray/stage, ally/aliadas, enemy/enemigas; "team" alias command);
-help/status/criaturas lines show the team. Ini: team=0 + S99 doc block.
-
-**Verify: scripts/s99_verify.py 47/47 ALL PASS** - A: the whole team
-system binary truth above as byte-exact checks (predicates,
-SetEntityIdIndex, ctor default, CreateMapNpc 0x14, CreateEventCreature
-H=1, GetInitData/ApplyInitData +0x26C, case table, AddRemoteMapNpc
-only +0x26D, ClearNpcID kind-3, TestSkaModel Player gate, GetEntity
-bounds). B: source (version 2.2-fase9, constants, the write block
-between eternal and broadcast, SEH, only-+0x26C, 3 buttons + 3 cases +
-gold ring, /rix equipo wiring, LoadConfig clamp, S97/S98 regressions,
-0 dup ids, layout < 516). C: 15-case derivation emulation + mirror-
-involution proof. D: g++ -fsyntax-only 0 errors. E: ini.
-Verify-bug lessons: hand-hexing expected bytes from a disassembly LIST
-is error-prone - dump the real bytes with a helper FIRST, then paste
-(A1/A2/A11/A12 all failed on typo'd hex until re-dumped); MultiEdit
-applies edits SEQUENTIALLY and a failed batch can leave EARLIER edits
-applied - re-read the file after any failure; control-id 3026 was
-already taken (page 3) - always census ids before adding.
-
-**Delivery**: RiXGames-FASE9-EQUIPO-S99.zip (src/rixgm.cpp + RiXGM.ini
-+ LEEME-S99-INSTALAR.txt + scripts s99* + winstub + memory).
-**Acceptance**: P1 spawn with equipo=salvaje -> attacks everyone, same
-as before (regression); P2 equipo=aliado -> YOUR TEAM cannot damage it
-(enemy team can), it fights FOR you; P3 equipo=enemigo -> it attacks
-you, you can hit it; P4 second client sees the same behavior (team
-traveled in the 0x309); P5 kill/despawn a creature in each mode -> no
-crash, no lingering state; P6 the 3 panel buttons + /rix equipo
-reflect and change live; P7 the OLD hit-crash report retest - with a
-real team byte on every creature.
-**Next**: the in-game acceptance of the crash report (if a hit-crash
-survives the team fix, capture the WER module+offset - the component-
-table crash is already excluded for the other 418 classes); the
-deferred character features.
-
-=== S100 (2026-12-08): THE STREAM GUARD - the "crash despues de invocar" fix ===
-User evidence: MonitorRix informe INFORME_20261207_202141 (uploaded in
-commit 4d75eea0): rix.exe died 70.6s after launch, Event 1000 @20:21:36
-Engine.dll 0xC0000005 offset 0x0004CA13 right after a summon; second
-event @20:19:43 KERNELBASE 0x00119632 0xC0000005. Engine.dll MD5
-AE5791BCEB213C43CBDE13D3D3DD5261 == the repo copy (byte-identical
-analysis target).
-
-**THE CRASH SITE (scripts/s100a/s100b/s100u)**: 0x4CA13 =
-CTStream::ExpectID_t+0x53 - `mov ecx,[eax]` with eax=[stream+0x14] =
-the READ CURSOR. Broken stream (unopened/failed/freed/past-end) ->
-4-byte chunk-ID read faults. The whole family reads [this+0x14]
-directly with NO bounds check and no AV handler (their SEH frames are
-unwind scopes, not AV catchers). Second event = the Read_t memcpy twin
-(KERNELBASE class).
-
-**CTStream layout** (GetPos_t 0x4C2F0 probe): +0x00 vtable | +0x0C
-buffer base | +0x14 read cursor | +0x1C max | +0x20 CTString
-description (the FILENAME - what we log per deflection). Full map in
-memory/DICCIONARIO-STREAMS.txt (new file, rule 10).
-
-**The loader family**: 177 direct E8 callers of ExpectID_t + 13 of
-GetID_t = the entire model/anim/mesh/skeleton/texture pipeline
-(ADAT/ANOB/MTEX/BRSI/MESH/SKEL/ATCH/MICB/AFBB/MSHI/MITS/TITX/MIOF/
-SKMI/MIAQ/AQAL/ALPA/PASP/MI3A/MI03/MISF/DICT/DEND). The summon path:
-CEntityComponent::ObtainWithCheck 0x361492AA -> ReadModelInstance_t
-0x36042B90 -> ExpectID_t. Exactly what runs when the AngelKnight boss
-starts the sword-rain and lazily loads the hand-edited (v25) sword
-files.
-
-**The fix (rixgm.cpp 2.2-fase9 -> 2.3-fase10)**: runtime detours on
-the FOUR chunk functions in Engine.dll (ExpectID_t 0x4C9C0, GetID_t
-0x4C8E0, ReadFullChunk_t 0x4CC60, Read_t 0x2F20) - zero files
-patched on disk. Each hook SEH-validates the cursor; if broken it
-points it at a 16B dummy "RiX!" - a chunk ID that matches NOTHING
-(verified against every real ID) - so the ORIGINAL code runs its own
-ThrowF_t("Chunk ID validation failed") and the engine unwinds the
-load cleanly (like any corrupt file: the model just does not appear,
-the game keeps running). Read_t additionally zero-fills the dst
-(<=0x1000 cap) and SKIPS the original call (no memcpy on garbage).
-Every deflection logs the stream's FILENAME (+0x20) - the next run
-names the exact broken asset. Counters in /rix status; /rix guard
-on|off|log on|off; /rix diag checks the whole AngelKnight + sword
-chain ON DISK (exists/size/first-chunk + TFNM refs + the v25 COLISION
-box) without loading anything.
-
-**Steal lengths**: ExpectID 5B (55 8B EC 6A FF) / GetID **6B** (55 8B
-EC 83 EC 0C - the sub esp,0xC is a 3-byte instruction ENDING at fn+5:
-a 5-byte steal would SPLIT it and desync the trampoline - the C3
-boundary check caught this before delivery) / ReadFull 5B / Read_t 5B.
-Patch = E9 rel32 (+1 NOP pad for the 6B), trampoline = stolen bytes +
-E9 to fn+stealLen, orig[8] buffer, per-detour len field. Install on
-the GAME THREAD (RixSgPumpTick from the pump hook, ~1 Hz, idempotent)
-gated by: Engine.dll loaded + PE TimeDateStamp 0x57733B19 + live
-prologue == signature. DLL_PROCESS_DETACH restores with the E9-landing
-identity check.
-
-**Verify: scripts/s100_verify.py 83/83 ALL PASS** - A: binary truth
-(build stamp, the 4 prologues, the crash instruction bytes 0x4CA0D
-8B 46 14 / 0x4CA13 8B 08, mismatch+throw path, GetID_t sret ABI +
-twin deref, ReadFullChunk->ExpectID call, GetPos_t layout, Read_t
-cursor advance, 177+13 xref census, 'RiX!' collides with no real ID).
-B: source 2.3-fase10 (constants == binary, per-length sigs 5/6/5/5,
-NOP pad, orig[8], hooks, install gates, pump-thread install, detach,
-commands, ini, S99 regression intact). C: detour math emulated +
-disassembled (patch = jmp hook + nops; trampoline = stolen bytes +
-jmp fn+len; every fn+len IS an instruction boundary; steals are
-position-independent). D: g++ -fsyntax-only 0 errors (winstub
-extended with WIN32_FILE_ATTRIBUTE_DATA/GetFileAttributesExA/
-GetFileAttributesA/FILETIME - sync rule). E: ini ships [guard]
-enabled=1 log=1 + doc block.
-RE passes: s100a..s100u in scripts/ (crash site, function RE, callees,
-caller map, boundaries, chunk IDs, team cross-checks, 0x309 chain,
-dictionary, GetInitData, statusbar, cursor readers, xrefs, dispatch).
-
-**Verify-bug lessons**: capstone op_str is lowercase ("0x3604c9c5" -
-compare lowercase or case-fold); a slice like data[a:a+5] ending
-mid-instruction (GetID_t ret 4 cut at 0x4C923) breaks tail checks -
-widen the window; MultiEdit sequential-application lesson bit AGAIN
-(edit 6 failed, edits 1-5 applied - re-read after EVERY batch).
-
-**Delivery**: RiXGames-FASE10-GUARD-S100.zip (src/rixgm.cpp +
-RiXGM.ini + LEEME-S100-INSTALAR.txt + scripts s100* + winstub +
-memory incl. the new DICCIONARIO-STREAMS.txt).
-**Acceptance**: A1 summon the AngelKnight boss and let it do the
-sword-rain: NO crash (the broken asset, if any, just fails to load -
-watch RiXGM.log "stream-guard: ... cursor invalido ... \"%s\"" lines
-naming the file); A2 /rix status shows "stream-guard=ON 4/4 hooks";
-A3 /rix diag from the channel screen - send me its lines; A4
-regression: F10/team selector/S89 chat/S97 panel all intact; A5 if a
-deflection fired, fix or delete the named file (that is the TRUE root
-asset repair).
-**Next**: in-game acceptance; if a deflection names the sword file,
-repair that .smc (the v25 COLISION edit) or re-extract it retail.
+## S100 — 2026-12-08 — THE 1085 TRANSPLANT: BullBase REPAIRED PROPERLY (v52)
+**User request**: "Necesito ayuda para reparar la cría Alistar y Blackstar...
+sacar el código base del engine y entitiesmp del 1085 y reparar la que está
+corrupta" + MEGA link to RIS_Ver190715_ver1085 (international client).
+
+**Work performed**:
+1. MEGA download mastered: key derivation (XOR halves), CTR IV, path-suffix
+   ranges (megajs-verified scheme); 2.11 GB zip fetched + decrypted
+   (md5 e34f7cdbd50e267550b6eeee124ad06b).
+2. Installer decoded as STOCK Inno Setup 5.4.2 (LZMA2, DiskSpanning, exefilter
+   5309); full Python extractor (inno_extract.py): setup.0 streams + slices +
+   data entries; extracted the whole 1085 Bin/ with SHA1-verified files.
+3. 1085 RE: full class-record map (BullBase/Alistar/Blackstar/Bull1/NpcBase),
+   component census (1506 ctor sites in 925, 1485 in 1085), the
+   pwParticleEmitter reference chain, engine walker/Obtain/ctor disassembly,
+   the EFNM decoder trick, the [npc+0x39B0] aura spawn code in the 925.
+4. THE FIX (v52, from the 1085 recipe): static CEntityComponent record in the
+   .exp2 tail + BullBase+0x18 pointer (pre-existing reloc) + count 1 + appended
+   reloc block. MD5 c079a1fd515b82aa5c9cb94e5adca897.
+5. Verification: static (all pre-flight + read-back) + unicorn 12/12 across 2
+   ASLR bases — walker resolution through BullBase and the full Alistar chain,
+   the REAL Alistar builder emulated with a faithful ctor stub, static record
+   coexistence, unknown-id NULL, retail crash reproduced, Obtain reaching the
+   class stock with "Classes\pwParticleEmitter.ecl".
+6. Memory: DICCIONARIO-ENTITIESMP-1085.txt (new), CACHE.md §14-15, LEARNING.md
+   section M, this entry, DICCIONARIO-SUMMON.txt S100.
+
+**Deliverable**: RiXGames-BULLBASE-REPAIR-v52-S100.zip (modified/created only):
+entitiesmp-v52 dll + LEEME-S100 + manifest + dictionaries + updated memory.
+
+**Open threads**: user in-game test (P1-P5 in LEEME-S100); optional deeper 1085
+re-integration (NpcBase 26-comps migration or moving bull models into NpcBase)
+is NOT needed for the repair — documented as future option only.
 
 ## S104 — 2026-12-09 — MONITORRIX v5: THE AUTO-MD5 SEARCHER (stale tables die here)
 **User request**: "Necesito que arregles una cosa. MonitorRix-v2. MD5:
@@ -2744,3 +1718,120 @@ record in this repo (presumably produced in an uncommitted session
 after S103) — label is "ACTUAL (post-v54)" until the user names it;
 option 8 re-scan on the user's Bin should confirm what else differs
 (md5-desconocidos.txt tells us).
+
+## S107 — 2026-12-10 — THE SLOT-FIELD DISLOCATION: root cause of BOTH Amelia bugs (spam crash + texture 158) + the 1085 client re-fetch + XFS container fully mapped
+**User request**: "actualiza y resuelve el entities" (after the MEGA client-1085
+download request: "demon amelia lanza error al spamear y que tambien no usa el
+texture 158").
+
+**Session findings (binary-proven chain)**:
+1. Fresh repo fetch (Golden Rule #1). STATE RECONSTRUCTION: the user's Bin
+   "ACTUAL" 27523ec4... IS the v58 real-class port (export
+   CNpcDaemonAmelia_DLLClass -> record 0x35A5D7C0 exactly as LEEME-S106
+   documents; .exp2 VSize 0x15289C; the portmap fn_new targets 0x9CE000+). The
+   v57/v58 binaries and their BUILD scripts never landed in git — only the
+   LEEMEs, manifests and portmap-v58.json survived (memory gap S105/S106).
+2. Crash history (MonitorRix informes): Dec 7/8 builds crashed 0xC0000005
+   (known fixed bugs); the HEAP CORRUPTION 0xC0000374 (ntdll+0xe6d13) exists
+   ONLY with 27523ec4 (twice: 5.4 s and 76.3 s sessions) -> the bug is in the
+   v58 port or its data.
+3. v58 port audit (all static, all PASS): import mapping 502/508 name-exact +
+   5 stubs + 1 newiat; records/aux/comps/props formats match native; relocs
+   complete (0 missing across stubptr/newiat/records/aux/comps/adapters/
+   props); class ids 0x192D/0x192E/0x1931 free (no native collision; the
+   engine tolerates cid dupes natively); EAT/geometry byte-exact vs docs.
+4. Format-compat 925 vs 1085: ANIM binary readers IDENTICAL (0x2C entry math,
+   same dispatch); TEX readers IDENTICAL (same 'TDAT' v3/v4 dispatch); CEntity
+   ctor/copyctor/Initialize field offsets IDENTICAL (23/50/1 write sites);
+   event structs (ENpcBaseDamage/Death, EDamageDiminution/TypeNet) IDENTICAL.
+   -> the data-file format theory died; the engine-side class layer is safe.
+5. THE ROOT CAUSE: the creature-slot field. The 1085 layout puts it at
+   [this+0x3920]; the ported closure references 0x3920 at 24 REAL instruction
+   sites (5 writes + 19 reads/cmps; the raw byte scan's 24 code-region hits
+   all confirmed by per-function linear disassembly using portmap fn_new/
+   fn_ends) and references 0x38AC ZERO times. The NATIVE 925 code references
+   [reg+0x38AC] at ~905 sites (the Alistar writes [esi+0x38AC],0x8E at
+   0x35155C74; the Watcher/UI/stats consumers read it). Two worlds, two
+   addresses, one logical field:
+     * the Cells UI icon loop (entitiesmp 0x34D460: 160x2 SetData_t loads at
+       startup) is slot-indexed by the value the natives see -> garbage slot
+       -> "Charged_<garbage>.tex" -> "no usa el texture 158";
+     * natives index creatures.dat/NpcData with the garbage slot -> OOB
+       reads -> corrupt pointers/sizes -> heap corruption 0xC0000374 that
+       piles up per summon ("error al spamear").
+6. THE FIX (v59, entitiesmp-v59-SLOT-UNIFY.dll, md5 b6fc815fa69852da8e3ae-
+   c6c6ec8bc): redirect all 24 disp32 sites 0x3920 -> 0x38AC (same length,
+   zero code shifts; the offset 0x38AC is unused by the closure and inside
+   the family's own 0x3AC8 allocation) + clamp the 4 non-158 slot writes
+   (0xB3/0xB6 = 1085 slots 179/182, out of range for the 925's 160-block
+   creatures.dat) to 0x9E (158) + recompute the PE checksum. 54 bytes total.
+7. VERIFICATION (Golden Rule #6): static 11/11 (byte-diff exact: 48 disp
+   bytes + 4 imm + checksum, zero unexpected; 0 remaining [0x3920] sites; 24
+   new [0x38AC] sites; 5 slot writes all = 158; SizeOfImage/sections/relocs
+   316,616/exports 7054/amelia record intact; checksum verifies) + runtime
+   10/10 (unicorn at bases 0x35000000 and 0x35120000 with relocs applied and
+   a stubbed IAT: all 5 family initializes write [this+0x38AC]=158 and leave
+   [this+0x3920]=0).
+8. THE 1085 CLIENT (for the real Amelia files): MEGA re-downloaded (2110 MB,
+   md5 e34f7cdbd50e267550b6eeee124ad06b matches S100), Inno re-extraction
+   72/72 + STREAMING extraction of the big data entries (rakion.xfs
+   2,039,824,384 B sha1-verified; 868_bin/classes/datasetup.xfs; the new
+   s107_streaming extractor avoids the 4 GB-RAM OOM).
+9. XFS/SolFS CRACK ADVANCE (the real model/icons/sounds live inside):
+   the container is NOT whole-file encrypted — it is an EldoS SolFS storage:
+   page 0 super (magic 0x574E000C 'NW'), 4096-B pages {tag, page_no, a, prev},
+   page 1 = plaintext UTF-16 banner "SolFS for Windows", tags 0x20 (17 dir
+   pages), 0x21 (root dir page 3), 0x22 (data pages), 0x2B (65), ~498004
+   pages total; page CONTENT is encrypted (high entropy) + a per-page 16-B
+   blob at +0x20 (key/IV material). The engine mount core = 0x36212AD0: calls
+   parser 0x3620FF20 (SOLFS structure parse SUCCEEDS in emulation), then the
+   post-parse 0x362115A0 -> 0x362111E0 chain fails 4x -> error -8; the
+   block-cipher primitives 0x36215B00.. never fire on the mount path. slot1
+   (OPEN, 0x361CA3D0) installs a SHA-256-IV-looking state to the global
+   0x364692F8 (the "runtime key buffer", rep movsd at 0x361F8E10) and
+   validates OK; 0x364692F8 is in the .data BSS tail (zeros on real load).
+   The emulated slot4 fails AFTER the parse — the remaining unknown is the
+   post-parse decrypt layer (0x362111E0 chain). Everything mapped and saved
+   in DICCIONARIO-XFS-1085.txt for the next session.
+10. Memory-gap repair: S105/S106 WORKLOG entries backfilled below (their
+    binaries/scripts were never committed — only LEEMEs/manifests/portmap).
+
+**Deliverable**: RiXGames-DEMON-AMELIA-v59-SLOT-UNIFY-S107.zip (modified/
+created only): entitiesmp-v59-SLOT-UNIFY.dll, LEEME-S107-INSTALAR.txt,
+TABLA-MD5-versiones.txt, DICCIONARIO-DEMON-AMELIA.txt (S107 addendum),
+DICCIONARIO-XFS-1085.txt (new), the updated memory sets (LEARNING/WORKLOG/
+CACHE at root AND memory/), and the s107 tooling scripts.
+
+**Acceptance (user)**: P1 no more 0xC0000374 (watch with MonitorRix); P2
+inventory OK; P3 summon OK; P4 the cells bar NOW actually queries texture
+158 (placeholder = Alistar art until the XFS crack delivers the real 182
+icons); P5 spam-summon no longer corrupts; P6 full-round cycles.
+
+**Open threads**: (1) the XFS post-parse decrypt (0x362111E0) — one focused
+session away from dumping the whole Rakion.xfs (real Amelia model, textures,
+sounds, the true cell icons); (2) after extraction: convert/verify the 1085
+files against the 925 parsers (readers verified IDENTICAL this session) and
+ship the real charged_158/uncharged_158.tex.
+
+## S105 (backfill 2026-12-09) — the summon-crash fix (v57) — from LEEME-S105
+v57 fixed the 0xC0000005 at summon on the ALIAS build: (1) the model
+component id was 0x192E0A (invented) while the Alistar machinery asks
+SetSkaModel(0x5340A) — id fixed to 0x5340A; (2) the aux handler entry was
+copied half (8 of 16 bytes) leaving the function NULL — full entry
+{event 1, origin -1, fn 0x35155E20, binder} restored. md5 758a4193fe4a...
+The binary and build scripts were never committed (memory gap).
+
+## S106 (backfill 2026-12-09) — the real 1085-class port (v58) — from LEEME-S106
+v58 transplanted the FULL 1085 family: CNpcDaemonAmelia (0x192E) +
+CNpcDaemonAmeliaBase (0x192D, 53 handlers) + CNpcDaemonAmeliaAttribute
+(0x1931) + the 1085 CNpcBase (0x44D, 155 handlers, 26 components, 56 props)
+with the 1085 object layout (sizeof 0x3AC8), 5,468 functions rewritten,
+12,288 import calls, 4 adapter vtables; event-1 loads the model BY PATH;
+sounds by path. Export record moved to 0x35A5D7C0. One new import
+(Engine!GetRoundState); 4 1085-only imports stubbed at 0x35A40CA0.
+Verification was emulation-only (22/22 + loader check). md5 1b2f5a5a... (the
+shipped user build later diverged: the Bin ACTUAL 27523ec4 = this port, no
+build record). The v58 binary/build scripts were never committed — only
+portmap-v58.json, LEEMEs and manifests. S107 then found the slot-field
+dislocation defect described above (the 1085-layout [0x3920] vs the 925
+[0x38AC]) and fixed it as v59.

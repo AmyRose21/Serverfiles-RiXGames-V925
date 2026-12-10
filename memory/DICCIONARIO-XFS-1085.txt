@@ -1,0 +1,120 @@
+===============================================================================
+ DICCIONARIO-XFS-1085.txt — Rakion 1085 "Rakion.xfs" (NyxWrapper / EldoS SolFS)
+ Session S107 (2026-12-10) — everything identified, byte-precise (Golden Rule #10)
+===============================================================================
+ GOAL OF THIS DICTIONARY: the encrypted-content crack of the 1085's Rakion.xfs,
+ which holds the REAL Demon Amelia assets (Amelia_demon.SMC + .tex/.anim deps,
+ the true cell icons charged_182/uncharged_182.tex, the Demon_Amelia sounds).
+ The user's complaints "no usa el texture 158" (and the placeholder Alistar
+ art) end when these files are extracted and converted.
+
+-------------------------------------------------------------------------------
+ 1. THE FILE + WHERE WE GOT IT (re-created this session, all verified)
+-------------------------------------------------------------------------------
+ MEGA installer: RIS_Ver190715_ver1085.zip (2,110,374,307 B, md5
+   e34f7cdbd50e267550b6eeee124ad06b — same as S100). Downloader:
+   scripts/mega_parallel_dl.py (proven; ~20 min, resumable).
+ Inno extraction: scripts/s107_inno_extract.py (72/72 Bin files, SHA1-OK) and
+   scripts/s107_extract_xfs_entries.py — STREAMING (memory-safe: the naive
+   in-memory path OOMs a 4 GB sandbox; the streamer feeds LZMA2 piecewise).
+   Extracted: game1085/Rakion.xfs 2,039,824,384 B (sha1 OK),
+   rakion0.xfs 896 B, fetch/868_bin.xfs 7,370,207 B, 868_classes.xfs 73,728 B,
+   868_datasetup.xfs 1,970,176 B, fetch/texturessv.xfs (0 B — empty upstream).
+ 1085 Bin (for RE): game1085/Bin/engine.dll md5 8f11f809bda29b81c4373d56900c0476,
+   entitiesmp.dll 8cd7b5f16bc4275d02dfc3971defdb7f (matches S101 docs).
+
+-------------------------------------------------------------------------------
+ 2. CONTAINER STRUCTURE (measured; the S106 "whole-file encrypted" read was
+    only true for the page CONTENT, not the headers)
+-------------------------------------------------------------------------------
+ Page size 4096; 498,004 pages. Each page:
+   +0x00 u32 tag       (page type: 0x20=dir/leaf, 0x21=root-dir, 0x22=data,
+                        0x2B=?; page 0 super = 0x574E000C, page 1 = 0x574E)
+   +0x04 u32 page_no   (sequential 1..N; equals offset/4096)
+   +0x08 u32 a         (0 on most)
+   +0x0C u32 prev      (linked-page chain)
+   +0x10 u32, +0x14 u32, +0x18 u32 (counters/links)
+   +0x20 16 BYTES      (per-page key/IV material — unique per page)
+   +0x30..0xFFF        ENCRYPTED CONTENT (high entropy) on pages 2+
+ PAGE 0 (super, 512 B used): magic 0x574E000C + wide-tag words (0x20/0x21/0x22
+   patterns) — the SolFS superblock.
+ PAGE 1: PLAINTEXT UTF-16LE banner "...\r\nSolFS for Windows" (EldoS Solid
+   File System — statically linked into the 1085 Engine.dll, evaluation-
+   version strings present: "You are using evaluation version of EldoS Solid
+   File System").
+ PAGE 2 (tag 0x20): dir page; PAGE 3 (tag 0x21): the ROOT dir page (content
+   encrypted; parse target). Tag census (first 60k pages): 0x22 = 59,886,
+   0x20 = 17, 0x21 = 1, 0x2B = 65.
+ The file's raw bytes at 0x1000000+ are mostly 0x2200-word padding regions —
+ do not trust spot samples; use the page-census script pattern from S107.
+
+-------------------------------------------------------------------------------
+ 3. THE ENGINE'S READ PATH (1085 Engine.dll, all proven by emulation)
+-------------------------------------------------------------------------------
+ Device vtable 0x36301C58:
+   slot[1]  0x361CA3D0  OPEN (derivation+validation): hardcoded seeds on the
+     stack (23 dwords @ebp-0x6C + ~50 dwords @ebp-0x15C — THE key material is
+     IN THE ENGINE), SHA-256+HMAC chain, installs a SHA-256-IV-shaped state
+     (rep movsd at 0x361F8E10) to the GLOBAL 0x364692F8 ("runtime key
+     buffer", 32 bytes; sits in the .data BSS tail — zeros in the raw file),
+     opens the file (handle at this+8). RETURNS 1 = validation PASSED in
+     emulation (harness: s107_fullread_emul.py).
+   slot[4]  0x361C96F0  REAL open wrapper: W2A-converts 2 path args (arg1 +
+     arg4), arg5 = a length (x2), arg6 = a BOOL FLAG THAT MUST BE NONZERO
+     (the S106 harness passed 0 -> early bail; fixed this session).
+     Calls 0x361FAA80 -> arg-shuffler -> 0x36212AD0 = THE MOUNT CORE.
+   slot[10] 0x361C9960  READ -> [this+4] cachemgr -> 0x361FAE70 ->
+     0x36200440 block-cache reader (locks 0x36201730/60, fetch 0x36206570,
+     "decrypt inside").
+ MOUNT CORE 0x36212AD0 (RVA 0x212AD0): calls parser 0x3620FF20(stream,out,1);
+   parser -> 0x36214D00 (builds the 0x4C-byte parse object: two 0x36200c30
+   allocs; returns 0 on alloc fail -> -19), success-path calls 0x36200F20
+   (stream reader: al=[obj+0xC] flag etc.) -> returns to mount; mount then
+   0x362115A0 -> 0x362111E0 (the POST-PARSE layer) which FAILS (returns 0),
+   then 0x362102A0 also 0 -> RETRY LOOP 4x (reads page 3 four times) ->
+   returns ERROR -8 (probe-verified: parser_ret=0 OK, mount_ret=-8, esi=0x10).
+ THE BLOCK CIPHER candidates 0x36215B00/0x36215B60/0x36215B90/0x36215C40
+   NEVER FIRE on the mount path (hooked, 0 hits) — the decrypt is elsewhere
+   (the 0x362111E0 chain or 0x362067A0/0x36206570 zone).
+ Cipher-adjacent globals: 0x364692F8 (the 32-B state; first dword
+   0x6A09E667 = SHA-256 IV word after slot1); readers at 0x362077A2,
+   0x362078A2, 0x36207A70, 0x362082A0, 0x36208370, 0x36211DF6, 0x36212096,
+   0x362121B1, 0x36212571 (this one: test eax,eax; je error — the "key
+   present" gate); the copy-site pair 0x361FAFEB/0x361FC38B (lea edi,[eax+8];
+   mov esi,0x364692F8).
+ THE 8x256-DWORD TABLES 0x362FE9D0..0x363005D0 = the standard AES S-box
+   repeated (the T-table AES code is DEAD — 0 refs; do not chase it).
+
+-------------------------------------------------------------------------------
+ 4. THE EMULATION HARNESS (working, re-runnable)
+-------------------------------------------------------------------------------
+ scripts/s107_fullread_emul.py = the S106 fullread with:
+   - XFS/ENG paths now pointing at game1085/;
+   - the slot4 arg6 fix (1, not 0);
+   - probes: KEYGLOBAL-WRITE watcher (0x364692F8..18), KEY-INSTALL dump at
+     0x361F8E0A/0x361F8E10, READ-CTX args at 0x361FCB10, page-buffer state
+     at parser entry, mount-trace (pc,eax) over 9 mount zones, RETPROBE
+     (parser/mount returns).
+ KNOWN STATE after S107: OPEN validates; slot4's mount parses the SolFS
+ structure OK and dies in the post-parse decrypt layer (-8 after 4 tries);
+ the READ produces zeros because the mount never completed.
+ NEXT SESSION PLAN: (1) disassemble 0x362111E0 + 0x362102A0 + 0x362067A0
+ (the 11-arg "read into cache" call) in the 1085 engine; (2) find where the
+ page content transform is applied (the 16-B blob at page+0x20 is likely the
+ per-page key/IV — try deriving with the 0x364692F8 state); (3) once one page
+ decrypts to a valid SolFS entry (UTF-16 names), dump the whole file table
+ and extract the Amelia set; (4) convert to the 925 formats (parsers are
+ IDENTICAL between builds — verified S107 — so most files need NO conversion;
+ only verify TVER/chunk versions).
+
+-------------------------------------------------------------------------------
+ 5. THE SMALL CONTAINERS (for completeness)
+-------------------------------------------------------------------------------
+ fetch/868_bin.xfs: 'Ttp\0HP\0' + zlib streams of PE files (a bin-updates
+   container — NOT models; plain, no cipher).
+ fetch/868_classes.xfs / 868_datasetup.xfs: NW-encrypted (magic 0x574E000C,
+   (byte,0x00) word patterns) — same content cipher as Rakion.xfs pages.
+ rakion0.xfs (896 B): NW-encrypted; tiny — a good FIRST TARGET to validate a
+   candidate content cipher before attacking the 2 GB file.
+ NyxLauncherEnc.xfs (829 B): NOT encrypted — 12-byte header + zlib (S106).
+===============================================================================

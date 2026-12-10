@@ -733,341 +733,60 @@
    is copied RAW, only the prefix match is case-insensitive). Extract
    verbatim, strip markers, trust the block's own declarations.
 
-## S90 lessons (FASE 4: the GM panel)
-1. **Answer the architecture doubt before building the feature.** The
-   user assumed negative-effect commands need the DLL on the TARGET
-   ("verdad?"). Wrong in a way that changes design: moderation is a
-   SERVER action — the target never needs anything, the sender needs
-   ACCOUNT authority. Writing this into the source header + LEEME +
-   CACHE means the next session can never re-derive it wrong.
-2. **Ship empty, not invented.** The v925 server has no /kick //ban by
-   chat. Shipping the moderation buttons with made-up syntax would LOOK
-   functional and silently do nothing (the exact "log says ok, game
-   silent" trap of S87). Empty templates + a clear "sin plantilla"
-   status + the server-truth table in the ini = honest UI: the panel is
-   ready for commands that do not exist yet, and never lies about them.
-3. **An external Win32 trainer window beats an in-game overlay when the
-   renderer is unreversed.** ImGui-style overlays need a DX hook on a
-   surface we never RE'd; a WS_EX_TOPMOST window on our own thread
-   works identically in lobby/room/match, touches zero game code paths,
-   and fails soft (RegisterClass/CreateWindow FAIL -> panel off, game
-   unaffected). Trade-off to document: exclusive fullscreen = focus
-   loss (device-lost); windowed/borderless is fine.
-4. **The thread rules from S89 scale to GUI threads unchanged.** The
-   panel thread obeys the hotkey-thread discipline: never paint game
-   UI, cross-thread window control goes through the message queue
-   (PostMessage WM_APP+n), sends ride the proven router. New rule
-   discovered while wiring /rix panel: the free-command EDIT must
-   REFUSE /rix-prefixed lines — the local console's replies paint game
-   UI and are chat-thread-only, so "convenience routing" there would
-   reintroduce the exact race the discipline exists to prevent.
-5. **BS_GROUPBOX is the dark-theme trap.** Group-box label backgrounds
-   are drawn with WM_CTLCOLORBTN (not colorable without owner-draw):
-   on a dark panel they show white corners. Plain SS_LEFT section
-   labels give the same structure with full WM_CTLCOLORSTATIC control.
-   Also: control tables + symbolic #define ids + a verify-script
-   cross-check (every case has a table row; ids unique; bounds fit)
-   turn layout bugs into compile-adjacent failures.
-6. **Test buttons should prove the WIRING, not the engine.** The panel
-   test button uses pure MessageBoxA (thread-safe by Win32 contract)
-   instead of the engine's InfoMessage: from the GUI thread we want to
-   prove the button dispatch works, not re-test engine display (that
-   is /rix test T2, which already runs on the game thread where it
-   belongs).
-## S92 lessons (2026-12-07) — FASE 6 summon engine patch
-1. **The fastest way to find a gameplay gate: follow the INPUT, not the
-   spawn.** Three dead ends this session: vtable xrefs of
-   ReportUseInvalidCreature (zero callers — dead code), SummonCreature
-   internal callers (only the Puppeteer), and ESpawnNpc ctor callers
-   (DLL wrappers). The winning path was the exported input handler
-   ButtonsActions@CPlayer -> button bit test -> GetGameType. Lesson:
-   enumerate the EXPORTED entity methods that receive CPlayerAction and
-   read the action-bit tests; the gates sit right before the dispatch.
-2. **GAMETYPE lives at FieldInfo+0x131, NOT +0x138.** The ctor writes
-   word[+0x138]=1 and the code-42 handler writes msg[3]->+0x138, which
-   misled the first pass. Always disassemble the actual GETTER
-   (GetGameType@FieldInfo = movzx eax,[ecx+0x131]) before trusting
-   constructor writes as the canonical field.
-3. **Event id 0x19A0002 (EChangeStart) is BOTH an event and a state
-   id.** Serious Engine FSM: SendEvent(EChangeStart,1) transitions the
-   player into the ChangeStart state. The .data table at 0x35641500
-   (id -> ctor wrapper) is the NETWORK-SERIALIZATION table, not the
-   state-handler table — do not confuse them.
-4. **[player+0x3034] is a SPEED-BOOST flag** (read by GetMoveSpeed/
-   GetAttackSpeed), not a summon flag. A gate writing it in Main
-   looked summon-related; the readers disproved it. ALWAYS check the
-   readers of a flag before deciding its meaning.
-5. **The "Forbid Creature" room checkbox is UI-only on RiX**: room
-   record[262], read by exactly 4 movzx sites (all MakingRoom/
-   ChangeRule UI), never by the engine; the C# server ignores
-   record[261..265] (they are stored and echoed raw). The REAL no-
-   creature enforcement is GAMETYPE 9 (Zombie Hunt mode = the mode the
-   client calls "sin criaturas").
-6. **The RiX C# server never sends client RX codes 41/42** (its opcode
-   set is 2,3,4,14,38,55,56,62,65,66,84,132,161,164,303,336,354,65534)
-   — the 274-byte field-info message is a legacy v925 path. On RiX the
-   GAMETYPE reaches the engine via the op-65 room record + the
-   0x42C3EF copy family. When a client handler exists for a code the
-   server never sends, check the alternate data path before assuming
-   the flow is dead.
-7. **Patch discipline that paid off**: sig-verify the ORIGINAL bytes at
-   the patch site before writing (the s92_patch.py gate sig), compute
-   the expected call rel32 instead of hand-copying hex (two verify
-   asserts failed on hand-written hex — the machine-computed value was
-   right), and assert the FULL diff surface (exactly 2 bytes) plus
-   revert-to-original-MD5. The 22-site census + "others untouched"
-   check guarantees the patch did not nick a zombie-behavior gate.
-8. **Patcher bug pattern**: slicing a signature with the wrong start
-   offset (GATE_OFF-10 vs GATE_OFF-8) fails the sig check even when
-   the bytes are present — align the slice to the instruction you
-   documented (call starts 8 bytes before the je: 5 call + 3 cmp).
+## M. S100 — THE 1085 TRANSPLANT SESSION (2026-12-08)
 
-## S93 lessons (FASE 6b — backfill)
-1. **Stage scripts run at room start**: the Switch[condition=start]
-   fires once ~3 s in and its Cell1..3_Clear linktriggers execute
-   'set cell slot=N class=none' which DELETES the local player's
-   creature slots. That is why creatures "disappear" in basic stage
-   mode and easy/normal chaos, while battle rooms never clear them.
-2. **class=none is the delete primitive**: the 'set cell' executor
-   (0x352E8B90) vacates CellInfo (player+0x27D4, stride 0x1C) — name
-   emptied, level 0, class none. Neutralizing the executor (ret 0xC
-   = its own epilogue) keeps the equipped slots alive all stage; the
-   cost is that gift triggers can't gift either (accepted).
-3. **The room-creation dialog default is CODE, not data**: the reset
-   writes al(=0) to handler+0x45A9 (record[261]); changing the default
-   to 3 is a 17-byte code rewrite, not an ini/registry value.
-
-## S94 lessons (FASE 6c — runtime GM-only patches)
-1. **A patched FILE is a public hack**: anything baked into
-   entitiesmp.dll / rix.exe works for ANYONE the file is given to.
-   The GM-only vehicle is the DLL only the GM carries (RiXGM in the
-   Buddy2.dll slot). Same bytes, radically different distribution
-   semantics — the user was right to stop the file-patch line.
-2. **The cleanest "hack for GM" = runtime byte patches from the GM
-   DLL**: sig-gate (stock bytes expected), ALREADY-detection (report
-   file-level patches and leave them), VirtualProtect+FlushInstruction
-   Cache write, identity-checked restore on detach. All discipline
-   already existed for detours — the runtime patcher is just a
-   detour that writes bytes instead of a jmp.
-3. **RVA vs absolute**: entitiesmp writes carry no absolute VAs, so
-   they are rebased-safe; the rix.exe 17-byte rewrite embeds
-   0x6AA49C, so it must be host-base gated (mapped 0x400000) exactly
-   like the detours.
-4. **Memory updates are part of the deliverable**: S93 shipped files
-   but never updated WORKLOG/CACHE/LEARNING — found and backfilled in
-   S94. The memory files are the project's continuity; a session that
-   skips them loses its own record.
-
-## S95 lessons (FASE 7a — the spawn SEH + live options)
-
-1. THE BIGGEST TRAP OF THE WHOLE PROJECT: a "by value" class parameter
-   in a thiscall we call through a typedef. CTString is ONE char*
-   wide — MSVC pushes it as a single dword. When our source declares
-   `void* cls[1]` and passes `cls`, C decays the array to &cls[0] and
-   the compiler happily converts void**→void*: the engine then treated
-   a STACK ADDRESS as a char* filename. Lesson: for every engine call,
-   verify the convention against the RETAIL CALL SITE, not the
-   prototype alone — and assert the exact expression (`cls[0]`, never
-   `cls`) in the verify script (A10 checks do exactly this).
-2. CONSUME semantics exist: CreateEventCreature StringFree()s the
-   caller's CTString (both retail sites leave the sret temp on the
-   stack and never dtor). Read the WHOLE callee body before deciding
-   ownership — the StringFree at 0x36122206 on [ebp+0xc] (the arg!)
-   was visible in the first disassembly pass and would have prevented
-   the (latent) double-free too.
-3. cdecl-sret idiom for CTString returns: push dummy; mov eax,esp;
-   push args; push eax; call; add esp,8 — the 4-byte temp stays on the
-   stack and becomes the next call's by-value argument. Recognize
-   `51 / 8B C4 / 51 / 50 / E8 / 83 C4 08` on sight.
-4. The "_t" suffix in Serious Engine = THROWING function (C++ throw =
-   SEH 0xE06D7363 — our __except catches it like any fault). Any
-   failure inside Obtain_t surfaces as our generic "SEH dentro del
-   motor": log the slot/cls string BEFORE the call so the log shows
-   what name was attempted.
-5. One op queue, one runner: patching code bytes or FieldInfo from the
-   GUI thread races the game thread executing those bytes. The pump
-   detour IS the game thread — drain every mutation through it
-   (InterlockedExchange-packed ops, one per frame). The same pattern
-   now serves spawns, toggles, mode writes and the forced limit.
-6. FieldInfo has TWO record layouts: the op-65 in-room record (258B:
-   Mode@256, Kind@257) and the room-LIST record (266B: Mode@253,
-   Kind@260, cosmetic tail@261..265). The old §4 mapping mixed them.
-   Server C# decomp (RoomRuleOptions925) is the ground truth for the
-   wire; the client parser (0x417B60) is the ground truth for FI.
-7. Cosmetic vs functional: a UI field with ZERO engine readers and no
-   server modeling (creature limit, ForbidCreature, UsePotion at
-   FI+0x135/136/137) is a DISPLAY value. The census (byte-op scan for
-   [reg+disp] readers) is cheap and settles it — run it before
-   promising behavior changes.
-8. GAMETYPE is a local byte with LOCAL effects (22 gate sites): writing
-   FI+0x131 (+0x138=1) switches THIS client's behavior instantly
-   (radar, summon gates, round flow) without any server round-trip —
-   the exact "hack pero para GM" shape the user wants. The server
-   keeps its own copy for scoring; a mismatch is display-only.
-
-## S96 — lessons (2026-12-08)
-1. A crash report from the USER is gold: the WER offset (Engine.dll
-   +0x145970) pinned the faulting instruction exactly; from there the
-   containing export + the walk logic gave the root cause in one pass.
-   Always ask the user for the crash dialog details.
-2. The Rakion entity-class component system: every *_DLLClass carries
-   {array of 0x18B CEntityComponent, count, parent}; nodes are built at
-   DLL load by per-node static-init thunks; lookups walk the PARENT
-   chain (ComponentForTypeAndID). A broken (NULL,count>0) class kills
-   the whole subtree on any component miss. Scan ALL classes for the
-   pattern to prove uniqueness before patching.
-3. A "count=0" fix is the minimal safe repair when the missing
-   components are unrecoverable: the walk skips the class and resolves
-   in the grandparent — behavior equals any working sibling chain
-   (Taurus proof).
-4. Record buffers live INSIDE UI singletons (room record at room-UI
-   +0x44A4); find the rep movsd / memcpy to learn both the source
-   layout and the destination mirror in one shot. The op-65 wire
-   record and the room-UI record are DIFFERENT layouts — never
-   cross-label them.
-5. Terminal renders can eat "[x" sequences; hex-verify before
-   "repairing" source. Do RVA arithmetic in the patch table, not in
-   comments (0x635AC0+0x18 = 0x635AD8 — the first draft shipped
-   0x635AB8 and the verify gate caught it: ALWAYS run the verify).
-
-## S97 — lessons (2026-12-08)
-1. "The GM tool cannot solve this" can be ARCHITECTURALLY true: when the
-   defect fires in every client that merely WITNESSES an entity (the 0x309
-   broadcast creates NPCs locally everywhere), a GM-only runtime patch
-   protects one machine. Crash fixes are not cheat features - they belong
-   in the FILE everyone runs. Ask "who executes the broken code?" before
-   choosing runtime-vs-file.
-2. Verify the fix vehicle matches the blast radius: features = RiXGM
-   runtime (GM-only), factory defects = file patch (everyone). The S94
-   rule was about FEATURES, not defects.
-3. A "count 2 -> 0" repair is only faithful if the lost entries are
-   UNRECOVERABLE - prove it: scan for orphan ctor-thunk nodes (built but
-   unreferenced) and check they are not the missing ones; then show a
-   sibling class that ships count=0 from the factory and works (Taurus
-   proof) so the repair equals a working pattern, not a new invention.
-4. A byte-patch assertion must expect the ACTUAL diff, not the diff you
-   imagine: writing 00 00 00 00 over 02 00 00 00 changes exactly ONE
-   byte. The first assert (4 bytes) failed on a correct patch.
-5. RVA/VA typos are invisible to split verification: s96_verify checked
-   the source string "0x14F61" AND the binary at 0x574F61 in separate
-   checks - both passed while the shipped patch pointed 0x30000 too low
-   and silently SKIPped forever (default OFF hid it). ALWAYS add a
-   cross-check that table RVA == documented VA - image base, per entry.
-6. When a sandbox reset loses your tooling, rebuild the tools FIRST and
-   re-derive the baseline: the stock v48 was recoverable from the shipped
-   v49 because the S92 patch was a documented 2-byte bijection; the
-   winstub was rebuilt from the source's own API usage (grep the API
-   names, declare them, iterate until -fsyntax-only exits 0).
-7. Panel "menus" in pure Win32 without new dependencies: nav rail =
-   owner-draw buttons + ShowWindow page switching (no WC_TABCONTROL, no
-   comctl6 manifest), flat inputs = borderless EDIT + parent-painted
-   FrameRect, modern dark theme = WM_PAINT bands + WM_CTLCOLORSTATIC
-   per-id colors + WM_DRAWITEM category colors. Zero new imports.
-8. Control-id arithmetic (BASE+n) is how range cases work, but it
-   silently CLASHES with other defines (FORCEL3+1 == KIND0). Enumerate
-   the whole id space before adding buttons; the verify's uniqueness
-   check must resolve symbols AND ranges.
-9. Segoe UI renders on modern Windows and the font mapper falls back on
-   old ones - safe modern look with zero shipping cost.
-
-## S98 lessons (2026-12-08)
-1. "SE BUG Y SE SALE" was a FEATURE, not a bug: every NPC has a class
-   lifetime; cell (shop) creatures ship short ones. When a user reports
-   "the creature leaves after a while", grep for the disappear EVENT
-   first (ENpcDisappear) and xref its senders — that found the lifetime
-   tick in one pass after the pool/opcode theories died (0x306/0x308
-   have NO senders — never assume an opcode family without a sender
-   census).
-2. The user's "base 8000" hint was literal protocol knowledge: item id
-   = slot + 0x1F40. When the user gives you an ID convention, census
-   the constant (0x1F40 had only 6 sites in 2 binaries) — it maps the
-   whole subsystem in minutes.
-3. A feature that exists but is invisible (the S95 slot<->item
-   normalization) still generates bug reports. Ship the VISIBILITY:
-   echo both formats in every report/help/ini comment.
-4. Verify-script hygiene (repeat offenders): hand-typed E8 rel32 hex
-   is always wrong — compute targets in code; modrm /r bytes must be
-   derived from the operands (fsub [esi] = D8 /6 A6, not 86); regex
-   byte extraction needs a lookahead so "0x116" does not inject 0x11;
-   control-table regexes must accept wrapped rows (`,\n` separators).
-5. The vtable numbering of CRakionWorldNet mirrors the wire opcodes
-   (vt[166]/vt[167] handle ops 166/167) — a free Rosetta stone for any
-   unknown op: read the vt slot.
-6. IsLocalEntity gates owner-side lifecycle: fixing state on the OWNER
-   (creator) client is enough to change behavior for everyone (events
-   propagate) — the core architectural fact that keeps all RiXGM fixes
-   GM-only.
-
-### Session S99 — the team selector (2026-12-08)
-
-1. **The team byte is a SEAT, not an enum.** +0x26C stores the owner's
-   SEAT number (0-9 red, 10-19 blue) and "gray" is simply the first
-   value outside both ranges (0x14, assigned by CreateMapNpc H!=0).
-   This is why IsEnemy is a single byte compare and why team
-   protection falls out of range checks — and why any invented value
-   >= 0x15 would corrupt the kind-2 pool DEREG
-   (dec[sess+0x294D+team] on a 20-byte array). Always derive team
-   values from REAL seat numbers, never invent them.
-2. **The 0x309 inner payload already carries the team** (GetInitData
-   writes +0x26C for kind-3 npcs; ApplyInitData reads it back). The
-   cheapest replication mechanism is the one the game already ships:
-   set the state locally BEFORE serialize and the peers follow. The
-   same principle the S98 eternal-life fix used — and the reason both
-   fixes needed zero wire-protocol changes.
-3. **Outer vs inner serialization matters**: GetCreateInfo's FIRST
-   byte is NOT the team for map npcs (it is GetBossSlotNumber; the RX
-   ignores it) — the authoritative copy is the inner one. Read the
-   consumer (ApplyInitData) before believing the producer's layout.
-4. **A crash hunt without a WER is a census job**: with no module
-  +offset, walk every reader of the suspect field and prove each one
-   safe/unsafe on paper (ClearNpcID, GetEntity, SetEAttackHitEvent,
-   TestSkaModel, HandleMsgEvent — all verified). If everything is
-   safe for the values you write, ship the feature and ask for the
-   WER if the crash survives. Do not guess a patch for an unlocated
-   crash.
-5. Verify-script hygiene (S99 additions): never hand-type expected
-   bytes from a disassembly LISTING — dump the real bytes with a
-   helper and paste them (4 of 16 binary checks were typo'd until I
-   re-dumped); MultiEdit batches are NOT atomic in practice — a
-   failed batch can leave earlier edits applied, so re-read the file
-   after every failure; census control IDs before adding one (3026
-   was already taken by page 3 — use 3027+).
-6. Panel layout invariant (S97/S99): the status band starts at
-   y=516; every page must keep its controls at y+h <= 510. The
-   layout is hand-maintained — add a layout check to the verify
-   suite (B25) so future sessions cannot silently overlap it.
-
---- S100 (stream guard) lessons ---
-7. Detour steal lengths are PER FUNCTION, never a constant: verify
-   with capstone that fn+stealLen IS an instruction boundary before
-   writing the signature. GetID_t's `sub esp,0xC` (83 EC 0C) is a
-   3-byte instruction ending at fn+5 - the natural "5-byte steal"
-   SPLITS it, the trampoline would execute `sub esp,<E9>` and
-   desync the entire stack. The C3 boundary check in s100_verify
-   caught it pre-delivery; make it a permanent template check for
-   every future .text detour (S89's 8-byte chat steals passed it,
-   but that was luck of the prologues, not a rule).
-8. A verify script must derive its EXPECTED bytes from the binary
-   with a dump helper first (s100u), never from reading a disasm
-   listing; and capstone's op_str is lowercase - fold case in
-   comparisons. Slices ending mid-instruction (GetID_t's ret 4 cut
-   by a 1-byte-short window) silently break tail checks - always
-   widen the window past the ret.
-9. Windows Event 1000 "offset" = the faulting module's RVA. To
-   weaponize it: confirm the module MD5 matches the copy you can
-   analyze (MonitorRix captures the Bin MD5s), then RVA->section->
-   function via the PE map, then disassemble a window. 0x4CA13 took
-   3 scripts (a: section+window, b: function start scan, c: callees)
-   and the ENTIRE crash class fell out of one instruction.
-10. The cleanest "fix a crash in code you cannot recompile" is not
-    to patch the crash site - it is to make the crashing path
-    reachable-but-safe: pre-validate the pointer and feed the
-    original code an input that takes its OWN error path (here: a
-    chunk ID that matches nothing -> the stock ThrowF_t). The
-    engine's exception machinery then does the unwinding for you,
-    exactly as designed for corrupt files. Zero files touched, MD5s
-    intact, and the log names the true broken asset for the real
-    repair afterwards.
+1. **The v51 fallback was structurally incomplete.** v51 (BullBase count 2→0)
+   stops the crash but the bull family still lacks its ONE real component:
+   pwParticleEmitter (class id 0x4A301). The 1085 proof: NpcBullBase has exactly
+   {3, 0x4A301, pwParticleEmitter.ecl}. With v51, CreateEntity(0x4A301) can
+   return NULL (the class loads only if another of its 13 declarer classes
+   spawned first) and the code writes [NULL+0x134] — a latent crash that the
+   v51 test session masked (projectiles pre-loaded the class). v52 declares the
+   component on BullBase exactly like 1085.
+2. **Rakion component IDs are class-scoped**: id = (class_id << 8) | seq
+   (0x5340A = Alistar 0x534 seq 0x0A; 0x4A301 = BullBase 0x4A3 seq 1). ECT_CLASS
+   component ids equal the ENTITY CLASS ID the .ecl registers — that is why
+   CreateEntity(0x4A301) resolves only after the component is obtained.
+3. **The EFNM prefix is a wire format, not magic**: the component ctor calls a
+   strdup(str+4) decoder (Engine 0x2EEF0) — a static record can simply point its
+   +0xC char* 4 bytes INTO the existing "EFNM..." .rdata string. Zero new
+   strings, zero heap.
+4. **Reloc pre-existence**: linkers emit HIGHLOW relocs for struct pointer
+   fields even when the value is NULL (BullBase+0x18 @ RVA 0x635AD8 had one).
+   ALWAYS check the reloc table before adding entries — writing a VA into a
+   field that already has a reloc needs NO table work at all.
+5. **.data raw tails are NOT free**: the 925's .data tail zeros are referenced
+   zero-initialized globals (found via .text immediate scan). The PROVEN free
+   space is the .exp2 extended tail (v41+ caves) and the .reloc tail (9374
+   free bytes after the last block — a NEW sorted block appended there is
+   picked up by the loader without touching the directory size).
+6. **A new reloc block must stay page-sorted** (append after the last block only
+   if its page > the previous last page) and within DataDirectory[5].Size; pad
+   with a type-0 entry to keep 4-byte alignment.
+7. **MEGA file links (32-byte key):** real_key = k[0:16] XOR k[16:32] (also the
+   attr key, AES-CBC zero IV, plaintext 'MEGA{json}'); data = AES-128-CTR with
+   IV = k[16:24] + 8 zero bytes; download URLs come from
+   POST cs [{"a":"g","g":1,"ssl":2,"p":handle}] and byte ranges are a URL PATH
+   SUFFIX (/start-end) — HTTP Range headers are IGNORED. megajs (npm) does it
+   all if hand-rolling is not needed.
+8. **Rakion installers are stock Inno Setup 5.4.2**: 'idska32\x1a' is the
+   OFFICIAL 5.4.x DiskSliceID (current Inno uses 'idskb32'); the modern-source
+   (issrc tag is-5_4_3) Struct.pas is the definitive record layout reference
+   when innoextract's version gates look wrong — ALWAYS cross-check the packed
+   record of the era (e.g. TSetupVersionData = 10B; header has TWO of them).
+9. **innoextract is the reference implementation** for slice/block formats (all
+   in src/stream/block.cpp + setup/*.cpp); port per-target-version instead of
+   replicating generic behavior — 5.4.2 gates differ from master in ~8 places
+   (winver_range 20B not 10B, no uninstall_style byte, 44 header option bits,
+   74-byte data entries with SHA1, 9 data flags...).
+10. **unicorn accumulated-hook trap**: reusing a mu across tests while walk()
+    registers fresh closures per call = the OLDEST hook fires emu_stop and the
+    newer state never captures. Fresh mu per test case (or hook_del) — cost us
+    one debugging round on T3b.
+11. **1085 export names are shifted vs internal class names** (export
+    CNpcAlistar_DLLClass -> internal 'Ninja Weapon'). Never map by export name;
+    walk the record's name field (+0x20) — the 925's export table does NOT
+    have this problem (only 419 *_DLLClass exports, correctly named).
 
 ## S104 lessons (2026-12-09) — MonitorRix v5: identity tables must live in DATA, not code
 1. **Hardcoded identity tables rot at shipping speed.** The MonitorRix kit's
@@ -1115,3 +834,55 @@
    lacks; root carries S100-1085 that memory/* lacks). Syncing with cp
    DELETED a lineage until git restore saved it. Sync = append the new
    session block to EACH set separately, keep each file's own numbering.
+
+## Section P — S107 (2026-12-10): LAYOUT-FIELD DISLOCATION; harness traps; SolFS
+1. THE CLASS-PORT LESSON (the big one): a vtable-ABI-verified port is NOT a
+   layout-compatible port. The v58 real-class transplant checked the vtable
+   slots by mangled name — but the ONE field both worlds must share (the
+   creature slot, [this+0x38AC] in 925, [this+0x3920] in 1085) lived at a
+   different offset in each build, so ~905 native 925 consumers read garbage
+   from the ported family (heap corruption 0xC0000374 with random surfacing
+   times + the cells-UI icon lookup failing = the "texture 158" complaint).
+   CHECKLIST for any future class port: enumerate EVERY field the NATIVE side
+   reads on the entity and either (a) verify offset identity on BOTH builds
+   (like CEntity ctor/copyctor/Initialize write-offset sets, events, ANIM/TEX
+   readers — all verified identical 925 vs 1085), or (b) REDIRECT the ported
+   code's references to the native offset when the ported closure never uses
+   that address for anything else (0x38AC had 0 closure refs — free).
+   The redirect must be disp32->disp32 (same length: zero code shifts).
+2. The value-vs-offset trap: "La 1085 escribia el slot 182; el puerto lo
+   parcheo a 158" fixed the VALUE but not the ADDRESS. When a field moves
+   between builds, BOTH the displacement and the value range must be audited
+   (the family also wrote 179/182 — valid 1085 slots, OOB for the 925's
+   160-block creatures.dat; clamped to 158 in v59).
+3. Where a ported family's field offsets come from: portmap-v58.json
+   fn_new/fn_ends. SCALE TRAP: fn_new keys/vals are 1085-VA->new-plain-RVA,
+   but fn_ends keys/vals are BOTH 1085 VAs; the port preserves function
+   lengths, so new_end = fn_new[src] + (fn_ends[src] - src).
+4. pefile traps (each cost a debugging round): (a) get_memory_mapped_image
+   (ImageBase=X) MUTATES pe.OPTIONAL_HEADER.ImageBase AND the lazily-computed
+   import imp.address values — compute deltas BEFORE the call and parse a
+   second clean PE for import slots; (b) DIRECTORY_ENTRY_BASERELOC entry.rva
+   is the FULL target RVA (page already added) — addr = ImageBase_new +
+   ent.rva, do not add blk.virtual_address twice.
+5. unicorn ASLR test recipe (proven, s107_runtime_v59.py): map the image,
+   apply HIGHLOW relocs for the delta, stub every IAT slot with a shared
+   "xor eax,eax; ret", run the target function on a zeroed allocation, hook
+   UC_HOOK_MEM_INVALID to stop-and-report (deep init paths deref null engine
+   pointers on a zeroed object — that is EXPECTED; assert on the FIRST
+   writes, which is what the patch changes).
+6. SolFS/NyxWrapper (the 1085 Rakion.xfs): NOT whole-file ciphered — page
+   HEADERS are plaintext ({tag, page_no, a, prev} + a 16-B per-page blob at
+   +0x20), page CONTENT is encrypted; page 1 is a plaintext UTF-16 banner.
+   The mount pipeline: 0x36212AD0 -> parser 0x3620FF20 (structure parse
+   SUCCEEDS) -> post-parse 0x362115A0 -> 0x362111E0 (fails x4 -> error -8);
+   the block ciphers 0x36215B00.. never fire on the mount path. slot1
+   (0x361CA3D0) installs a SHA-256-IV-shaped state at global 0x364692F8 via
+   rep movsd at 0x361F8E10; 0x364692F8 sits in the .data BSS tail (zeros in
+   the raw file). The next crack step: the post-parse decrypt layer
+   (0x362111E0 chain) — see DICCIONARIO-XFS-1085.txt for the full map.
+7. Heap-corruption forensics: 0xC0000374 at ntdll+0xe6d13 SURFACES at a
+   random later heap operation — never trust the crash module/offset as the
+   bug site; the corruption is written EARLIER by a wrong-index/wrong-field
+   write. Build the causal chain from a byte-level audit of who writes what
+   where (the 905-vs-0 offset census was the smoking gun).

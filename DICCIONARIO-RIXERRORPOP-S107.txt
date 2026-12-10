@@ -1,0 +1,113 @@
+===============================================================================
+ DICCIONARIO RIXERRORPOP - S107 (2026-12-10)
+ Hex dictionary: every name/address/symbol identified for the error-popup DLL.
+ Engine facts verified against retail Engine.dll v925
+ (MD5 ae5791bceb213c43cbde13d3d3dd5261, size 3323392, base 0x36000000,
+ 32-bit, MSVC 2010-era, exports 4408).
+===============================================================================
+
+--- A. ENGINE.DLL ERROR REPORTING MAP (retail v925) ----------------------------
+?FatalError@@YAXPBDZZ              ordinal 1637   RVA 0x31810   VA 0x36031810
+  prologue bytes : 55 8b ec 6a ff 68 28 e0 25 36 64 a1 00 00 00 00
+  +0x00  push ebp / mov ebp,esp / push -1          <- stolen by trampoline (5B)
+  +0x05  push 0x3625e028                           <- MSVC SEH scope handler
+  reentry guard   : Engine+0x31df78 (0 = free, 1 = inside FatalError)
+  format call     : Engine+0x30110 (CTString::VPrintF), helper 0x2eef0 (ctor)
+  console writes  : globals 0x3630fed0 / 0x3631dc9c (engine+0x30fed0/+0x31dc9c)
+  MessageBoxA IAT : VA 0x3627957c   (user32)
+  MessageBox flags: 0x12010 = MB_ICONHAND|MB_SETFOREGROUND|MB_TASKMODAL
+  title string    : 0x3627b2fc ("Fatal Error" family)
+  exit() IAT      : VA 0x3627931c   (MSVCR100.dll!exit)
+  tail            : Engine+0x91750 (EnableWindowsKeys), then exit(1)
+
+?WarningMessage@@YAXPBDZZ          ordinal 3932   RVA 0x31920   VA 0x36031920
+  prologue bytes : 55 8b ec 6a ff 68 4b e0 25 36 ...
+?InfoMessage@@YAXPBDZZ             ordinal 2343   RVA 0x319d0   VA 0x360319d0
+  prologue bytes : 55 8b ec 6a ff 68 6e e0 25 36 ...
+?ExceptionFatalError@CTStream@@SAXXZ ordinal 1612 RVA 0x4aca0  VA 0x3604aca0
+  (stream-level fatal; same prologue family - hookable if needed later)
+?ThrowF_t@@YAXPADZZ                exported (throw char* -> VEH sees 0xE06D7363)
+?SetErrorFatalErrorCallback@@YAXP6AXABVCTString@@@Z@Z  ordinal 3428  RVA 0x31c70
+  function bytes : 55 8b ec 8b 45 08 a3 d8 db 2f 36 5d c3 cc cc cc
+    push ebp; mov ebp,esp; mov eax,[ebp+8]; mov [0x362fdbd8],eax; pop ebp; ret
+  callback global: Engine+0x2fdbd8 (VA 0x362fdbd8)
+  !!! IMPORTANT: this global is WRITE-ONLY in the retail build. No code reads
+  it. The callback API is VESTIGIAL - registering a callback does NOTHING.
+  RixErrorPop therefore hooks the three exports directly instead.
+
+--- B. ENGINE.DLL / GAME IMPORT THUNK VAs (for IAT mirrors) -------------------
+Engine.dll  user32!MessageBoxA           IAT VA 0x3627957c
+Engine.dll  kernel32!SetUnhandledExceptionFilter IAT VA 0x362790b0
+Engine.dll  kernel32!UnhandledExceptionFilter    IAT VA 0x362791d8
+Engine.dll  WINMM!timeGetTime            IAT VA 0x36279624
+GameMP.dll  user32!MessageBoxA           IAT VA 0x1003f944
+GameMP.dll  kernel32!SetUnhandledExceptionFilter IAT VA 0x1003f654
+GameMP.dll  WINMM!timeGetTime            IAT VA 0x1003f96c
+rix.exe     kernel32!SetUnhandledExceptionFilter IAT VA 0x5fea90 (imagebase 0x400000)
+rix.exe     WINMM!timeGetTime            import BY NAME (verify before any
+            ordinal-based winmm proxy change)
+
+--- C. RIX.EXE IMPORTS RELEVANT TO LOADING (imagebase 0x400000, 32-bit) --------
+WINMM.dll          timeGetTime (1 func, by NAME)  <- proxy vector (S79 candidate
+                                                   confirmed; version.dll slot
+                                                   is taken by Raiber)
+KeyHook.dll        3 funcs   (RiX platform, Alt+Tab unlock at KeyHook+0x1090)
+UIToolKit.dll      179 funcs (Raiber UI toolkit)
+Buddy2.dll         1 func
+libtcmalloc_minimal.dll 1 func  <- THE HEAP (tcmalloc). 0xC0000374 crashes live
+                                    here. See F.
+VERSION.dll        GetFileVersionInfoA, VerQueryValueA, GetFileVersionInfoSizeA
+Engine.dll         385 funcs / EntitiesMP.dll 253 funcs / GameMP.dll 3 funcs
+MSVCR100.dll + MSVCP100.dll (CRT)
+
+--- D. BUILT RIXERRORPOP.DLL INTERNALS (imagebase 0x33000000, fixed+relocs) ----
+RxFatal_hook     naked forwarder  VA 0x33003da4
+RixWarning_hook  naked forwarder  VA 0x33003dc5
+RixInfo_hook     naked forwarder  VA 0x33003de6
+g_tramp_fatal    VA 0x33059e40  \  tail-jmp targets of the naked handlers,
+g_tramp_warn     VA 0x33059e44   > filled by EngineHook_TryInstall with
+g_tramp_info     VA 0x33059e48  /  trampoline page addresses
+Exports (undecorated): SelfTest, SelfTestCrash, RixErrorPop_Uninstall
+Link deps: kernel32, user32, api-ms-win-crt-* (UCRT -> Windows 10+)
+
+--- E. BUILT WINMM.DLL PROXY INTERNALS (imagebase 0x70000000, ASLR-on) --------
+185 name exports forwarded from wine winmm.spec (timeGetTime, mciSendStringA,
+auxGetNumDevs, waveOutOpen, PlaySoundA, ...). Thunk pattern per export:
+  jmp DWORD PTR [g_ptrs + 4*index]      (FF 25 disp32, 6 bytes)
+g_ptrs filled at DLL_PROCESS_ATTACH from C:\Windows\System32\winmm.dll
+(absolute path load - cannot recurse into the proxy). After filling, the
+proxy LoadLibrary()s RixErrorPop.dll from its own folder.
+CAVEAT: exports are NAME-based; any module importing winmm BY ORDINAL would
+not resolve. Verified: rix.exe, Engine.dll and GameMP.dll all import by NAME.
+
+--- F. THE CRASH UNDER INVESTIGATION (MonitorRix INFORME 20261209_063543) -----
+rix.exe died at 06:35:40 after 76.3 s of play (Amelia skill spam session).
+Windows Event 1000:
+  faulting module: ntdll.dll 10.0.19041.4239  offset 0x000e6d13
+  exception code : 0xc0000374 = STATUS_HEAP_CORRUPTION
+  process path   : C:\Users\AM\Desktop\...\Client V925RiXGames\Bin\rix.exe
+Engine.dll "Exception!!" dialog swallows details before Windows sees them.
+Heap = tcmalloc (libtcmalloc_minimal.dll) - corruption happens inside game
+allocations; the ntdll offset is only the DETECTION point, not the cause.
+RixErrorPop now shows the popup AT THE MOMENT of death with:
+  - exception code name (HEAP_CORRUPTION etc.)
+  - faulting module+offset (finally visible without WER)
+  - registers, stack snapshot, EBP call stack, recent first-chance log
+  - full report also appended to RixErrorPop.log
+
+--- G. MD5 REGISTRY (this session's ground truth) -------------------------------
+27523ec4810f743f141c77c640eedd2a  EntitiesMP.dll  ACTUAL (post-v54, user-confirmed)
+ae5791bceb213c43cbde13d3d3dd5261  Engine.dll      retail v925 (repo == client Bin)
+4705a6f83fd5786cd0f78d4810edfc9b  GameMP.dll      retail v925
+bae5928c657cc4bc2a41e88ffc85c94f  rix.exe         client v925 custom build
+eed910970561c85f46930d842eb16327  version.dll     Raiber platform (DO NOT replace)
+7665e8487d9db48b38c5d26ad407e5bc  Servidor.exe    x64 .NET launcher/monitor
+(build outputs of S107: see MANIFEST-MD5-S107.txt)
+
+--- H. NEXT-SESSION HOOKS -------------------------------------------------------
+- Rakion.xfs 1085 decryption (S106 research): send the client or an HTTP
+  mirror of it; MEGA is not downloadable from the sandbox.
+- With first-chance logs from a real Amelia spam session, map the crashing
+  entitiesmp offset into the v55+ stub regions and fix the root cause.
+- Texture 158: needs the real Amelia_demon.SMC + textures from Rakion.xfs.
+===============================================================================

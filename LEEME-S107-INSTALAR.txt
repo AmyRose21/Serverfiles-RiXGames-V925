@@ -1,0 +1,96 @@
+===============================================================================
+ LEEME-S107 — v59 — DEMON AMELIA: EL FIX DEL SLOT DE CRIATURA (0x3920 -> 0x38AC)
+ RiXGames (925) — S107 — 2026-12-10
+===============================================================================
+
+QUE SE ARREGLO EN ESTA VERSION (y POR QUE te fallaba)
+----------------------------------------------------
+ TU DiagnOSTICO FUE EXACTO EN AMBOS SINTOMAS: "demon amelia lanza error al
+ spamear" + "no usa el texture 158". UNA SOLA CAUSA RAIZ (demostrada en
+ binario, sesion S107):
+
+ EL v58 (la DLL "ACTUAL" con md5 27523ec4... que tienes en tu Bin) trajo la
+ CLASE REAL de la 1085 con su LAYOUT de objeto 1085. En ese layout el campo
+ "slot de criatura" vive en [this+0x3920]. PERO TODO el codigo NATIVO del 925
+ (el Watcher de vision, la barra de celdas UI, el lector de stats: 905
+ referencias medidas en el .text nativo) lee ese mismo campo en
+ [this+0x38AC] (el offset del layout 925).
+
+ RESULTADO en tu PC:
+   * La UI de celdas buscaba el icono con el numero de slot BASURA que
+     habia en [0x38AC] -> NUNCA cargo "Charged_158.tex" -> "no usa el
+     texture 158".
+   * El codigo nativo indexaba creatures.dat / NpcData con ese slot basura
+     -> lecturas fuera de rango -> punteros/tamanos corruptos -> CORRUPCION
+     DE MONTICULO (0xc0000374 en ntdll, detectada a los 5.4s o 76s segun la
+     sesion de tus informes del MonitorRix). Al SPAMEAR la invocacion se
+     acumulaba rapido -> "lanza error al spamear".
+
+ EL FIX v59 (quirurgico, 54 bytes, sin mover ni una instruccion):
+   A) Las 24 instrucciones reales del puerto que tocaban [reg+0x3920] se
+      redirigieron a [reg+0x38AC] (mismo tamano de displacement: cero
+      corrimientos de codigo, relocs intactos). El offset 0x38AC esta
+      LIBRE en el closure portado (0 referencias) y dentro de la propia
+      asignacion de 0x3AC8 bytes de la familia -> seguro.
+   B) Los 4 writes de slot con valores 1085 (179/182, fuera de rango para
+      el creatures.dat de 160 bloques del 925) se clampearon a 158.
+   C) Checksum del PE recalculado (regla permanente s102).
+
+ VERIFICACION (todo contra la DLL v59 real)
+ ------------------------------------------
+   * Estatica 11/11: diff de bytes EXACTO (54 bytes: 24 disp + 4 valores +
+     checksum, nada mas); 0 sitios [0x3920] restantes en el codigo portado;
+     24 sitios [0x38AC] nuevos; 5 writes de slot todos = 158; SizeOfImage/
+     secciones/relocs (316.616 entradas)/exports (7054)/record de Amelia
+     intactos; checksum verificado.
+   * Runtime 10/10 (unicorn, 2 bases ASLR: 0x35000000 y 0x35120000, con
+     relocs aplicados e IAT stubbeada): los 5 initializes de la familia
+     escriben [this+0x38AC] = 158 y dejan [this+0x3920] = 0.
+
+ md5: b6fc815fa69852da8e3ae23c6c6ec8bc  (8.582.300 bytes, mismo tamano que v58)
+
+INSTALACION
+-----------
+ Con v54..v58 ya instalado: reemplaza SOLO
+     Bin\EntitiesMP.dll
+ con entitiesmp-v59-SLOT-UNIFY.dll (y las copias del servidor si tu setup
+ comparte el Bin).
+
+QUE PROBAR (en orden)
+---------------------
+ P1. El juego arranca normal (vigilalo con MonitorRix: los cierres 0xc0000374
+     en ntdll DEBEN desaparecer).
+ P2. Inventario: el item 8158 sigue visible.
+ P3. LA INVOCACION: la criatura aparece (modelo, stats y animaciones de
+     Amelia — sin cambios en eso).
+ P4. *** EL ICONO DE LA CELDA ***: al invocar, la barra de celdas ahora SI
+     consulta el slot 158 -> carga Charged_158.tex / Uncharged_158.tex.
+     - Si tienes los placeholders del paquete S101 (copias del icono del
+       Alistar) veras el icono del TORO (funcional, arte provisional).
+     - El ARTE REAL de Amelia (los charged_182/uncharged_182.tex del 1085)
+       siguen encerrados en el Rakion.xfs CIFRADO — es el pendiente del
+       crack XFS (avance enorme esta sesion: el contenedor ya esta mapeado
+       por completo, ver DICCIONARIO-XFS-1085.txt).
+ P5. *** EL SPAM ***: invoca/expulsa/revuelve repetidamente. Ya no deberia
+     acumular corrupcion ni tirar el 0xc0000374.
+ P6. Rondas con la criatura viva, golpes recibidos, muerte de la criatura.
+
+SI ALGO EXPLOTA
+---------------
+ Manda el INFORME del MonitorRix (modulo + offset + codigo de excepcion).
+ El slot ahora es unificado y verificable: cualquier crash restante ya no
+ puede venir del slot. El mapa completo del puerto (portmap-v58.json) +
+ esta correccion estan documentados.
+
+NOTAS TECNICAS
+--------------
+ * El registro viejo v53 (0x359BC580) y todo el v58 siguen intactos.
+ * Los cmp del closure contra slots 1085 (0xa3/0xa7/0xb0/0xcd...) ahora
+   comparan contra 158 y dan falso (mismo comportamiento funcional que
+   tenia el v58 con su propio slot: rutas else).
+ * El campo 0x3920 del layout 1085 queda en desuso (nada lo escribe ya) —
+   inofensivo.
+ * PENDIENTE (proxima sesion): terminar el descifrado del contenido del
+   Rakion.xfs (SolFS/NyxWrapper) para extraer el modelo real + iconos +
+   sonidos y convertirlos al formato 925. Esta sesion dejo el contenedor
+   100% mapeado y el punto de fallo exacto localizado.

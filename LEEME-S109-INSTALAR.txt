@@ -1,0 +1,69 @@
+=====================================================================
+ RIXERRORPOP S109 v3.0 — INSTALAR (2 minutos)
+=====================================================================
+
+QUE PASO / QUE CAMBIO
+---------------------
+Tu log de la sesion 12-dic-09 lo delato todo: el cazador S107 funciono
+perfecto (cargo por winmm, hookeo el Engine, capturo TODO)... pero el
+asesino fue una CORRUPCION DE HEAP (0xC0000374) que Windows detecto en
+ntdll a las 23:46:23, y para ese error Windows mata el juego AL INSTANTE
+sin llamar a ningun manejador ("fail-fast"). Por eso nunca viste popup:
+NINGUNA version anterior podia verlo.
+
+v3 cierra exactamente ese hueco: ahora ese error se captura a PRIMERA
+oportunidad y SI aparece el popup (ademas queda escrito el reporte
+completo en el log + un volcado RakionCrash.dmp para analizarlo con
+calma).
+
+Los cientos de "ACCESS_VIOLATION" del log anterior con direcciones
+terminadas en 0000 (ej. 0x0D120000) son el motor pidiendo memoria por
+paginas (demand-paging): NORMAL del Serious Engine, no son la falla.
+
+INSTALAR
+--------
+1. Borra el RixErrorPop.log viejo (para que el nuevo quede limpio).
+2. Copia al Bin del cliente (donde esta rix.exe / Engine.dll) estos 6:
+      winmm.dll, ws2_32.dll, wsock32.dll, imm32.dll,
+      RixErrorPop.dll, RixErrorPop.ini
+3. Copia tambien los 3 de la carpeta test\ al mismo Bin.
+4. Arranca Rakion. Debe aparecer el popup "RixErrorPop ... CARGADO Y
+   ACTIVO" y el log debe decir "RixErrorPop S109 v3.0 loaded"
+   (si dice S107 o S108, pegaste los viejos).
+
+AUTO-TEST (30 segundos, hazlo una vez)
+--------------------------------------
+En el Bin, con un cmd:
+   test_time.exe        -> debe imprimir deltas de tiempo (proxies OK)
+   test_exit.exe        -> cierra y el log registra "[EXIT] ExitProcess(123)"
+   test_crash.exe       -> popup "GAME CRASH" + reporte + RakionCrash.dmp
+   test_crash.exe heap  -> LA PRUEBA CLAVE: popup FATAL 0xC0000374 de
+                           corrupcion de heap. Con los DLLs viejos el
+                           proceso simplemente desaparecia; con v3 TIENES
+                           que ver el popup antes de que muera.
+   (Nota: tras test_crash puede aparecer ademas el aviso de Windows
+    "el programa dejo de funcionar" (WER) — eso es normal, es de Windows.)
+
+JUGAR
+-----
+Juega normal (F12 = popup de estado). Cuando el Rakion se cierre solo:
+   - popup FATAL en pantalla  <- el objetivo de todo esto
+   - RixErrorPop.log          <- reporte completo (lineas s#NN = quien)
+   - RakionCrash.dmp          <- volcado para analisis profundo
+   - portapapeles            <- el reporte copiado (pegalo donde quieras)
+
+ME MANDAS: el log + el RakionCrash.dmp + el texto del popup.
+Con eso identificamos al corruptor (sospechoso: EntitiesMP en combate,
+caso Demon Amelia) y lo arreglamos de raiz.
+
+NOTAS
+-----
+- popup_wait_secs=120 en el INI: tiempo que espera el juego antes de
+  morir mientras lees el popup (subelo si quieres mas tiempo).
+- Si juegas en pantalla completa EXCLUSIVA y no ves el popup, todo queda
+  igual escrito en el log y el .dmp.
+- Si aparece el popup de arranque pero no hay log: avisa (raro, pero el
+  log lo diria).
+- Fuente completa + docs en /fuente y /docs del zip (LEARNING, CACHE,
+  WORKLOG, DICCIONARIO en ingles).
+=====================================================================

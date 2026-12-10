@@ -1,0 +1,154 @@
+# DICCIONARIO S109 — RixErrorPop v3 identified-items registry (hex + names)
+> Golden Rule 11/12: 100% exact dictionary of decompiled/identified items.
+> English. Update with every session. All offsets = RVAs unless noted.
+> Sections A-I inherited from S108 (still exact); J-M are NEW from the
+> 2026-12-09 field log + S109 build.
+
+## A. Load vectors — REAL import tables (objdump, verified S108)
+rix.exe (RiX V925 client, from the repo):
+    WS2_32.dll, WINMM.dll, KeyHook.dll, libtcmalloc_minimal.dll,
+    KERNEL32.dll, USER32.dll, GDI32.dll, ADVAPI32.dll, SHELL32.dll,
+    EntitiesMP.dll, GameMP.dll, Engine.dll, MSVCP100.dll, UIToolKit.dll,
+    IMM32.dll, Buddy2.dll, MSVCR100.dll, VERSION.dll (CUSTOM Raiber - DO NOT
+    TOUCH/PROXY - 17 ordinal-only exports)
+Engine.dll (V925):
+    WININET.dll, KERNEL32.dll, USER32.dll, GDI32.dll, ADVAPI32.dll,
+    MSVCR100.dll, MSVCP100.dll, BugTrap.dll, WINMM.dll, WSOCK32.dll
+rakion.bin (retail 1085):
+    WS2_32.dll, WINMM.dll, KeyHook.dll, libtcmalloc_minimal.dll,
+    KERNEL32.dll, USER32.dll, GDI32.dll, ADVAPI32.dll, SHELL32.dll,
+    ole32.dll, OLEAUT32.dll, EntitiesMP.dll, GameMP.dll, Engine.dll,
+    MSVCP100.dll, UIToolKit.dll, IMM32.dll, Buddy2.dll, MSVCR100.dll,
+    VERSION.dll, ATL100.DLL, BugTrap.dll, WTSAPI32.dll
+Engine.dll (1085):
+    WININET.dll, KERNEL32.dll, USER32.dll, GDI32.dll, ADVAPI32.dll,
+    MSVCR100.dll, MSVCP100.dll, BugTrap.dll, WINMM.dll, WSOCK32.dll
+
+## B. Proxy export counts (wine .spec derived; verified in built DLLs)
+    winmm.dll   = 185 exports (0xB9)
+    ws2_32.dll  = 133 exports (0x85)
+    wsock32.dll =  66 exports (0x42)
+    imm32.dll   =  92 exports (0x5C)
+
+## C. Presence events (F12 proxy list)
+    Local\RixErrorPopV2_<pid>_winmm.dll
+    Local\RixErrorPopV2_<pid>_ws2_32.dll
+    Local\RixErrorPopV2_<pid>_wsock32.dll
+    Local\RixErrorPopV2_<pid>_imm32.dll
+    Local\RixErrorPopV2_<pid>_core
+NOTE: the CreateEventA handle must be KEPT (static) or the event dies.
+
+## D. Exception codes watched by the trap (S109 decision table)
+First-chance LOG (all); popup via unhandled filter (2nd chance); and the
+S109 NEW tier - FIRST-CHANCE fatal capture (popup+report+dump immediately,
+because Windows fast-fails these codes and never reaches 2nd chance):
+    FIRST-CHANCE FATAL (S109): 0xC0000374 HEAP_CORRUPTION
+                               0xC0000409 STACK_BUFFER_OVERRUN/FAILFAST
+    normal first-chance log:  0xC0000005 ACCESS_VIOLATION
+                              0xC000001D ILLEGAL_INSTRUCTION
+                              0xC0000094 INT_DIVIDE_BY_ZERO
+                              0xC0000096 PRIVILEGED_INSTRUCTION
+                              0xC00000FD STACK_OVERFLOW
+                              0xC0000026 NONCONTINUABLE
+                              0xC0000135 DLL_NOT_FOUND
+                              0xC0000142 DLL_INIT_FAILED
+                              0xC0000006 IN_PAGE_ERROR
+                              0x80000003 BREAKPOINT (log-only)
+                              0xE06D7363 MSVC C++ throw (magic 0x19930520)
+                              0x406D1388 thread-name event (skipped)
+
+## E. Engine.dll retail error exports (re-verified S108/S109)
+    ?FatalError@@YAXPBDZZ       RVA 0x31810  prologue 55 8B EC 6A FF
+    ?WarningMessage@@YAXPBDZZ  RVA 0x31920
+    ?InfoMessage@@YAXPBDZZ     RVA 0x319D0
+    byte at FatalError+5 = 0x68 (push imm32, MSVC SEH scope)
+SetErrorFatalErrorCallback (ordinal 3428) remains vestigial/dead (S107).
+
+## F. Silent-exit APIs now hooked (IAT, every module)
+    kernel32!ExitProcess       (popup if code!=0 or exception <15s ago)
+    kernel32!TerminateProcess  (popup when handle == current process)
+    user32!PostQuitMessage     (log-only)
+    fact: rix.exe IAT has TerminateProcess; rakion.bin IAT has ExitProcess.
+    S109: while g_busy (fatal popup on screen) the exit hooks WAIT on
+    g_fcDoneEvent first so the dying process cannot kill the popup.
+
+## G. Dump
+    file: RakionCrash.dmp (next to RixErrorPop.dll, CREATE_ALWAYS)
+    API : dbghelp!MiniDumpWriteDump, MiniDumpNormal (0), one per session,
+          system32 dbghelp PRELOADED at startup (S109; crash-time
+          LoadLibrary allocates on a possibly corrupted heap).
+    S109: ei.ThreadId = the CRASHING thread id (Dump_WriteTid), not the
+    id of whichever thread writes the dump.
+
+## H. Engine MessageBoxA IAT thunk (re-verified S107->S108)
+    Engine.dll VA 0x3627957C (image base 0x36000000)
+    exit IAT 0x3627931C; reentry guard 0x31DF78.
+
+## I. Config keys (RixErrorPop.ini)
+    [popup] show_startup show_native show_fatal show_silent_exit
+            show_warnings show_infos max_per_site copy_clipboard
+            popup_heap_fatal (S109, default 1)
+            popup_wait_secs (S109, default 120)
+    [status] status_vk (123=F12)
+    [log]   enable log_first_chance rotate_kb
+    [dump]  write_dump
+    [hooks] hook_engine_exports hook_messagebox dialog_popup
+            block_filter_replace reassert_secs monitor_secs
+
+## J. FIELD LOG 2026-12-09 (user, S107 v1.0, Windows 10 x64, 32-bit game)
+Facts (100% exact, from RixErrorPop.log uploaded by the user):
+    session  : 23:32:06 -> 23:46:23 (~14 min, gameplay burst at 23:45:20+)
+    build    : RixErrorPop S107 v1.0, vector winmm proxy (185 forwards OK)
+    modules  : 55; Avast aswhook.dll, apphelp/AcLayers shims, BugTrap.dll,
+               libtcmalloc_minimal.dll, KeyHook.dll present
+    engine   : FatalError/Warning/Info hooked OK; SUEF capture OK
+               (someone = Engine.dll+0x4877B tried SetUnhandledExceptionFilter)
+    first-chance total: 436 lines
+        0xC0000005 AV : 216 lines, 206/216 targets on 64K page boundaries
+                        (95.4% = engine demand-paging, handled by engine SEH)
+        0xE06D7363 C++: 3 lines (23:32:24, 23:45:32 x2, handled)
+        0xC0000374    : 1 line 23:46:23.016 at ntdll.dll+0xE6D13 tid=7760
+    THE KILLER: that heap-corruption first-chance is the LAST line of the
+    log. 0 lines after it, no CRASH REPORT, no [EXIT] hooks -> the
+    unhandled filter NEVER ran (Windows fast-fail bypass) -> this is why
+    v2 never popped up and Rakion closed silently. S109 fixes exactly this.
+
+## K. Hot first-chance sites in that field log (module+RVA, count)
+    Engine.dll+0x4CA13   x45  streaming reader (demand-paged target reads)
+    Engine.dll+0x168143  x8 }  tight pager/copy cluster 0x167F00-0x168300
+    Engine.dll+0x168151  x8 }  (sequential 64K page targets)
+    Engine.dll+0x168157  x5 }
+    Engine.dll+0x4CAC7   x6
+    Engine.dll+0x4C903   x5  same family as 0x4CA13
+    MSVCR100.dll+0x1F77 x38  hot small-copy (memcpy) during streaming bursts
+    MSVCR100.dll+0x10B7D x14  memcpy family (checked mem ops)
+    MSVCR100.dll+0x10BE9 x5 }
+    MSVCR100.dll+0x10BA8 x3 } same family
+    MSVCR100.dll+0x10B86 x2 }
+    EntitiesMP.dll+0x3B501A x5  model/world data reads (demand paging)
+    EntitiesMP.dll+0x3ACFB2 x1, +0x3ADCEA x1, +0x3EB94F x1  gameplay reads
+    ntdll.dll+0xE6D13  the heap-corruption raise site on the user's Win10
+INTERPRETATION: all Engine/EntitiesMP/MSVCR100 AV sites are the engine's
+normal streaming pager (handled exceptions). They are NOT the bug. The bug
+is whoever corrupted the NT heap - visible only via the S109 dump/stack.
+
+## L. S109 first-chance fatal path (internal registry)
+    files : src/crash.c (FatalFirstChance + FatalPopupThread + WalkStackScan)
+    events: g_fcWake (auto-reset) wakes the pre-created standby popup thread;
+            g_fcDoneEvent (manual-reset, exported as g_fcDoneEvent) signals
+            completion to BOTH the crashing thread and the exit hooks.
+    statics: g_fatalText[16384] report buffer, g_fatalTitle[160] - zero
+            heap allocations on the crashing thread.
+    module table: freshness-gated (g_modsTick > 2s -> skip re-snapshot;
+            CreateToolhelp32Snapshot allocates, forbidden at crash time).
+    popup order: log report -> popup -> clipboard -> dump (dump last: if
+            it deadlocks inside the corrupted heap, the user already saw
+            the popup and the log is complete).
+    tests : test_crash.exe heap / rundll32 RixErrorPop.dll,SelfTestHeap
+
+## M. Delivery manifest S109
+    RixErrorPop.dll v3 (303104 B), winmm/ws2_32/wsock32/imm32 proxies,
+    RixErrorPop.ini, test_time/test_crash/test_exit (all import WINMM),
+    LEEME-S109-INSTALAR.txt, docs (this file + LEARNING/CACHE/WORKLOG).
+    verify_static.py 63/63 PASS; verify_runtime_sim.py ALL PASS
+    (incl. field-log regression + S109 decision simulation).

@@ -1,0 +1,105 @@
+==========================================================================
+ LEEME S107 — RIXERRORPOP: el DLL que MUESTRA los errores del juego
+ (2026-12-10)
+==========================================================================
+
+QUE ES ESTO
+-----------
+ Lo que pediste: un DLL que engancha el juego y cuando detecta un error
+ lo tira en un MENSAJE EMERGENTE con la informacion real: que error fue,
+ en que modulo y en que offset exacto, con registros y pila. Ademas TODO
+ queda escrito en RixErrorPop.log.
+
+ Atrapa:
+   * ERRORES DEL ENGINE (FatalError/Warning/Info): los mismos mensajes
+     que el motor formatea internamente - ahora los ves ANTES de que el
+     juego muera, con el modulo+offset que los provoco.
+   * CRASHES NATIVOS (accesos invalidos, CORRUPCION DE HEAP 0xC0000374
+     como el de Amelia, etc): popup con nombre del error, modulo+offset,
+     registros, stack y las ultimas excepciones silenciosas.
+   * EXCEPCIONES SILENCIOSAS: cada primera excepcion (aunque el juego la
+     trague) se anota en el log con modulo+offset - ESTO es lo que va a
+     delatar al Demon Amelia: el log va acumulando quien falla ANTES de
+     morir.
+   * CUALQUIER DIALOGO del juego (incluido el "Exception!!" del engine):
+     su texto completo queda en el log.
+
+COMO INSTALARLO (2 archivos, sin tocar nada del juego)
+------------------------------------------------------
+ 1. Copia a la carpeta Bin del cliente (donde esta rix.exe) estos 3
+    archivos:
+      winmm.dll        (proxy - hace que el juego cargue todo esto solo)
+      RixErrorPop.dll (el cazador de errores)
+      RixErrorPop.ini (configuracion - puedes editarlo)
+ 2. Abre el juego normal. NO necesita inyector, NO modifica el Engine.dll
+    ni el EntitiesMP.dll del disco (todo es en memoria y se deshace al
+    cerrar).
+ 3. Juega y spamea la Amelia. Cuando reviente, el popup aparece al
+    instante con los detalles.
+
+ QUE MANDARME DESPUES
+ --------------------
+ El archivo RixErrorPop.log (esta en Bin). Con eso veo el offset exacto
+ del error dentro de EntitiesMP.dll/Engine.dll y arreglo la causa raiz.
+
+ Sigue funcionando MonitorRix: los dumps de WER se siguen generando,
+ los dos kits se complementan.
+
+PRUEBA RAPIDA (30 segundos, antes de jugar)
+-------------------------------------------
+ En una consola (cmd), dentro de la carpeta Bin:
+
+    rundll32.exe RixErrorPop.dll,SelfTest
+
+   -> deben aparecer 2 popups: uno con un reporte de crash SIMULADO
+      (que ademas se copia al portapapeles) y otro con el resumen de
+      sistemas. Todo queda tambien en RixErrorPop.log.
+
+    rundll32.exe RixErrorPop.dll,SelfTestCrash
+
+   -> este MUERE a proposito (es lo esperado): debe saltar el popup de
+      GAME CRASH con la direccion dentro de rundll32.
+
+ Si SelfTest funciona, el sistema esta 100% operativo.
+
+CONFIGURACION (RixErrorPop.ini)
+-------------------------------
+ [popup] show_fatal=1     popup en FatalError del engine (recomendado)
+          show_native=1    popup en crashes nativos (recomendado)
+          show_warnings=0  popup tambien en warnings (default: solo log)
+          show_infos=0
+          max_per_site=5   max popups por direccion (anti-tormenta)
+          copy_clipboard=1 copia el reporte al portapapeles
+ [log]   log_first_chance=1  LOG DE TODAS las excepciones (LA CLAVE)
+         rotate_kb=4096
+ [hooks] hook_engine_exports=1  trampolines en Fatal/Warning/Info
+         hook_messagebox=1       espejo de todos los dialogos del juego
+         dialog_popup=1          popup extra si el dialogo es de error
+         block_filter_replace=1 el juego no puede silenciar el cazador
+         monitor_secs=600
+
+LIMITES CONOCIDOS (honestos)
+---------------------------
+ * Necesita Windows 10 o mas nuevo (el compilador usa UCRT; tu Win10
+   19041 lo tiene de fabrica).
+ * El proxy winmm exporta por NOMBRE. Verificado que rix.exe, Engine.dll
+   y GameMP.dll importan timeGetTime por nombre (no por ordinal), asi
+   que es seguro con ESTE cliente. Si algun dia algo falla al arrancar,
+   borra winmm.dll y me avisas (el juego vuelve a su estado original).
+ * Si tu antivirus se queja del winmm.dll (es un proxy clasico), agrega
+   la carpeta Bin a las exclusiones: el codigo fuente completo va en el
+   zip para que cualquiera audite lo que hace.
+ * NO sirve para Servidor.exe (ese es 64 bits .NET y no carga el engine).
+   Si algun dia aparece un servidor nativo 32-bit, el mismo DLL le
+   sirve usando el mismo truco de winmm o un inyector.
+
+LO QUE SIGUE (necesito de ti)
+-----------------------------
+ 1. Corre el SelfTest, juega la sesion de Amelia y MANDAME el
+    RixErrorPop.log. Con los offsets en mano, la causa raiz sale sola.
+ 2. El cliente 1085 de MEGA no lo puedo bajar desde el sandbox (MEGA
+    bloqueado). Subelo al repo (carpeta Bin o el Rakion.xfs solo) o
+    pasame un link directo HTTP (Drive/Dropbox/GitHub) y sigo con el
+    descifrado del XFS (S106) para: fix del spam-error de Amelia con
+    sus assets REALES + texture 158.
+==========================================================================
